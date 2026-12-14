@@ -2907,6 +2907,8 @@
     /* D328（5.1.6.1 F22 基本區）：顯示開關（預設顯示；關＝隱藏：活動頁票價清單不列、不能單張買，仍可當組合包的票券成員）。
        墓碑 2026-10-05（D353）：門票簡介（t.desc）整欄移除，基本區剩門票名稱、門票圖片與顯示開關。 */
     t.hidden = !!d.hidden;
+    /* D555（2026-12-14）：單張門票的優惠碼選碼欄——同第 5 步組合包，建立流程還沒有活動 id，選取與暫存新碼存在門票上（key＝null）。 */
+    t.codes = (d.codes || []).slice(); t.codesNew = (d.codesNew || []).slice();
     /* 墓碑 2026-09-23（D315）：票不再帶 `feeException`（D311 的逐門票例外平台費率）。 */
     /* 手動新增的那張票在這裡收尾。票務有兩種，分岔就在這裡（2026-08-11 使用者裁示）：
        **打的名字對得上既有票種** → 這張票掛進那個票種的階層，跟著它的預設值走、
@@ -3599,6 +3601,9 @@
         tierImgFieldHTML(t, d)) +
       tierPriceSecHTML(t, d) +
       tierRulesSecHTML(t, d) +
+      /* D555（2026-12-14）：優惠碼自成一節，排在購買條件之後（5.1.6.1 F22 四個區塊的順序）；選碼欄由 renderTierModal 掛 js/code-picker.js。
+         整節掛功能標記 S152：版本外不留只有標題的空區塊。 */
+      tierSecHTML("d.tm.sec.codes", '<div data-tier-codes-host></div>').replace("<section ", '<section data-feat="S152" ') +
       /* 2026-10-12 使用者指示：顯示開關自成一區「上架與顯示」，不再放在基本區裡。
          區塊整段掛與開關同一個功能標記（2026-10-15）：開關在版本外被收起時，不留一個只有標題的空區塊。 */
       tierSecHTML("d.tm.sec.show", tierShowRowHTML(t, d))
@@ -3629,6 +3634,14 @@
     /* 圖片格是每次重繪都新長出來的節點，共用元件要重新掛一次才點得動（同相簿那邊的做法）。 */
     const imgTile = body.querySelector("[data-tier-img]");
     if (imgTile && window.ztorUploadTile) window.ztorUploadTile.enhance(imgTile);
+    /* D555：優惠碼選碼欄（每次重繪都是新節點，狀態從草稿 d.codes／d.codesNew 帶回；bookyay 帶入的票不鎖，D309） */
+    const codesHost = body.querySelector("[data-tier-codes-host]");
+    if (codesHost && window.ztorCodePicker) {
+      const d0 = drafts[t.id];
+      window.ztorCodePicker.mount(codesHost, { key: null, hideLabel: true, selected: (d0 && d0.codes) || [], pending: (d0 && d0.codesNew) || [],
+        label: () => (val(t).tname || "").trim() || autoTicketName(t) || "",
+        onChange: st => { const dd = drafts[t.id]; if (dd) { dd.codes = st.codes; dd.codesNew = st.pending; } } });
+    }
     demoI18n(body);
     renderTierErrors();
     syncRuleTl(body);
@@ -3682,6 +3695,7 @@
                      addons: (t.addons || []).slice(),
                      img: (t.img || "").trim(),
                      hidden: !!t.hidden,           // D328 顯示開關（false＝顯示）
+                     codes: (t.codes || []).slice(), codesNew: (t.codesNew || []).slice(),   // D555 優惠碼選碼（暫存，同組合包 b.codes／b.codesNew）
                      ntype: "",
                      /* 預設「以票種建立」＝站上主要的模型；要獨立票就在彈窗裡切一下。
                         這一格只服務新增的手動票（comboFieldHTML 對既有票回傳空字串）。 */
@@ -5132,6 +5146,7 @@
     "d.tm.sec.price": { en: "Price & quantity",   zh: "價格與數量" },
     /* 墓碑 2026-10-21（D462）："d.tm.sec.entry"（單張門票彈窗的「提前入場時間」區塊標題）退場。 */
     "d.tm.sec.show":  { en: "Listing & display",   zh: "上架與顯示" },
+    "d.tm.sec.codes": { en: "Discount codes",      zh: "優惠碼" },   /* D555 */
     /* 計算列表的三個算出來的數字（D316）：「粉絲付」＝票價，「創作者實收」＝票價−平台費。 */
     "d.tm.gross":     { en: "What fans pay",      zh: "粉絲實付" },
     "d.tm.plat":      { en: "Platform fee",       zh: "平台費" },

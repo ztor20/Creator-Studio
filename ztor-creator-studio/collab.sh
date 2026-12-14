@@ -183,7 +183,7 @@ for L in $LABELS; do
 done
 # PR 內文規則（2026-10-29 使用者：「以後都照這個規則」）：標題短、內文先摘要、按領域分組、再寫注意事項與交付版；
 #   自動產生的條目清單退到最後的摺疊區當索引。摘要與分組要靠人寫——第二個參數給一個 markdown 檔，內容當 PR 內文主體；
-#   沒給就退回舊做法（只有固定說明＋條目清單）。規則全文見記憶 feedback_pr_description_format。
+#   沒給就退回舊做法（只有固定說明＋條目清單）。規則全文見專案根 CODEX-接手入口.md「PR 標題與內文寫法」。
 SUMMARY_FILE="${2:-}"
 if [ -n "$SUMMARY_FILE" ] && [ -f "$SUMMARY_FILE" ]; then
   BODY="$(cat "$SUMMARY_FILE")"
