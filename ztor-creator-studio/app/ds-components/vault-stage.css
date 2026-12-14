@@ -16,6 +16,9 @@
 .vault-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-16); }
 .vault-bar__title { display: flex; align-items: center; gap: var(--sp-8); flex-wrap: nowrap; min-width: 0; height: 34px; }   /* 固定一行高度，讀取態與改名態同高 */
 .vault-bar__title .badge { flex-shrink: 0; }
+/* 2026-12-14（Loyalty P0 採納清單 B1）：名稱與副標題一組（副標題沒填就沒有這一行） */
+.vault-bar__lead { display: grid; gap: var(--sp-2); min-width: 0; }
+.vault-bar__sub { margin: 0; font-size: var(--fs-13); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vault-bar__sched { display: inline-flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-12); color: var(--muted-foreground); white-space: nowrap; }
 .vault-bar__name {
   font-size: var(--fs-22);
@@ -98,6 +101,8 @@
   border: 1px solid var(--layer-line);
 }
 .vault-pool__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-16); }
+/* 2026-12-14（B1）：內容區第一行（橫跨三欄）＝拖曳排序與封面的說明＋「預覽封面」 */
+.vault-pool__head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); font-size: var(--fs-12); color: var(--muted-foreground); }
 .vault-pool__grid.is-dropping { outline: 1px dashed var(--primary); outline-offset: var(--sp-8); border-radius: var(--radius-lg); }
 @media (max-width: 640px) { .vault-pool__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
@@ -120,6 +125,9 @@
 @media (prefers-reduced-motion: reduce) { .vault-card:hover { transform: none; } }
 .vault-card:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); }
 .vault-card.is-locked { opacity: .55; }
+/* B1 拖曳排序：拖著的那張變淡；要放到哪一張前面，那一張左緣亮一條主色 */
+.vault-card.is-dragging { opacity: .4; }
+.vault-card.is-drop-target { box-shadow: inset 3px 0 0 var(--primary); }
 .vault-card__thumb {
   position: relative;
   aspect-ratio: var(--img-portrait);
@@ -138,6 +146,17 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-6);
+  border-radius: var(--radius-sm);
+  background: var(--scrim-media);
+  color: var(--on-media);
+  font-size: var(--fs-11);
+}
+/* B1：封面標記——排序裡第一張有圖的內容（照片或影片畫面），左上角，跟時長標記同一種底 */
+.vault-card__cover {
+  position: absolute;
+  top: var(--sp-8);
+  left: var(--sp-8);
   padding: var(--sp-2) var(--sp-6);
   border-radius: var(--radius-sm);
   background: var(--scrim-media);
@@ -188,3 +207,24 @@
 .vault-drop__title { font-size: var(--fs-15); color: var(--foreground); }
 .vault-drop__hint { font-size: var(--fs-12); color: var(--muted-foreground); }
 .vault-pool__grid.is-dropping .vault-drop { background: var(--selected-surface); border-color: var(--primary); }
+
+/* ── 封面預覽（2026-12-14，B1）：粉絲解開前看到的樣子＝封面模糊＋鎖頭＋名稱與副標題；只有音檔時是音符圖示。
+   放在 payout-dialog--narrow 裡，直式 2:3（Q39），寬度上限讓它不會撐滿窄殼。 ── */
+.vault-coverpv {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 15rem);
+  margin: 0 auto;
+  aspect-ratio: var(--img-portrait);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--ztu-film);
+  color: var(--muted-foreground);
+}
+.vault-coverpv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(var(--ztu-blur-glass)); transform: scale(1.15); }
+.vault-coverpv__glyph { position: absolute; inset: 0; display: grid; place-items: center; filter: blur(var(--sp-4)); }
+.vault-coverpv__lock { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-pill); background: var(--scrim-media); color: var(--on-media); }
+.vault-coverpv__cap { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: var(--sp-2); padding: var(--sp-12); background: var(--scrim-media); color: var(--on-media); }
+.vault-coverpv__name { font-size: var(--fs-14); font-weight: var(--fw-medium); }
+.vault-coverpv__sub { font-size: var(--fs-12); }

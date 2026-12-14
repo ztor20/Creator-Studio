@@ -10,13 +10,16 @@
    Loyalty 引擎（Read API）提供，後台不自算；這裡自算只是讓示範數字彼此對得上。
 
    母體怎麼排（預設設定下，前 % 名 1／10／30、S_floor 500）：
-     - 共 1,340 位、全部點數 > 0（D474：前 % 名的分母只計點數 > 0 的粉絲）。
-       ⌊1%⌋＝13、⌊10%⌋＝134、⌊30%⌋＝402（D476 名額捨去）。
+     - 2026-12-14（Loyalty P0 採納清單 A1，UI-CHANGES 最新條目）：分級改成「排名池」——只有點數 ≥ S_floor 的粉絲進池，
+       百分位只在池內算，切線人數四捨五入（.5 進位），各級人數＝相鄰切線之差，池子非空時核心圈至少 1 人（合格第 1 名）。
+       舊值：分母＝所有點數 > 0 的粉絲（D474）、名額無條件捨去（D476）。
+     - 共 1,343 位：池內 1,340 位（全部 ≥ 500），池外 3 位（名冊示範第 7–9 位：312／288／241）。
+       池內 round(1%)＝13、round(10%)＝134、round(30%)＝402。
      - 名次 1–13 核心圈（821–874）、14–134 超級粉絲（655–820）、135–402 上榜粉絲（512–654）、
-       其餘一般粉絲（50–499，全都低於 S_floor）。
+       403–1,340 合格但在前 30% 以外的一般粉絲（500–511），其後 3 位未達 S_floor、不進池的一般粉絲。
      - 名冊原本的 9 位示範粉絲保留原點數：林詩涵 874 是第 1 名、陳柏宇 821 是核心圈最低分、
        黃于潔 655 是超級粉絲最低分、李佳恩 512 是上榜粉絲最低分；其餘依點數落在各自名次。
-     - 近 90 天沒有任何有效動作的 57 位（超級粉絲 6、上榜粉絲 11、一般粉絲 40）不算活躍，
+     - 近 90 天沒有任何有效動作的 60 位（超級粉絲 6、上榜粉絲 11、一般粉絲 43）不算活躍，
        所以預設的活躍分級人數＝13／115／257／898（合計 1,283），與改版前媒體庫、電子商店的數字相同。
    改了平台設定（例如 S_floor 600、流失風險 20 天）後，分級、人數、狀態都會跟著重算。
 
@@ -25,6 +28,8 @@
                      { id, gen, points, rank, tier, quietDays, recovered, active, rev, name(lang), email, country(lang), tags }
      get(id)         取一位（id：名冊示範粉絲 '1'–'9'，生成的 'g10'…）
      ledger(id)      這位粉絲的點數明細（新到舊）：[{ code, cat, title, sub, t, amount, pts, cap, feat }]
+     currency(fan)   帳號幣別（TWD／HKD／SGD／USD，依註冊地；2026-12-14 B2）
+     money(fan, amt) 明細金額帶幣別的字串（例 'HKD 9.60'）
      progress(fan, points)  升級進度 { top } 或 { top:false, D, pct, need, next }
      status(fan)     'active'｜'risk'｜'recovered'
      summary(over)   （over＝暫時覆寫的設定，例如 { topPct:[2,10,30] }，預覽用）
@@ -40,7 +45,7 @@
   var TIERS = ['inner', 'super', 'devoted', 'fan'];
   var NOW = new Date(2026, 10, 2, 21, 0);   /* 示範的「今天」：所有明細日期都相對這一天 */
   var DAY = 86400000;
-  var FALLBACK = { KA: 10, gamma: { a3: 1.1, a4: 1.0 }, pts: { b1: 150, b4: 5, b5: 10, b3: 400 }, topPct: [1, 10, 30],
+  var FALLBACK = { KA: 10, KC: { TWD: 10, HKD: 50, SGD: 200, USD: 300 }, gamma: { a3: 1.1, a4: 1.0 }, pts: { b1: 150, b4: 5, b5: 10, b3: 400 }, topPct: [1, 10, 30],
                    sFloor: 500, grace: 14, dormancy: 90, activeDays: 90, riskDays: 30, recentDays: 7, names: {}, switches: {} };
   function settings() { return window.ztorLoyalty ? window.ztorLoyalty.get() : FALLBACK; }
   /* 明細是已入帳的歷史分錄：點數照入帳當時的設定算（規格 5.1.0.8 F6：計分類參數只作用於之後的事件、不回算），
@@ -72,6 +77,9 @@
   /* e(code, 標題 i18n 鍵, 時間, { amount, pts, sub, cap, feat, cat }) */
   function e(code, title, t, o) {
     o = o || {};
+    /* 2026-12-14（採納清單 A2）：B1 共創投票延到 P2，P0 示範明細不再有投票。原本的投票列換成同分數的
+       電子商店小物（15 × K_TWD 10 × γ 1.0 ＝ 150 點），名次與分級不變；最終版另以 feat 'S153' 的列示範投票（不計入總數）。 */
+    if (code === 'B1' && !o.feat) { code = 'A4'; title = 'keychain'; o = Object.assign({}, o, { amount: 15 }); }
     var amount = o.amount == null ? null : o.amount;
     var pts = o.cap ? 0 : (o.pts != null ? o.pts : booked(code, amount));
     return { code: code, cat: o.cat || CAT[code] || 'interact', title: 'fan-detail.tl.' + title, sub: o.sub ? 'fan-detail.tl.' + o.sub : null,
@@ -91,8 +99,13 @@
     e('B4', 'like2', ago(10, '22:10'), { cap: true }),
     e('B5', 'fav1', ago(12, '18:20')),
     e('B1', 'vote1', ago(35, '12:05')),
+    /* 2026-12-14（採納清單 B3）：推薦分類＝每位被邀朋友一筆 +400；朋友追蹤未滿 14 天就取消，多一筆扣回（淨額 0，總數不變）。 */
+    e('B3', 'invite1', ago(30, '13:40'), { sub: 'invite-f2' }),
+    e('B3', 'invite-rev', ago(24, '09:00'), { pts: -400, sub: 'invite-rev-sub' }),
     e('A3', 'ticket1', ago(57, '19:00'), { amount: 15 }),
     e('ADJ', 'x', at('2026/02/10 10:00'), { pts: 50 }),
+    /* ↓ 最終版才有（S153：共創投票，P2） */
+    e('B1', 'vote1', ago(35, '12:06'), { feat: 'S153' }),
     /* ↓ 最終版才有（S118） */
     e('X', 'interact1', at('2026/10/24 21:05'), { pts: 5, feat: 'S118', cat: 'interact' }),
     e('X', 'checkin', at('2026/10/24 09:12'), { pts: 50, feat: 'S118', cat: 'platform' }),
@@ -176,8 +189,10 @@
     return out;
   }
   function hm() { var h = ri(8, 23), mi = ri(0, 59); return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi; }
-  function buildLedger(p, quiet, recovered) {
-    var parts = decompose(p), d = quiet;
+  function buildLedger(p, quiet, recovered, invite) {
+    /* invite：A1 之後一般粉絲帶（500–511）先放一筆邀請朋友 400，其餘用小額互動與小物補齊——
+       不然整帶都是購買，一般粉絲的營收會壓過上面三級（粉絲組成的洞察行就失真） */
+    var parts = invite ? [{ code: 'B3', title: 'invite1' }].concat(decompose(p - 400)) : decompose(p), d = quiet;
     return parts.map(function (c, i) {
       if (i > 0) d += (i === 1 && recovered) ? ri(31, 45) : ri(2, 14);
       return e(c.code, c.title, ago(d, hm()), { amount: c.amount == null ? null : c.amount });
@@ -197,7 +212,7 @@
     { n: 11,  lo: 822, hi: 873, inactive: 0 },
     { n: 119, lo: 656, hi: 820, inactive: 6 },
     { n: 266, lo: 513, hi: 654, inactive: 11 },
-    { n: 935, lo: 50,  hi: 499, inactive: 40, skew: true }
+    { n: 938, lo: 500, hi: 511, inactive: 43, skew: true, invite: true }   /* A1：合格但在前 30% 以外（舊值 n 935、50–499、不活躍 40） */
   ];
   var FANS = [];
   NAMED_ORDER.forEach(function (id) {
@@ -222,7 +237,7 @@
       if (c[1] !== 'Taiwan') tags.push('intl');
       FANS.push({ id: 'g' + gi, gen: true, zhName: s[0] + g[0], enName: g[1] + ' ' + s[1],
                   email: g[1].toLowerCase().replace('-', '') + '.' + s[1].toLowerCase() + gi + '@mail',
-                  zhCountry: c[2], enCountry: c[1], tags: tags, ledgerRaw: buildLedger(p, quiet, rec) });
+                  zhCountry: c[2], enCountry: c[1], tags: tags, ledgerRaw: buildLedger(p, quiet, rec, b.invite) });
       gi++;
     }
   });
@@ -248,10 +263,13 @@
     var key = JSON.stringify([s.topPct, s.sFloor, s.activeDays, s.riskDays]);
     if (memo && key === memoKey) return memo;
     var list = FANS.slice().sort(function (a, b) { return b.points - a.points || a.order - b.order; });
-    var M = list.filter(function (f) { return f.points > 0; }).length;
-    var cut = s.topPct.map(function (p) { return Math.floor(M * p / 100); });
-    if (cut[0] < 1 && M > 0) cut[0] = 1;   /* D476：核心圈至少 1 人 */
+    /* A1（2026-12-14）：排名池＝點數 ≥ S_floor（且 > 0）的粉絲；list 依點數由高到低，所以池內名次＝整體名次。
+       切線＝池內人數 × 百分比，四捨五入（.5 進位）；池子非空時核心圈至少 1 人；三條切線不倒掛。 */
+    var M = list.filter(function (f) { return f.points > 0 && f.points >= s.sFloor; }).length;
+    var cut = s.topPct.map(function (p) { return Math.floor(M * p / 100 + 0.5 + 1e-9); });
+    if (cut[0] < 1 && M > 0) cut[0] = 1;
     cut[1] = Math.max(cut[1], cut[0]); cut[2] = Math.max(cut[2], cut[1]);
+    cut = cut.map(function (c) { return Math.min(c, M); });
     var mins = { inner: null, super: null, devoted: null, fan: null };
     list.forEach(function (f, i) {
       f.rank = i + 1;
@@ -332,6 +350,25 @@
     return f.ledgerRaw.slice().sort(function (a, b) { return b.t - a.t; }).map(function (x) { return Object.assign({}, x); });
   }
 
+  /* ── 帳號幣別（2026-12-14，採納清單 B2）：註冊地決定、不能改——台灣 TWD、香港 HKD、新加坡 SGD、其他 USD。
+     名冊示範第 1–9 位的國家寫在 i18n（fans.rowN.country），這裡另記一份英文名供換算。 ── */
+  var NAMED_COUNTRY = { '1': 'Taiwan', '2': 'Taiwan', '3': 'Singapore', '4': 'Taiwan', '5': 'United Kingdom', '6': 'South Korea', '7': 'Japan', '8': 'Australia', '9': 'Canada' };
+  var CUR_OF = { 'Taiwan': 'TWD', 'Hong Kong': 'HKD', 'Singapore': 'SGD' };
+  function currency(fan) {
+    if (!fan) return 'TWD';
+    var c = fan.gen ? fan.enCountry : NAMED_COUNTRY[fan.id];
+    return CUR_OF[c] || 'USD';
+  }
+  /* 明細金額以粉絲帳號幣別顯示。示範明細的點數是照 TWD 比率入帳的（K_TWD 10），換成帳號幣別時把金額
+     按入帳當時的逐幣別比率反推（金額 × K_TWD ÷ K_幣別），點數不變——不是匯率換算，只是讓示範數字對得上（ASSUMPTIONS UIA-348）。 */
+  function money(fan, amount) {
+    if (amount == null) return null;
+    var cur = currency(fan), K = BOOKED.KC || FALLBACK.KC;
+    var v = cur === 'TWD' ? amount : Math.round(amount * K.TWD / K[cur] * 100) / 100;
+    var txt = v % 1 === 0 ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return cur + ' ' + txt;
+  }
+
   function lang() { return String(document.documentElement.lang || 'en').indexOf('zh') === 0 ? 'zh' : 'en'; }
   FANS.forEach(function (f) {
     if (!f.gen) return;
@@ -345,6 +382,7 @@
     TIERS: TIERS, NOW: NOW,
     get list() { return compute().list; },
     get: get, ledger: ledger, tierMin: tierMin, progress: progress, status: status, summary: summary,
+    currency: currency, money: money,
     settings: settings, daysAgo: daysAgo,
     get S_FLOOR() { return settings().sFloor; },
     get RISK_DAYS() { return settings().riskDays; },

@@ -32,7 +32,10 @@
 
   /* 規格預設值（5.1.0.8 F9–F11、§7.5）。 */
   var DEFAULTS = Object.freeze({
-    KA: 10,                                   /* 基礎比率：每 1 元基準幣別 × γ × K_A */
+    KA: 10,                                   /* 舊名：單一基礎比率。2026-12-14 起＝KC.TWD（示範明細照 TWD 入帳），保留給舊程式讀 */
+    /* 2026-12-14（採納清單 A3）：逐幣別基礎比率 K_c——每 1 單位該幣別得幾分（再 × γ），不做幣別之間的換算；只有 Admin 能設。
+       USD 300 是示意值（需求只給 TWD／HKD／SGD 的例子，UIA-348）。 */
+    KC: Object.freeze({ TWD: 10, HKD: 50, SGD: 200, USD: 300 }),
     gamma: Object.freeze({ a3: 1.1, a4: 1.0 }),   /* 活動票券、電子商店商品 */
     pts: Object.freeze({ b1: 150, b4: 5, b5: 10, b3: 400 }),   /* 共創投票、按讚、收藏、邀請追蹤 */
     topPct: Object.freeze([1, 10, 30]),       /* 核心圈／超級粉絲／上榜粉絲（累積） */
@@ -47,7 +50,10 @@
   /* 平台設定頁輸入框（data-ploy-label｜data-ploy-field）→ get() 欄位 */
   function inputKey(label, field) { return String(label || '') + '|' + String(field || ''); }
   var MAP = [
-    ['KA',         inputKey('ploy.ev.ka')],
+    ['KC.TWD',     inputKey('ploy.kc.title', 'ploy.kc.twd')],
+    ['KC.HKD',     inputKey('ploy.kc.title', 'ploy.kc.hkd')],
+    ['KC.SGD',     inputKey('ploy.kc.title', 'ploy.kc.sgd')],
+    ['KC.USD',     inputKey('ploy.kc.title', 'ploy.kc.usd')],
     ['gamma.a3',   inputKey('ploy.ev.a3', 'ploy.ev.col.points')],
     ['gamma.a4',   inputKey('ploy.ev.a4', 'ploy.ev.col.points')],
     ['pts.b1',     inputKey('ploy.ev.b1', 'ploy.ev.col.points')],
@@ -80,6 +86,7 @@
     var r = readRaw(), v = r.values;
     var out = {
       KA: DEFAULTS.KA,
+      KC: { TWD: DEFAULTS.KC.TWD, HKD: DEFAULTS.KC.HKD, SGD: DEFAULTS.KC.SGD, USD: DEFAULTS.KC.USD },
       gamma: { a3: DEFAULTS.gamma.a3, a4: DEFAULTS.gamma.a4 },
       pts: { b1: DEFAULTS.pts.b1, b4: DEFAULTS.pts.b4, b5: DEFAULTS.pts.b5, b3: DEFAULTS.pts.b3 },
       topPct: DEFAULTS.topPct.slice(),
@@ -98,6 +105,7 @@
       if (typeof n === 'string' && n.trim()) out.names[k] = n.trim();
     });
     Object.keys(r.switches).forEach(function (k) { out.switches[k] = !!r.switches[k]; });
+    out.KA = out.KC.TWD;
     return out;
   }
 

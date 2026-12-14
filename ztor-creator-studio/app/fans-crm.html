@@ -158,6 +158,9 @@
   /* release2.4：右欄 Who's who 掛 S118 收起時，分級設定改單欄，不留空的右欄。 */
   .fans-tier-row:has(> .ztd-ver-hidden) { grid-template-columns: minmax(0, 1fr); }
   /* 2026-11-02 D497：分級判定順序的三步驟（只此一處，留頁內）。 */
+  /* A4（2026-12-14）：「跟隨全域／已自訂」小標，坐在設定列標籤下方 */
+  .fans-tier-ovr { margin-top: var(--sp-4); align-self: flex-start; width: fit-content; }
+  [data-tier-locked] { margin-bottom: var(--sp-16); }
   .fans-tier-order { margin: var(--sp-4) 0 0; padding-left: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-2); }
 
   /* 右欄只有 ~330px：圓餅置中在上、圖例在下。並排的話圖例的金額欄會先被壓爛。 */
@@ -246,7 +249,7 @@
           <span data-i18n="fans.kpi.active">Active fans</span>
           <!-- 2026-11-02 D497 第 10 項：四張 KPI 都附 (i)，內容就是 5.1.7 F2 的定義（有效動作＝任何可賺忠誠點數的行為） -->
           <span class="tip fans-tip" tabindex="0" aria-label="Fans with at least one valid action in the last 90 days." data-i18n-aria-label="fans.kpi.active.tip"><i data-lucide="info" class="ztor-icon"></i><span class="tip__bubble" role="tooltip" data-i18n="fans.kpi.active.tip">Fans with at least one valid action in the last 90 days.</span></span>
-        </div><div class="kpi__value" data-kpi-active>1,283</div><div class="kpi__meta" data-i18n="fans.kpi.active-meta">of 1,340 total</div></div>
+        </div><div class="kpi__value" data-kpi-active>1,283</div><div class="kpi__meta" data-i18n="fans.kpi.active-meta">of 1,343 total</div></div>
         <div class="kpi bento--span-3" data-feat="S126"><div class="kpi__label">
           <span data-i18n="fans.kpi.risk">At risk</span>
           <span class="tip fans-tip" tabindex="0" aria-label="Fans with no valid action in the last 30 days." data-i18n-aria-label="fans.kpi.risk.tip"><i data-lucide="info" class="ztor-icon"></i><span class="tip__bubble" role="tooltip" data-i18n="fans.kpi.risk.tip">Fans with no valid action in the last 30 days.</span></span>
@@ -816,6 +819,14 @@
 
       <div class="fans-tier-stack">
 
+        <!-- 2026-12-14（Loyalty P0 採納清單 A4，修訂 D516）：分級設定＝平台忠誠點數設定的全域預設＋藝人憑權限覆寫。
+             權限由 Admin 在 Creator 詳情頁給（整組一起給，creator-detail.html「分級設定權限」）；沒有權限時
+             編輯鈕不出現、這一條說明出現，所有值唯讀、跟隨全域。每個可覆寫的值旁標「跟隨全域／已自訂」（[data-ovr]，JS 畫）。 -->
+        <div class="info-banner" data-tier-locked hidden>
+          <i data-lucide="lock" class="ztor-icon info-banner__icon"></i>
+          <span data-i18n="tier-settings.perm.locked">These settings follow Ztor’s platform defaults. Ztor decides which creators can change them.</span>
+        </div>
+
         <!-- 三個分頁（2026-08-01 使用者裁示）：門檻與權益、行為加權、規則。原本是
              直向疊三張卡，一次要捲完才知道有什麼；分成分頁後每次只答一個問題。
              用彈窗內的樸素 .tabs（同 msg-modal 的 Compose／History），不用頁面級的
@@ -910,7 +921,7 @@
               <div class="settings-row__label" data-i18n="tier-settings.rules.order">How a fan’s tier is decided</div>
               <ol class="settings-row__hint fans-tier-order">
                 <li data-i18n="tier-settings.rules.order-1">Below the minimum loyalty points: always Fan.</li>
-                <li data-i18n="tier-settings.rules.order-2">At or above it: the fan joins the ranking and is placed by rank — top 1% Inner Circle, top 10% Super Fans, top 30% Ranked Fans.</li>
+                <li data-i18n="tier-settings.rules.order-2-pool">At or above it: the fan joins the ranking. Percentiles count only ranked fans — top 1% Inner Circle, top 10% Super Fans, top 30% Ranked Fans.</li>
                 <li data-i18n="tier-settings.rules.order-3">At or above it but outside the top 30%: still Fan.</li>
               </ol>
             </div>
@@ -955,26 +966,35 @@
           <h4 class="group-title" data-i18n="tier-settings.mult.title">Activity value</h4>
           <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.mult.purchase">Purchases</div><div class="settings-row__hint" data-i18n="tier-settings.mult.purchase-hint">Shop orders, event tickets, project backing</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.0 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span></span></div></div>
           <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.mult.event">Event check-ins</div><div class="settings-row__hint" data-i18n="tier-settings.mult.event-hint">Verified attendance</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.0 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span></span></div></div>
-          <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.mult.interact">Interactions</div><div class="settings-row__hint" data-i18n="tier-settings.mult.interact-hint">Comments, reactions, DMs, votes, likes, saves</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.0 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span></span></div></div>
+          <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.mult.interact">Interactions</div><div class="settings-row__hint"><span data-feat="S153" data-i18n="tier-settings.mult.interact-hint">Comments, reactions, DMs, votes, likes, saves</span><span data-feat-off="S153" data-i18n="tier-settings.mult.interact-hint-p0">Comments, reactions, DMs, likes, saves</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.0 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span></span></div></div>
           <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.mult.referral">Referrals</div><div class="settings-row__hint" data-i18n="tier-settings.mult.referral-hint">New fans, tastemaker sales, invites to follow you</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.0 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span></span></div></div>
           <div class="settings-row" style="border-bottom:0"><div><div class="settings-row__label" data-i18n="tier-settings.ext">External platform signals</div><div class="settings-row__hint" data-i18n="tier-settings.ext-hint">Activity fans authorise from Spotify, YouTube and others</div></div><div class="settings-row__value"><span class="badge badge--neutral" data-i18n="tier-settings.ext.badge">Not counted in this version</span></div></div>
+          <!-- 2026-12-14（Loyalty P0 採納清單 A3）：逐幣別基礎比率 K_c——平台忠誠點數設定的同一張表，創作者唯讀、不可覆寫，
+               所以沒有 .bmx__edit 那一面，編輯態也不變。值由 js/loyalty-settings.js 的 KC 填入（[data-kc]）。 -->
+          <div class="group-divider"></div>
+          <h4 class="group-title" data-i18n="ploy.kc.title">Base rate by currency</h4>
+          <p class="group-desc" data-i18n="tier-settings.kc.desc">Set by Ztor for every creator, view only. Points per 1 unit of the currency a fan pays in, before the values on this tab.</p>
+          <div class="settings-row"><div><div class="settings-row__label">TWD</div></div><div class="settings-row__value"><span data-kc="TWD">10</span> <span data-i18n="fans.unit.points">pts</span></div></div>
+          <div class="settings-row"><div><div class="settings-row__label">HKD</div></div><div class="settings-row__value"><span data-kc="HKD">50</span> <span data-i18n="fans.unit.points">pts</span></div></div>
+          <div class="settings-row"><div><div class="settings-row__label">SGD</div></div><div class="settings-row__value"><span data-kc="SGD">200</span> <span data-i18n="fans.unit.points">pts</span></div></div>
+          <div class="settings-row" style="border-bottom:0"><div><div class="settings-row__label">USD</div><div class="settings-row__hint"><span class="badge badge--neutral" data-i18n="ploy.kc.sample">Sample value</span></div></div><div class="settings-row__value"><span data-kc="USD">300</span> <span data-i18n="fans.unit.points">pts</span></div></div>
           <div data-feat="S66">
           <div class="group-divider"></div>
           <h4 class="group-title" data-i18n="tier-settings.weight.title">Purchase type value</h4>
-          <p class="group-desc" data-i18n="tier-settings.weight.desc">Purchases earn 10 points per 1 unit of base currency, multiplied by the value of what was bought. The amount is the list price converted to the base currency — tier discounts and promo codes aren’t deducted.</p>
-          <div class="settings-row" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.backing">Project backing</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.backing-hint">Co-create and pre-order</span> · <span data-weight-pts>15</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.5 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.5" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
-          <div class="settings-row" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.auction">Auction wins</div><div class="settings-row__hint"><span data-weight-pts>12.5</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.25 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.25" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
-          <div class="settings-row" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.ticket">Event tickets</div><div class="settings-row__hint"><span data-weight-pts>11</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.1 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.1" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
-          <div class="settings-row" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.shop">E-Shop products</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.shop-hint">Physical and digital, sold singly</span> · <span data-weight-pts>10</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.0 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.0" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
-          <div class="settings-row" style="border-bottom:0" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.rental">Paid film rentals</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.rental-hint">Counts on payment, no viewing needed</span> · <span data-weight-pts>8</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">0.8 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="0.8" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
+          <p class="group-desc" data-i18n="tier-settings.weight.desc-kc">Purchases earn the base rate for the currency the fan pays in, multiplied by the value of what was bought. The amount is the list price — tier discounts and promo codes aren’t deducted. Points below are shown in TWD.</p>
+          <div class="settings-row" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.backing">Project backing</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.backing-hint">Co-create and pre-order</span> · <span data-weight-pts>15</span> <span data-i18n="tier-settings.weight.unit-twd">pts per TWD 1</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.5 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.5" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
+          <div class="settings-row" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.auction">Auction wins</div><div class="settings-row__hint"><span data-weight-pts>12.5</span> <span data-i18n="tier-settings.weight.unit-twd">pts per TWD 1</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.25 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.25" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
+          <div class="settings-row" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.ticket">Event tickets</div><div class="settings-row__hint"><span data-weight-pts>11</span> <span data-i18n="tier-settings.weight.unit-twd">pts per TWD 1</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.1 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.1" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
+          <div class="settings-row" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.shop">E-Shop products</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.shop-hint">Physical and digital, sold singly</span> · <span data-weight-pts>10</span> <span data-i18n="tier-settings.weight.unit-twd">pts per TWD 1</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1.0 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="1.0" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
+          <div class="settings-row" style="border-bottom:0" data-weight-row><div><div class="settings-row__label" data-i18n="tier-settings.weight.rental">Paid film rentals</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.rental-hint">Counts on payment, no viewing needed</span> · <span data-weight-pts>8</span> <span data-i18n="tier-settings.weight.unit-twd">pts per TWD 1</span></div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">0.8 ×</span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:96px"><input class="input amount-field__input" value="0.8" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span></span></div></div>
           <p class="settings-row__hint"><em data-i18n="tier-settings.weight.tbc">Which value applies to paid premieres, bundles and digital film products is pending.</em></p>
           <div class="group-divider"></div>
           <h4 class="group-title" data-i18n="tier-settings.cap.title">Max points per 90 days</h4>
           <p class="group-desc" data-i18n="tier-settings.cap.desc">Counted over a rolling 90 days. Activity past the cap earns no points.</p>
-          <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.cap.vote">Co-create votes</div><div class="settings-row__hint" data-i18n="tier-settings.cap.vote-hint">150 pts per vote</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">10 <span data-i18n="tier-settings.unit.votes">votes</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" value="10" inputmode="numeric"><span class="amount-field__unit" data-i18n="tier-settings.unit.votes">votes</span></span></span></div></div>
+          <div class="settings-row" data-feat="S153"><div><div class="settings-row__label" data-i18n="tier-settings.cap.vote">Co-create votes</div><div class="settings-row__hint" data-i18n="tier-settings.cap.vote-hint">150 pts per vote</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">10 <span data-i18n="tier-settings.unit.votes">votes</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" value="10" inputmode="numeric"><span class="amount-field__unit" data-i18n="tier-settings.unit.votes">votes</span></span></span></div></div>
           <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.cap.likesave">Likes and saves</div><div class="settings-row__hint" data-i18n="tier-settings.cap.likesave-hint">Like 5 pts, save 10 pts, counted together</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">1,500 <span data-i18n="fans.unit.points">pts</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" value="1500" inputmode="numeric"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div></div>
           <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.cap.taste">Tastemaker sales</div><div class="settings-row__hint" data-i18n="tier-settings.cap.taste-hint">50% of the buyer’s purchase points</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">6,000 <span data-i18n="fans.unit.points">pts</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" value="6000" inputmode="numeric"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div></div>
-          <div class="settings-row" style="border-bottom:0"><div><div class="settings-row__label" data-i18n="tier-settings.cap.invite">Invites to follow you</div><div class="settings-row__hint" data-i18n="tier-settings.cap.invite-hint">400 pts per qualified friend</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">10 <span data-i18n="tier-settings.unit.people">people</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" value="10" inputmode="numeric"><span class="amount-field__unit" data-i18n="tier-settings.unit.people">people</span></span></span></div></div>
+          <div class="settings-row" style="border-bottom:0"><div><div class="settings-row__label" data-i18n="tier-settings.cap.invite">Invites to follow you</div><div class="settings-row__hint" data-i18n="tier-settings.cap.invite-hint">400 pts per qualified friend</div></div><div class="settings-row__value bmx__cell"><span class="bmx__read">4,000 <span data-i18n="fans.unit.points">pts</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" value="4000" inputmode="numeric"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div></div>
           <p class="settings-row__hint"><em data-i18n="tier-settings.cap.tbc">Points and caps for comments, reactions, DMs and new-fan referrals are pending.</em></p>
           </div>
           <!-- D476 第 6 項（2026-10-23）：創作者自己的賽季加倍——期間＋倍率（預設 2），在自己的榜上覆寫平台設定、同層取最高。
@@ -1000,12 +1020,13 @@
           <p class="settings-section__sub" data-i18n="tier-settings.rules.sub">How the tier system behaves. These are product rules — surfaced here, owned upstream.</p>
           <!-- 2026-11-02 D497 第 12 項：「兩道門檻、各級各一個最低點數」改成判定順序（全站一個最低忠誠點數門檻 → 依名次前 % 名分級）；
                判定順序是 release2.4 範圍內的唯讀規則，不掛 S119。舊值：rules.dual「雙重門檻升級」（S119）。 -->
-          <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.rules.order">How a fan’s tier is decided</div><div class="settings-row__hint" data-i18n="tier-settings.rules.order-body">First the minimum loyalty points, then rank.</div></div></div>
+          <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.rules.order">How a fan’s tier is decided</div><div class="settings-row__hint" data-i18n="tier-settings.rules.order-body-pool">First the minimum loyalty points, then rank.</div></div></div>
           <div class="settings-row" data-feat="S119"><div><div class="settings-row__label" data-i18n="tier-settings.rules.mono">Top % must widen</div><div class="settings-row__hint" data-i18n="tier-settings.rules.mono-body">Each lower tier must cover a larger top % than the one above it, or the settings won’t save. <em>Exact validation logic pending upstream.</em></div></div></div>
           <div class="settings-row" data-feat="S119"><div><div class="settings-row__label" data-i18n="tier-settings.rules.ver">Versioned, never retroactive</div><div class="settings-row__hint" data-i18n="tier-settings.rules.ver-body">Every save creates an immutable version. Revenue and badges already earned under an older version are never rewritten.</div></div></div>
-          <!-- D476 第 2、3 項：升降級的時機（即時入帳、即時升級、降級先倒數緩衝天數、到期後下一次每週重算仍未達標，D479）與名額取整（捨去、核心圈至少 1 人） -->
+          <!-- D476 第 2、3 項：升降級的時機（即時入帳、即時升級、降級先倒數緩衝天數、到期後下一次每週重算仍未達標，D479）與名額取整。
+               2026-12-14（Loyalty P0 採納清單 A1）：名額改成排名池＋四捨五入（.5 進位）＋核心圈保底；舊值「捨去、核心圈至少 1 人」（tier-settings.explain.toppct.round）。 -->
           <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.rules.timing">When fans move tiers</div><div class="settings-row__hint" data-i18n="tier-settings.rules.timing-body">Points land within 5 seconds and fans move up the moment they qualify.</div></div></div>
-          <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.rules.round">Seats per tier</div><div class="settings-row__hint" data-i18n="tier-settings.explain.toppct.round">Seats are rounded down, but Inner Circle always has at least 1.</div></div></div>
+          <div class="settings-row"><div><div class="settings-row__label" data-i18n="tier-settings.rules.round">Seats per tier</div><div class="settings-row__hint" data-i18n="tier-settings.rules.round-pool">Only fans at or above the minimum points are ranked. Each cut-off is rounded to the nearest fan (.5 rounds up), and a tier holds the fans between two cut-offs. If anyone qualifies, the top fan is always Inner Circle.</div></div></div>
           <div class="settings-row" style="border-bottom:0" data-feat="S119"><div><div class="settings-row__label" data-i18n="tier-settings.rules.when">When changes take effect</div><div class="settings-row__hint" data-i18n="tier-settings.rules.when-body">Gate changes apply at the next weekly recompute; scoring settings apply only to events after you save; benefits apply immediately.</div></div></div>
         </div>
         </div><!-- /.tab-panel -->
@@ -1826,6 +1847,61 @@
   document.querySelectorAll('[data-tier-floor-val]').forEach(el => {
     if (window.ztorFans) el.textContent = window.ztorFans.S_FLOOR.toLocaleString('en-US');
   });
+  /* 逐幣別基礎比率（A3，唯讀）：同平台忠誠點數設定的已儲存值 */
+  if (window.ztorLoyalty) {
+    const KC = window.ztorLoyalty.get().KC || {};
+    document.querySelectorAll('[data-kc]').forEach(el => {
+      const v = KC[el.getAttribute('data-kc')];
+      if (v != null) el.textContent = Number(v).toLocaleString('en-US');
+    });
+  }
+
+  /* ── A4（2026-12-14）：跟隨全域／已自訂＋編輯權限 ──
+     可覆寫的值＝前 % 名那一列，加上計分設定分頁裡有編輯面的設定列（創作者自己的賽季加倍 S109 除外）。
+     載入時輸入框的 value 屬性就是全域值（前 % 名由平台設定填入）；儲存後現值與它不同＝已自訂。
+     權限：目前這位創作者（persona）在名冊上的 tierEdit（Admin 在 creator-detail.html 給）；示範預設只有周湯豪有。 */
+  const T = (k, fb) => (window.i18nT && window.i18nT(k)) || fb || k;
+  function ovrRows() {
+    const rows = [];
+    const gate = table ? Array.from(table.querySelectorAll('.bmx__row')).find(r => r.querySelector('[data-i18n="tier-settings.gate.toppct"]')) : null;
+    if (gate) rows.push(gate);
+    const mult = document.querySelector('[data-tier-panel="mult"]');
+    if (mult) mult.querySelectorAll('.settings-row').forEach(r => {
+      if (r.querySelector('.bmx__edit input') && !r.closest('[data-feat="S109"]')) rows.push(r);
+    });
+    return rows;
+  }
+  function paintOverride() {
+    ovrRows().forEach(r => {
+      const custom = Array.from(r.querySelectorAll('.bmx__edit input')).some(i => Number(i.value) !== Number(i.defaultValue));
+      let b = r.querySelector('[data-ovr]');
+      if (!b) {
+        b = document.createElement('span');
+        b.setAttribute('data-ovr', '');
+        const host = r.classList.contains('bmx__row') ? r.querySelector('.bmx__label') : r.firstElementChild;
+        if (!host) return;
+        host.appendChild(b);
+      }
+      b.className = 'badge badge--neutral fans-tier-ovr';
+      b.setAttribute('data-i18n', custom ? 'tier-settings.ovr.custom' : 'tier-settings.ovr.global');
+      b.textContent = T(custom ? 'tier-settings.ovr.custom' : 'tier-settings.ovr.global', custom ? 'Customised' : 'Following platform');
+    });
+  }
+  function canEditTiers() {
+    const id = typeof window.ztorPersonaId === 'function' ? window.ztorPersonaId() : null;
+    const list = (window.ztorCreator && window.ztorCreator.list) || [];
+    const me = list.find(c => c.handle === id || c.seed === id);
+    return !!(me && me.tierEdit);
+  }
+  function paintPermission() {
+    const ok = canEditTiers();
+    document.querySelectorAll('[data-tier-edit]').forEach(b => { b.toggleAttribute('data-perm-off', !ok); b.closest('[data-icon-idle]').classList.toggle('hidden', !ok); });
+    const note = document.querySelector('[data-tier-locked]');
+    if (note) note.hidden = ok;
+  }
+  paintOverride();
+  paintPermission();
+  document.addEventListener('i18n:applied', paintOverride);
 
   function setEditing(card, editing) {
     card.classList.toggle('is-editing', editing);
@@ -1868,6 +1944,7 @@
       commit(card);
       countPerks();
       setEditing(card, false);
+      paintOverride();
     });
   });
 
