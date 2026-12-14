@@ -15,7 +15,7 @@
   - **會累積的原因**：`collab.sh` 每跑一次就開一個新的時間戳分支＋新 PR，本來不會回頭看有沒有等效的 PR 存在；repo 又沒開 `delete_branch_on_merge`，合併過的分支不會自己消失。兩件事疊起來，幾天就長出一堆看不出誰還有用的分支。
   - **兩人不同電腦共用同一個 repo 的安全界線**：分支沒有「誰的機器」這個欄位，能區分的只有 PR 作者帳號（各人用各自的 token）。所以自動刪的範圍只有兩種——已 MERGED 的 PR 分支（不分作者，內容已在 main，刪掉誰都不損失）、以及自己關掉的 PR 分支。別人的 open PR、別人關掉的分支、還有沒有對應 PR 的分支，一律只列出不處理；最後那種可能正是對方 `collab.sh` 跑到一半、PR 還沒開出來的瞬間。
   - **重複的判定不靠標題猜**：比的是 `ztor-creator-studio/` 的 tree SHA（git 對這包檔案內容的指紋），一致就是逐位元組相同。只比子目錄不比 repo root，所以 main 在兩次發版之間有沒有前進都不影響判斷。
-- **本地 commit 自動做、不問**：改完 `site/` 的檔就直接在本層 commit，訊息寫清楚改了什麼。理由——`collab.sh` 送出去的是工作目錄快照（含未提交編輯），本地有沒有 commit 不影響發版內容；本地 commit 純粹是還原點。
+- **本地 commit 自動做、不問**：改完 `site/` 的檔就直接在本層 commit，訊息寫清楚改了什麼。理由——`collab.sh` 送出去的是工作目錄快照（含未提交編輯），本地有沒有 commit 不影響發版內容；本地 commit 純粹是還原點。例外：專案根的 `release-ship.sh` 只發已 commit 的內容，用它發版前一定要先 commit。
 - **要問的是後面三關**：開 PR（`collab.sh`）／merge／上線——這三個才會被別人看到或影響線上，一律先問、取得明確指示才做。
 - 在 vault `site/`（本層）編輯；**不要直接改 monorepo 的 `ztor-creator-studio/` 子目錄**（collab.sh 會「清空再灌」同步、直接改動會被覆蓋）。
 - **使用者要發版（開 PR）時**，跑 `./collab.sh "<變更說明>"`：clone monorepo → 把 `site/` 的 git 追蹤檔（含未提交編輯）同步進 `ztor-creator-studio/` 子目錄 → 開 `edit/<時間戳>` 分支 → commit → push → 自動在 `ztor20/Creator-Studio` 開 PR，並把連結回報給使用者。未追蹤檔（scratch、`fonts/` 等）不會被帶上。
@@ -53,11 +53,11 @@ merge 一律由具 merge 權限的協作者在 GitHub 上操作。各協作者�
 - 交付版都是獨立分支＋獨立網址（2026-11 起）：`main` 的面板不再用 tier 預覽交付版，切換版本＝跳到該版網址，清單在 `app/js/release-links.js`。分支與 `main` 只差 `app/js/devtools.js` 的 `RELEASE_LOCK` 一行與 `RELEASE*-CHANGES.md`。
 - 功能表 tier（`app/feature-scope-map.md` 的 Tier 欄）：
   - `🟢 release2.2`：已交付
-  - `🔵 release2.3`：下一版（活動）
-  - `🟣 release2.4`：再下一版（粉絲管理＋媒體庫，2026-10-23 起）
+  - `🔵 release2.3`：活動（已凍結）
+  - `🟣 release2.4`：粉絲管理＋媒體庫（2026-10-23 起；目前開發版本）
   - `⚪ TBD`：未排定
   - `⚫ 退場`
-- 新功能做出來就掛 `data-feat` 標記並登記在 `feature-scope-map.md`（預設 ⚪ 未排定），否則 `main` 的 release2.3 預覽會多顯示不在範圍的東西。
+- 新功能做出來就掛 `data-feat` 標記並登記在 `feature-scope-map.md`（預設 ⚪ 未排定），否則交付版網址會多顯示不在範圍的東西。
 - 切新版本：維護者本機用 `release-cut.sh`，流程見 [WORKFLOW.md](WORKFLOW.md) §5。
 - 完整流程圖見 [WORKFLOW.md](WORKFLOW.md) §5 與 [WORKFLOW-DIAGRAM.md](WORKFLOW-DIAGRAM.md) 線 4。
 

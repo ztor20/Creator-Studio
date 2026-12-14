@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gen_design_gallery.py · 從 design-system.html 生成設計師視角的元件圖鑑 design-components.html
 
-用法（從 site/r2.3 執行）：
+用法（從 site/app 執行）：
   python3 scripts/gen_design_gallery.py                 # 全部元件卡
   python3 scripts/gen_design_gallery.py --only button,badge,input   # 只生成指定 id（樣板用）
   python3 scripts/gen_design_gallery.py --check         # 只比對是否同步（check_ds_sync 檢查 18 用）
