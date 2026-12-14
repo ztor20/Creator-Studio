@@ -211,7 +211,7 @@ flowchart TD
 
 ### 新功能的規則
 
-做出來的當下就掛 `data-feat` 標記並登記在 `feature-scope-map.md`（預設 ⚪ 未排定）。沒掛標記的東西每個版本都會出現，`main` 的 release2.3 預覽就會多顯示不在範圍的功能。
+做出來的當下就掛 `data-feat` 標記並登記在 `feature-scope-map.md`（預設 ⚪ 未排定）。沒掛標記的東西每個版本都會出現，交付版網址就會多顯示不在範圍的功能。
 
 ### UI-CHANGES 的交付版標籤
 

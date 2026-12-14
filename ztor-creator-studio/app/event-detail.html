@@ -60,6 +60,7 @@
 <!-- 2026-08-13：場次盒（多場）與開放入場的線框層都吃 .control-group--plain。
      此前漏連這一支，多場的外框其實一直沒有生效（class 掛著、樣式沒到）。 -->
 <link rel="stylesheet" href="ds-components/control-row.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/code-picker.css?v=r2.2"><!-- D555：門票彈窗的優惠碼選碼欄（js/code-picker.js） -->
 <link rel="stylesheet" href="ds-components/cond-list.css?v=r2.2"><!-- D388：自建活動的購買條件編輯（新增條件清單，js/purchase-conds.js 注入） -->
 <link rel="stylesheet" href="ds-components/dropdown-menu.css?v=r2.2"><!-- D388：條件清單的「新增條件」選單 -->
 <link rel="stylesheet" href="ds-components/chip.css?v=r2.2"><!-- 2026-10-27：交易篩選列 .filter-row（篩選分頁靠左、訂單日期靠右） -->
@@ -2133,6 +2134,14 @@
         <div id="ed-tm-rules"></div>
       </section>
 
+      <!-- 優惠碼（D555，5.1.6.1 F22「優惠碼」、5.1.6.2 F9、5.1.6.3 §2.6）：這張門票的選碼欄，與建立流程、商品、組合包同一支 js/code-picker.js。
+           選碼＝把門票加進該碼的特定商品範圍（key＝ticket:活動 id:門票 id，與商店設定同一份）。彈窗套用只改頁面草稿（tier.codes／codesNew），
+           按頁面「儲存」才寫進碼端、捨棄還原。檢視模式唯讀；上架中鎖定並說明要先下架（D435）；bookyay 帶入的門票照常可改（D309）。 -->
+      <section class="form-section form-section--dense form-section--card" id="ed-tm-codes-sec" data-feat="S152">
+        <div class="form-section__head"><h3 class="form-section__title" data-i18n="cpk.title">Discount codes</h3></div>
+        <div id="ed-tm-codes"></div>
+      </section>
+
       <!-- 上架與顯示（2026-10-12 使用者指示）：顯示開關自成一區，不再放在基本區（建立流程的單張門票彈窗同步）。
            區塊整段跟著開關掛同一個功能標記（2026-10-15）：開關在版本外被收起時，不留一個只有標題的空區塊；JS 換標記時兩處一起換。 -->
       <section class="form-section form-section--dense form-section--card" id="ed-tm-show-sec" data-feat="S55">
@@ -2204,6 +2213,8 @@
 <script src="partials/relist-restore.js?v=r2.2"></script><!-- D488／D489：D448 彈窗的提示內容 -->
 <script src="js/ticket-bundle.js?v=r2.2"></script><!-- D342：售票期間須落在活動上架區間內（共用比對規則） -->
 <script src="js/purchase-limits.js?v=r2.2"></script><!-- D398：限購的輔助說明（purchase-conds 的限購條件卡借用），要先於 purchase-conds 載入；D427 起只剩每人總限購 -->
+<script src="js/discount-codes-store.js?v=r2.2"></script><!-- D555：優惠碼端資料（門票選碼與商店設定同一份） -->
+<script src="js/code-picker.js?v=r2.2"></script>
 <script src="js/purchase-conds.js?v=r2.2"></script><!-- D388：購買條件編輯器，與建立流程 create-event 共用同一套 -->
 <script src="js/link-field.js?v=r2.2"></script><!-- D340：活動連結列的複製／重置行為 -->
 <script src="js/toast.js?v=r2.2"></script><!-- 2026-09-09：作廢動作的完成回饋（D253），沿用 order-detail.html 同一支 -->
@@ -5270,6 +5281,7 @@
   const normRules = r => (r && window.ztorPurchaseConds) ? window.ztorPurchaseConds.norm(JSON.parse(JSON.stringify(r))) : r;
   function tiersCanon(list) { return canonJSON((list || []).map(t => t.rules ? Object.assign({}, t, { rules: normRules(t.rules) }) : t)); }
   function saveTiers() {
+    commitTierCodes(edTiers);   // D555：門票選碼寫進碼端，門票本身不留草稿欄
     ev.tiers = cloneTiers(edTiers);
     window.ztorEvents.saveEdits(ev.id, { tiers: ev.tiers });
     /* 頁首 KPI 的分母（門票張數合計）與「設定」的票務摘要跟著新的張數。不呼叫 hydrate()——它會重填頁面編輯的欄位，
@@ -6063,12 +6075,43 @@
         : 'Select Edit to change this ticket.');
       roNote.hidden = !(ro || stockOnly);
     }
+    mountTmCodes(t, ro, stockOnly);   // D555：優惠碼選碼欄
     syncTmHow();   // 二選一與場次只在新票出現；票名標籤與副標（含獨立票所屬場次）在這裡一起算
     syncTmCalc(); syncTmFoot();
     tmEl('ed-tier-modal').hidden = false;
     document.body.style.overflow = 'hidden';
     if (window.ztorIcons) window.ztorIcons.applyIcons(tmEl('ed-tier-modal'));
     if (window.applyI18n) window.applyI18n(tmEl('ed-tier-modal'));
+  }
+  /* D555：門票的優惠碼選碼欄。碼端的 key 與商店設定的範圍清單同一個形狀（store-settings scopeCatalog）。
+     草稿：已套用未儲存的選取放在 tier.codes／codesNew（沒有這兩欄＝照碼端現況）；儲存時 commitTierCodes() 寫進碼端並從門票拿掉。 */
+  let tmCodes = null;
+  const tierCodeKey = t => 'ticket:' + ev.id + ':' + t.id;
+  function mountTmCodes(t, ro, stockOnly) {
+    const host = tmEl('ed-tm-codes');
+    if (!host || !window.ztorCodePicker || !window.ztorCodes) { tmCodes = null; return; }
+    const sel = Array.isArray(t.codes) ? t.codes : window.ztorCodes.selectedFor(tierCodeKey(t));
+    tmCodes = window.ztorCodePicker.mount(host, { key: null, hideLabel: true, selected: sel, pending: t.codesNew || [],
+      readonly: !!ro, locked: !ro && !!stockOnly, label: () => tmEl('ed-tm-name').value.trim() || t.name || '' });
+  }
+  function applyTmCodes(t) {
+    if (!tmCodes || tmCodes.isLocked() || tmRO()) return;
+    const st = tmCodes.get();
+    const cur = window.ztorCodes.selectedFor(tierCodeKey(t));
+    const same = !st.pending.length && st.codes.length === cur.length && st.codes.every(c => cur.indexOf(c) >= 0);
+    if (same) { delete t.codes; delete t.codesNew; }   // 跟碼端一樣＝沒有變更（不算進「儲存 N 項變更」）
+    else { t.codes = st.codes.slice(); t.codesNew = st.pending.slice(); }
+  }
+  /* 頁面儲存：草稿寫進碼端（新碼先建、再把門票加進或移出各碼範圍），門票本身不留這兩欄 */
+  function commitTierCodes(list) {
+    const C = window.ztorCodes; if (!C) return;
+    list.forEach(t => {
+      if (!Array.isArray(t.codes)) return;
+      const key = tierCodeKey(t), label = t.name || '';
+      (t.codesNew || []).forEach(p => { C.create({ code: p.code, pct: p.pct, period: p.period, status: p.status }); });
+      C.setSelected(key, t.codes, label);
+      delete t.codes; delete t.codesNew;
+    });
   }
   function closeTierModal() {
     tmEl('ed-tier-modal').hidden = true;
@@ -6163,6 +6206,7 @@
     /* 墓碑 2026-09-23（D316）：儲存時不再寫回 `fee`（粉絲加價的手續費）。 */
     tmTier.hidden = !tmShown; // D328：關＝隱藏（D422：已存在的門票按鈕當下已寫回，這裡寫同一個值；新門票跟著套用寫入）
     tmTier.img = (tmImg || '').trim();   // D384：空字串＝沿用活動主視覺
+    applyTmCodes(tmTier);   // D555：優惠碼選取進頁面草稿
     /* D388：自建活動的購買條件——改後的一組取代原本的，只影響之後的購買；D460：沒有任何條件＝拿掉自己那一組 */
     if (!evIsBky() && !stageRO()) { if (tmRulesOwn && Object.keys(tmRulesOwn.conds || {}).length) tmTier.rules = tmRulesOwn; else delete tmTier.rules; }
     /* D417 決定五（最終版）：bookyay 門票自加的折扣類寫回；沒有任何條件＝拿掉自己那一組 */
