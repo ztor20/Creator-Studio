@@ -59,7 +59,8 @@
 <div class="page-intro">
   <div>
     <h1 class="page-intro__title" data-i18n="admin.platform-loyalty">Platform Loyalty Settings</h1>
-    <p class="page-intro__sub" data-i18n="ploy.lede">These apply to loyalty points for every creator. Creators can’t override them.</p>
+    <!-- 2026-12-14（採納清單 A4）：本頁是全站預設，新藝人建立時繼承；拿到權限的藝人可在分級設定覆寫（權限在 Creator 詳情頁給）。舊值 ploy.lede「創作者不能覆寫」。 -->
+    <p class="page-intro__sub" data-i18n="ploy.lede-p0">The defaults for every creator’s loyalty points. New creators start with them; creators you allow can change their own tier settings.</p>
   </div>
 </div>
 
@@ -93,15 +94,30 @@
      互動與推薦（B1、B4、B5、B3）各有發分值與「滾動視窗 X 天內最多 Y」。按讚與收藏各自的上限暫用現行合計值 1,500（〔產品待確認〕，UIA-325）。
      開關（D508）不在唯讀／編輯兩面裡：任何時候都能切、立即生效、當下記一筆；取消編輯不還原開關。 -->
 <div class="tab-panel tab-panel--active" data-panel="events" data-ploy-card="events">
-<!-- 基礎比率（K_A）獨立一區（2026-11-16 使用者：「這一塊可以重新設計，或是變成一個獨立 section」，D531）：
-     全頁購買類計分的乘數，用大數字呈現；公式放數字底下。與事件表同一個分頁、同一份編輯狀態。 -->
+<!-- 基礎比率改成逐幣別表 K_c（2026-12-14，Loyalty P0 採納清單 A3；取代 D502 單一 K_A「每花 HK$1 得 10」）：
+     平台支援的每個幣別一列「每 1 單位該幣別得幾分」，再 × 品項倍率 γ；不做幣別之間的換算，金額以商品定價計。
+     只有平台 Admin 能改；創作者在分級設定的計分設定看到同一張表（唯讀）。USD 300 是示意值（UIA-348）。
+     舊值：一列「每花 {basesym}1 得 10 點」（data-ploy-label="ploy.ev.ka"）。 -->
 <section class="card mt-16">
-  <!-- 基礎比率（2026-11-16 使用者：「UI 看起來有點頭重腳輕」「基礎比率也要寫得好理解一點，換個方式說」）：
-       不用大數字，改成跟下方表格同密度的設定列——左邊白話說明、右邊數值；修改紀錄與確認仍寫「基礎比率（K_A）」對照規格。 -->
-  <div class="settings-row" style="border-bottom:0">
-    <div><div class="settings-row__label" data-currency-hint="ploy.ka.title">Per HK$1 spent</div><div class="settings-row__hint" data-i18n="ploy.ka.hint">Then × the item multiplier</div></div>
-    <div class="settings-row__value settings-row__value--lg bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="10" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.ka" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
+  <div class="card__head"><h3 class="card__title" data-i18n="ploy.kc.title">Base rate by currency</h3></div>
+  <p class="settings-row__hint" style="margin:0" data-i18n="ploy.kc.desc">Points per 1 unit of the currency a fan pays in, then × the item multiplier. Each currency has its own rate — this isn’t an exchange rate.</p>
+  <div class="settings-row">
+    <div><div class="settings-row__label">TWD</div></div>
+    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="10" data-ploy data-ploy-kind="event" data-ploy-label="ploy.kc.title" data-ploy-field="ploy.kc.twd" data-ploy-unit="fans.unit.points" aria-label="TWD"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
   </div>
+  <div class="settings-row">
+    <div><div class="settings-row__label">HKD</div></div>
+    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="50" data-ploy data-ploy-kind="event" data-ploy-label="ploy.kc.title" data-ploy-field="ploy.kc.hkd" data-ploy-unit="fans.unit.points" aria-label="HKD"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
+  </div>
+  <div class="settings-row">
+    <div><div class="settings-row__label">SGD</div></div>
+    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="200" data-ploy data-ploy-kind="event" data-ploy-label="ploy.kc.title" data-ploy-field="ploy.kc.sgd" data-ploy-unit="fans.unit.points" aria-label="SGD"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
+  </div>
+  <div class="settings-row" style="border-bottom:0">
+    <div><div class="settings-row__label">USD</div><div class="settings-row__hint"><span class="badge badge--neutral" data-i18n="ploy.kc.sample">Sample value</span></div></div>
+    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="300" data-ploy data-ploy-kind="event" data-ploy-label="ploy.kc.title" data-ploy-field="ploy.kc.usd" data-ploy-unit="fans.unit.points" aria-label="USD"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
+  </div>
+  <p class="settings-row__hint" style="margin:0"><em data-i18n="ploy.kc.tbc">What happens when a currency has no rate, and which currency counts when the order and the fan’s account differ, are still to be confirmed.</em></p>
 </section>
 <section class="card mt-16">
 
@@ -130,7 +146,8 @@
       <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.a4" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.a4" aria-label="E-Shop products" data-i18n-aria-label="ploy.ev.a4"></div></span></span>
     </div>
     <!-- 互動與推薦：每次給分＋X 天內最多 Y -->
-    <div class="bmx__row" data-ploy-ev="ploy.ev.b1">
+    <!-- 2026-12-14（採納清單 A2）：B1 共創投票延到 P2——release2.4 收起（S153 ⚪），最終版保留 -->
+    <div class="bmx__row" data-ploy-ev="ploy.ev.b1" data-feat="S153">
       <span class="bmx__label"><span data-i18n="ploy.ev.b1">Co-create vote</span><small><span data-i18n="ploy.ev.cat.int">Interaction</span></small></span>
       <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="150" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b1" data-ploy-field="ploy.ev.col.points" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
       <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="1" value="90" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b1" data-ploy-field="ploy.ev.cap-window" data-ploy-unit="ploy.unit.days"><span class="amount-field__unit" data-i18n="ploy.unit.days">days</span></span></span></span>
@@ -155,7 +172,7 @@
       <span class="bmx__label"><span data-i18n="ploy.ev.b3">Invite to follow</span><small><span data-i18n="ploy.ev.cat.ref">Referral</span></small></span>
       <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="400" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.ev.col.points" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
       <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="1" value="90" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.ev.cap-window" data-ploy-unit="ploy.unit.days"><span class="amount-field__unit" data-i18n="ploy.unit.days">days</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="10" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.ev.cap-max" data-ploy-unit="ploy.unit.people"><span class="amount-field__unit" data-i18n="ploy.unit.people">people</span></span></span></span>
+      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="4000" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.ev.cap-max" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
       <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.b3" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.b3" aria-label="Invite to follow" data-i18n-aria-label="ploy.ev.b3"></div></span></span>
     </div>
     <!-- D499 A6 線下掃碼領點（S143）：只有開關；點數、名額、有效期在商品與場次設定（說明見表下兩行）。 -->
@@ -166,6 +183,12 @@
       <span class="bmx__cell bmx__no">—</span>
       <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.a6" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.a6" aria-label="Offline scan to earn" data-i18n-aria-label="ploy.ev.a6"></div></span></span>
     </div>
+  </div>
+  <!-- 2026-12-14（採納清單 B3）：邀請朋友的留存規則。上限改成「每位藝人 90 天 4,000 點」（舊值：10 位）；
+       朋友追蹤未滿這個天數就取消、或被邀者封號，這筆點數沖銷。每位被邀帳號、每位藝人一生只發一次；自己邀自己不給分。 -->
+  <div class="settings-row mt-16" style="border-bottom:0">
+    <div><div class="settings-row__label" data-i18n="ploy.b3.hold">Invite: points reversed if the friend leaves within</div><div class="settings-row__hint" data-i18n="ploy.b3.hold-hint">Also reversed if the friend’s account is banned. One reward per invited account per creator, never re-earned; inviting yourself earns nothing.</div></div>
+    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="14" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.b3.hold-field" data-ploy-unit="ploy.unit.days"><span class="amount-field__unit" data-i18n="ploy.unit.days">days</span></span></span></div>
   </div>
 </section>
 </div>

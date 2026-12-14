@@ -108,7 +108,7 @@
        Gary Lin 是 AI 生成的示範肖像（非真人）；周湯豪沿用 IP 頁那張。 */
     { handle: "default", name: "Gary Lin",           shop: "/shop/gary",  status: "active", email: "gary@example.com",  phone: "",                 created: "2026-01-08", avatar: "images/ip/gary-portrait.jpg",
       bookyayPool: ["bky-1", "bky-2", "bky-3"], bookyayEvents: ["bky-1", "bky-2", "bky-3"], bookyaySetup: ["bky-1"], bookyayDrafts: ["bky-2"], lastImportAt: "2026-08-28 14:20" },
-    { handle: "nick",    name: "周湯豪 NICKTHEREAL", shop: "/shop/nick",  status: "active", email: "nick@example.com",  phone: "+886 912 000 111", created: "2026-02-19", avatar: "images/ip/nick-portrait.jpg",
+    { handle: "nick",    name: "周湯豪 NICKTHEREAL", shop: "/shop/nick",  status: "active", tierEdit: true /* 2026-12-14 A4：示範預設有分級設定編輯權限（Admin 在 creator-detail 可改） */, email: "nick@example.com",  phone: "+886 912 000 111", created: "2026-02-19", avatar: "images/ip/nick-portrait.jpg",
       /* D386 決定三（2026-10-09）：bky-14（順豐示範，已發布成 events-store `hsinchu-vinyl-sf`）對應周湯豪、已設定完成＝已發布 */
       /* D390（2026-10-09，稽核第一節原型第 16 條；ASSUMPTIONS UIA-237）：建立流程帶入閘門的 bky-9／10／13 補進匯入清單、對應給周湯豪
          （預設 persona）＝待設定——建立流程把這三場當成目前創作者的候選，兩邊才一致。 */
