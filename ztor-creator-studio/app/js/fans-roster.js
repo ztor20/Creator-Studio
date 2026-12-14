@@ -263,7 +263,8 @@
     var key = JSON.stringify([s.topPct, s.sFloor, s.activeDays, s.riskDays]);
     if (memo && key === memoKey) return memo;
     var list = FANS.slice().sort(function (a, b) { return b.points - a.points || a.order - b.order; });
-    /* A1（2026-12-14）：排名池＝點數 ≥ S_floor（且 > 0）的粉絲；list 依點數由高到低，所以池內名次＝整體名次。
+    /* D557：S_floor 設 0＝關閉門檻，「且 > 0」讓所有有分數的粉絲都進池、0 分的不進。
+       A1（2026-12-14）：排名池＝點數 ≥ S_floor（且 > 0）的粉絲；list 依點數由高到低，所以池內名次＝整體名次。
        切線＝池內人數 × 百分比，四捨五入（.5 進位）；池子非空時核心圈至少 1 人；三條切線不倒掛。 */
     var M = list.filter(function (f) { return f.points > 0 && f.points >= s.sFloor; }).length;
     var cut = s.topPct.map(function (p) { return Math.floor(M * p / 100 + 0.5 + 1e-9); });

@@ -107,6 +107,9 @@
                    「還沒搬過」讀成「這一位沒有這件事」）。點進創作者活動管理頁並帶本 creator
                    識別，落地就選好人，不必在那一頁重新搜尋。 -->
               <p class="cd-imported" data-feat="S84"><a class="card__link" data-cd-imported href="admin-creator-events.html"></a></p><!-- D373：入口隨創作者活動管理屬 release2.3 -->
+              <!-- D557（2026-12-14）：分級設定權限只唯讀顯示一行，點了到平台忠誠點數設定的「創作者權限」分頁（授予與收回只在那裡做）。
+                   原本這頁下方的「分級設定權限」開關（UI-CHANGES 五百六十二）已移除。 -->
+              <p class="cd-imported" data-feat="S119"><a class="card__link" data-cd-tier href="admin-platform-loyalty.html#perms"></a></p>
             </div>
           </div>
           <div class="page-intro__actions">
@@ -156,17 +159,6 @@
             </div>
           </div>
 
-          <!-- 2026-12-14（Loyalty P0 採納清單 A4，修訂 D516）：分級設定的編輯權限。藝人預設跟隨平台忠誠點數設定、唯讀；
-               Admin 在這裡打開，這位藝人才能在粉絲名冊的分級設定裡改（整組一起給）。最小做法：一個開關、切了立即生效，不等下方「儲存」。
-               顆粒度（整組或逐分頁）與全域改值時要不要拉回已自訂的值〔產品待確認〕（ASSUMPTIONS UIA-349）。 -->
-          <div class="form-section form-section--outlined" data-feat="S119">
-            <h2 class="form-section__title" data-i18n="cd.tier.title">Fan tier settings</h2>
-            <div class="settings-row" style="border-bottom:0">
-              <div><div class="settings-row__label" data-i18n="cd.tier.edit">Can edit tier settings</div><div class="settings-row__hint" data-i18n="cd.tier.edit-hint">Off: the creator sees the platform defaults, view only. On: they can change their own tier settings. Takes effect right away.</div></div>
-              <div class="settings-row__value"><button class="switch" type="button" role="switch" aria-checked="false" data-cd-tier-edit aria-label="Can edit tier settings" data-i18n-aria-label="cd.tier.edit"></button></div>
-            </div>
-          </div>
-
           <div class="cd-actions">
             <span class="cd-saved" data-cd-saved hidden data-i18n="cd.saved">Saved</span>
             <a class="btn btn--ghost" href="creators.html" data-i18n="creators.create-cancel">Cancel</a>
@@ -188,6 +180,7 @@
 <script src="js/icons.js?v=r2.2"></script>
 <script src="js/i18n.js?v=r2.2"></script>
 <script src="js/sidebar.js?v=r2.2"></script>
+<script src="js/loyalty-settings.js?v=r2.2"></script><!-- D557：分級設定權限的唯讀狀態 -->
 <script src="js/currency.js?v=r2.2"></script><!-- D326：唯讀幣別讀數（label／forCreator） -->
 <script src="js/devtools.js?v=r2.2"></script>
 <script>
@@ -311,19 +304,15 @@
     });
   });
 
-  /* ── 分級設定編輯權限（A4，2026-12-14）：存在名冊那筆的 tierEdit，粉絲名冊的分級設定照它決定能不能改 ── */
-  var tierSw = document.querySelector('[data-cd-tier-edit]');
-  function paintTierSw() {
-    if (!tierSw) return;
-    var on = !!c.tierEdit;
-    tierSw.classList.toggle('switch--on', on);
-    tierSw.setAttribute('aria-checked', on ? 'true' : 'false');
+  /* ── 分級設定權限（D557）：唯讀一行，資料來自 js/loyalty-settings.js 的 perms（平台忠誠點數設定「創作者權限」分頁管） ── */
+  function paintTier() {
+    var a = document.querySelector('[data-cd-tier]');
+    if (!a) return;
+    var on = !!(window.ztorLoyalty && window.ztorLoyalty.perms.has(c.seed || c.handle));
+    a.textContent = tx('cd.tier.status', 'Tier settings editing: {s}').replace('{s}', on ? tx('cd.tier.on', 'Allowed') : tx('cd.tier.off', 'Not allowed'));
   }
-  if (tierSw) tierSw.addEventListener('click', function () {
-    window.ztorCreator.save(c.seed, { tierEdit: !c.tierEdit });
-    paintTierSw(); flash();
-  });
-  paintTierSw();
+  paintTier();
+  document.addEventListener('i18n:applied', paintTier);
 
   renderHead();
   i18n(document.body);

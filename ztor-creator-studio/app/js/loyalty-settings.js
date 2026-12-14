@@ -18,6 +18,9 @@
      reset()          → 清除已儲存值，廣播 ztor:loyalty-changed
      tierName(tier)   → 自訂顯示名稱（沒有自訂就回 null；tier＝inner／super／devoted／fan）
      inputKey(label, field) → 平台設定頁輸入框在 values 裡的鍵
+     perms.list()     → 有分級設定編輯權限的創作者 [{ seed, since, custom }]（D557，平台忠誠點數設定「創作者權限」分頁管）
+     perms.has(id)    → 這位創作者（handle 或 seed）有沒有權限；粉絲管理分級設定、Creator 詳情都讀這一支
+     perms.grant(seed) / perms.revoke(seed) → 加入／收回，廣播 ztor:tier-perms-changed
 
    另外向 js/i18n.js 註冊翻譯掛勾（window.ztorI18nHook）：
      - 分級名稱的 i18n 鍵（fans.tier.*、tier-settings.tier.*…）有自訂名稱就回自訂名稱，
@@ -159,6 +162,47 @@
     token: token
   };
 
+  /* ── 分級設定編輯權限（D557，2026-12-14）────────────────────────────
+     單一來源：Admin 在平台忠誠點數設定的「創作者權限」分頁加入／收回（規格 5.1.0.8 F12）；
+     粉絲管理的分級設定照它決定能不能改，Creator 詳情只唯讀顯示。取代 js/sidebar.js 名冊上的 tierEdit 旗標。
+     以 seed（名冊的固定識別，改店鋪網址也不變）記。custom＝已自訂幾個值：原型不存創作者的覆寫，
+     示範值寫死在預設清單（周湯豪 2 個），新加入的人從 0 起算（ASSUMPTIONS UIA-351）。 */
+  var PERM_KEY = 'ztor.tierPerms';
+  var PERM_DEFAULT = [{ seed: 'nick', since: '2026-12-01', custom: 2 }];
+  function permList() {
+    try {
+      var s = localStorage.getItem(PERM_KEY);
+      if (s) { var a = JSON.parse(s); if (Array.isArray(a)) return a; }
+    } catch (e) { /* 讀不到就用預設 */ }
+    return PERM_DEFAULT.map(function (p) { return { seed: p.seed, since: p.since, custom: p.custom }; });
+  }
+  function permWrite(a) {
+    try { localStorage.setItem(PERM_KEY, JSON.stringify(a)); } catch (e) { /* 只在這次載入有效 */ }
+    try { document.dispatchEvent(new CustomEvent('ztor:tier-perms-changed')); } catch (e) { /* ignore */ }
+  }
+  function seedOf(id) {
+    var list = (window.ztorCreator && window.ztorCreator.list) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].handle === id || list[i].seed === id) return list[i].seed || list[i].handle;
+    return id;
+  }
+  function permHas(id) {
+    if (!id) return false;
+    var seed = seedOf(id);
+    return permList().some(function (p) { return p.seed === seed; });
+  }
+  function permGrant(seed, since) {
+    var a = permList();
+    if (a.some(function (p) { return p.seed === seed; })) return;
+    a.push({ seed: seed, since: since, custom: 0 });
+    permWrite(a);
+  }
+  function permRevoke(seed) {
+    permWrite(permList().filter(function (p) { return p.seed !== seed; }));
+  }
+  function permReset() {
+    try { localStorage.removeItem(PERM_KEY); } catch (e) { /* ignore */ }
+  }
+
   window.ztorLoyalty = {
     KEY: KEY,
     DEFAULTS: DEFAULTS,
@@ -167,6 +211,7 @@
     save: save,
     reset: reset,
     tierName: tierName,
-    inputKey: inputKey
+    inputKey: inputKey,
+    perms: { list: permList, has: permHas, grant: permGrant, revoke: permRevoke, reset: permReset, KEY: PERM_KEY }
   };
 })();
