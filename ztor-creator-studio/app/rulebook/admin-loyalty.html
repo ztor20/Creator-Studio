@@ -166,7 +166,8 @@ table.map td:nth-child(2){width:22%}
 
 <h2 id="intro" class="no-num">概述</h2>
 <ul class="plain">
-  <li>這些參數作用於所有創作者的計分；這頁只決定參數是多少、什麼時候生效，不重算個別粉絲</li>
+  <li>這些參數是全站預設，每位新創作者建立時照這組預設；這頁只決定參數是多少、什麼時候生效，不重算個別粉絲</li>
+  <li>Admin 決定哪些創作者拿得到分級設定的編輯權限，整組一起給；拿到的創作者可以把前 % 名與計分設定改成自己的，見<a href="#scope-items">哪些參數在這頁設定</a></li>
   <li>全站活動、多人署名的計入比例、賽季加倍、衰減與上線時的歷史訂單，見<a href="admin-loyalty-other.html">全站活動、賽季與衰減設定</a></li>
   <li>每一次參數異動都留一筆紀錄，見<a href="#change-log">修改紀錄</a></li>
 </ul>
@@ -217,19 +218,20 @@ table.map td:nth-child(2){width:22%}
 <p>Admin 在這裡設定購買、互動與推薦事件給多少分、上限多少，並能在發現漏洞、被刷或程式錯誤時立刻關掉某個事件。購買類怎麼算，見<a href="#earn-purchase">購買類的計分</a>；互動與推薦，見<a href="#earn-engage">互動與推薦的給分與上限</a>；開關，見<a href="#earn-switch">賺分事件的開關</a>。其他賺分事件啟用時，同樣有給分、上限與開關。</p>
 
 <h3 id="earn-purchase">購買類的計分</h3>
-<p>購買類的點數＝消費金額 × 基準費率 × 品項份量，算法見粉絲分級的<a href="fans-tiers.html#buy">購買怎麼換算成點數</a>。下表都可以改。</p>
+<p>購買類的點數＝消費金額 × 該幣別的基礎比率 × 品項份量，算法見粉絲分級的<a href="fans-tiers.html#buy">購買怎麼換算成點數</a>。下表都可以改。</p>
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
-    <tr><td>基準費率（Base rate，畫面上的 K_A）</td><td>—</td><td>每 HK$1 換得多少點數（畫面寫成「每花 HK$1 得」）<br>預設 10</td></tr>
+    <tr id="base-rate"><td>各幣別的基礎比率（Base rate，畫面上的 K_c）</td><td>平台支援的每個幣別各一列</td><td>每花 1 單位這個幣別得幾分，例如假設 TWD 10、HKD 50、SGD 200<br>數字是 Admin 設的，不是即時匯率<br>創作者在分級設定只能看，不能改</td></tr>
     <tr><td>活動票券的份量（畫面上的「消費類型倍率 γ」）</td><td>—</td><td>預設 1.1</td></tr>
     <tr><td>電子商店商品的份量（畫面上的「消費類型倍率 γ」）</td><td>—</td><td>預設 1.0</td></tr>
   </tbody>
 </table></div>
 <ul class="plain">
-  <li>購買類先把金額換算成平台基準幣別（預設港幣）再算分，見定價幣別的<a href="common-currency.html#platform-currency">平台基準幣別</a></li>
+  <li>各幣別用自己的比率算分，不換算成同一種幣別，也不套用幣別之間的匯率</li>
+  <li>金額以商品定價計，不扣分級折扣與優惠碼</li>
   <li>購買類沒有上限</li>
-  <li>活動票券與電子商店商品的份量只在這頁設定，創作者在分級設定不能覆寫</li>
+  <li>活動票券與電子商店商品的份量在這頁設的是全站預設，創作者取得編輯權限時可以在<a href="fans-tier-settings.html#scoring">分級設定</a>改</li>
 </ul>
 
 <h3 id="earn-engage">互動與推薦的給分與上限</h3>
@@ -237,8 +239,7 @@ table.map td:nth-child(2){width:22%}
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
-    <tr><td>共創投票（Co-create vote）的給分與上限</td><td>—</td><td>預設每票 150 分<br>預設上限最近 90 天 10 票</td></tr>
-    <tr><td>邀請朋友追蹤這位創作者（Invite to follow）的給分與上限</td><td>—</td><td>預設每位 400 分<br>預設上限最近 90 天 10 位</td></tr>
+    <tr><td>邀請朋友追蹤這位創作者（Invite to follow）的給分與上限</td><td>—</td><td>朋友追蹤時，邀請人預設得 400 分<br>預設上限每位創作者最近 90 天 4,000 分，這個上限只算邀請朋友，不和其他事件合併<br>朋友追蹤未滿 14 天就取消，或帳號被封號，扣回這筆分數<br>每位被邀帳號在每位創作者只算一次，自己邀請自己不給分，見粉絲分級的<a href="fans-tiers.html#sources">點數從哪來</a></td></tr>
     <tr><td>按讚（Like）的給分</td><td>—</td><td>預設每次 5 分</td></tr>
     <tr><td>收藏（Save）的給分</td><td>—</td><td>預設每次 10 分</td></tr>
     <tr><td>按讚與收藏的上限</td><td>—</td><td>目前是兩者合計最近 90 天 1,500 分<br>拆成各自一個上限後的預設值，見頁尾尚待確認</td></tr>
@@ -247,10 +248,11 @@ table.map td:nth-child(2){width:22%}
 <ul class="plain">
   <li>上限在給分當下判定，不追溯；達上限之後的同類行為不再給分</li>
   <li>各事件的資格條件（例如收藏保留滿 7 天才算），見粉絲分級的<a href="fans-tiers.html#sources">點數從哪來</a></li>
+  <li>共創投票目前不是賺分事件，之後開放時同樣有給分、上限與開關</li>
 </ul>
 
 <h3 id="earn-switch">賺分事件的開關</h3>
-<p>開關用來緊急停用某個事件；目前有開關的事件是活動票券、電子商店商品、共創投票、邀請朋友追蹤這位創作者、按讚、收藏與<a href="#offline-scan">線下掃碼領點</a>。</p>
+<p>開關用來緊急停用某個事件；目前有開關的事件是活動票券、電子商店商品、邀請朋友追蹤這位創作者、按讚、收藏與<a href="#offline-scan">線下掃碼領點</a>。</p>
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
@@ -265,21 +267,21 @@ table.map td:nth-child(2){width:22%}
     <tr><td>關閉期間發生的行為</td><td>開關關著時粉絲做了這個行為</td><td>要不要留一筆 0 點紀錄<span class="tag wait">尚待確認</span></td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.0.8 F9、頁面狀態、情境 8；主規格 §7.5；D347、D348、D498、D500、D502、D508。</p>
+<p class="note">依據：5.1.0.8 F9、頁面狀態、情境 8、情境 11；主規格 §7.5；D347、D348、D498、D500、D508、D556。</p>
 
 <h2 id="tier-rules"><span class="n"></span>分級門檻、名稱與降級</h2>
-<p>這一區讓 Admin 設定分級的切點、顯示名稱、最低門檻與降級節奏；除了前 % 名，創作者都不能覆寫。兩道門檻怎麼判定，見粉絲分級的<a href="fans-tiers.html#gates">兩道門檻</a>。除了每週重算，下表都可以改。</p>
+<p>這一區讓 Admin 設定分級的切點、顯示名稱、最低門檻與降級節奏；除了前 % 名，創作者取得編輯權限時可以改。兩道門檻怎麼判定，見粉絲分級的<a href="fans-tiers.html#gates">兩道門檻</a>。除了每週重算，下表都可以改。</p>
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
-    <tr><td>前 % 名（Top %）</td><td>—</td><td>核心圈、超級粉絲、上榜粉絲各一個<br>預設核心圈 1%、超級粉絲 10%、上榜粉絲 30%<br>一般粉絲沒有切點<br>創作者也能在<a href="fans-tier-settings.html#thresholds">分級設定</a>設定前 % 名，兩者怎麼並存見頁尾尚待確認</td></tr>
+    <tr><td>前 % 名（Top %）</td><td>—</td><td>核心圈、超級粉絲、上榜粉絲各一個<br>預設核心圈 1%、超級粉絲 10%、上榜粉絲 30%<br>一般粉絲沒有切點<br>只在達到最低忠誠點數門檻的粉絲裡算，人數四捨五入，見粉絲分級的<a href="fans-tiers.html#rank-edge">排名的邊界規則</a><br>這裡設的是全站預設；創作者取得編輯權限時可以在<a href="fans-tier-settings.html#thresholds">分級設定</a>改</td></tr>
     <tr><td>分級顯示名稱（Tier display name）</td><td>—</td><td>四級各一個<br>預設核心圈、超級粉絲、上榜粉絲、一般粉絲<br>改名後，全站顯示該分級的地方都用新名稱，包括粉絲端排行榜、粉絲管理與媒體庫</td></tr>
     <tr><td>最低忠誠點數門檻（Min. loyalty points）</td><td>—</td><td>預設 500 點<br>全站只有一個值，進任何排名分級都要先達到；點數低於它一律是一般粉絲<br>也是點數低於它的粉絲「下一級進度」的分母<br>創作者在<a href="fans-tier-settings.html#thresholds">分級設定</a>只能看、不能改</td></tr>
     <tr><td>降級緩衝（Demotion grace）</td><td>—</td><td>預設 14 天<br>粉絲掉到該級門檻以下時開始倒數這段天數，見粉絲分級的<a href="fans-tiers.html#recalc">點數入帳與升降級的時機</a></td></tr>
     <tr><td>每週重算（Weekly recompute）</td><td>—</td><td>分級每週重算一次<br>這頁能不能改頻率，見頁尾尚待確認</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.0.8 F10、情境 9；主規格 §7.5；D347、D348、D476、D479、D497、D498、D500。</p>
+<p class="note">依據：5.1.0.8 F10、情境 9；主規格 §7.5；D347、D348、D476、D479、D497、D498、D500、D556。</p>
 
 <h2 id="kpi-windows"><span class="n"></span>粉絲管理指標的天數</h2>
 <p>這一區讓 Admin 設定粉絲總覽與粉絲詳情的指標用幾天計算，下表都可以改；指標的定義見粉絲總覽的<a href="fans-roster.html#roster-kpi">摘要指標</a>。</p>
@@ -327,7 +329,7 @@ table.map td:nth-child(2){width:22%}
 <div class="tablewrap"><table>
   <thead><tr><th style="width:16%">類別</th><th style="width:44%">包含的參數</th><th>什麼時候生效</th></tr></thead>
   <tbody>
-    <tr><td>計分類</td><td>基準費率<br>活動票券與電子商店商品的份量<br>互動與推薦事件的給分、天數與上限<br>全站活動的給分與上限<br>各職務的計入比例<br>賽季加倍</td><td>只作用於儲存之後發生的事件<br>已入帳的點數不改寫</td></tr>
+    <tr><td>計分類</td><td>各幣別的基礎比率<br>活動票券與電子商店商品的份量<br>互動與推薦事件的給分、天數與上限<br>全站活動的給分與上限<br>各職務的計入比例<br>賽季加倍</td><td>只作用於儲存之後發生的事件<br>已入帳的點數不改寫</td></tr>
     <tr><td>等級類</td><td>前 % 名<br>最低忠誠點數門檻<br>點數減半要多久<br>降級緩衝<br>多久沒有行為就往下掉一階</td><td>從下一次每週重算起生效<br>不改寫點數，只影響之後的等級判定</td></tr>
     <tr><td>立即生效</td><td>事件開關<br>分級顯示名稱<br>粉絲管理指標的天數</td><td>事件開關立即停止或恢復發分<br>分級顯示名稱儲存後全站同步<br>指標的天數儲存後指標立即用新天數</td></tr>
   </tbody>
@@ -355,8 +357,9 @@ table.map td:nth-child(2){width:22%}
 
 <h3 id="scope-items">哪些參數在這頁設定</h3>
 <ul class="plain">
-  <li>這頁的參數不開放創作者覆寫，例外是前 % 名與創作者自己的賽季加倍；哪些由創作者調、哪些由 Admin 調，見粉絲分級的<a href="fans-tiers.html#who-adjusts">誰能調整什麼</a></li>
+  <li>這頁的參數是全站預設；前 % 名與計分設定，創作者取得編輯權限時可以在分級設定改，各幣別的基礎比率與最低忠誠點數門檻只有這頁能設；哪些由創作者調、哪些由 Admin 調，見粉絲分級的<a href="fans-tiers.html#who-adjusts">誰能調整什麼</a></li>
   <li>誠信規則由平台強制，任何人都不能關，見粉絲分級的<a href="fans-tiers.html#integrity">誠信規則</a></li>
+  <li>積分規則與條款全站只有一份，這頁不能編輯，見<a href="admin-loyalty-other.html#points-terms">積分規則與條款</a></li>
 </ul>
 
 <h3 id="access">誰能進入這頁</h3>
@@ -375,20 +378,22 @@ table.map td:nth-child(2){width:22%}
     <tr><td>同層導覽（Peer Navigation）</td><td>—</td><td>可前往：<br><a href="admin-creators.html">Creator 管理</a><br><a href="admin-events.html">創作者活動管理</a><br><a href="admin-ipbank.html">Admin IP Bank</a><br><a href="admin-ipbank-report.html">IP Bank Reporting</a><br><a href="admin-fees.html">平台費率設定</a><br><a href="admin-promotions.html">平台優惠設定</a><br><a href="admin-video-review.html">影片上架審核</a></td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.0.8 頁面定位、F1、F6；主規格 §4.1、§6.4、§7.5；D316、D347、D348、D498、D500、D510。</p>
+<p class="note">依據：5.1.0.8 頁面定位、F1、F5、F6；主規格 §4.1、§6.4、§7.5；D316、D347、D348、D498、D500、D510、D556。</p>
 
 <details class="foot">
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.0.8-平台忠誠點數設定.md</code>（v1.21）、<code>0-設計規格書.md §4.1／§6.4／§7.5／§8.29</code>（v5.52）</li>
-    <li>決策：D316、D347、D348、D476、D479、D497、D498、D499、D500、D502、D503、D508、D510、D537</li>
+    <li>規格：<code>5.1.0.8-平台忠誠點數設定.md</code>（v1.22）、<code>0-設計規格書.md §4.1／§6.4／§7.5／§8.29</code>（v5.62）</li>
+    <li>決策：D316、D347、D348、D476、D479、D497、D498、D499、D500、D502、D503、D508、D510、D537、D556</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
     <li>每週重算在每週哪一天、幾點，以哪個時區計</li>
-    <li>創作者在分級設定設的前 % 名，與這頁設的前 % 名怎麼並存，例如 Admin 改值時會不會蓋過創作者已設的值</li>
-    <li>創作者沒有自行設定前 % 名時，沿用這頁的值（推導）</li>
+    <li>Admin 改了這頁的全站預設之後，創作者已自訂的值要不要拉回跟隨全域</li>
+    <li>分級設定的編輯權限是整組給，還是可以分頁或分欄位給；在哪一頁給</li>
+    <li>某個幣別沒有設基礎比率時，用那個幣別付款怎麼計分</li>
+    <li>交易幣別與粉絲帳號幣別不同時，以哪一個幣別的比率計分</li>
     <li>這頁只顯示每週重算的頻率，不提供改成其他頻率（推導）</li>
     <li>按讚與收藏拆成各自一個上限後，各自的預設值</li>
     <li>事件開關關閉期間發生的行為，要不要留一筆 0 點紀錄</li>
@@ -401,7 +406,7 @@ table.map td:nth-child(2){width:22%}
     <li>儲存成功後畫面怎麼提示</li>
     <li>畫面載入中、儲存失敗時怎麼顯示</li>
   </ul>
-  <p class="k">最近同步：2026-11-16（D538 頁名與場次用詞改名；對照主規格 v5.53）；2026-11-16（D537 基準費率寫出平台基準幣別「每花 HK$1 得」，拿掉幣別待確認；5.1.0.8 v1.21）</p>
+  <p class="k">最近同步：2026-12-14（D556 基礎比率改成各幣別一列、全站預設與編輯權限、邀請朋友 4,000 分上限與扣回、共創投票延後、積分規則與條款；對照 5.1.0.8 v1.22）</p>
 </details>
 <script>
 (function(){var m={'activities':'admin-loyalty-other.html#activities','activities-list':'admin-loyalty-other.html#activities-list','activities-claim':'admin-loyalty-other.html#activities-claim','activities-limits':'admin-loyalty-other.html#activities-limits','credit-roles':'admin-loyalty-other.html#credit-roles','season':'admin-loyalty-other.html#season','decay':'admin-loyalty-other.html#decay','backfill':'admin-loyalty-other.html#backfill'};var h=location.hash.slice(1);if(m[h])location.replace(m[h]);})();

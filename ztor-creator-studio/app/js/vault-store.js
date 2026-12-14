@@ -61,7 +61,8 @@
       icon: "shopping-bag",
       label: { en: "Bought", zh: "購買過" },
       opts: [
-        { id: "acetate", cap: 21,  w: [1.0, 0.45, 0.12, 0.03], label: { en: "Kowloon After Dark vinyl · numbered 1/50", zh: "九龍夜行 原聲黑膠 1/50" } },
+        /* 2026-12-14（B1）：delisted＝商品已下架——進庫方法裡用到它時提醒「這種方法目前沒人能達成」（售罄照舊成立、不提醒）。示範資料（UIA-350）。 */
+        { id: "acetate", cap: 21,  delisted: true, w: [1.0, 0.45, 0.12, 0.03], label: { en: "Kowloon After Dark vinyl · numbered 1/50", zh: "九龍夜行 原聲黑膠 1/50" } },
         { id: "album",   rate: [0.86, 0.58, 0.24, 0.07],       label: { en: "Kowloon After Dark OST — digital download",   zh: "九龍夜行 原聲帶 數位下載" } },
         { id: "hoodie",  rate: [0.54, 0.29, 0.09, 0.02],       label: { en: "Kowloon After Dark hoodie",                  zh: "九龍夜行 連帽外套" } },
         { id: "movie",   rate: [0.71, 0.38, 0.14, 0.04],       label: { en: "Pirate Queen — Behind the Scenes",                  zh: "巡迴紀錄片" } },
@@ -100,7 +101,8 @@
            曾進核心圈：目前的核心圈一定算（rate 1.0），另有少數曾經進過、之後掉級的人。 */
         { id: "innerEver", rate: [1.0, 0.12, 0.02, 0.00],    label: { en: "Was in Inner Circle",         zh: "曾進核心圈" } },
         { id: "score800", rate: [0.74, 0.26, 0.04, 0.00],      label: { en: "Ztor Score 800+",             zh: "Ztor Score 800 以上" } },
-        { id: "streak12", rate: [0.58, 0.34, 0.13, 0.02],      label: { en: "12 months unbroken support",  zh: "連續 12 個月支持" } }
+        /* 2026-12-14（Loyalty P0 採納清單 B1）：改名，定義不變（連續 12 個月、每月至少 1 筆有效動作）；避免跟「支持過」混淆。舊值「連續 12 個月支持」。 */
+        { id: "streak12", rate: [0.58, 0.34, 0.13, 0.02],      label: { en: "Earned points every month for 12 months",  zh: "連續 12 個月都有獲得積分" } }
       ]
     }
   };
@@ -1005,6 +1007,20 @@
     var withImg = vault.items.filter(function (i) { return i.img; })[0];
     return withImg ? withImg.img : null;
   }
+  /* 2026-12-14（B1）：封面不另外上傳＝內容排序裡第一張有圖的（照片或影片畫面）；只有音檔時用音符圖示。 */
+  function coverItem(vault) { return vault.items.filter(function (i) { return i.img; })[0] || null; }
+  function coverIcon(vault) {
+    var hasItems = vault.items.length > 0, allAudio = hasItems && vault.items.every(function (i) { return i.kind === "audio"; });
+    return allAudio ? "music" : vault.icon;
+  }
+  /* 進庫方法用到已下架的「購買過」商品 */
+  function delistedIn(group) {
+    return (group && group.items || []).some(function (r) {
+      if (r.t !== "bought") return false;
+      var o = CATALOGUE.bought.opts.filter(function (x) { return x.id === r.v; })[0];
+      return !!(o && o.delisted);
+    });
+  }
   function counts(vault) {
     var c = { image: 0, clip: 0, audio: 0 };
     vault.items.forEach(function (i) { c[i.kind]++; });
@@ -1034,7 +1050,7 @@
     keyUrl: keyUrl,
     ruleLabel: ruleLabel,
     ruleText: ruleText,
-    cover: cover,
+    cover: cover, coverItem: coverItem, coverIcon: coverIcon, delistedIn: delistedIn,
     counts: counts,
     actionTasks: ACTION_TASKS,
     /* 2026-10-23 release2.4 範圍切分（UIA-300）：任務選單、此刻生效的任務、鑰匙／排程在不在版本內 */

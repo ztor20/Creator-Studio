@@ -1002,6 +1002,13 @@ cheat code 的 `route:` 規則在目標頁住在子目錄時（`funding-test/cre
 - **列操作與動態列**：`events.html` 的 `syncRowActions()` 依 store 階段重算編輯連結與現場報到台；`injectBkyDrafts()` 以 khh 草稿列為範本補 Admin 首存草稿列。
 - **在地化唯讀**：`event-localization.html` 以 MutationObserver 在 publish-stage 重畫後鎖輸入、收主鈕；加連 `info-banner.css`。系列母頁確認用既有 `.leave-dialog`＋`__list`（加連 `leave-dialog.css`）。
 
+### 分級設定的「跟隨全域／已自訂」與 Loyalty P0 呈現（2026-12-14，UI-CHANGES 五百六十二）
+
+- `fans-crm.html` 頁內 `<style>`：`.fans-tier-ovr`（「跟隨全域／已自訂」小標坐在設定列標籤下方，用 `.badge--neutral`；兩種狀態都用中性灰，不借 Q156 狀態色）、`[data-tier-locked]`（沒權限時彈窗頂端那條 `.info-banner` 的下距）。只有這一頁用，不升元件。
+- `creator-detail.html`：「分級設定權限」用既有 `.form-section--outlined` ＋ `.settings-row` ＋ `.switch`，加連 `switch.css`、`settings.css`；開關即時生效，不經頁尾「儲存」。
+- `admin-platform-loyalty.html`：逐幣別基礎比率沿用設定列＋唯讀／編輯兩面（`.bmx__cell`），四列各一個 `data-ploy` 輸入；邀請朋友的扣回期間是事件表下方一列同寫法。
+- 媒體庫的拖曳排序、封面標記與封面預覽是元件層（`vault-stage.css`，§4.246）；已下架提醒是 `vault-open.css` 的 `.vault-way__hint--warn`（§4.247）。
+
 ## 5a. 已知缺口（R 2.1.x 候選）
 
 - create-event 只實作 step 1（3-step 完整 flow 待建）；create-product 已改單頁三型完整表單（2026-06-12），2026-06-15 補多規格/庫存版本/取貨方式/每人限購/標籤（spec v2.6，D063/D064）

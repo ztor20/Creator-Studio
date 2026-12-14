@@ -222,7 +222,7 @@
 - `vault-list.css` — .vault-shell, .vault-stage, .vault-list, .vault-list__head, .vault-list__label ｜ 媒體庫左欄：庫房一列（直式封面、名稱、狀態圓點・狀態字・人數）與同形狀的虛線「新增庫房」；選中只靠底色。詳見 §4.245 ｜ 規格 `ds-specs/4.245-vault-list.md` ｜ 只在 媒體庫（media-vault.html、media-vault-popup.html）
 - `vault-open.css` — .vault-open, .vault-open__row, .vault-open__rowhead, .vault-open__rowtext, .vault-open__title ｜ 媒體庫開啟方式：條件開啟、鑰匙開啟兩列開關、方法小卡、鑰匙列。詳見 §4.247 ｜ 規格 `ds-specs/4.247-vault-open.md` ｜ 只在 媒體庫（media-vault.html、media-vault-popup.html）
 - `vault-share.css` — .vshare, .vshare__section, .vshare__label, .vshare__hint, .vshare__intent ｜ 媒體庫的加密連結／NFC 鑰匙發放面板，住在 drawer 裡；送禮與 NFC 商品共用同一個物件。詳見 §4.108 ｜ 規格 `ds-specs/4.108-vault-share.md` ｜ 只在 媒體庫（media-vault-popup.html、media-vault.html）
-- `vault-stage.css` — .vault-bar, .vault-bar__title, .vault-bar__sched, .vault-bar__name, .vault-bar__nameinput ｜ 媒體庫主欄：庫房標頭、成效三格、灰底容器內固定三欄的直式內容卡片與「添加」卡。詳見 §4.246 ｜ 規格 `ds-specs/4.246-vault-stage.md` ｜ 只在 媒體庫（media-vault.html、media-vault-popup.html）
+- `vault-stage.css` — .vault-bar, .vault-bar__title, .vault-bar__lead, .vault-bar__sub, .vault-bar__sched ｜ 媒體庫主欄：庫房標頭、成效三格、灰底容器內固定三欄的直式內容卡片與「添加」卡。詳見 §4.246 ｜ 規格 `ds-specs/4.246-vault-stage.md` ｜ 只在 媒體庫（media-vault.html、media-vault-popup.html）
 - `vault-task.css` — .vault-tag, .vault-tag__text, .vault-tag--media, .vault-tag--plain, .vault-task ｜ 媒體庫每件內容的任務小標與單件抽屜的任務設定區 ｜ 規格 `ds-specs/4.229-vault-item-task.md` ｜ 只在 媒體庫（media-vault.html、media-vault-popup.html）
 
 ### 沒有獨立 CSS 的元件（共 20 支：寫在 shared.css、純 JS 或頁級技法；從總表抄）
