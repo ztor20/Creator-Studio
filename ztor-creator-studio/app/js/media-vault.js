@@ -699,7 +699,7 @@
         '<button type="button" class="vault-cond vault-cond--add"' + (full ? " disabled" : ' data-rule-add="' + gi + '"') + ' aria-label="' + esc(L("vault.ac.add.aria")) + '">' +
           icon("plus") + "<span>" + esc(L("vault.open.cond.add")) + "</span></button>" +
         (full ? '<p class="vault-way__hint">' + esc(L("vault.ac.limit.items", { n: V.limits.items })) + "</p>" : "") +
-        /* 2026-12-14（B1）：「購買過」的商品已下架——提醒這種方法目前沒人能達成（售罄不提醒） */
+        /* 2026-12-14（B1；D557 改文案）：「購買過」的商品已下架——提醒「之後不會再有新的人符合」，方法的人數照實算已經符合的人（售罄不提醒） */
         (V.delistedIn(g) ? '<p class="vault-way__hint vault-way__hint--warn">' + icon("alert-triangle", "ztor-icon--xs") + "<span>" + esc(L("vault.ac.delisted")) + "</span></p>" : "") + "</div></div>";
   }
   function condWayHtml(f) {

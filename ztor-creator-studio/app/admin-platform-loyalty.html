@@ -43,6 +43,8 @@
 <link rel="stylesheet" href="ds-components/payout-modal.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/kv-list.css?v=r2.2"><!-- 儲存確認的修改項目（D533） -->
 <link rel="stylesheet" href="ds-components/toast.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/field-pill.css?v=r2.2"><!-- D557 創作者權限：新增創作者的搜尋 -->
+<link rel="stylesheet" href="ds-components/stack.css?v=r2.2"><!-- D557 搜尋建議清單 -->
 <link rel="stylesheet" href="ds-components/sortable.css?v=r2.2"><!-- 點欄名排序（js/table-sort.js） -->
 <link rel="stylesheet" href="shared.css?v=r2.2">
 </head>
@@ -59,7 +61,7 @@
 <div class="page-intro">
   <div>
     <h1 class="page-intro__title" data-i18n="admin.platform-loyalty">Platform Loyalty Settings</h1>
-    <!-- 2026-12-14（採納清單 A4）：本頁是全站預設，新藝人建立時繼承；拿到權限的藝人可在分級設定覆寫（權限在 Creator 詳情頁給）。舊值 ploy.lede「創作者不能覆寫」。 -->
+    <!-- 2026-12-14（採納清單 A4）：本頁是全站預設，新藝人建立時繼承；拿到權限的藝人可在分級設定覆寫（D557 起權限在本頁「創作者權限」分頁給，Creator 詳情只唯讀顯示）。舊值 ploy.lede「創作者不能覆寫」。 -->
     <p class="page-intro__sub" data-i18n="ploy.lede-p0">The defaults for every creator’s loyalty points. New creators start with them; creators you allow can change their own tier settings.</p>
   </div>
 </div>
@@ -75,6 +77,7 @@
     <button class="tabs__item" type="button" role="tab" aria-selected="false" data-tab="tiers"><span data-i18n="ploy.tier.title">Tiers</span></button>
     <button class="tabs__item" type="button" role="tab" aria-selected="false" data-tab="kpi"><span data-i18n="ploy.tab.kpi">Fans KPIs</span></button>
     <button class="tabs__item" type="button" role="tab" aria-selected="false" data-tab="other" data-feat="S132"><span data-i18n="ploy.tab.other">More settings</span></button>
+    <button class="tabs__item" type="button" role="tab" aria-selected="false" data-tab="perms" data-feat="S119"><span data-i18n="ploy.tab.perms">Creator access</span></button><!-- D557 F12 -->
     <button class="tabs__item" type="button" role="tab" aria-selected="false" data-tab="log"><span data-i18n="ploy.tab.log">Change log</span></button>
   </nav>
   <!-- 編輯／取消／儲存放在分頁列右側（2026-11-16 使用者：「編輯按鈕可以在 topbar 上的右邊」，D531）：
@@ -432,6 +435,31 @@
 <!-- ===== 分頁 5：F6 修改紀錄 =====（D498：每一次參數異動一列——操作者、時間、參數、原值、新值與生效類別；開關切換與
      賽季加倍的新增／移除當下就記一列。頁型比照平台費率設定的版本歷史。卡頭右側是類別篩選，各卡的「變更歷史」切到這裡並帶入類別。
      表下常駐三種生效類別的說明（原頁頂「已儲存」提示的內容，D479 第 5 項）。 -->
+<!-- ===== 分頁：F12 創作者權限（D557，2026-12-14）=====
+     哪些創作者能在分級設定覆寫本頁的全域預設：清單一列一位（名稱、開放日期、已自訂幾個值、收回權限），右上「新增創作者」搜尋加入。
+     新增與收回逐列當下生效、記一筆修改紀錄，不跟分頁列的編輯（沒有 [data-ploy-card]，分頁列的編輯整組收起，跟修改紀錄分頁一樣）。
+     資料只有一份：js/loyalty-settings.js 的 perms，粉絲管理分級設定能不能改、Creator 詳情的唯讀狀態都讀它。
+     收回後已自訂的值回到全域還是保留〔產品待確認〕（ASSUMPTIONS UIA-351）。 -->
+<div class="tab-panel" data-panel="perms" data-feat="S119">
+<section class="card mt-16">
+  <div class="card__head card__head--wrap">
+    <p class="text-sub" data-i18n="ploy.perm.hint">Creators listed here can change their own tier settings. Everyone else follows these defaults.</p>
+    <button class="btn btn--primary" type="button" data-perm-add><i data-lucide="plus" class="ztor-icon"></i><span data-i18n="ploy.perm.add">Add creator</span></button>
+  </div>
+  <div class="admin-table-wrap admin-table-wrap--fluid">
+    <table class="ztor-table">
+      <thead><tr>
+        <th data-sort="text" data-i18n="ploy.perm.col.creator">Creator</th>
+        <th data-sort="text" data-i18n="ploy.perm.col.since">Allowed since</th>
+        <th data-sort="num" data-i18n="ploy.perm.col.custom">Customised values</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="ploy-perm-body"></tbody>
+    </table>
+  </div>
+</section>
+</div>
+
 <div class="tab-panel" data-panel="log">
 <section class="card mt-16">
   <div class="card__head card__head--wrap">
@@ -441,6 +469,7 @@
       <option value="events" data-i18n="ploy.ev.title">Earning events</option>
       <option value="tiers" data-i18n="ploy.tier.title">Tiers</option>
       <option value="kpi" data-i18n="ploy.tab.kpi">Fans KPIs</option>
+      <option value="perms" data-feat="S119" data-i18n="ploy.tab.perms">Creator access</option>
       <option value="other" data-feat="S132" data-i18n="ploy.tab.other">More settings</option>
     </select>
   </div>
@@ -479,6 +508,32 @@
       <button class="btn btn--outline" type="button" data-cf-close id="ploy-cf-cancel"></button>
       <button class="btn btn--outline" type="button" id="ploy-cf-alt" hidden></button>
       <button class="btn btn--primary" type="button" id="ploy-cf-ok"></button>
+    </div>
+  </section>
+</div>
+
+<!-- 新增創作者（F12，D557）：搜尋已建檔、還沒有權限的創作者，選一位按「加入」。做法比照平台優惠設定的例外藝人彈窗。 -->
+<div class="payout-modal" id="ploy-perm-modal" hidden>
+  <section class="payout-dialog payout-dialog--narrow" role="dialog" aria-modal="true" aria-labelledby="ploy-perm-modal-title">
+    <div class="payout-dialog__head">
+      <h2 class="payout-dialog__title" id="ploy-perm-modal-title" data-i18n="ploy.perm.modal">Add a creator</h2>
+      <button class="btn btn--icon" type="button" aria-label="Close" data-i18n-aria-label="ploy.cancel" data-perm-close><i data-lucide="x" class="ztor-icon"></i></button>
+    </div>
+    <div class="payout-dialog__body">
+      <label class="field">
+        <span class="field__label" data-i18n="ploy.perm.search">Search a creator</span>
+        <span class="field-pill field-pill--block">
+          <i data-lucide="search" class="ztor-icon field-pill__icon"></i>
+          <input class="field-pill__input" type="search" id="ploy-perm-search" autocomplete="off" data-i18n-placeholder="ploy.perm.search-ph" placeholder="Search by name…">
+        </span>
+      </label>
+      <div class="stack stack--tight mt-8" id="ploy-perm-suggest"></div>
+      <p class="field__hint" id="ploy-perm-none" hidden data-i18n="ploy.perm.search-none">No matching creator.</p>
+    </div>
+    <div class="payout-dialog__foot">
+      <span style="flex:1"></span>
+      <button class="btn btn--outline" type="button" data-perm-close data-i18n="ploy.cancel">Cancel</button>
+      <button class="btn btn--primary" type="button" id="ploy-perm-confirm" data-i18n="ploy.perm.confirm">Add</button>
     </div>
   </section>
 </div>
@@ -627,15 +682,19 @@
       if (it.kind === 'key') return t(it.key);
       if (it.kind === 'season-add') return t('ploy.log.season-add-item', 'Season boost added');
       if (it.kind === 'season-remove') return t('ploy.log.season-remove-item', 'Season boost removed');
+      if (it.kind === 'perm-add') return t('ploy.log.perm-add');
+      if (it.kind === 'perm-revoke') return t('ploy.log.perm-revoke');
       return t(it.label) + (it.field ? ' · ' + t(it.field) : '');
     }
     function fromText(it) {
-      if (it.kind === 'key' || it.kind === 'season-add') return '—';
+      if (it.kind === 'key' || it.kind === 'season-add' || it.kind === 'perm-add') return '—';
+      if (it.kind === 'perm-revoke') return it.name;
       if (it.kind === 'season-remove') return seasonText(it.p);
       return valText(it.from, it.unit);
     }
     function toText(it) {
-      if (it.kind === 'key' || it.kind === 'season-remove') return '—';
+      if (it.kind === 'key' || it.kind === 'season-remove' || it.kind === 'perm-revoke') return '—';
+      if (it.kind === 'perm-add') return it.name;
       if (it.kind === 'season-add') return seasonText(it.p);
       return valText(it.to, it.unit);
     }
@@ -986,6 +1045,113 @@
       sw.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
     });
 
+    /* ── F12 創作者權限（D557）：清單＝js/loyalty-settings.js 的 perms；新增與收回當下生效、記一筆修改紀錄（生效類別「立即」）。
+       已自訂幾個值：原型不存創作者的覆寫，取 perms 裡的示範數字（ASSUMPTIONS UIA-351）。 ── */
+    var PERMS = LS && LS.perms;
+    var permBody = document.getElementById('ploy-perm-body');
+    function creators() { return (window.ztorCreator && window.ztorCreator.list) || []; }
+    function creatorBySeed(seed) { return creators().find(function (c) { return (c.seed || c.handle) === seed; }); }
+    function permName(seed) { var c = creatorBySeed(seed); return c ? c.name : seed; }
+    function renderPerms() {
+      if (!permBody || !PERMS) return;
+      permBody.innerHTML = '';
+      var list = PERMS.list();
+      if (!list.length) {
+        var tr0 = document.createElement('tr'), td0 = document.createElement('td');
+        td0.colSpan = 4; td0.className = 'text-sub'; td0.textContent = t('ploy.perm.empty');
+        tr0.appendChild(td0); permBody.appendChild(tr0);
+      }
+      list.forEach(function (p) {
+        var tr = document.createElement('tr');
+        var cells = [permName(p.seed), p.since, String(p.custom || 0)];
+        cells.forEach(function (txt, i) {
+          var td = document.createElement('td');
+          if (i === 0) td.className = 'ztor-table__feature';
+          if (i === 1) td.className = 'ztor-table__datecell';
+          td.textContent = txt;
+          tr.appendChild(td);
+        });
+        var act = document.createElement('td'), b = document.createElement('button');
+        act.className = 'text-right';
+        b.type = 'button'; b.className = 'btn btn--ghost btn--sm'; b.setAttribute('data-perm-revoke', p.seed);
+        b.textContent = t('ploy.perm.revoke', 'Revoke');
+        act.appendChild(b); tr.appendChild(act);
+        permBody.appendChild(tr);
+      });
+      if (window.ztorTableSort) window.ztorTableSort.refresh(permBody.closest('table'));
+    }
+    if (permBody) permBody.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-perm-revoke]') : null;
+      if (!b) return;
+      var seed = b.getAttribute('data-perm-revoke');
+      var rec = PERMS.list().find(function (p) { return p.seed === seed; }) || {};
+      var name = permName(seed);
+      /* 收回前先確認：會影響這位創作者已改過的值（5.1.0.8 F12，D557） */
+      openConfirm({
+        title: t('ploy.perm.cf.title').replace('{n}', name),
+        body: '<p>' + escH(t('ploy.perm.cf.body').replace('{c}', String(rec.custom || 0))) + '</p>',
+        cancel: t('ploy.cancel', 'Cancel'),
+        ok: t('ploy.perm.revoke', 'Revoke'),
+        onOk: function () {
+          PERMS.revoke(seed);
+          log.unshift({ when: nowStamp(), cat: 'perms', kind: 'perm-revoke', name: name, status: 'now' });
+          renderPerms(); renderLog();
+          toast(t('ploy.perm.toast.revoke').replace('{n}', name), true);
+        }
+      });
+    });
+    var permModal = document.getElementById('ploy-perm-modal'),
+        permSearch = document.getElementById('ploy-perm-search'),
+        permSuggest = document.getElementById('ploy-perm-suggest'),
+        permNone = document.getElementById('ploy-perm-none');
+    var permPicked = null;
+    function renderPermSuggest() {
+      var q = (permSearch.value || '').trim().toLowerCase();
+      permSuggest.innerHTML = '';
+      if (!q) { permNone.hidden = true; return; }
+      var avail = creators().filter(function (c) {
+        return !PERMS.has(c.seed || c.handle) && c.name.toLowerCase().indexOf(q) >= 0;
+      });
+      avail.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn--ghost btn--sm' + ((c.seed || c.handle) === permPicked ? ' btn--soft' : '');
+        b.style.justifyContent = 'flex-start';
+        b.setAttribute('data-perm-pick', c.seed || c.handle);
+        b.textContent = c.name;
+        permSuggest.appendChild(b);
+      });
+      permNone.hidden = avail.length > 0;
+    }
+    function closePermModal() { permModal.hidden = true; document.body.classList.remove('is-modal-open'); }
+    if (permModal && PERMS) {
+      document.querySelector('[data-perm-add]').addEventListener('click', function () {
+        permPicked = null; permSearch.value = ''; renderPermSuggest();
+        permModal.hidden = false; document.body.classList.add('is-modal-open');
+        if (window.applyI18n) window.applyI18n(permModal);
+        if (window.ztorIcons) window.ztorIcons.applyIcons(permModal);
+        permSearch.focus();
+      });
+      Array.prototype.forEach.call(permModal.querySelectorAll('[data-perm-close]'), function (b) { b.addEventListener('click', closePermModal); });
+      permModal.addEventListener('click', function (e) { if (e.target === permModal) closePermModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !permModal.hidden) closePermModal(); });
+      permSearch.addEventListener('input', renderPermSuggest);
+      permSuggest.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-perm-pick]');
+        if (!b) return;
+        permPicked = b.getAttribute('data-perm-pick');
+        renderPermSuggest();
+      });
+      document.getElementById('ploy-perm-confirm').addEventListener('click', function () {
+        if (!permPicked) { permSearch.focus(); return; }
+        var name = permName(permPicked);
+        PERMS.grant(permPicked, todayISO());
+        log.unshift({ when: nowStamp(), cat: 'perms', kind: 'perm-add', name: name, status: 'now' });
+        closePermModal(); renderPerms(); renderLog();
+        toast(t('ploy.perm.toast.add').replace('{n}', name), true);
+      });
+    }
+
     /* ── 頁面級分頁 ── */
     var tablist = document.querySelector('[data-tabs]');
     function showTab(name) {
@@ -1008,8 +1174,11 @@
     syncNames();
     refreshReads();
     renderSeasons();
+    renderPerms();
     renderLog();
-    document.addEventListener('i18n:applied', function () { syncNames(); refreshReads(); renderSeasons(); renderLog(); });
+    /* D557：Creator 詳情的「分級設定權限」連到 #perms，落地就開創作者權限分頁 */
+    if (location.hash === '#perms' && tablist.querySelector('[data-tab="perms"]')) showTab('perms');
+    document.addEventListener('i18n:applied', function () { syncNames(); refreshReads(); renderSeasons(); renderPerms(); renderLog(); });
   }());
 </script>
 <script src="js/devtools.js?v=r2.2"></script>

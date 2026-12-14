@@ -532,12 +532,31 @@
     'tier-settings.weight.desc-kc': { en: 'Purchases earn the base rate for the currency the fan pays in, multiplied by the value of what was bought. The amount is the list price — tier discounts and promo codes aren’t deducted. Points below are shown in TWD.', zh: '購買依粉絲付款幣別的基礎比率得分，再乘所買品項的份量。金額以定價計，不扣分級折扣與優惠碼。下方點數以 TWD 示範。' },
     'tier-settings.weight.unit-twd': { en: 'pts per TWD 1', zh: '點／每 TWD 1' },
     'tier-settings.kc.desc': { en: 'Set by Ztor for every creator, view only. Points per 1 unit of the currency a fan pays in, before the values on this tab.', zh: '由 Ztor 為所有創作者設定，僅可檢視。粉絲用哪個幣別付款，每 1 單位得幾分，再套用本分頁的份量。' },
-    'tier-settings.perm.locked': { en: 'These settings follow Ztor’s platform defaults. Ztor decides which creators can change them.', zh: '這些設定跟隨 Ztor 平台預設。哪些創作者可以修改，由 Ztor 決定。' },
+    'tier-settings.perm.locked': { en: 'These settings follow the platform defaults. To change them, contact Ztor.', zh: '目前跟隨平台設定，如需調整請聯絡平台。' },   // D557
     'tier-settings.ovr.global': { en: 'Following platform', zh: '跟隨全域' },
     'tier-settings.ovr.custom': { en: 'Customised', zh: '已自訂' },
-    'cd.tier.title': { en: 'Fan tier settings', zh: '分級設定權限' },
-    'cd.tier.edit': { en: 'Can edit tier settings', zh: '可以修改分級設定' },
-    'cd.tier.edit-hint': { en: 'Off: the creator sees the platform defaults, view only. On: they can change their own tier settings. Takes effect right away.', zh: '關閉：創作者只能檢視平台預設。開啟：可以修改自己的分級設定。切換後立即生效。' },
+    'cd.tier.status': { en: 'Tier settings editing: {s}', zh: '分級設定權限：{s}' },   // D557：唯讀一行，授予與收回在平台忠誠點數設定
+    'cd.tier.on': { en: 'Allowed', zh: '已開放' },
+    'cd.tier.off': { en: 'Not allowed', zh: '未開放' },
+    'ploy.tab.perms': { en: 'Creator access', zh: '創作者權限' },   // D557 F12
+    'ploy.perm.hint': { en: 'Creators listed here can change their own tier settings. Everyone else follows these defaults.', zh: '清單上的創作者可以修改自己的分級設定，其他創作者一律跟隨本頁的預設。' },
+    'ploy.perm.add': { en: 'Add creator', zh: '新增創作者' },
+    'ploy.perm.col.creator': { en: 'Creator', zh: '創作者' },
+    'ploy.perm.col.since': { en: 'Allowed since', zh: '開放日期' },
+    'ploy.perm.col.custom': { en: 'Customised values', zh: '已自訂幾個值' },
+    'ploy.perm.revoke': { en: 'Revoke', zh: '收回權限' },
+    'ploy.perm.empty': { en: 'No creator can change tier settings yet.', zh: '目前沒有創作者可以修改分級設定。' },
+    'ploy.perm.modal': { en: 'Add a creator', zh: '新增創作者' },
+    'ploy.perm.search': { en: 'Search a creator', zh: '搜尋創作者' },
+    'ploy.perm.search-ph': { en: 'Search by name…', zh: '輸入創作者名稱…' },
+    'ploy.perm.search-none': { en: 'No matching creator.', zh: '找不到符合的創作者。' },
+    'ploy.perm.confirm': { en: 'Add', zh: '加入' },
+    'ploy.perm.cf.title': { en: 'Revoke {n}’s access?', zh: '收回 {n} 的權限？' },
+    'ploy.perm.cf.body': { en: 'Their tier settings become view only and follow the platform defaults. This affects the {c} values they’ve changed.', zh: '收回後，這位創作者的分級設定改為唯讀、跟隨平台預設；會影響他已改過的 {c} 個值。' },
+    'ploy.perm.toast.add': { en: '{n} can now change tier settings', zh: '{n} 現在可以修改分級設定' },
+    'ploy.perm.toast.revoke': { en: 'Access revoked for {n}', zh: '已收回 {n} 的權限' },
+    'ploy.log.perm-add': { en: 'Tier settings access granted', zh: '開放分級設定權限' },
+    'ploy.log.perm-revoke': { en: 'Tier settings access revoked', zh: '收回分級設定權限' },
     'fan-detail.hero.currency': { en: 'Account currency: {c}', zh: '帳號幣別：{c}' },
     'fan-detail.tl.keychain': { en: 'Bought the logo keychain', zh: '購買 Logo 鑰匙圈' },
     'fan-detail.tl.invite-f2': { en: 'Lin Pei-shan joined your community', zh: '林佩珊加入了你的社群' },
@@ -548,7 +567,7 @@
     'vault.cover.hint.audio': { en: 'Drag to reorder. With audio only, the cover is a music note.', zh: '拖曳調整順序；只有音檔時，封面是音符圖示。' },
     'vault.cover.preview': { en: 'Preview cover', zh: '預覽封面' },
     'vault.cover.preview-note': { en: 'This is what fans see before they unlock: your cover, blurred. Drag items to pick a different cover.', zh: '粉絲解開前看到的就是這樣：封面模糊。拖曳內容就能換封面。' },
-    'vault.ac.delisted': { en: 'This product is unlisted, so no one can meet this way in right now.', zh: '商品已下架，這種方法目前沒人能達成。' },
+    'vault.ac.delisted': { en: 'This product is unlisted, so no new fans will meet this way in.', zh: '商品已下架，之後不會再有新的人符合。' },   // D557：人數照實算已經符合的人
     'vault.act.details': { en: 'Edit subtitle and description', zh: '編輯副標題與描述' },
     'vault.det.sub': { en: 'Subtitle', zh: '副標題' },
     'vault.det.sub.ph': { en: 'e.g. Rough mixes from the 2026 sessions', zh: '例如：2026 錄音期的粗混' },
@@ -574,7 +593,7 @@
     'ploy.tier.col.top': { en: 'Top %', zh: '前 % 名' },
     'ploy.tier.rest': { en: 'Everyone else', zh: '其餘粉絲' },
     'ploy.tier.floor': { en: 'Minimum loyalty points', zh: '最低忠誠點數門檻' },
-    'ploy.tier.floor-hint': { en: 'One value for every tier. Below it a fan is always Fan and isn’t ranked', zh: '所有分級共用一個值；低於它一律是一般粉絲，不進排名' },
+    'ploy.tier.floor-hint': { en: 'One value for every tier. Below it a fan is always Fan and isn’t ranked. Set to 0 to turn it off', zh: '所有分級共用一個值；低於它一律是一般粉絲，不進排名；設 0＝關閉門檻' },   // D557
     'ploy.tier.recompute': { en: 'Tier recompute', zh: '分級重算' },
     'ploy.tier.recompute-hint': { en: 'Cut-off scores and demotions update then; promotions happen right away', zh: '切點分數與降級在這時更新；升級即時發生' },
     'ploy.tier.weekly': { en: 'Every week', zh: '每週一次' },
@@ -12346,7 +12365,8 @@
     'tier-settings.rules.order-2':    { en: 'At or above it: the fan joins the ranking and is placed by rank — top [[p1|1]]% [[tier.inner|Inner Circle]], top [[p2|10]]% [[tier.super|Super Fans]], top [[p3|30]]% [[tier.devoted|Ranked Fans]].', zh: '達到門檻：進入排名，依名次分級——前 [[p1|1]]% [[tier.inner|核心圈]]、前 [[p2|10]]% [[tier.super|超級粉絲]]、前 [[p3|30]]% [[tier.devoted|上榜粉絲]]。' },
     'tier-settings.rules.order-3':    { en: 'At or above it but outside the top [[p3|30]]%: still [[tier.fan|Fan]].', zh: '達到門檻但名次在前 [[p3|30]]% 以外：仍是[[tier.fan|一般粉絲]]。' },
     'tier-settings.gate.floor':       { en: 'Min. loyalty points', zh: '最低忠誠點數門檻' },   // 2026-11-02 D497：全站一個值（S_floor），創作者唯讀
-    'tier-settings.gate.floor-hint':  { en: 'One value for every tier, set by Ztor. View only.', zh: '所有分級共用一個值，由 Ztor 設定，這裡只能查看。' },
+    'tier-settings.gate.floor-hint':  { en: 'One value for every tier. Set to 0 to turn it off, so every fan with points is ranked.', zh: '所有分級共用一個值；設 0＝關閉門檻，有分數的粉絲都進排名。' },   // D557：創作者有權限時可覆寫
+    'tier-settings.err.floor':        { en: 'Enter a whole number, 0 or more.', zh: '請填 0 以上的整數。' },
     'tier-settings.err.mono':         { en: 'Top % must widen down the ladder: [[tier.inner|Inner Circle]] < [[tier.super|Super Fans]] < [[tier.devoted|Ranked Fans]].', zh: '前 % 名要逐級放寬：[[tier.inner|核心圈]] < [[tier.super|超級粉絲]] < [[tier.devoted|上榜粉絲]]。' },   // 2026-11-02 #460：分級名稱讀平台設定
     'tier-settings.rules.ver':       { en: 'Versioned, never retroactive', zh: '版本化、不回溯' },
     'tier-settings.rules.ver-body': { en: 'Every save creates an immutable version recording who saved, when, and the old and new values. Changes only apply going forward; revenue and badges already earned under an older version are never rewritten.', zh: '每次儲存產生一個不可變更的版本，記錄操作者、時間與原值、新值。變更只往後生效，舊版本下已賺到的收入與徽章不會被改寫。' },
