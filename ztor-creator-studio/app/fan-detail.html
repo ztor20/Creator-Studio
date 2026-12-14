@@ -183,6 +183,8 @@
             <span class="fan-hero__fact"><i data-lucide="mail" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.email">yuhan@studio</span></span>
             <span class="fan-hero__fact"><i data-lucide="map-pin" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.location">Taipei, Taiwan</span></span>
             <span class="fan-hero__fact"><i data-lucide="calendar" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.joined">Joined Mar 2024</span></span>
+            <!-- 2026-12-14（Loyalty P0 採納清單 B2）：帳號幣別＝註冊地決定、不能改（台灣 TWD、香港 HKD、新加坡 SGD、其他 USD）；JS 依這位粉絲寫入 -->
+            <span class="fan-hero__fact"><i data-lucide="banknote" class="ztor-icon" aria-hidden="true"></i><span data-fd-cur>TWD</span></span>
           </div>
                     <div class="fan-hero__tags" data-feat="S118">
             <span class="fan-hero__tag-list" data-fd-hero-tags>
@@ -744,6 +746,8 @@
       if (badges[0]) { badges[0].setAttribute('data-fd-tier', ''); setBadge(badges[0], TIER_BADGE[fan.tier]); }
       if (badges[1]) { badges[1].setAttribute('data-fd-status', ''); setBadge(badges[1], STATUS_BADGE[FANS.status(fan)]); }
     }
+    const curEl = document.querySelector('[data-fd-cur]');
+    if (curEl && fan) curEl.textContent = T('fan-detail.hero.currency', 'Account currency: {c}').replace('{c}', FANS.currency(fan));
     document.title = name + ' · Fan detail · Ztor Creator Studio';
     /* Message 的深連結要帶「目前這位粉絲」的名字——persona 或語言換過之後名字會變，
        所以連結在這裡依當下的 i18n 值重寫，不用寫死在 href 裡。 */
@@ -774,7 +778,8 @@
         '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="' + icon + '" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="' + x.title + '"></div>' + (x.sub ? '<div class="product-list__meta" data-i18n="' + x.sub + '"></div>' : '') + '</div></div>' +
         '<div class="fd-cell" role="cell" data-i18n="' + CAT_KEY[x.cat] + '"></div>' +
         '<div class="fd-cell" role="cell">' + stampOf(x.t) + '</div>' +
-        '<div class="fd-cell fd-cell--num" role="cell">' + (x.amount ? '$' + x.amount.toLocaleString('en-US') : '—') + '</div>' +
+        /* B2（2026-12-14）：金額標帳號幣別（舊值：一律「$」） */
+        '<div class="fd-cell fd-cell--num" role="cell">' + (x.amount ? FANS.money(fan, x.amount) : '—') + '</div>' +
         '<div class="fd-cell fd-cell--tag" role="cell">' + (x.cap ? '<span class="badge badge--neutral" data-i18n="fan-detail.pts.cap"></span>' : '') + '</div>' +
         '<div class="fd-cell fd-cell--pts" role="cell"><span class="fd-pts' + (x.pts < 0 ? ' is-neg' : '') + '">' + pts + '</span></div>' +
         '<div class="product-list__actions" role="cell">' + KEBAB + '</div></div>';

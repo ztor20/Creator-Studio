@@ -196,7 +196,7 @@ table.map td:nth-child(2){width:22%}
 </div>
 <p class="dg-cap">流程圖：由左往右走，同一列是同一條路線，同一欄是同一個步驟；圓圈數字對應下方步驟清單的編號。解開之後何時收回，見<a href="fans-vault-rules.html#relock">解開之後會不會收回</a>。</p>
 <ol class="plain">
-  <li>建立庫房：只要替庫房命名，見<a href="#vault-new">新增庫房</a></li>
+  <li>建立庫房：填名稱、副標題與描述，見<a href="#vault-new">新增庫房</a></li>
   <li>設定進庫方法：不設、也不開鑰匙開啟就是無條件，所有粉絲都進得了庫；要限定誰進得來，就列出一種或多種進庫方法，各放一條或多條條件，見<a href="#entry-setup">進庫方法與條件</a>；也可以開啟鑰匙開啟，發鑰匙給原本進不來的粉絲；沒設進庫方法時，就只有持鑰匙的粉絲進得來，見<a href="#key-setup">發鑰匙與撤銷</a></li>
   <li>放入內容：上傳圖片、影片、音檔，見<a href="#content">內容與任務</a></li>
   <li>替每件內容設任務：三選一，不設任務、行動任務、等級任務，見<a href="fans-vault-rules.html#tasks">每件內容的任務</a></li>
@@ -229,7 +229,7 @@ table.map td:nth-child(2){width:22%}
   <li>清單上方顯示庫房總數</li>
   <li>庫房清單每一列顯示：
     <ul class="plain">
-      <li>縮圖</li>
+      <li>封面</li>
       <li>名稱</li>
       <li>庫房狀態：草稿、上架中或已下架，見<a href="#vault-status">庫房的狀態與操作</a></li>
       <li>內容組成，寫成「X 圖・X 片・X 音」，例如「3 圖・2 片・1 音」（數字為假設）</li>
@@ -237,15 +237,19 @@ table.map td:nth-child(2){width:22%}
       <li>目前打得開的人數，算法見<a href="fans-vault-rules.html#reach">打得開的人數</a></li>
     </ul>
   </li>
-  <li>縮圖取自庫房裡第一件有縮圖的內容；只有圖片與影片有縮圖，音檔沒有，只有音檔的庫房沒有縮圖</li>
+  <li id="vault-cover">庫房封面不另外上傳，取庫房內容順序裡的第一張圖：照片取照片本身，影片取影片畫面；只有音檔時用音符圖示</li>
+  <li>創作者在<a href="#content">內容與任務</a>拖曳內容的順序，決定哪一張是封面</li>
+  <li>粉絲解鎖前看到的封面是模糊的；創作者可以預覽模糊的樣子</li>
   <li>庫房本身不另設圖片或徽章</li>
   </ul>
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
     <tr><td>庫房</td><td>有庫房時</td><td>點選後打開這座庫房的三組資訊<br>有庫房時預設打開其中一座</td></tr>
-    <tr id="vault-new"><td>新增庫房（New vault）</td><td>—</td><td>只要命名就能建立<br>創作者可以建立多座庫房，每座各自決定誰打得開<br>新庫房是草稿，粉絲看不到，上架後才看得到<br>新庫房沒有進庫方法、鑰匙開啟也關閉，是無條件，見<a href="fans-vault-rules.html#unlock">進庫方法</a>；要限定誰打得開，再加進庫方法或開啟鑰匙開啟</td></tr>
+    <tr id="vault-new"><td>新增庫房（New vault）</td><td>—</td><td>填名稱、副標題與描述後建立<br>創作者可以建立多座庫房，每座各自決定誰打得開<br>新庫房是草稿，粉絲看不到，上架後才看得到<br>新庫房沒有進庫方法、鑰匙開啟也關閉，是無條件，見<a href="fans-vault-rules.html#unlock">進庫方法</a>；要限定誰打得開，再加進庫方法或開啟鑰匙開啟</td></tr>
     <tr><td>庫房名稱</td><td>必填</td><td>創作者自訂，之後可以改</td></tr>
+    <tr><td>副標題（Subtitle）</td><td>—</td><td>建立與編輯庫房時都可以填，顯示在粉絲端的庫房；必不必填、字數上限見頁尾尚待確認</td></tr>
+    <tr><td>描述（Description）</td><td>—</td><td>建立與編輯庫房時都可以填，顯示在粉絲端的庫房；必不必填、字數上限見頁尾尚待確認</td></tr>
   </tbody>
 </table></div>
 <p>庫房清單依下列情況換樣子：</p>
@@ -255,9 +259,10 @@ table.map td:nth-child(2){width:22%}
     <tr class="grp"><td colspan="3">整個頁面</td></tr>
     <tr><td>一座庫房都沒有</td><td>帳號下還沒建立任何庫房</td><td>整頁改成建立第一座庫房的引導，清單與下方三組資訊都不出現</td></tr>
     <tr><td>有庫房</td><td>至少一座庫房</td><td>顯示庫房清單，預設打開其中一座</td></tr>
-    <tr class="grp"><td colspan="3">縮圖</td></tr>
-    <tr><td>有縮圖</td><td>庫房裡至少有一件圖片或影片</td><td>顯示第一件帶縮圖的內容的縮圖</td></tr>
-    <tr><td>沒有縮圖</td><td>庫房裡只有音檔，或還沒有內容</td><td>縮圖那一格怎麼補位<span class="tag wait">尚待確認</span></td></tr>
+    <tr class="grp"><td colspan="3">封面</td></tr>
+    <tr><td>有圖</td><td>庫房裡至少有一件圖片或影片</td><td>顯示內容順序裡第一張圖</td></tr>
+    <tr><td>只有音檔</td><td>庫房裡只有音檔</td><td>顯示音符圖示</td></tr>
+    <tr><td>還沒有內容</td><td>庫房一件內容都沒有</td><td><span class="tag wait">尚待確認</span></td></tr>
     <tr class="grp"><td colspan="3">內容組成</td></tr>
     <tr><td>有內容</td><td>庫房至少有一件內容</td><td>寫成「X 圖・X 片・X 音」</td></tr>
     <tr><td>沒有內容</td><td>庫房完全沒有內容</td><td>顯示尚無內容的提示</td></tr>
@@ -270,7 +275,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>各種樣子</td><td>無條件、只靠鑰匙、有人打得開、還沒設定條件、沒人符合、庫房不在上架中</td><td>見<a href="fans-vault-rules.html#reach-states">打得開的人數的各種樣子</a></td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.7.3 F1、頁面佈局、頁面狀態；5.1.7.5 F4；D150、D377、D477、D497。</p>
+<p class="note">依據：5.1.7.3 F1、F5、頁面佈局、頁面狀態；5.1.7.5 F4；D150、D377、D477、D497、D556。</p>
 
 <h2 id="vault-status"><span class="n"></span>庫房的狀態與操作</h2>
 <p>庫房的狀態與操作讓創作者決定選中的庫房什麼時候對粉絲開放、什麼時候收起來，以及不再需要時移除；各狀態與時間的規則見<a href="fans-vault-rules.html#status">庫房的狀態與排程</a>。</p>
@@ -343,6 +348,8 @@ table.map td:nth-child(2){width:22%}
     <tr><td>新增內容（Add media）</td><td>有庫房時</td><td>圖片、影片、音檔一起上傳，依檔案類型自動分組，上傳前不用先選分組</td></tr>
     <tr><td>內容分組</td><td>有庫房時</td><td>三個分組固定依序是圖片（Photos）、影片（Clips）、音檔（Audio）<br>沒有內容的分組照樣顯示，並顯示尚無內容的提示</td></tr>
     <tr><td>每件內容的資訊</td><td>每件內容</td><td>縮圖（圖片與影片才有）、名稱、檔案大小、加入日期、查看／播放人數<br>影片與音檔另顯示長度</td></tr>
+    <tr><td>排序（拖曳）</td><td>每件內容</td><td>拖曳調整內容順序；順序裡第一張圖就是庫房封面，見<a href="#vault-cover">庫房封面</a></td></tr>
+    <tr><td>封面預覽</td><td>—</td><td>預覽封面在粉絲解鎖前模糊的樣子</td></tr>
     <tr><td>改名</td><td>每件內容</td><td>直接在原處改名</td></tr>
     <tr><td>預覽（Preview）</td><td>每件內容</td><td>在單件內容的設定裡，圖片直接看，影片與音檔直接播放<br>只是檢視，不改變任何粉絲的權限，也不影響任務與解開規則</td></tr>
     <tr><td>任務（Task）</td><td>每件內容各一個</td><td>三選一，見<a href="fans-vault-rules.html#task-types">任務的三種設法</a><br>選行動任務時，再選種類並填該種要設定的內容，見<a href="fans-vault-rules.html#action-tasks">行動任務的種類</a><br>選等級任務時，能選的等級見<a href="fans-vault-rules.html#tier-task-range">等級任務能選哪幾級</a><br>事後修改時已解開的粉絲怎麼辦，見<a href="fans-vault-rules.html#task-edit">修改任務</a></td></tr>
@@ -367,7 +374,7 @@ table.map td:nth-child(2){width:22%}
   </tbody>
 </table></div>
 
-<p class="note">依據：5.1.7.3 F3、F5、F8、頁面佈局；D377、D475、D477。</p>
+<p class="note">依據：5.1.7.3 F3、F5、F8、頁面佈局；D377、D475、D477、D556。</p>
 
 <h2 id="access-setup"><span class="n"></span>存取權限</h2>
 <p>存取權限讓創作者設定誰進得了這座庫房。列進庫方法與條件，見<a href="#entry-setup">進庫方法與條件</a>；發鑰匙給粉絲或做成商品，見<a href="#key-setup">發鑰匙與撤銷</a>；把庫房分享給粉絲，見<a href="#share">庫房分享連結</a>。</p>
@@ -379,7 +386,7 @@ table.map td:nth-child(2){width:22%}
   <tbody>
     <tr><td>進庫方法清單</td><td>有庫房時</td><td>列出每一種進庫方法與它的條件</td></tr>
     <tr><td>新增進庫方法</td><td>有庫房時</td><td>多加一種進庫方法，判定見<a href="fans-vault-rules.html#unlock">進庫方法</a><br>一座庫房最多 5 種進庫方法</td></tr>
-    <tr><td>新增條件</td><td>在某一種進庫方法裡</td><td>從五種條件選一種，有選項的再指定對象，見<a href="fans-vault-rules.html#conditions">可選的條件</a><br>每個候選項旁顯示這條條件本身會觸及幾人<br>一種進庫方法最多 10 條條件</td></tr>
+    <tr><td>新增條件</td><td>在某一種進庫方法裡</td><td>從五種條件選一種，有選項的再指定對象，見<a href="fans-vault-rules.html#conditions">可選的條件</a><br>購買過的商品選單依建立時間由新到舊；選的商品下架時，該方法上提醒「商品已下架，這種方法目前沒人能達成」<br>每個候選項旁顯示這條條件本身會觸及幾人<br>一種進庫方法最多 10 條條件</td></tr>
     <tr><td>移除條件</td><td>每一條條件</td><td>只能一條一條移除，不能整批清空<br>移除後庫房一種進庫方法都不剩、鑰匙開啟也關閉時，庫房變成無條件，所有粉絲都能解鎖：<br>上架中的庫房先跳確認，確認才移除，取消則條件不變<br>草稿與已下架的庫房直接移除，上架前仍會提醒「上架後所有粉絲都能解鎖」</td></tr>
     <tr><td>切換鑰匙開啟</td><td>庫房的鑰匙開啟開關</td><td>有未撤銷鑰匙時鎖在開啟，要關閉得先撤銷全部鑰匙<br>上架中的庫房：從無條件開啟、或從只靠鑰匙關閉，先跳確認，確認才切換；草稿與已下架直接切換<br>鑰匙開啟開著時拿掉最後的進庫方法，庫房變成只靠鑰匙，上架中的庫房同樣先確認</td></tr>
   </tbody>
@@ -415,14 +422,14 @@ table.map td:nth-child(2){width:22%}
     <tr><td>計入打得開的人數</td><td>計入</td><td>不計入</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.7.3 F2、F3、F4、F9、頁面佈局；D376、D377、D475、D477、D497。</p>
+<p class="note">依據：5.1.7.3 F2、F3、F4、F9、頁面佈局；D376、D377、D475、D477、D497、D556。</p>
 
 <details class="foot">
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.7.3-媒體庫.md</code>（2026-11-02 版）、<code>5.1.7.5-粉絲系統說明.md</code>、主規格 §7.5、§8.31</li>
-    <li>決策：D150、D376、D377、D475、D477、D497、D500、D505、D506、D507、D515</li>
+    <li>規格：<code>5.1.7.3-媒體庫.md</code>（2026-12-14 版）、<code>5.1.7.5-粉絲系統說明.md</code>、主規格 §7.5、§8.31</li>
+    <li>決策：D150、D376、D377、D475、D477、D497、D500、D505、D506、D507、D515、D556</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
@@ -440,7 +447,9 @@ table.map td:nth-child(2){width:22%}
     <li>點開分享連結後粉絲端庫房頁的畫面，以及先前分享的連結在庫房下架或刪除後被點開時，粉絲看到什麼</li>
     <li>要不要在粉絲端看到的內容加浮水印（先不做）</li>
     <li>觀看次數與熱門內容的規格（人數已定，次數與熱門內容還沒定）</li>
-    <li>沒有縮圖的庫房，縮圖那一格怎麼補位</li>
+    <li>還沒有內容的庫房，封面那一格顯示什麼</li>
+    <li>副標題與描述必不必填、字數上限多少</li>
+    <li>拖曳排序與圖片、影片、音檔三個固定分組怎麼並存</li>
     <li>已排定上架時間的庫房，清單上怎麼看出已排程（推導）</li>
     <li>各分級粉絲總數是 0 時，「已／總」怎麼寫</li>
     <li>已解鎖人數是 0 時，每件內容的查看／播放量條怎麼顯示</li>
@@ -451,7 +460,7 @@ table.map td:nth-child(2){width:22%}
     <li>庫房是草稿或已下架時，檢視身分下呈現的是上架後的結果，並標明尚未對粉絲開放（推導）</li>
     <li>庫房狀態與排程、進庫方法、鑰匙、任務相關的待確認列在<a href="fans-vault-rules.html">媒體庫規則</a>頁尾</li>
   </ul>
-  <p class="k">最近同步：2026-11-04（全手冊補齊：對照規格；5.1.7.3 2026-11-02 版）</p>
+  <p class="k">最近同步：2026-12-14（D556 封面取第一張圖並可拖曳排序、副標題與描述、購買過商品下架提醒與選單排序；5.1.7.3 2026-12-14 版）</p>
 </details>
 </div>
 <script>

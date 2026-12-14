@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="ds-components/input.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/field-system.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/form-section.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/switch.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/settings.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/page-intro.css?v=r2.2">
 <!-- 墓碑 2026-09-02（D233）：tabs／section-nav／combobox／tag-input／chip／data-list 六支
      隨 bookyay 分頁一起退場——這一頁回到只有基本資料一頁，沒有分頁列、沒有匯入器、
@@ -151,6 +153,17 @@
                 <span class="field__label"><span data-i18n="creators.form-phone">Phone</span></span>
                 <input class="input" type="tel" id="cd-phone" data-i18n-placeholder="creators.form-phone-ph" placeholder="+886 900 000 000">
               </label>
+            </div>
+          </div>
+
+          <!-- 2026-12-14（Loyalty P0 採納清單 A4，修訂 D516）：分級設定的編輯權限。藝人預設跟隨平台忠誠點數設定、唯讀；
+               Admin 在這裡打開，這位藝人才能在粉絲名冊的分級設定裡改（整組一起給）。最小做法：一個開關、切了立即生效，不等下方「儲存」。
+               顆粒度（整組或逐分頁）與全域改值時要不要拉回已自訂的值〔產品待確認〕（ASSUMPTIONS UIA-349）。 -->
+          <div class="form-section form-section--outlined" data-feat="S119">
+            <h2 class="form-section__title" data-i18n="cd.tier.title">Fan tier settings</h2>
+            <div class="settings-row" style="border-bottom:0">
+              <div><div class="settings-row__label" data-i18n="cd.tier.edit">Can edit tier settings</div><div class="settings-row__hint" data-i18n="cd.tier.edit-hint">Off: the creator sees the platform defaults, view only. On: they can change their own tier settings. Takes effect right away.</div></div>
+              <div class="settings-row__value"><button class="switch" type="button" role="switch" aria-checked="false" data-cd-tier-edit aria-label="Can edit tier settings" data-i18n-aria-label="cd.tier.edit"></button></div>
             </div>
           </div>
 
@@ -297,6 +310,20 @@
       renderHead(); syncPrev(); flash();
     });
   });
+
+  /* ── 分級設定編輯權限（A4，2026-12-14）：存在名冊那筆的 tierEdit，粉絲名冊的分級設定照它決定能不能改 ── */
+  var tierSw = document.querySelector('[data-cd-tier-edit]');
+  function paintTierSw() {
+    if (!tierSw) return;
+    var on = !!c.tierEdit;
+    tierSw.classList.toggle('switch--on', on);
+    tierSw.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+  if (tierSw) tierSw.addEventListener('click', function () {
+    window.ztorCreator.save(c.seed, { tierEdit: !c.tierEdit });
+    paintTierSw(); flash();
+  });
+  paintTierSw();
 
   renderHead();
   i18n(document.body);
