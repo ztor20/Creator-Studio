@@ -167,7 +167,7 @@ table.map td:nth-child(2){width:22%}
 <h2 id="intro" class="no-num">概述</h2>
 <ul class="plain">
   <li>這些參數是全站預設，每位新創作者建立時照這組預設；這頁只決定參數是多少、什麼時候生效，不重算個別粉絲</li>
-  <li>Admin 決定哪些創作者拿得到分級設定的編輯權限，整組一起給；拿到的創作者可以把前 % 名與計分設定改成自己的，見<a href="#scope-items">哪些參數在這頁設定</a></li>
+  <li>Admin 決定哪些創作者拿得到分級設定的編輯權限，整組一起給；拿到的創作者可以把前 % 名、最低忠誠點數門檻與計分設定改成自己的，見<a href="#creator-access">創作者的分級設定權限</a></li>
   <li>全站活動、多人署名的計入比例、賽季加倍、衰減與上線時的歷史訂單，見<a href="admin-loyalty-other.html">全站活動、賽季與衰減設定</a></li>
   <li>每一次參數異動都留一筆紀錄，見<a href="#change-log">修改紀錄</a></li>
 </ul>
@@ -270,18 +270,18 @@ table.map td:nth-child(2){width:22%}
 <p class="note">依據：5.1.0.8 F9、頁面狀態、情境 8、情境 11；主規格 §7.5；D347、D348、D498、D500、D508、D556。</p>
 
 <h2 id="tier-rules"><span class="n"></span>分級門檻、名稱與降級</h2>
-<p>這一區讓 Admin 設定分級的切點、顯示名稱、最低門檻與降級節奏；除了前 % 名，創作者取得編輯權限時可以改。兩道門檻怎麼判定，見粉絲分級的<a href="fans-tiers.html#gates">兩道門檻</a>。除了每週重算，下表都可以改。</p>
+<p>這一區讓 Admin 設定分級的切點、顯示名稱、最低門檻與降級節奏；前 % 名與最低忠誠點數門檻，創作者取得編輯權限時可以在分級設定改。兩道門檻怎麼判定，見粉絲分級的<a href="fans-tiers.html#gates">兩道門檻</a>。除了每週重算，下表都可以改。</p>
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
     <tr><td>前 % 名（Top %）</td><td>—</td><td>核心圈、超級粉絲、上榜粉絲各一個<br>預設核心圈 1%、超級粉絲 10%、上榜粉絲 30%<br>一般粉絲沒有切點<br>只在達到最低忠誠點數門檻的粉絲裡算，人數四捨五入，見粉絲分級的<a href="fans-tiers.html#rank-edge">排名的邊界規則</a><br>這裡設的是全站預設；創作者取得編輯權限時可以在<a href="fans-tier-settings.html#thresholds">分級設定</a>改</td></tr>
     <tr><td>分級顯示名稱（Tier display name）</td><td>—</td><td>四級各一個<br>預設核心圈、超級粉絲、上榜粉絲、一般粉絲<br>改名後，全站顯示該分級的地方都用新名稱，包括粉絲端排行榜、粉絲管理與媒體庫</td></tr>
-    <tr><td>最低忠誠點數門檻（Min. loyalty points）</td><td>—</td><td>預設 500 點<br>全站只有一個值，進任何排名分級都要先達到；點數低於它一律是一般粉絲<br>也是點數低於它的粉絲「下一級進度」的分母<br>創作者在<a href="fans-tier-settings.html#thresholds">分級設定</a>只能看、不能改</td></tr>
+    <tr><td>最低忠誠點數門檻（Min. loyalty points）</td><td>—</td><td>預設 500 點<br>全站只有一個值，進任何排名分級都要先達到；點數低於它一律是一般粉絲<br>設 0＝關閉門檻：所有有分數的粉絲都進排名，只看前 % 名<br>也是點數低於它的粉絲「下一級進度」的分母<br>這裡設的是全站預設；創作者取得編輯權限時可以在<a href="fans-tier-settings.html#thresholds">分級設定</a>改</td></tr>
     <tr><td>降級緩衝（Demotion grace）</td><td>—</td><td>預設 14 天<br>粉絲掉到該級門檻以下時開始倒數這段天數，見粉絲分級的<a href="fans-tiers.html#recalc">點數入帳與升降級的時機</a></td></tr>
     <tr><td>每週重算（Weekly recompute）</td><td>—</td><td>分級每週重算一次<br>這頁能不能改頻率，見頁尾尚待確認</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.0.8 F10、情境 9；主規格 §7.5；D347、D348、D476、D479、D497、D498、D500、D556。</p>
+<p class="note">依據：5.1.0.8 F10、情境 9；主規格 §7.5；D347、D348、D476、D479、D497、D498、D500、D556、D557。</p>
 
 <h2 id="kpi-windows"><span class="n"></span>粉絲管理指標的天數</h2>
 <p>這一區讓 Admin 設定粉絲總覽與粉絲詳情的指標用幾天計算，下表都可以改；指標的定義見粉絲總覽的<a href="fans-roster.html#roster-kpi">摘要指標</a>。</p>
@@ -321,6 +321,23 @@ table.map td:nth-child(2){width:22%}
 </ul>
 <p class="note">依據：5.1.0.8 F9 的 A6 說明；主規格 §7.5；D499、D503。</p>
 
+<h2 id="creator-access"><span class="n"></span>創作者的分級設定權限</h2>
+<p>這一區讓 Admin 決定哪些創作者能把<a href="fans-tier-settings.html">分級設定</a>改成自己的值；不在清單上的創作者，分級設定唯讀、跟著這頁的全站預設。新增與收回當下生效，不用按編輯。</p>
+<div class="tablewrap"><table class="fields">
+  <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
+  <tbody>
+    <tr><td>有權限的創作者清單</td><td>—</td><td>一位創作者一列：<br>創作者名稱<br>開放日期<br>已自訂幾個值：分級設定上標「已自訂」的值有幾個<br>收回權限</td></tr>
+    <tr><td>新增創作者（Add creator）</td><td>—</td><td>搜尋創作者加入清單，加入當下就開放<br>已在清單上的創作者不會重複加入（推導）</td></tr>
+    <tr><td>收回權限（Revoke）</td><td>清單上的每一列</td><td>先跳確認，說明會影響這位創作者已改過的值<br>確認後這位創作者的分級設定改成唯讀、跟著全站預設<br>已自訂的值收回後回到全站預設還是保留，見頁尾尚待確認</td></tr>
+    <tr><td>修改紀錄</td><td>—</td><td>新增與收回各留一筆：操作者、時間、哪位創作者、開放或收回（推導），見<a href="#change-log">修改紀錄</a></td></tr>
+  </tbody>
+</table></div>
+<ul class="plain">
+  <li>權限整組一起給：前 % 名、最低忠誠點數門檻與計分設定一起開放</li>
+  <li>單一創作者有沒有權限，也能在<a href="admin-creator-detail.html#identity">Creator 詳情</a>看到；授予與收回只在這一區做</li>
+</ul>
+<p class="note">依據：5.1.0.8 F12、情境 12；5.1.0.5 F1；5.1.7.6 頁面定位；D556、D557。</p>
+
 <h2 id="effective"><span class="n"></span>生效時點與修改紀錄</h2>
 <p>這一區讓 Admin 知道改了參數何時生效，並能追查歷次修改。儲存後什麼時候生效，依參數分三類，見<a href="#effective-when">生效時點</a>；每次異動記下什麼，見<a href="#change-log">修改紀錄</a>。</p>
 
@@ -357,7 +374,7 @@ table.map td:nth-child(2){width:22%}
 
 <h3 id="scope-items">哪些參數在這頁設定</h3>
 <ul class="plain">
-  <li>這頁的參數是全站預設；前 % 名與計分設定，創作者取得編輯權限時可以在分級設定改，各幣別的基礎比率與最低忠誠點數門檻只有這頁能設；哪些由創作者調、哪些由 Admin 調，見粉絲分級的<a href="fans-tiers.html#who-adjusts">誰能調整什麼</a></li>
+  <li>這頁的參數是全站預設；前 % 名、最低忠誠點數門檻與計分設定，創作者取得編輯權限時可以在分級設定改，各幣別的基礎比率只有這頁能設；哪些由創作者調、哪些由 Admin 調，見粉絲分級的<a href="fans-tiers.html#who-adjusts">誰能調整什麼</a></li>
   <li>誠信規則由平台強制，任何人都不能關，見粉絲分級的<a href="fans-tiers.html#integrity">誠信規則</a></li>
   <li>積分規則與條款全站只有一份，這頁不能編輯，見<a href="admin-loyalty-other.html#points-terms">積分規則與條款</a></li>
 </ul>
@@ -384,14 +401,15 @@ table.map td:nth-child(2){width:22%}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.0.8-平台忠誠點數設定.md</code>（v1.22）、<code>0-設計規格書.md §4.1／§6.4／§7.5／§8.29</code>（v5.62）</li>
-    <li>決策：D316、D347、D348、D476、D479、D497、D498、D499、D500、D502、D503、D508、D510、D537、D556</li>
+    <li>規格：<code>5.1.0.8-平台忠誠點數設定.md</code>（v1.23）、<code>5.1.0.5-Creator詳情.md</code>、<code>0-設計規格書.md §4.1／§6.4／§7.5／§8.29</code>（v5.63）</li>
+    <li>決策：D316、D347、D348、D476、D479、D497、D498、D499、D500、D502、D503、D508、D510、D537、D556、D557</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
     <li>每週重算在每週哪一天、幾點，以哪個時區計</li>
     <li>Admin 改了這頁的全站預設之後，創作者已自訂的值要不要拉回跟隨全域</li>
-    <li>分級設定的編輯權限是整組給，還是可以分頁或分欄位給；在哪一頁給</li>
+    <li>分級設定的編輯權限是整組給，還是可以分頁或分欄位給</li>
+    <li>收回創作者的權限後，已自訂的值回到全站預設還是保留</li>
     <li>某個幣別沒有設基礎比率時，用那個幣別付款怎麼計分</li>
     <li>交易幣別與粉絲帳號幣別不同時，以哪一個幣別的比率計分</li>
     <li>這頁只顯示每週重算的頻率，不提供改成其他頻率（推導）</li>
@@ -399,14 +417,14 @@ table.map td:nth-child(2){width:22%}
     <li>事件開關關閉期間發生的行為，要不要留一筆 0 點紀錄</li>
     <li>分級顯示名稱是中英文各一個，還是共用一個</li>
     <li>其他購買品項（項目支持、拍賣、影片租賃與付費首映）啟用時，份量由誰設定</li>
-    <li>各欄位是否必填、可以填的範圍（例如能不能填 0）</li>
+    <li>各欄位是否必填、可以填的範圍（最低忠誠點數門檻可以填 0，其餘欄位還沒定）</li>
     <li>編輯以哪一群參數為單位</li>
     <li>修改紀錄在畫面上從哪裡查看</li>
     <li>一次儲存改了好幾類參數時，生效類別怎麼標</li>
     <li>儲存成功後畫面怎麼提示</li>
     <li>畫面載入中、儲存失敗時怎麼顯示</li>
   </ul>
-  <p class="k">最近同步：2026-12-14（D556 基礎比率改成各幣別一列、全站預設與編輯權限、邀請朋友 4,000 分上限與扣回、共創投票延後、積分規則與條款；對照 5.1.0.8 v1.22）</p>
+  <p class="k">最近同步：2026-12-14（D557 新增創作者的分級設定權限，最低忠誠點數門檻有權限可改、設 0＝關閉門檻；對照 5.1.0.8 v1.23）</p>
 </details>
 <script>
 (function(){var m={'activities':'admin-loyalty-other.html#activities','activities-list':'admin-loyalty-other.html#activities-list','activities-claim':'admin-loyalty-other.html#activities-claim','activities-limits':'admin-loyalty-other.html#activities-limits','credit-roles':'admin-loyalty-other.html#credit-roles','season':'admin-loyalty-other.html#season','decay':'admin-loyalty-other.html#decay','backfill':'admin-loyalty-other.html#backfill'};var h=location.hash.slice(1);if(m[h])location.replace(m[h]);})();
