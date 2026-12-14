@@ -61,7 +61,7 @@
       icon: "shopping-bag",
       label: { en: "Bought", zh: "購買過" },
       opts: [
-        /* 2026-12-14（B1）：delisted＝商品已下架——進庫方法裡用到它時提醒「這種方法目前沒人能達成」（售罄照舊成立、不提醒）。示範資料（UIA-350）。 */
+        /* 2026-12-14（B1）：delisted＝商品已下架——進庫方法裡用到它時提醒「之後不會再有新的人符合」（D557；人數照 cap 實算、不歸 0）（售罄照舊成立、不提醒）。示範資料（UIA-350）。 */
         { id: "acetate", cap: 21,  delisted: true, w: [1.0, 0.45, 0.12, 0.03], label: { en: "Kowloon After Dark vinyl · numbered 1/50", zh: "九龍夜行 原聲黑膠 1/50" } },
         { id: "album",   rate: [0.86, 0.58, 0.24, 0.07],       label: { en: "Kowloon After Dark OST — digital download",   zh: "九龍夜行 原聲帶 數位下載" } },
         { id: "hoodie",  rate: [0.54, 0.29, 0.09, 0.02],       label: { en: "Kowloon After Dark hoodie",                  zh: "九龍夜行 連帽外套" } },
