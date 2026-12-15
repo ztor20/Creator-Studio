@@ -4902,7 +4902,7 @@
     'fans.alert.cta':        { en: 'Message them',                          zh: '發訊息' },
     'fans.tab.leaderboard':  { en: 'Leaderboard',                           zh: '排行榜' },
     'fans.tab.hof':          { en: 'Hall of fame',                          zh: '名人堂' },
-    'fans.search':           { en: 'Search by name or email',               zh: '搜尋名稱或 Email' },
+    'fans.search':           { en: 'Search name, email, city or country',   zh: '搜尋名稱、Email、城市或國家' },
     'fans.filter.all':       { en: 'All fans',                              zh: '全部粉絲' },
     'fans.chip.vip':         { en: 'VIP',                                   zh: 'VIP' },
     'fans.chip.high-spender':{ en: 'High spender',                          zh: '高消費' },
@@ -4927,7 +4927,7 @@
     'fans.row.next-need': { en: '{n} pts to go', zh: '還差 {n} 分' },   // 2026-11-02 D497：進度格滑過的說明
     'fans.col.status':   { en: 'Status',      zh: '狀態' },
     'fans.col.rank':     { en: 'Rank',        zh: '排名' },
-    'fans.col.since':    { en: 'Since',       zh: '達成年份' },
+    'fans.col.since':    { en: 'Year reached', zh: '達成年份' },
     'fans.col.peak':     { en: 'Peak tier',   zh: '最高分級' },
 
     /* ─── Fan analytics（粉絲分析 · fan-analytics.html，spec 5.1.7.8 / D158–D162）───
@@ -9070,11 +9070,11 @@
     'fans.hof.peak.inner':     { en: 'Peak · Inner Circle', zh: '巔峰 · 核心圈' },
     'fans.hof.peak.super':     { en: 'Peak · Super Fans', zh: '巔峰 · 超級粉絲' },
     'fans.hof.row1.meta':      { en: 'yuhan@studio · Taipei', zh: 'yuhan@studio · 台北' },
-    'fans.hof.row1.year':      { en: 'Since 2024', zh: '2024 年起' },
+    'fans.hof.row1.year':      { en: 'Reached 2024', zh: '2024 年達成' },
     'fans.hof.row2.meta':      { en: 'ahmed@hey · Singapore', zh: 'ahmed@hey · 新加坡' },
-    'fans.hof.row2.year':      { en: 'Since 2025', zh: '2025 年起' },
+    'fans.hof.row2.year':      { en: 'Reached 2025', zh: '2025 年達成' },
     'fans.hof.row3.meta':      { en: 'yiwen@gmail · Tainan', zh: 'yiwen@gmail · 台南' },
-    'fans.hof.row3.year':      { en: 'Since 2025', zh: '2025 年起' },
+    'fans.hof.row3.year':      { en: 'Reached 2025', zh: '2025 年達成' },
 
     /* Events — list subtitle + create-flow review/quality-check/tiers (5.1.6 / 5.1.6.1) */
     'events.sub2':      { en: 'Manage your concerts, meet & greets, and live events.', zh: '管理你的演唱會、見面會與現場活動。' },
@@ -12065,6 +12065,7 @@
     'vault.ac.keys.col.status': { en: 'Status', zh: '狀態' },
     'vault.ac.keys.active':    { en: 'Active', zh: '有效' },
     'vault.ac.keys.revoked':   { en: 'Revoked', zh: '已撤銷' },
+    'vault.ac.keys.used':      { en: 'Used up', zh: '已用完' },   /* D560：未撤銷、次數全被領取 */
     'vault.ac.keys.revoke':    { en: 'Revoke', zh: '撤銷' },
     /* D475（2026-10-22）：分享連結＝規格 F9，每座庫房一條公開連結，只帶路、不給進庫權限；不叫鑰匙。 */
     'vault.ac.link':           { en: 'Share link', zh: '分享連結' },
@@ -12145,9 +12146,9 @@
     'vault.del.fans':          { en: '<b>{n}</b> fans lose these items', zh: '將有 <b>{n}</b> 位粉絲失去這些內容' },
     'vault.del.fans.one':      { en: '<b>1</b> fan loses these items', zh: '將有 <b>1</b> 位粉絲失去這些內容' },
     'vault.del.fans.note':     { en: 'Counted as fans who would see at least one item once it is listed.', zh: '以上架後看得到至少一件內容的人數計。' },
-    'vault.del.keys':          { en: 'Keys already issued stop working ({n} active)', zh: '已發出的鑰匙一併失效（目前有效 {n} 把）' },
-    'vault.del.keys.one':      { en: 'Keys already issued stop working (1 active)', zh: '已發出的鑰匙一併失效（目前有效 1 把）' },
-    'vault.del.keys.none':     { en: 'Keys already issued stop working (none active)', zh: '已發出的鑰匙一併失效（目前沒有有效鑰匙）' },
+    'vault.del.keys':          { en: 'Keys already issued stop working ({n} not revoked)', zh: '已發出的鑰匙一併失效（目前未撤銷 {n} 把）' },   /* D560：鑰匙分有效／已用完，這裡數的是未撤銷（兩者都算） */
+    'vault.del.keys.one':      { en: 'Keys already issued stop working (1 not revoked)', zh: '已發出的鑰匙一併失效（目前未撤銷 1 把）' },
+    'vault.del.keys.none':     { en: 'Keys already issued stop working (none left unrevoked)', zh: '已發出的鑰匙一併失效（目前沒有未撤銷的鑰匙）' },
     'vault.del.irrev':         { en: 'This can’t be undone.', zh: '刪除後無法復原。' },
     'vault.del.listed.title':  { en: 'Unlist it first', zh: '要先下架才能刪除' },
     'vault.del.listed.body':   { en: 'A listed vault can’t be deleted. Unlist it, then delete it.', zh: '上架中的庫房不能直接刪除，先下架再刪除。' },
@@ -12214,6 +12215,10 @@
     'vault.ac.link.off.unlisted': { en: 'Unlisted vaults can’t be shared — fans can’t see it. Relist it to share the link.', zh: '已下架不能分享：粉絲看不到這座庫房，重新上架後才能分享。' },
     /* 2026-11-02 媒體庫改版（庫房列表／成效三格／內容卡片／開啟方式／三步建立流程；note/媒體庫UX重新規劃.md） */
     'vault.rail.people': { en: '{n} fans', zh: '{n} 人' },
+    'vault.rail.noway': { en: 'No way in set up yet', zh: '尚未設定進庫方法' },   /* D560：沒有路進來，不寫 0 人 */
+    'vault.item.del.title': { en: 'Delete “{n}”?', zh: '刪除「{n}」？' },
+    'vault.item.del.listed': { en: 'Fans lose it right away, including fans who already unlocked it. This can’t be undone.', zh: '粉絲會立刻失去這件內容，已經解開的粉絲也看不到了。刪除後無法復原。' },
+    'vault.item.del.off': { en: 'This can’t be undone. Fans won’t see it once the vault is listed, either.', zh: '刪除後無法復原。上架後粉絲也看不到這件。' },
     'vault.rail.people.trial': { en: 'Once listed · {n} fans', zh: '上架後 {n} 人' },
     'vault.name.rename': { en: 'Click to rename', zh: '點一下改名' },
     'vault.name.aria': { en: 'Vault name', zh: '庫房名稱' },
