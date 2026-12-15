@@ -307,7 +307,7 @@ table.map td:nth-child(2){width:22%}
 <h3 id="roster-tiers">分級分布</h3>
 <p>分級分布顯示各分級的人數與貢獻比例，作為經營與設計福利的依據，放在「分級設定」彈窗的右欄，不放在粉絲總覽主頁，讓創作者在調整門檻與福利時一起看到各級分到多少人。分級的定義見<a href="fans-tiers.html#tiers">四個分級</a>。</p>
 <ul class="plain">
-  <li>比例長條顯示四個分級各自的人數與占比</li>
+  <li>顯示四個分級各自的人數與占比</li>
   <li>人數只算活躍粉絲，四級加總等於摘要指標的活躍粉絲數；排行榜仍列全部粉絲</li>
   <li>自動產生一行洞察，例如「最小的 X% 粉絲貢獻 Y% 收入」</li>
   <li>洞察挑的是人數占比最小、而且收入占比大於人數占比的分級</li>
@@ -322,22 +322,23 @@ table.map td:nth-child(2){width:22%}
 <div class="tablewrap"><table>
   <thead><tr><th style="width:22%">狀態</th><th style="width:30%">什麼時候</th><th>畫面</th></tr></thead>
   <tbody>
-    <tr class="grp"><td colspan="3">比例長條與洞察</td></tr>
-    <tr><td>有粉絲</td><td>至少一位活躍粉絲</td><td>顯示四個分級的人數與占比，例如「Super Fans · 28% · 359 位」（數字為假設）</td></tr>
+    <tr class="grp"><td colspan="3">分級比例與洞察</td></tr>
+    <tr><td>有粉絲</td><td>至少一位活躍粉絲</td><td>顯示四個分級的人數與占比，例如「Super Fans · 9% · 115 位」（數字為假設）</td></tr>
     <tr><td>洞察有符合的分級</td><td>有分級人數占比最小、而且收入占比大於人數占比</td><td>顯示一行洞察，凸顯該級的貢獻</td></tr>
     <tr><td>洞察沒有符合的分級</td><td>沒有任何分級符合上一列的條件</td><td>整行隱藏，不顯示 0%</td></tr>
-    <tr><td>完全沒有粉絲</td><td>尚無粉絲可分級</td><td>不顯示比例長條與洞察，整區退位給取得第一批粉絲的引導；分級設定的入口仍在</td></tr>
+    <tr><td>完全沒有粉絲</td><td>尚無粉絲可分級</td><td>不顯示分級比例與洞察，整區退位給取得第一批粉絲的引導；分級設定的入口仍在</td></tr>
     <tr><td>某一級 0 人</td><td>四級中有一級沒有活躍粉絲</td><td><span class="tag wait">尚待確認</span></td></tr>
     <tr><td>全部粉絲都不活躍</td><td>有粉絲，但活躍粉絲數是 0，占比算不出來</td><td><span class="tag wait">尚待確認</span></td></tr>
   </tbody>
 </table></div>
 
 <h3 id="roster-rank">排行榜</h3>
-<p>排行榜依價值排序列出所有粉絲，讓創作者找出最值得經營的粉絲，並點進任一位粉絲看詳情。清單每一列顯示的欄位見第一張表；搜尋、篩選、排序、發訊息與匯出見第二張表。</p>
+<p>排行榜依價值排序列出所有粉絲，讓創作者找出最值得經營的粉絲，並點進任一位粉絲看詳情。清單每一列顯示的欄位見第一張表；搜尋、篩選、排序、發訊息與匯出見第二張表；排序、分級篩選人數與清單底部的各種樣子見第三張表。</p>
 <div class="tablewrap"><table>
   <thead><tr><th style="width:26%">欄位</th><th>內容</th></tr></thead>
   <tbody>
-    <tr><td>粉絲（Fan）</td><td>姓名，附 Email 與所在地</td></tr>
+    <tr><td>粉絲（Fan）</td><td>姓名，附 Email</td></tr>
+    <tr><td>國家（Country）</td><td>粉絲所在的國家，獨立一欄</td></tr>
     <tr><td>分級（Tier）</td><td>目前分級</td></tr>
     <tr><td>忠誠點數（Loyalty points）</td><td>決定分級的排名分數，見<a href="fans-tiers.html#points">忠誠點數</a></td></tr>
     <tr><td>累積消費（Spent）</td><td>累積消費金額</td></tr>
@@ -349,22 +350,39 @@ table.map td:nth-child(2){width:22%}
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
     <tr><td>排行榜（Leaderboard）／名人堂（Hall of fame）</td><td>—</td><td>同一張清單的兩個分頁，名人堂見<a href="#roster-fame">名人堂</a></td></tr>
-    <tr id="roster-filter"><td>搜尋</td><td>有粉絲時</td><td>依姓名或 Email 搜尋</td></tr>
-    <tr><td>分級篩選</td><td>有粉絲時</td><td>All fans 或四個分級之一</td></tr>
+    <tr id="roster-filter"><td>搜尋</td><td>有粉絲時</td><td>比對姓名（中文名與英文名）、Email、所在城市與國家<br>任一項含有輸入的文字就列出</td></tr>
+    <tr><td>分級篩選</td><td>有粉絲時</td><td>All fans 或四個分級之一<br>每個選項帶該分級的人數<br>人數是 0 的選項照樣可選</td></tr>
     <tr><td>快速篩選</td><td>有粉絲時</td><td>VIP<br>High spender（高消費）<br>Event attendee（活動出席）<br>International（國際）<br>能不能複選見頁尾尚待確認</td></tr>
-    <tr><td>排序</td><td>有粉絲時</td><td>點清單的欄位標題排序，可依排行榜（忠誠點數）或分級排序<br>沒有另外的排序選單<br>預設用哪一種見頁尾尚待確認</td></tr>
+    <tr><td>排序</td><td>有粉絲時</td><td>點清單的欄位標題排序，沒有另外的排序選單<br>可排序的欄：姓名、國家、分級、忠誠點數、累積消費、升級進度、狀態<br>預設依忠誠點數排名<br>點同一欄三次輪流切換，見下方狀態表</td></tr>
     <tr><td>發訊息（每一列）</td><td>每一列</td><td>開啟<a href="fans-broadcast.html">群發訊息</a>，收件對象帶入這位粉絲</td></tr>
     <tr><td>詳情（每一列）</td><td>每一列</td><td>進入這位粉絲的<a href="fans-roster-detail.html">粉絲詳情</a></td></tr>
-    <tr><td>載入更多（Load more）</td><td>有粉絲時</td><td>每次載入 25 列，一開始顯示 25 列<br>顯示已載入與總數，例如「Showing 25 of 30」<br>全部載入後或總數不到 25 列時按鈕的樣子，見頁尾尚待確認</td></tr>
+    <tr><td>載入更多（Load more）</td><td>還沒載完時</td><td>每次載入 25 列，一開始顯示 25 列<br>改搜尋或篩選時回到第一批<br>全部載完時的樣子見下方狀態表；做法與電子商店的商品清單相同</td></tr>
     <tr id="roster-message"><td>群發訊息（Message segment）</td><td>有粉絲時；完全沒有粉絲時不出現</td><td>開啟<a href="fans-broadcast.html">群發訊息</a><br>篩的是分級：收件對象帶入那一級<br>只用了搜尋或標籤：收件對象是全部粉絲，並提示「目前的搜尋或標籤篩選不會帶入」</td></tr>
     <tr id="roster-export"><td>匯出 CSV（Export CSV）</td><td>有粉絲時；完全沒有粉絲時不出現</td><td>把粉絲名單匯出成 CSV</td></tr>
+  </tbody>
+</table></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th style="width:22%">狀態</th><th style="width:30%">什麼時候</th><th>畫面</th></tr></thead>
+  <tbody>
+    <tr class="grp"><td colspan="3">排序（點同一欄的欄位標題）</td></tr>
+    <tr><td>預設</td><td>還沒點任何欄位標題，或第三次點同一欄</td><td>依忠誠點數排名</td></tr>
+    <tr><td>第一次點</td><td>點一欄，或改點另一欄</td><td>數字欄由大到小；文字欄由 A 到 Z</td></tr>
+    <tr><td>第二次點</td><td>再點同一欄</td><td>反過來：數字欄由小到大；文字欄由 Z 到 A</td></tr>
+    <tr class="grp"><td colspan="3">分級篩選的人數</td></tr>
+    <tr><td>該級有人</td><td>該分級至少一位粉絲</td><td>選項旁寫人數</td></tr>
+    <tr><td>該級 0 人</td><td>該分級沒有粉絲</td><td>選項旁寫 0，照樣可選；選了清單顯示「查無符合的粉絲」</td></tr>
+    <tr class="grp"><td colspan="3">清單底部</td></tr>
+    <tr><td>還沒載完</td><td>還有粉絲沒載入</td><td>只有「載入更多」</td></tr>
+    <tr><td>全部載完</td><td>粉絲都已載入，含總數不到 25 列</td><td>不顯示「載入更多」，改寫「已顯示全部 N 位」，N 是搜尋與篩選後的總數</td></tr>
+    <tr><td>查不到</td><td>搜尋或篩選後 0 位</td><td>見<a href="#roster-empty">沒有資料時</a></td></tr>
   </tbody>
 </table></div>
 
 <h3 id="roster-fame">名人堂</h3>
 <p>名人堂記住長期高貢獻的粉絲，和排行榜是同一張清單的兩個分頁。</p>
 <ul class="plain">
-  <li>列出每位粉絲歷史上的最高分級與達成年份</li>
+  <li>列出每位粉絲歷史上的最高分級與達成年份，年份寫成「2024 年達成」（年份為假設），與粉絲詳情同一種寫法</li>
   <li>粉絲目前的分級變動時，名人堂紀錄不改寫</li>
   <li>名人堂只讀，沒有可操作的欄位；還沒有任何粉絲進過名人堂時顯示什麼，見頁尾尚待確認</li>
 </ul>
@@ -377,7 +395,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>有粉絲但查不到</td><td>清單顯示「查無符合的粉絲」，並提供清除條件</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.7 F1～F6、F12、頁面狀態；5.1.7.5 F4；5.1.7.7 §2.3；主規格 §6.10、§7.5；D069、D150、D169、D493、D495、D497、D498、D507、D556、D558。</p>
+<p class="note">依據：5.1.7 F1～F6、F12、頁面狀態；5.1.7.5 F4；5.1.7.7 §2.3；主規格 §6.10、§7.5；D069、D150、D169、D493、D495、D497、D498、D507、D556、D558、D561。</p>
 
 <h2 id="status"><span class="n"></span>粉絲狀態</h2>
 <p>粉絲狀態自動判定，三種狀態依序轉換，條件如下；活躍的 90 天、流失風險的 30 天與沉睡的 90 天怎麼並存，見<a href="#status-time">狀態的時間門檻</a>。</p>
@@ -416,8 +434,8 @@ table.map td:nth-child(2){width:22%}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.7-粉絲關係管理.md</code>（最後更新 2026-12-15）、<code>5.1.7.5-粉絲系統說明.md</code>（最後更新 2026-11-02）F4、<code>5.1.7.7-粉絲詳情.md</code>（最後更新 2026-11-02）、<code>0-設計規格書.md</code>（v5.40）§6.10／§7.5</li>
-    <li>決策：D069、D150、D169、D493、D495、D497、D498、D505、D507、D509、D511、D556、D558</li>
+    <li>規格：<code>5.1.7-粉絲關係管理.md</code>（最後更新 2026-12-15）、<code>5.1.7.5-粉絲系統說明.md</code>（最後更新 2026-11-02）F4、<code>5.1.7.7-粉絲詳情.md</code>（最後更新 2026-12-15）、<code>0-設計規格書.md</code>（v5.40）§6.10／§7.5</li>
+    <li>決策：D069、D150、D169、D493、D495、D497、D498、D505、D507、D509、D511、D556、D558、D561</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
@@ -429,9 +447,7 @@ table.map td:nth-child(2){width:22%}
     <li>活躍與流失風險在第 30 到 90 天重疊，同一位粉絲是否同時計入兩個摘要指標</li>
     <li>分級分布：某一級 0 人，以及活躍粉絲數是 0 時占比怎麼顯示</li>
     <li>名人堂還沒有任何粉絲時顯示什麼</li>
-    <li>載入更多：全部載入後，以及總數不到 25 列時，按鈕與「Showing N of N」的樣子</li>
     <li>摘要指標：活躍粉絲數是 0 時，活躍粉絲指標顯示什麼</li>
-    <li>排行榜預設依排行榜還是分級排序（推導為排行榜）</li>
     <li>匯出 CSV 匯出的是全部粉絲還是目前篩選出的粉絲，以及包含哪些欄位</li>
     <li>流失風險提醒關閉後，什麼時候會再出現</li>
     <li>摘要指標：活躍粉絲收入的統計期間固定是近 90 天，還是可以切換</li>
@@ -439,7 +455,7 @@ table.map td:nth-child(2){width:22%}
     <li>摘要指標：統計期間沒有營收時，活躍粉絲收入顯示什麼</li>
     <li>粉絲詳情相關的待確認列在<a href="fans-roster-detail.html">粉絲詳情</a>頁尾</li>
   </ul>
-  <p class="k">最近同步：2026-12-15（D558 完全沒有粉絲時只留分級設定，匯出與群發訊息不出現；對照規格 5.1.7 最後更新 2026-12-15）</p>
+  <p class="k">最近同步：2026-12-15（D561 國家獨立一欄、分級篩選帶人數、七欄排序、載入更多與「已顯示全部 N 位」、搜尋範圍、名人堂「年達成」、分級分布舉例；對照規格 5.1.7 最後更新 2026-12-15）</p>
 </details>
 </div>
 <script>

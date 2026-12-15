@@ -15,6 +15,34 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-15（五百六十九）· 粉絲名冊：搜尋框提示字改成新的搜尋範圍（A spec · D561）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D561 決定 4（搜尋比對姓名、Email、城市、國家）。原型本來就這樣搜，但提示字還寫「搜尋名稱或 Email」。
+- `js/i18n.js` `fans.search`：改成「搜尋名稱、Email、城市或國家／Search name, email, city or country」；`fans-crm.html` 後備字同步。
+
+## 2026-12-15（五百六十八）· 粉絲名冊名人堂：達成年份改寫「YYYY 年達成」，對齊粉絲詳情（A spec · D561）
+
+- 依據：`documents/decisions.md` D561 決定 5（使用者 2026-12-15 裁決：名人堂與粉絲詳情統一寫「〇〇年達成」）。名人堂分頁在 S118（⚪ 未排定，只在最終版），所以不寫交付版標籤。
+- `js/i18n.js`：`fans.hof.row1～3.year` 由「2024 年起／Since 2024」改成「2024 年達成／Reached 2024」，與粉絲詳情 `fan-detail.stats.peak-meta`（「2025 年達成／Reached 2025」）同一種寫法；欄名 `fans.col.since` 英文由「Since」改「Year reached」，中文「達成年份」不變。
+- `fans-crm.html`：名人堂三列年份與欄名的預設文字同步（i18n 載入前的後備字）。
+- D561 其餘各項（國家獨立一欄、分級篩選帶人數、點數明細分類篩選與日期欄、分級分布圓餅、消費明細開訂單詳情、名冊七欄排序、載入更多、搜尋範圍）原型本來就是這樣，這次只改規格，不改原型。
+
+## 2026-12-15（五百六十七）· 媒體庫：每件內容標媒體型別、庫房清單「尚未設定進庫方法」、鑰匙三種狀態、刪單件確認看庫房狀態（A spec · D560）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D560（使用者 2026-12-15 裁決媒體庫五題＋一個直接修正）。頁本身 S120、庫房清單 S112（🟣 release2.4）；鑰匙清單在 S123（⚪，只在最終版）。
+- 內容卡片（`js/media-vault.js` `cardHtml`）：內容本來就不分組；每張卡縮圖右下角的 `.vault-card__dur` 改成每件都有，放型別圖示（image／film／music，沿用 `KIND`）＋影片與音檔接時長，滑過與讀屏寫型別名（`.u-visually-hidden`）。原本只有影音有時長標記，照片看不出型別。
+- 庫房清單（`renderRail`）：處於「沒有路進來」（`V.hasWayIn()` 為否：沒有放了條件的方法、沒有未撤銷鑰匙、也不是無條件）時第二行不寫人數，改寫「尚未設定進庫方法」（新鍵 `vault.rail.noway`）；設了但沒人符合照舊「0 人」。只靠鑰匙有未撤銷鑰匙、沒人領時算有路，寫「0 人」。檢視身分開著時照舊（上鎖／進得了／該級人數）。
+- 鑰匙清單三種狀態（存取權限 `keyWayHtml` 與管理鑰匙抽屜）：新增 `keyState()`／`keyBadge()`——有效 `badge--success`、已用完 `badge--error`（Q156 賣完＝紅）、已撤銷 `badge--neutral`；已用完不給複製連結、仍可撤銷。`ds-components/vault-open.css` `.vault-key` 由四欄改五欄（多一欄狀態徽章）；`ds-components/vault-share.css` `.vkey__actions` 改垂直置中。新鍵 `vault.ac.keys.used`（既有 `vault.ac.keys.active` 第一次用上）。
+- 刪單件確認（單件設定抽屜）：文案依庫房狀態——上架中「粉絲會立刻失去這件內容，已經解開的粉絲也看不到了。刪除後無法復原。」；草稿與已下架「刪除後無法復原。上架後粉絲也看不到這件。」（新鍵 `vault.item.del.title`／`.listed`／`.off`，原本是寫死的 `tx()`）。內容卡片上沒有刪除鈕（2026-11-02 撤除），刪除只在抽屜。
+- 刪整座庫房：草稿本來就不列「將有 N 位粉絲失去」，不改；後果第二條的「目前有效 N 把」改「目前未撤銷 N 把」（`vault.del.keys*`），因為已用完的鑰匙也會一併失效、卻不再叫有效。
+- 原型已有、這次寫進規格、不改的四件事：上架中的刪除鈕說明要先下架、下架前確認、上傳略過非媒體檔並提示略過幾個、指定一位粉絲的「選一位粉絲」與「找不到相符的粉絲」。
+- ASSUMPTIONS UIA-298 第 14 條標已過時（排程改成保存並暫停，D483／D488）。
+- 設計系統：`design-system-components-cards.html` §4.246 內容卡 demo 補型別圖示、`design-system-components-forms.html` §4.247 鑰匙列補三種狀態徽章與一把已用完、`design-system-components-flow.html` §4.108 抽屜鑰匙列補狀態徽章；`ds-specs/4.246`、`4.247`、`4.108` 同步；`design-components.html` 重生。
+
 ## 2026-12-15（五百六十六）· 粉絲系統說明：計分數字標預設並連到分級設定、權益矩陣補一般粉絲欄、階梯文案與名稱對齊（A spec · D559）
 
 **標籤**：release2.4
