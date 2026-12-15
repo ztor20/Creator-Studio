@@ -301,7 +301,7 @@
      points 可傳入目前值（粉絲詳情裡 Admin 調整後的點數）。 */
   function progress(fan, points) {
     if (!fan) return null;
-    var c = compute(), p = typeof points === 'number' ? points : fan.points;
+    var c = compute(), p = Math.max(0, typeof points === 'number' ? points : fan.points);   /* D558：總點數最低以 0 計 */
     var next = nextTier(fan.tier);
     if (!next) return { top: true };
     var D;

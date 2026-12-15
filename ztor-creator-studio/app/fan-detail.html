@@ -437,7 +437,7 @@
           </section>
           </div>
           <!-- Q170（2026-11-09）：紀錄類空狀態——一列都沒有時收起表格、改一句說明（不放建立鈕） -->
-          <p class="text-sub" style="font-size: var(--fs-13)" data-fd-part-empty hidden data-i18n="fan-detail.part.empty">No participation yet — events and projects show up here once this fan joins one.</p>
+          <p class="text-sub" style="font-size: var(--fs-13)" data-fd-part-empty hidden data-i18n="fan-detail.part.empty">No participation yet</p>
           <script>
             (function () {
               var list = document.querySelector('.product-list--fd-part');
@@ -683,7 +683,7 @@
       <label class="field" style="margin-bottom:0">
         <span class="u-visually-hidden" data-i18n="fan-detail.note.title">Internal note</span>
         <textarea class="textarea" id="fd-note" rows="5" placeholder="Anything your team should remember about this fan" data-i18n-placeholder="fan-detail.note.ph" data-i18n="fan-detail.note.demo">Said the seats were too far back at the last listening session; offer front rows next time.</textarea>
-        <p class="field__hint" data-i18n="fan-detail.note.hint">Only you and your team can see this. The fan never does.</p>
+        <p class="field__hint" data-i18n="fan-detail.note.hint">Only you, your team and Ztor can see this. The fan never does.</p>
       </label>
       <p class="text-sub" style="font-size: var(--fs-12);margin:var(--sp-8) 0 0"><span data-i18n="fan-detail.note.last">Last saved</span> <span id="fd-note-when">2026/10/20 14:05</span></p>
     </div>
@@ -878,8 +878,10 @@
   document.addEventListener('fd:ledger-changed', paintActivity);
   function renderLog() {
     paintActivity();
-    if (pointsEl) pointsEl.textContent = points.toLocaleString('en-US');
-    document.querySelectorAll('[data-fd-points-sum]').forEach(el => { el.textContent = points.toLocaleString('en-US'); });
+    /* D558（2026-12-15）：總點數畫面最低顯示 0，帳本照實記（例：30 點減 50 → 顯示 0，帳本記 −50） */
+    const shown = Math.max(0, points).toLocaleString('en-US');
+    if (pointsEl) pointsEl.textContent = shown;
+    document.querySelectorAll('[data-fd-points-sum]').forEach(el => { el.textContent = shown; });
     paintProgress();
     if (!logBox) return;
     logBox.innerHTML = '';
@@ -982,7 +984,7 @@
       if (!errAmount.hidden || !errReason.hidden) return;
       const delta = dir === 'deduct' ? -n : n;
       adjustments.unshift({ kind: 'add', delta, after: delta, reason, when: nowStamp(), by: ADMIN_NAME });
-      points = Math.max(0, points + delta);
+      points += delta;   /* D558：帳本照實記，可能小於 0；畫面在 renderLog 才壓到最低 0 */
       addLedgerRow(delta);
       renderLog();
       closeAdjust();
@@ -1060,7 +1062,7 @@
       const delta = next - net, when = nowStamp();
       entryOf(cur).corrections.push({ delta, reason, by: ADMIN_NAME, when });   /* 校正分錄：連回這一筆，不覆寫原值 */
       adjustments.unshift({ kind: 'edit', delta, when, by: ADMIN_NAME, title, titleKey: cur.querySelector('.product-list__title').getAttribute('data-i18n'), from: net, to: next, reason });   /* 原行為名跟著語言換 */
-      points = Math.max(0, points + delta);
+      points += delta;   /* D558：帳本照實記，可能小於 0；畫面在 renderLog 才壓到最低 0 */
       paintEntry(cur);
       if (editedRows.indexOf(cur) === -1) editedRows.push(cur);
       renderLog();
