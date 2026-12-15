@@ -268,12 +268,16 @@
 
 
 
+      </div><!-- /.when-data（摘要指標） -->
+
+      <!-- D558（2026-12-15 使用者裁決）：完全沒有粉絲時，這排只留「分級設定」；分頁、搜尋、匯出、群發訊息逐個掛 .when-data，跟著整頁空狀態收起。
+           所以這排搬出 .when-data 外框，下方的分頁內容再另開一個 .when-data。 -->
       <!-- 分頁列（2026-07-31 改版）：三個分頁按主題分——排行榜與名人堂是「人」，
            粉絲分級設定是「等級」。裝進 .list-toolbar 的 58px 殼裡是硬性的：
            --underline-label 的底線照容器下緣畫，沒有殼就變成浮空的一截橘線。
            群發訊息放在殼的右側動作群，只在排行榜分頁出現。 -->
       <div class="list-toolbar mt-24">
-        <nav class="tabs tabs--underline-short tabs--underline-label tabs--count-plain" role="tablist" data-tabs>
+        <nav class="tabs tabs--underline-short tabs--underline-label tabs--count-plain when-data" role="tablist" data-tabs>
           <button class="tabs__item tabs__item--active" role="tab" data-tab="leaderboard" aria-selected="true"><span data-i18n="fans.tab.leaderboard">Leaderboard</span></button>
           <button class="tabs__item" role="tab" data-tab="hof" aria-selected="false" data-feat="S118"><span data-i18n="fans.tab.hof">Hall of fame</span></button>
         </nav>
@@ -285,7 +289,7 @@
         <div class="list-toolbar__actions">
           <!-- 搜尋收合成放大鏡（重用 .search-collapse，同 projects／e-shop／orders／pickup），
                把橫向空間讓給 tabs。2026-07-31 由分頁內容區的一排篩選搬上來。 -->
-          <div class="search-collapse" id="fans-search-wrap" data-tab-actions="leaderboard">
+          <div class="search-collapse when-data" id="fans-search-wrap" data-tab-actions="leaderboard">
             <button class="btn btn--icon btn--sm search-collapse__toggle" type="button" id="fans-search-toggle" aria-expanded="false" aria-label="Search" title="Search" data-i18n-aria-label="fans.search.open" data-i18n-title="fans.search.open"><i data-lucide="search" class="ztor-icon"></i></button>
             <label class="field-pill search-collapse__field" aria-label="Search fans">
               <i data-lucide="search" class="ztor-icon field-pill__icon"></i>
@@ -294,19 +298,21 @@
             </label>
           </div>
           <!-- 2026-10-27 使用者裁示：匯出、群發訊息只留 icon，hover 立刻顯示名稱（.tip--btn＋.tip__bubble，不用原生 title 的延遲）。 -->
-          <span class="tip tip--btn" data-feat="S118" data-tab-actions="leaderboard">
+          <span class="tip tip--btn when-data" data-feat="S118" data-tab-actions="leaderboard">
             <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Export" data-i18n-aria-label="fans.btn.csv"><i data-lucide="download" class="ztor-icon"></i></button>
             <span class="tip__bubble" role="tooltip" data-i18n="fans.btn.csv">Export</span>
           </span>
-          <span class="tip tip--btn" data-feat="S118" data-tab-actions="leaderboard">
+          <span class="tip tip--btn when-data" data-feat="S118" data-tab-actions="leaderboard">
             <a class="btn btn--outline btn--icon btn--sm" href="#" data-msg-open data-msg-to="all" aria-label="Message segment" data-i18n-aria-label="fans.btn.message"><i data-lucide="send" class="ztor-icon"></i></a>
             <span class="tip__bubble" role="tooltip" data-i18n="fans.btn.message">Message segment</span>
           </span>
-          <button class="btn btn--outline btn--sm when-data" type="button" data-tier-open="settings">
+          <button class="btn btn--outline btn--sm" type="button" data-tier-open="settings">
             <i data-lucide="sliders-horizontal" class="ztor-icon"></i><span data-i18n="fans.btn.tiers">Tier settings</span>
           </button>
         </div>
       </div>
+
+      <div class="when-data">
 
       <!-- ── Leaderboard panel (F5 list + F6 search/filter/load-more) ── -->
       <div class="tab-panel tab-panel--active" data-panel="leaderboard" role="tabpanel">
@@ -1183,7 +1189,7 @@
         }
         row.dataset.tier = fan.tier;
         const pts = row.querySelector('[data-fan-points]');
-        if (pts) pts.textContent = fan.points.toLocaleString('en-US');
+        if (pts) pts.textContent = Math.max(0, fan.points).toLocaleString('en-US');   /* D558：總點數畫面最低顯示 0，帳本照實記 */
         /* 分級徽章與排序：同一級裡再依點數排（排序值＝分級序 × 10000＋點數） */
         const tierCell = row.querySelector('.fan-row__tier[data-sort-key="tier"]');
         if (tierCell) {
