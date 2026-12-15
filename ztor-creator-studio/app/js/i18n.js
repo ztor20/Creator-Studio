@@ -11771,7 +11771,7 @@
     'fan-detail.note.title': { en: 'Internal note', zh: '內部備註' },
     'fan-detail.note.ph': { en: 'Anything your team should remember about this fan', zh: '團隊需要記住的這位粉絲的事' },
     'fan-detail.note.demo': { en: 'Said the seats were too far back at the last listening session; offer front rows next time.', zh: '上次搶聽會反映座位太後面，下次活動可優先安排前排。' },
-    'fan-detail.note.hint': { en: 'Only you and your team can see this. The fan never does.', zh: '只有你和你的團隊看得到，粉絲看不到。' },
+    'fan-detail.note.hint': { en: 'Only you, your team and Ztor can see this. The fan never does.', zh: '只有你、你的團隊與 Ztor 看得到，粉絲看不到。' },   // D558
     'fan-detail.note.last': { en: 'Last saved', zh: '上次儲存' },
     'fan-detail.note.save': { en: 'Save', zh: '儲存' },
     'fan-detail.note.saved': { en: 'Note saved', zh: '已儲存備註' },
@@ -11838,7 +11838,7 @@
     'fan-detail.spend.sub': { en: 'Products, tickets, project support', zh: '商品、票券、企劃支持' },
     'fan-detail.spend.empty': { en: 'No spending yet — orders show up here once this fan buys something.', zh: '還沒有消費紀錄，這位粉絲下單後會記在這裡。' },   // Q170
     'fan-detail.spend.none':  { en: 'No records from this source.', zh: '這個來源沒有紀錄。' },   // Q170
-    'fan-detail.part.empty':  { en: 'No participation yet — events and projects show up here once this fan joins one.', zh: '還沒有參與紀錄，這位粉絲參加活動或支持企劃後會記在這裡。' },   // Q170
+    'fan-detail.part.empty':  { en: 'No participation yet', zh: '還沒有參與紀錄' },   // Q170；D558 活動與項目都沒有時整張只一個空狀態
     'fan-detail.spend.r1': { en: '“Kowloon After Dark OST” vinyl (pre-order)', zh: '「九龍夜行 原聲帶」黑膠（預購）' },
     'fan-detail.spend.r1-meta': { en: 'E-Shop · Jun 13, 2026', zh: '電商 · 2026/6/13' },
     'fan-detail.spend.r2': { en: '“Tainan Kowloon After Dark Live” · 1 ticket', zh: '「台南 九龍夜行 Live」· 1 張票' },
