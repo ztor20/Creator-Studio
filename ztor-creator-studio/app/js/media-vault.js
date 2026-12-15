@@ -49,6 +49,8 @@
     audio: { icon: "music",  label: { en: "Audio", zh: "音檔" } }
   };
 
+  /* 2026-12-15（D560）：現行做法是內容不分組、可拖曳排序、每張卡標型別小圖示；
+     下面兩段是分區做法的沿革，已不適用。 */
   /* 2026-07-29 使用者裁示：同一顆上傳鈕收所有媒體，但畫面要分三區。
      一顆按鈕丟進來的檔案，落地時已經知道自己該站哪一區；創作者不用先
      決定「這是要放哪一區」再上傳，分類是 MIME 幫他做的，不是他的操作。
@@ -630,8 +632,11 @@
          會讓人以為那 653 個都是一般粉絲）。打不開＝該級一個人都進不來；指定一位粉絲（D477）只剩兩種答案：進得了、上鎖。 */
       var reach = lz.kind === "tier" ? V.reachInTierAll(v, lz.tier) : V.reachAll(v);
       var locked = lensLocked(v, lz);
+      /* 2026-12-15（D560）：兩種 0 人分開寫——「沒有路進來」（沒有放了條件的方法、沒有未撤銷鑰匙、也不是無條件）不寫人數，
+         改寫「尚未設定進庫方法」；設了但沒人符合照舊「0 人」。只靠鑰匙（D515）有未撤銷鑰匙就算有路，沒人領也是「0 人」。 */
       var who = locked ? icon("lock", "ztor-icon--xs") + esc(L("vault.st.locked"))
         : lz.kind === "person" ? esc(L("vault.rail.in"))
+        : lz.kind === "none" && !V.hasWayIn(v) ? esc(L("vault.rail.noway"))
         : esc(L(V.isListed(v) ? "vault.rail.people" : "vault.rail.people.trial", { n: num(reach) }));
       var on = v.id === state.vaultId;
       return '<button type="button" class="vault-list__row' + (on ? " vault-list__row--active" : "") + (locked ? " vault-list__row--dim" : "") + '" data-vault="' + v.id + '"' + (on ? ' aria-current="true"' : "") + ">" +
@@ -715,20 +720,34 @@
       '<button type="button" class="vault-way__add"' + (full ? " disabled" : " data-group-add") + '><span class="vault-way__add-ico">' + icon("plus") + "</span><span>" + esc(L("vault.ac.addway")) + "</span></button></div>" +
       (full ? '<p class="vault-way__note">' + esc(L("vault.ac.limit.methods", { n: V.limits.methods })) + "</p>" : "") + "</div>";
   }
+  /* 鑰匙狀態（D560）：已撤銷優先；沒撤銷、次數全被領取＝已用完；其餘有效。 */
+  function keyState(k) {
+    if (k.revoked) return "revoked";
+    return (k.claimed || []).length >= k.uses ? "used" : "active";
+  }
+  function keyBadge(st) {
+    var tone = st === "active" ? "success" : st === "used" ? "error" : "neutral";
+    return '<span class="badge badge--' + tone + '">' + esc(L("vault.ac.keys." + st)) + "</span>";
+  }
   function keyWayHtml(f) {
     var keys = (f.keys || []).slice().reverse();
     /* 一個入口方塊（滿版，同「再加一種方法」）：點開分享抽屜，在抽屜裡再選「送給一位粉絲」或「做成 NFC 商品」。 */
     var adds = '<button type="button" class="vault-way__add" data-vault-share="new"><span class="vault-way__add-ico">' + icon("plus") + "</span><span>" + esc(L("vault.ac.key.new")) + "</span></button>";
     /* 空的時候只有這個入口方塊；有鑰匙之後鑰匙一把一行放進外框卡，下面是入口方塊，最下面靠右「管理鑰匙」開抽屜看全部鑰匙與連結。 */
     if (!keys.length) return '<div class="vault-way">' + adds + "</div>";
+    /* 2026-12-15（D560）：一把一行＝代碼・用途｜已領／總次數｜狀態徽章｜複製｜撤銷。狀態三種：有效（綠）、已用完（紅，Q156 賣完）、已撤銷（灰）。
+       已用完不給複製（沒人領得到了），仍可撤銷（已領到的人靠它進庫）；已撤銷兩格留空。 */
     var list = keys.map(function (k) {
-      return '<div class="vault-key' + (k.revoked ? " vault-key--revoked" : "") + '"><span class="vault-key__main"><span class="vault-key__code">' + esc(k.code) + "</span>" +
+      var st = keyState(k);
+      return '<div class="vault-key' + (st === "revoked" ? " vault-key--revoked" : "") + '"><span class="vault-key__main"><span class="vault-key__code">' + esc(k.code) + "</span>" +
         '<span class="vault-key__label">' + esc(V.t(k.label)) + "</span></span>" +
         '<span class="vault-key__uses">' + esc(L("vault.key.claimed", { c: num((k.claimed || []).length), u: num(k.uses) })) + "</span>" +
-        (k.revoked
-          ? '<span class="badge badge--neutral">' + esc(L("vault.ac.keys.revoked")) + "</span><span></span>"
-          : '<button type="button" class="btn btn--icon btn--ghost btn--sm" data-vkey-copy="' + esc(V.keyUrl(k.code)) + '" aria-label="' + esc(L("vault.ac.link.copy")) + '" title="' + esc(L("vault.ac.link.copy")) + '">' + icon("copy") + "</button>" +
-            '<button type="button" class="btn btn--ghost btn--sm" data-vkey-revoke="' + esc(k.id) + '">' + esc(L("vault.ac.keys.revoke")) + "</button>") +
+        keyBadge(st) +
+        (st === "active"
+          ? '<button type="button" class="btn btn--icon btn--ghost btn--sm" data-vkey-copy="' + esc(V.keyUrl(k.code)) + '" aria-label="' + esc(L("vault.ac.link.copy")) + '" title="' + esc(L("vault.ac.link.copy")) + '">' + icon("copy") + "</button>"
+          : "<span></span>") +
+        (st === "revoked" ? "<span></span>"
+          : '<button type="button" class="btn btn--ghost btn--sm" data-vkey-revoke="' + esc(k.id) + '">' + esc(L("vault.ac.keys.revoke")) + "</button>") +
         "</div>";
     }).join("");
     return '<div class="vault-way"><div class="vault-way__keys">' + list + "</div>" + adds +
@@ -794,7 +813,9 @@
     return '<div class="vault-card' + (low ? " is-locked" : "") + '" data-item="' + it.id + '" role="button" tabindex="0" draggable="true" aria-label="' + esc(V.t(it.name)) + '">' +
       '<div class="vault-card__thumb">' + thumb +
         (isCover ? '<span class="vault-card__cover">' + esc(L("vault.cover.badge")) + "</span>" : "") +
-        (it.dur && it.kind !== "image" ? '<span class="vault-card__dur">' + (it.kind === "clip" ? icon("play", "ztor-icon--xs") : "") + esc(it.dur) + "</span>" : "") +
+        /* 2026-12-15（D560）：內容不分組，每件右下角都標媒體型別（圖示＋影音接時長），不點開也分得出圖片、影片、音檔 */
+        '<span class="vault-card__dur" title="' + esc(V.t(KIND[it.kind].label)) + '">' + icon(KIND[it.kind].icon, "ztor-icon--xs") +
+          '<span class="u-visually-hidden">' + esc(V.t(KIND[it.kind].label)) + "</span>" + (it.dur && it.kind !== "image" ? esc(it.dur) : "") + "</span>" +
         (it.grand ? '<span class="vault-card__grand" data-feat="S121" title="' + esc(tx("Grand surprise", "大彩蛋")) + '">' + icon("star", "ztor-icon--xs") + "</span>" : "") + "</div>" +
       '<div class="vault-card__body"><div class="vault-card__name">' + esc(V.t(it.name)) + '</div><div class="vault-card__line">' + taskLine + status + "</div></div></div>";
   }
@@ -1658,16 +1679,17 @@
       out += '<div class="vshare__keys">' + keys.map(function (k) {
         var claimed = (k.claimed || []).length;
         var pct = k.uses ? claimed / k.uses : 0;
+        var st = keyState(k);   /* D560：有效／已用完／已撤銷；已用完不給複製、仍可撤銷 */
         return '<div class="vkey' + (k.revoked ? " vkey--revoked" : "") + '">' +
           '<div class="vkey__head">' +
             '<span class="vkey__name">' + esc(V.t(k.label)) + "</span>" +
             '<span class="vkey__code">' + esc(k.code) + " · " + esc(k.born) +
               (k.revoked ? " · " + tx("revoked " + k.revoked, "已於 " + k.revoked + " 撤銷") : "") + "</span>" +
           "</div>" +
-          '<div class="vkey__actions">' +
+          '<div class="vkey__actions">' + keyBadge(st) +
             (k.revoked ? "" :
-              '<button type="button" class="vkey__act" data-vkey-copy="' + esc(V.keyUrl(k.code)) + '" ' +
-                'aria-label="' + esc(tx("Copy link", "複製連結")) + '">' + icon("copy") + "</button>" +
+              (st === "active" ? '<button type="button" class="vkey__act" data-vkey-copy="' + esc(V.keyUrl(k.code)) + '" ' +
+                'aria-label="' + esc(tx("Copy link", "複製連結")) + '">' + icon("copy") + "</button>" : "") +
               '<button type="button" class="vkey__act vkey__act--danger" data-vkey-revoke="' + esc(k.id) + '" ' +
                 'aria-label="' + esc(tx("Revoke", "撤銷")) + '">' + icon("x-circle") + "</button>") +
           "</div>" +
@@ -2172,9 +2194,9 @@
         var delId = state.itemId;
         if (!it) return;
         window.ztorDialog.confirm({
-          title: tx("Delete “" + V.t(it.name) + "”?", "刪除「" + V.t(it.name) + "」？"),
-          body: tx("It leaves this vault for everyone, including fans who already unlocked it. This can’t be undone.",
-                   "這件內容會從庫房移除，已經解開的粉絲也看不到了。刪除後無法復原。"),
+          /* 2026-12-15（D560）：確認文字看庫房狀態——上架中粉絲會立刻失去；草稿與已下架粉絲本來就看不到，只講無法復原 */
+          title: L("vault.item.del.title", { n: V.t(it.name) }),
+          body: L(V.isListed(vault()) ? "vault.item.del.listed" : "vault.item.del.off"),
           okLabel: tx("Delete", "刪除"), danger: true
         }).then(function (ok) {
           if (!ok) return;
