@@ -15,6 +15,19 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-15（五百六十六）· 粉絲系統說明：計分數字標預設並連到分級設定、權益矩陣補一般粉絲欄、階梯文案與名稱對齊（A spec · D559）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D559（使用者 2026-12-15 裁決粉絲系統說明五題＋一個直接修正）。全頁在 S130（🟣 release2.4）。
+- 計分摘要（`fans-guide.html` 第一幕 `.fg-demo` 的 `kv`）：
+  - 購買改成依幣別的寫法「依幣別計算，預設每 1 台幣 10 點 × 該品項的份量」（i18n `fg.earn.buy-v`）。舊值「每 1 元基準幣別換 10 點 × 該品項的份量」已被 D556 的逐幣別比率推翻。
+  - 活動報到「預設每次 300 點」、衰減「預設 45 天後價值剩一半」（`fg.earn.event-v`、`fg.earn.fade-v`）：數字保留、標預設；這頁是教學頁，不讀即時設定。
+  - 末句（`fg.earn.note`）改成先說「標預設的數字是一開始的設定」，再分可在分級設定調整的與由 Ztor 設定的；後面接「前往分級設定」連結（新鍵 `fg.earn.settings`，`.card__link`），連到 `fans-crm.html?tier=settings`，沿用名冊既有深連結開分級設定彈窗。
+- 第二幕權益矩陣：補「一般粉絲」第四欄（`fg.tier.fan`），三列格子全空；`ds-components/fans-guide.css` 的 `.fg-matrix__row` 由 `repeat(3, …)` 改 `repeat(4, …)`（含 640px 以下那條）。`fg.a2.b`「四個分級自動都有欄位」因此成立，文案不改。
+- 第三幕階梯：一般粉絲的福利 `fg.p.follow` 由「追蹤動態」改「尚無專屬福利，往上升級就解鎖」；超級粉絲 `fg.p.vault` 由「VIP 影音庫」改「創作者庫房」（與 `fg.perk.vault` 同名）；核心圈 `fg.p.bday` 由「生日祝賀」改「生日影片祝福」（與 `fg.perk.bday` 同名、對齊 5.1.7.2 只有核心圈有影片祝福）；第三幕說明 `fg.a3.b` 的「整座 VIP 影音庫」同步改「整座創作者庫房」。英文同步。
+- 設計系統：`design-system-components-cards.html` §4.99 補一行四欄說明、`ds-specs/4.99-fans-guide.md` 補矩陣欄數，`design-components.html` 重生。
+
 ## 2026-12-15（五百六十五）· 粉絲詳情：內部備註的可見範圍文案、參與紀錄空狀態改一句（A spec · D558）
 
 - 依據：`documents/decisions.md` D558 第 3、4 題（使用者 2026-12-15「都照建議」）。兩處都在 S118（最終版），不進 release2.4，不寫標籤。
