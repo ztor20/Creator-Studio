@@ -102,7 +102,7 @@
     'fg.a2.t':        { en: 'Then decide what each tier unlocks', zh: '再決定每個分級拿得到什麼' },
     'fg.a2.b':        { en: 'Define a perk <strong>once</strong> and all four tiers get a slot for it \u2014 you just choose who it opens for. Want something of your own? Type a name and it becomes a row.', zh: '權益只需要<strong>定義一次</strong>，四個分級自動都有欄位，你只要決定開給誰。想加一項自己的專屬內容？打上名字就多一列。' },
     'fg.a3.t':        { en: 'Make climbing worth it', zh: '讓往上爬這件事本身變好玩' },
-    'fg.a3.b':        { en: 'The higher the tier, the rarer the reward \u2014 a set visit, a live recording session, exclusive auctions, your whole VIP media vault. Fans can see <strong>what the next rung unlocks</strong>, so they have a reason to take one more step.', zh: '越上面的分級，能拿到的東西越稀有——片場探班、參觀現場錄音、專屬拍賣、整座 VIP 影音庫。粉絲看得到<strong>下一階解鎖什麼</strong>，所以他們有理由再往上一步。' },
+    'fg.a3.b':        { en: 'The higher the tier, the rarer the reward \u2014 a set visit, a live recording session, exclusive auctions, your whole creator vault. Fans can see <strong>what the next rung unlocks</strong>, so they have a reason to take one more step.', zh: '越上面的分級，能拿到的東西越稀有——片場探班、參觀現場錄音、專屬拍賣、整座創作者庫房。粉絲看得到<strong>下一階解鎖什麼</strong>，所以他們有理由再往上一步。' },
     'fg.a4.t':        { en: 'And earn from what they buy anyway', zh: '最後，讓粉絲的日常消費也回你身上' },
     'fg.a4.b':        { en: 'A fan buys a coffee at Starbucks, gets a reward code, scans it for points \u2014 and you take a cut. <strong>You never sign with the brand</strong>; Ztor already did. You pick the brand, set your window, and tell your fans to scan.', zh: '粉絲在星巴克買一杯咖啡，拿到回饋碼、掃碼集點——而你抽一份分潤。<strong>你不必跟品牌簽約</strong>，Ztor 已經談好了；你只要挑品牌、訂檔期，然後告訴粉絲去掃碼。' },
     'fg.tier.inner':  { en: 'Inner Circle', zh: '核心圈' },
@@ -112,17 +112,17 @@
     'fg.perk.vault':  { en: 'Creator vault', zh: '創作者庫房' },
     'fg.perk.bday':   { en: 'Birthday video', zh: '生日影片祝福' },
     'fg.perk.early':  { en: 'Early access', zh: '搶先購買' },
-    'fg.p.follow':    { en: 'Follow updates', zh: '追蹤動態' },
+    'fg.p.follow':    { en: 'No perks yet \u2014 move up a tier to unlock them', zh: '尚無專屬福利，往上升級就解鎖' },   // 2026-12-15 D559 第 3 題（舊：追蹤動態）
     'fg.p.early':     { en: 'Early access', zh: '搶先購買' },
     'fg.p.disc':      { en: 'Merch discount', zh: '週邊折扣' },
-    'fg.p.vault':     { en: 'VIP media vault', zh: 'VIP 影音庫' },
+    'fg.p.vault':     { en: 'Creator vault', zh: '創作者庫房' },   // 2026-12-15 D559 第 4 題，與 fg.perk.vault 同名（舊：VIP 影音庫）
     'fg.p.vip':       { en: 'VIP shop', zh: 'VIP 商店' },
     'fg.p.bts':       { en: 'Behind the scenes', zh: '幕後花絮' },
     'fg.p.auction':   { en: 'Private auction', zh: '專屬拍賣' },
     'fg.p.setvisit':  { en: 'Set visit', zh: '片場探班' },
     'fg.p.studio':    { en: 'Watch a live recording', zh: '參觀現場錄音' },
     'fg.p.airdrop':   { en: 'Surprise air drops', zh: '不定期 air drop' },
-    'fg.p.bday':      { en: 'Birthday greeting', zh: '生日祝賀' },
+    'fg.p.bday':      { en: 'Birthday video', zh: '生日影片祝福' },   // 2026-12-15 D559 第 4 題，與 fg.perk.bday 同名（舊：生日祝賀）
     'fg.f1.t':        { en: 'They buy as usual', zh: '粉絲照常消費' },
     'fg.f1.d':        { en: 'One reward code per $10 spent', zh: '每 $10 拿到一組回饋碼' },
     'fg.f2.t':        { en: 'They scan it in the app', zh: '用 App 掃碼' },
@@ -136,18 +136,19 @@
     'fg.cta.fans':    { en: 'See my fans', zh: '看看我的粉絲' },
     /* 第一幕補計分模型摘要（D347，2026-10-02；§7.5）：來源、衰減、入帳與升降級時機（D476 起點數即時入帳、達標即時升級，降級每週重算）。 */
     'fg.earn.buy': { en: 'Purchases', zh: '購買' },
-    'fg.earn.buy-v': { en: '10 pts per 1 unit of base currency × purchase type value', zh: '每 1 元基準幣別換 10 點 × 該品項的份量' },
+    'fg.earn.buy-v': { en: 'Set per currency \u2014 by default 10 pts per NT$1 × purchase type value', zh: '依幣別計算，預設每 1 台幣 10 點 × 該品項的份量' },   // 2026-12-15 D559（舊：每 1 元基準幣別換 10 點，D556 已改逐幣別 K_c）
     'fg.earn.event': { en: 'Event check-ins', zh: '活動報到' },
-    'fg.earn.event-v': { en: '300 pts per check-in', zh: '每次 300 點' },
+    'fg.earn.event-v': { en: '300 pts per check-in by default', zh: '預設每次 300 點' },   // 2026-12-15 D559 第 1 題標預設
     'fg.earn.engage': { en: 'Engagement', zh: '投入類' },
     'fg.earn.engage-v': { en: 'Interactions and referrals, capped per 90 days', zh: '互動與推薦，每 90 天有上限' },
     'fg.earn.platform': { en: 'Platform activities', zh: '全站活動' },
     'fg.earn.platform-v': { en: 'Credited to the fan’s current primary creator — fans can switch anytime', zh: '計入粉絲當下選定的主要應援對象，粉絲可隨時換' },   // 2026-10-30 D495 第 5 項（舊：首次領取時選定）
     'fg.earn.fade': { en: 'Fading', zh: '衰減' },
-    'fg.earn.fade-v': { en: 'Half value after 45 days', zh: '45 天後價值剩一半' },
+    'fg.earn.fade-v': { en: 'Half value after 45 days by default', zh: '預設 45 天後價值剩一半' },   // 2026-12-15 D559 第 1 題標預設
     'fg.earn.recompute': { en: 'Points and tiers', zh: '入帳與升降級' },
     'fg.earn.recompute-v': { en: 'Points land instantly and fans move up the moment they qualify; demotion has a grace countdown and is checked at the next weekly recompute after it ends', zh: '點數即時入帳、達標即時升級；降級先倒數緩衝天數，到期後下一次每週重算仍未達標才降' },
-    'fg.earn.note': { en: 'You set activity value, purchase type value and max points per 90 days in tier settings. Ztor sets platform activities and fading.', zh: '各類行為的份量、各購買品項的份量與互動推薦每 90 天最多得分，在分級設定由你調整；全站活動與衰減由 Ztor 設定。' },
+    'fg.earn.note': { en: 'Figures marked default are where everyone starts. Activity value, purchase type value and max points per 90 days can be adjusted in tier settings. Ztor sets points per currency, platform activities and fading.', zh: '標「預設」的數字是一開始的設定。各類行為的份量、各購買品項的份量與互動推薦每 90 天最多得分，可在分級設定調整；各幣別換幾點、全站活動與衰減由 Ztor 設定。' },   // 2026-12-15 D559 第 1 題
+    'fg.earn.settings': { en: 'Open tier settings', zh: '前往分級設定' },   // 2026-12-15 D559：連到 fans-crm.html?tier=settings
     'nav.brandcmp':     { en: 'Fan campaigns', zh: '粉絲活動' },
     'nav.brandcmp-sub': { en: 'Brand collabs your fans unlock', zh: '由粉絲掃碼解鎖的品牌合作' },
 
