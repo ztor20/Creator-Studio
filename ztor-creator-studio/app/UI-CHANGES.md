@@ -15,6 +15,23 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-15（五百六十五）· 粉絲詳情：內部備註的可見範圍文案、參與紀錄空狀態改一句（A spec · D558）
+
+- 依據：`documents/decisions.md` D558 第 3、4 題（使用者 2026-12-15「都照建議」）。兩處都在 S118（最終版），不進 release2.4，不寫標籤。
+- 內部備註（`fan-detail.html` `#fd-note-modal`）：原本就是「沒改內容時儲存鈕停用」，維持；彈窗提示改成可見範圍的正式寫法「只有你、你的團隊與 Ztor 看得到，粉絲看不到。」（英文 “Only you, your team and Ztor can see this. The fan never does.”，i18n `fan-detail.note.hint`）。
+- 參與紀錄（`[data-fd-part-empty]`）：原本就是一張表、即將參加排最前、整張沒資料時只一個空狀態，維持；空狀態文案改成「還沒有參與紀錄」（英文 “No participation yet”，i18n `fan-detail.part.empty`）。
+- ASSUMPTIONS UIA-306 第 5 點、UIA-307 第 1 點標已定案。
+
+## 2026-12-15（五百六十四）· 名冊沒有粉絲時只留分級設定；總點數最低顯示 0、帳本照實記（A spec · D558）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D558 第 1、2 題（使用者 2026-12-15「都照建議」）。
+- 名冊沒有資料（`fans-crm.html`，Cheat Codes Data State＝Empty）：原本整排工作列在 `.when-data` 裡，空狀態連分級設定都看不到。改成工作列搬出 `.when-data`，分頁、搜尋、匯出、群發訊息四個各自掛 `.when-data`，所以空狀態只剩「分級設定」，下方接原本的取得第一批粉絲引導；有資料時畫面不變。
+- 總點數下限（`fan-detail.html`）：Admin 調整點數與修改點數原本用 `Math.max(0, …)` 把累計值本身壓到 0，再加點會從 0 算起、跟帳本對不起來。改成累計值照實記（可小於 0），只有忠誠點數卡與加總顯示時壓到最低 0；例：30 點減 50 顯示 0（帳本記 −50、累計 −20），之後再加 30 顯示 10，不是 30。送出不擋。
+- 名冊點數欄（`fans-crm.html`）與升級進度（`js/fans-roster.js` `progress()`）同樣以 0 為下限。
+- ASSUMPTIONS UIA-296 第 11 點的「扣到負數怎麼處理」標已定案。
+
 ## 2026-12-14（五百六十三）· 最低忠誠點數門檻可覆寫、設 0＝關閉；創作者權限搬到平台忠誠點數設定；媒體庫下架提醒改文案（A spec · D557）
 
 **標籤**：release2.4
