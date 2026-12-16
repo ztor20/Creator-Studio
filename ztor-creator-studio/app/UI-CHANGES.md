@@ -15,6 +15,22 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-15（五百七十一）· 粉絲名冊沒有粉絲時：加第二顆「開店」，給建立項目與開店兩條路（A spec · D562）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D562 決定 5（使用者 2026-12-15 裁決：照規格寫兩條路）。帳號層級空狀態在頁本身 S115（🟣 release2.4）。
+- `fans-crm.html` `.when-empty`：原本只有一顆「建立項目」（`.empty-card__cta`）；改成 `.empty-card__actions` 包兩顆——「建立項目」（`btn--primary` → `create-project.html`）在前、「開店」（`btn--outline` → `e-shop.html`，電子商店的入口頁，同側欄「管理電子商店」）在後。
+- `js/i18n.js`：新增 `fans.empty.account.cta-shop`（開店／Open your shop）。
+- 元件：`ds-components/empty-card.css` 新增變體 `.empty-card__actions`（兩顆並排置中、`--sp-8`、窄版換行；不放三顆以上，單顆照舊 `__cta`）——原本的 `__cta` 只承載一顆按鈕，兩顆並排是「差一點 → 加變體」。同步 `ds-specs/4.22h-empty-card.md` Class API、`design-system-components-lists.html` Empty card 卡加示範與工程說明、`design-system-changelog.md`，重跑 `scripts/gen_design_gallery.py`。
+
+## 2026-12-15（五百七十）· 粉絲組成洞察行：直接點名分級「人數只占 X% 的〈分級名〉，貢獻 Y% 收入」（A spec · D562）
+
+- 依據：`documents/decisions.md` D562 決定 2（使用者 2026-12-15 裁決：直接點名分級，不會說錯）。洞察行在分級設定彈窗的粉絲組成卡，屬 S118（⚪ 未排定，只在最終版），所以不寫交付版標籤。
+- `fans-crm.html` F3 洞察行腳本：`refresh()` 挑中分級時記下那一列名稱節點的 i18n 鍵（`lastKey`），並寫在 `#fans-pareto[data-tier]`；`paint()` 每次用 `window.i18nT(lastKey)` 重新取分級名（含平台自訂分級名的掛勾），套 `fans.pareto.line` 範本，所以切語言後分級名跟著換。挑選規則不變（人數占比最小且收入占比大於人數占比；沒有符合的整行隱藏）。
+- `js/i18n.js`：新增 `fans.pareto.line`——中文「人數只占 {x}% 的{tier}，貢獻 {y}% 收入。」、英文「The {tier} tier is just {x}% of fans but drives {y}% of revenue.」。舊句「最頂端的 X% 粉絲貢獻了 Y% 收入。」／「Your top X% of fans drive Y% of revenue.」寫死在腳本裡，已移除。
+- D562 其餘三項（快速篩選單選下拉、分級分布每級收入金額、切到名人堂收起搜尋匯出群發）原型本來就是這樣，這次只改規格，不改原型。
+
 ## 2026-12-15（五百六十九）· 粉絲名冊：搜尋框提示字改成新的搜尋範圍（A spec · D561）
 
 **標籤**：release2.4

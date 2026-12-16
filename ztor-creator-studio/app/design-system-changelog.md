@@ -4,6 +4,8 @@
 
 ## Changelog
 
+- **2026-12-15** — §4.22h Empty card 新增變體 `.empty-card__actions`（D562）：兩條路時包兩顆 `.btn` 並排置中（`--sp-8`、窄版換行），主要那顆 `btn--primary` 在前、另一顆 `btn--outline`；單顆照舊用 `__cta`。首個消費：粉絲名冊沒有粉絲時「建立項目」＋「開店」。展示頁 `design-system-components-lists.html` 的 Empty card 卡補一個示範（UI-CHANGES 五百七十一）。
+
 - **2026-11-19** — §4.7b Upload tile：相簿容器新增 `[data-gallery-kv-locked]`（D541，與 `[data-gallery-kv]` 並用）——主視覺由 bookyay 同步時，其餘格子不長「設為主視覺」星形鈕、不能換位；第一格由頁面畫成沒有 `data-upload` 的靜態已填格（沒有替換與刪除）。`partials/upload-tile.js` `initGalleryKv` 補 `locked()` 判斷；展示頁 `design-system-components-forms.html` 加第二個示範。消費：create-event `#ce-gallery`、event-detail `#ed-gallery`。
 
 - **2026-11-16** — Tooltip 新增變體 `.tip--label`（＋`.tip--end`）：表頭欄名 hover／focus 浮出說明，泡泡往下開；商品細節頁庫存管理表、補貨／修改庫存表套用。`.restock-table` 拿掉 `overflow:hidden`、表頭自帶上圓角，讓泡泡能浮出。展示頁 `design-system-components-flow.html#tip-label`、規格 `ds-specs/tooltip.md`。
