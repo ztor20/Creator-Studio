@@ -11859,7 +11859,7 @@
     'fan-detail.events.rsvp': { en: 'RSVP’d', zh: '已報名' },
     'fan-detail.projects.title': { en: 'Project support', zh: '企劃支持' },
     'fan-detail.projects.r1': { en: 'Moonlight Over Sham Shui Po (co-create)', zh: '深水埗的月光（共創）' },
-    'fan-detail.projects.r1-meta': { en: 'Backer tier 2 · Mar 02, 2026', zh: '支持者級別 2 · 2026/3/02' },
+    'fan-detail.projects.r1-meta': { en: 'Backer tier 2', zh: '支持者級別 2' },   /* D563：參與紀錄項目列的所選方案名稱（日期在右欄，這裡只寫方案） */
     'fan-detail.projects.r2': { en: 'Kowloon After Dark OST (creative project)', zh: '九龍夜行 原聲帶（創作企劃）' },
     'fan-detail.projects.r2-meta': { en: 'Followed · Dec 2025', zh: '追蹤 · 2025 年 12 月' },
     'fan-detail.projects.following': { en: 'Following', zh: '追蹤中' },
@@ -11886,7 +11886,7 @@
     'fan-detail.adjust.amount': { en: 'Points', zh: '點數' },
     'fan-detail.adjust.reason': { en: 'Reason', zh: '原因' },
     'fan-detail.adjust.reason-ph': { en: 'e.g. Points missed when the check-in scan failed', zh: '例：補發活動報到掃碼失敗漏給的點數' },
-    'fan-detail.adjust.err.amount': { en: 'Enter the number of points.', zh: '請輸入點數。' },
+    'fan-detail.adjust.err.amount': { en: 'Enter a whole number, 1 or more.', zh: '請輸入 1 以上的整數。' },
     'fan-detail.adjust.err.reason': { en: 'A reason is required.', zh: '請填寫原因。' },
     'fan-detail.adjust.submit': { en: 'Submit adjustment', zh: '送出調整' },
     'fan-detail.adjust.cancel': { en: 'Cancel', zh: '取消' },
@@ -13194,6 +13194,7 @@
       'fan-detail.tl.project1': { zh: '支持了「LOVE RAGE HOPE」', en: 'Backed “LOVE RAGE HOPE”' },
       'fan-detail.spend.r3':    { zh: '「LOVE RAGE HOPE」· 支持者級別 2', en: '“LOVE RAGE HOPE” · backer tier 2' },
       'fan-detail.projects.r1': { zh: 'LOVE RAGE HOPE（共創）', en: 'LOVE RAGE HOPE (co-create)' },
+      'fan-detail.projects.r1-meta': { zh: '支持者級別 2', en: 'Backer tier 2' },   /* D563：所選方案，與 spend.r3 同一級 */
       'od.item1.name': { zh: '24CE High Shine Football Jersey', en: '24CE High Shine Football Jersey' },
       'od.item2.name': { zh: '26MS T-Shirt (白) (M)', en: '26MS T-Shirt (White) (M)' },
       'project-detail.collab.owner-name': { zh: '周湯豪', en: 'Nick Chou' },

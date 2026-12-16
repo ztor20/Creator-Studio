@@ -420,8 +420,9 @@
                 <div class="fd-cell" role="cell">2026/04/12 19:30</div>
                 <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
               </div>
+              <!-- 2026-12-16（D563）：有支持的項目在名稱下多一行所選方案名稱（日期已在右邊欄，不重複）；「已支持」徽章保留 -->
               <div class="product-list__row" role="row">
-                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.projects.r1">x</div></div></div>
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.projects.r1">x</div><div class="product-list__meta" data-i18n="fan-detail.projects.r1-meta">x</div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.project">x</div>
                 <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--success"><span data-i18n="fan-detail.part.backed">x</span></span></div>
                 <div class="fd-cell" role="cell">2026/03/02 11:20</div>
@@ -585,7 +586,7 @@
             </span>
           </span>
         </div>
-        <p class="field__error" id="fd-adjust-err-amount" hidden data-i18n="fan-detail.adjust.err.amount">Enter the number of points.</p>
+        <p class="field__error" id="fd-adjust-err-amount" hidden data-i18n="fan-detail.adjust.err.amount">Enter a whole number, 1 or more.</p>
       </div>
       <label class="field" style="margin-bottom:0">
         <span class="field__label"><span data-i18n="fan-detail.adjust.reason">Reason</span> <span class="field__req">*</span></span>
@@ -977,9 +978,11 @@
     modal.addEventListener('click', e => { if (e.target === modal) closeAdjust(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeAdjust(); });
     document.getElementById('fd-adjust-submit').addEventListener('click', () => {
-      const n = parseInt(amountEl.value, 10);
+      /* D563：點數限 1 以上的整數；0、負數、小數都擋（parseInt 會把 1.5 當成 1，改用 Number 判斷） */
+      const rawAmt = String(amountEl.value).trim();
+      const n = Number(rawAmt);
       const reason = String(reasonEl.value || '').trim();
-      errAmount.hidden = isFinite(n) && n > 0;
+      errAmount.hidden = rawAmt !== '' && Number.isInteger(n) && n >= 1;
       errReason.hidden = !!reason;
       if (!errAmount.hidden || !errReason.hidden) return;
       const delta = dir === 'deduct' ? -n : n;
