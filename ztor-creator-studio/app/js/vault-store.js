@@ -989,7 +989,8 @@
       { id: "row7", name: "Sofia Rossi",   handle: "sofia@mail",   idx: pick("fan",     holds("k-bs-1")) },
       { id: "row8", name: "Liam Nguyen",   handle: "liam@mail",    idx: pick("fan",     function (f, i) { return none(f) && noKey(f, i); }) },
       { id: "row9", name: "Emma Müller",   handle: "emma@mail",    idx: pick("fan",     holds("k-demo-1")) }
-    ].map(function (d) { d.tier = FANS[d.idx].tier; return d; });
+    ].filter(function (d) { return !!FANS[d.idx]; })   /* 示範 ?nofans=1（D567）：沒有粉絲時名單是空的，不指向不存在的人 */
+     .map(function (d) { d.tier = FANS[d.idx].tier; return d; });
   })();
   function fanById(id) { return FAN_DIRECTORY.filter(function (d) { return d.id === id; })[0] || null; }
   /* 這位粉絲靠什麼進來（F6）：達成的進庫方法（第幾種）與持有的未撤銷鑰匙；可能不只一種。 */

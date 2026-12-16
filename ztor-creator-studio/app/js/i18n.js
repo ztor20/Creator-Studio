@@ -147,7 +147,7 @@
     'fg.earn.fade-v': { en: 'Half value after 45 days by default', zh: '預設 45 天後價值剩一半' },   // 2026-12-15 D559 第 1 題標預設
     'fg.earn.recompute': { en: 'Points and tiers', zh: '入帳與升降級' },
     'fg.earn.recompute-v': { en: 'Points land instantly and fans move up the moment they qualify; demotion has a grace countdown and is checked at the next weekly recompute after it ends', zh: '點數即時入帳、達標即時升級；降級先倒數緩衝天數，到期後下一次每週重算仍未達標才降' },
-    'fg.earn.note': { en: 'Figures marked default are where everyone starts. Activity value, purchase type value and max points per 90 days can be adjusted in tier settings. Ztor sets points per currency, platform activities and fading.', zh: '標「預設」的數字是一開始的設定。各類行為的份量、各購買品項的份量與互動推薦每 90 天最多得分，可在分級設定調整；各幣別換幾點、全站活動與衰減由 Ztor 設定。' },   // 2026-12-15 D559 第 1 題
+    'fg.earn.note': { en: 'Figures marked default are where everyone starts. Activity value, purchase type value and max points per 90 days can be adjusted in tier settings. Ztor sets points per currency, platform activities and fading. You turn on season multipliers; Ztor sets the grace period before a tier drops and how long until a fan goes dormant.', zh: '標「預設」的數字是一開始的設定。各類行為的份量、各購買品項的份量與互動推薦每 90 天最多得分，可在分級設定調整；各幣別換幾點、全站活動與衰減由 Ztor 設定。賽季加倍由你開啟，降級緩衝與沉睡天數由 Ztor 設定。' },   // 2026-12-15 D559 第 1 題；2026-12-16 D568 補賽季加倍、降級緩衝與沉睡天數
     'fg.earn.settings': { en: 'Open tier settings', zh: '前往分級設定' },   // 2026-12-15 D559：連到 fans-crm.html?tier=settings
     'nav.brandcmp':     { en: 'Fan campaigns', zh: '粉絲活動' },
     'nav.brandcmp-sub': { en: 'Brand collabs your fans unlock', zh: '由粉絲掃碼解鎖的品牌合作' },
@@ -9074,6 +9074,8 @@
     'fans.empty.noresult.title': { en: 'No matching fans',          zh: '查無符合的粉絲' },
     'fans.empty.noresult.clear': { en: 'Clear filters',             zh: '清除篩選' },
     'fans.hof.intro':          { en: 'Long-term top contributors, by the highest tier they ever reached. Read-only — this does not change with current tier.', zh: '長期高貢獻粉絲，依其歷史曾達最高等級排列。唯讀，不隨現時分級變動。' },
+    'fans.hof.empty.title': { en: 'No one in the Hall of fame yet', zh: '還沒有粉絲進名人堂' },   // 2026-12-16 D568
+    'fans.hof.empty.text':  { en: 'Fans who make long-term top contributions show up here.', zh: '長期高貢獻的粉絲會出現在這裡。' },
     'fans.hof.peak.inner':     { en: 'Peak · Inner Circle', zh: '巔峰 · 核心圈' },
     'fans.hof.peak.super':     { en: 'Peak · Super Fans', zh: '巔峰 · 超級粉絲' },
     'fans.hof.row1.meta':      { en: 'yuhan@studio · Taipei', zh: 'yuhan@studio · 台北' },
@@ -11682,7 +11684,11 @@
     'fan-detail.hero.edit-tags': { en: 'Edit tags', zh: '編輯標籤' },
     'fan-detail.btn.message': { en: 'Message', zh: '傳訊息' },
     'fan-detail.kpi.points': { en: 'Loyalty points', zh: '忠誠點數' },
-    'fan-detail.kpi.points-delta': { en: '{x} in the last [[recent|7]] days', zh: '近 [[recent|7]] 天入帳 {x}' },   // 2026-10-30 D495 第 2 項（舊：比上次每週重算 +38）；2026-11-02 #460：{x} 由點數明細算、天數讀平台設定
+    'fan-detail.kpi.points-delta': { en: '{x} in the last [[recent|7]] days', zh: '近 [[recent|7]] 天入帳 {x}' },
+    'fan-detail.kpi.points-delta-none': { en: 'No points in the last [[recent|7]] days', zh: '近 [[recent|7]] 天沒有入帳' },   // 2026-12-16 D567：近 N 天加總為 0
+    'fan-detail.kpi.points-delta-neg':  { en: '{x} in the last [[recent|7]] days', zh: '近 [[recent|7]] 天 {x}' },   // 2026-12-16 D567：加總為負（例：Admin 減分），不寫「入帳」
+    'fan-detail.tier.grace':   { en: 'Drops in {n} days', zh: '降級倒數 {n} 天' },   // 2026-12-16 D567：分級徽章旁的小標籤（§7.5 降級緩衝）
+    'fan-detail.tier.dormant': { en: 'Dormant', zh: '沉睡中' },   // 2026-12-16 D567：分級徽章旁的小標籤（§7.5 沉睡）   // 2026-10-30 D495 第 2 項（舊：比上次每週重算 +38）；2026-11-02 #460：{x} 由點數明細算、天數讀平台設定
     'fan-detail.kpi.last-active-today': { en: 'Today', zh: '今天' },   // 2026-11-02 #460：最近活躍由點數明細最近一筆可賺點數的行為算
     'fan-detail.kpi.last-active-day':   { en: '1 day ago', zh: '1 天前' },
     'fan-detail.kpi.last-active-days':  { en: '{n} days ago', zh: '{n} 天前' },
@@ -11702,7 +11708,8 @@
     'fan-detail.tl.invite1':   { en: 'Invited a friend to follow you', zh: '邀請朋友追蹤你' },
     'fan-detail.pts.adjust-title': { en: 'System Adjust', zh: 'System Adjust' },   // 2026-11-02 D497 第 7 項：標題固定（舊：點數調整，D495）
     'fan-detail.kpi.spent': { en: 'Spent', zh: '消費額' },
-    'fan-detail.kpi.spent-meta': { en: 'Lifetime · 18 orders', zh: '累計 · 18 筆訂單' },
+    'fan-detail.kpi.spent-meta': { en: 'Lifetime · {n} orders', zh: '累計 · {n} 筆訂單' },   // 2026-12-16 D567：{n} 由消費明細算（舊值寫死 18）
+    'fan-detail.kpi.spent-meta-one': { en: 'Lifetime · 1 order', zh: '累計 · 1 筆訂單' },
     'fan-detail.kpi.progress': { en: 'Next tier progress', zh: '下一級進度' },
     'fan-detail.kpi.progress-meta': { en: 'Focus on keeping them', zh: '以維繫為重' },   // 2026-11-02 D497 第 9 項：核心圈的副標（舊：已達最高級──以維繫為重，配寫死的 92%）
     'fan-detail.kpi.progress-top': { en: 'Top tier reached', zh: '已達最高級' },   // 2026-11-02 D497：核心圈的大字
@@ -11842,9 +11849,22 @@
     'fan-detail.spend.kpi.lifetime': { en: 'Lifetime spent', zh: '累計消費' },
     'fan-detail.spend.kpi.lifetime-meta': { en: 'Across shop, tickets, projects', zh: '橫跨商店、票券、企劃' },
     'fan-detail.spend.kpi.aov': { en: 'Avg order value', zh: '平均客單價' },
-    'fan-detail.spend.kpi.aov-meta': { en: '18 paid orders', zh: '18 筆付費訂單' },
+    'fan-detail.spend.kpi.aov-meta': { en: '{n} paid orders', zh: '{n} 筆付費訂單' },   // 2026-12-16 D567：{n} 由消費明細算
+    'fan-detail.spend.kpi.aov-meta-one': { en: '1 paid order', zh: '1 筆付費訂單' },
     'fan-detail.spend.kpi.last90': { en: 'Last 90 days', zh: '近 90 天' },
-    'fan-detail.spend.kpi.last90-delta': { en: '+$110 vs prior 90d', zh: '+$110（對比前 90 天）' },
+    'fan-detail.spend.kpi.last90-up':      { en: '+{x} vs prior 90 days', zh: '+{x}（對比前 90 天）' },   // 2026-12-16 D567 四種比較（舊值寫死 +$110）
+    'fan-detail.spend.kpi.last90-down':    { en: '−{x} vs prior 90 days', zh: '−{x}（對比前 90 天）' },
+    'fan-detail.spend.kpi.last90-same':    { en: 'Same as prior 90 days', zh: '與前 90 天相同' },
+    'fan-detail.spend.kpi.last90-noprior': { en: 'No spending in the prior 90 days', zh: '前 90 天沒有消費' },
+    'fan-detail.spend.refunded': { en: 'Refunded', zh: '已退款' },   // 2026-12-16 D567：已退款的訂單照列，不算進消費
+    'fan-detail.spend.item.s01': { en: 'Signed “LOVE RAGE HOPE” poster', zh: '《LOVE RAGE HOPE》親簽海報' },
+    'fan-detail.spend.item.s02': { en: 'NICKTHEREAL tour tee (pre-order)', zh: 'NICKTHEREAL 巡演 T-shirt（預購）' },
+    'fan-detail.spend.item.s03': { en: 'Vinyl add-on bundle', zh: '專輯黑膠加購組' },
+    'fan-detail.spend.item.photobook': { en: 'Digital photobook', zh: '數位寫真集' },
+    'fan-detail.spend.item.sticker': { en: 'Sticker set', zh: '貼紙組' },
+    'fan-detail.spend.item.keychain': { en: 'Logo keychain', zh: 'Logo 鑰匙圈' },
+    'fan-detail.spend.item.ticket1': { en: '“LOVE RAGE HOPE” listening party · 1 ticket', zh: '「LOVE RAGE HOPE 搶聽會」· 1 張票' },
+    'fan-detail.repmix.empty': { en: 'No points yet', zh: '還沒有點數紀錄' },   // 2026-12-16 D568：粉絲一點都沒有時，點數構成卡改寫這一句
     'fan-detail.spend.title': { en: 'Spending records', zh: '消費紀錄' },
     'fan-detail.spend.sub': { en: 'Products, tickets, project support', zh: '商品、票券、企劃支持' },
     'fan-detail.spend.empty': { en: 'No spending yet — orders show up here once this fan buys something.', zh: '還沒有消費紀錄，這位粉絲下單後會記在這裡。' },   // Q170
@@ -11865,6 +11885,10 @@
     'fan-detail.events.r2': { en: 'Listening Room · Vol. 3', zh: 'Listening Room · 第 3 期' },
     'fan-detail.events.r2-meta': { en: 'RSVP’d · upcoming · Jul 06, 2026', zh: '已報名 · 即將舉行 · 2026/7/06' },
     'fan-detail.events.rsvp': { en: 'RSVP’d', zh: '已報名' },
+    'fan-detail.events.voided': { en: 'Voided', zh: '已撤銷' },   // 2026-12-16 D568：票被撤銷
+    'fan-detail.events.noshow': { en: 'No-show', zh: '未出席' },   // 2026-12-16 D568：場次結束仍未核銷
+    'fan-detail.events.r3': { en: 'Valentine’s Acoustic Night', zh: '情人節不插電之夜' },
+    'fan-detail.events.r4': { en: 'Kowloon After Dark · Taichung', zh: '九龍夜行 台中場' },
     'fan-detail.projects.title': { en: 'Project support', zh: '企劃支持' },
     'fan-detail.projects.r1': { en: 'Moonlight Over Sham Shui Po (co-create)', zh: '深水埗的月光（共創）' },
     'fan-detail.projects.r1-meta': { en: 'Backer tier 2', zh: '支持者級別 2' },   /* D563：參與紀錄項目列的所選方案名稱（日期在右欄，這裡只寫方案） */
@@ -12295,6 +12319,11 @@
     'vault.ov.unlocked.trial': { en: 'Can unlock once listed', zh: '上架後可解鎖的人數' },
     'vault.ov.unlocked.unit': { en: 'fans', zh: '位粉絲' },
     'vault.ov.unlocked.of': { en: '{p}% of all {m} fans', zh: '佔全部 {m} 位的 {p}%' },
+    'vault.ov.unlocked.nofans': { en: 'No fans yet', zh: '還沒有粉絲' },   // 2026-12-16 D567：粉絲總數 0 時不算百分比
+    'vault.ov.tier.zero': { en: '0 fans', zh: '0 位' },   // 2026-12-16 D567：某一級 0 人時不寫「0/0」
+    'vault.ov.viewer.zero': { en: 'Viewing as {tier}: no fans in this tier yet', zh: '以「{tier}」檢視：這一級目前 0 位' },   // 2026-12-16 D567
+    'vault.ac.noopts.bought': { en: 'No products or tickets to choose yet', zh: '還沒有可選的商品或票券' },   // 2026-12-16 D568：這一類沒有對象時停用
+    'vault.ac.noopts.attended': { en: 'No events to choose yet', zh: '還沒有可選的活動' },
     'vault.plays.title': { en: 'Views & plays', zh: '查看／播放' },
     'vault.plays.close': { en: 'Close', zh: '關閉' },   // D506：查看／播放改成點成效第一格開的彈窗
     'vault.plays.empty.title': { en: 'No content yet', zh: '還沒有內容' },
