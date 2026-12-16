@@ -15,6 +15,37 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-16（五百七十八）· 粉絲詳情點數說明句、參與紀錄加已撤銷與未出席、點數構成沒有點數時一句話；名人堂空狀態；媒體庫條件選單某類沒有對象時停用；Admin 代管不自動跳粉絲系統說明；說明句補賽季加倍與降級緩衝（A spec · D568）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D568（使用者 2026-12-16 裁決「將所有要裁決的都照建議改完」，`note/狀態缺漏盤點-2026-10-30.md` 甲類其餘 15 題）；規格 `5.1.7` F1、F12，`5.1.7.7` §2.2、§2.4、§2.6，`5.1.7.3` F2、F4、F6，`5.1.7.5` F2.1、F4。媒體庫條件選單屬 S120（媒體庫頁本身的進庫方法）、粉絲系統說明屬 S130（🟣 release2.4）；名人堂、參與紀錄、點數構成、明細說明句屬 S118（⚪，只在最終版）。
+- `fan-detail.html`：
+  - 點數明細下方放回說明句（`fan-detail.pts.note`，原本寫好沒用到），掛 S118——release2.4 沒有衰減，這句在 release2.4 不成立。
+  - 參與紀錄加兩列示範：已撤銷（Voided）、未出席（No-show），灰色徽章；新鍵 `fan-detail.events.voided`、`fan-detail.events.noshow`、`fan-detail.events.r3`、`fan-detail.events.r4`。
+  - 點數構成卡：粉絲一點都沒有時收起圓餅與註記，改一句「還沒有點數紀錄」（`fan-detail.repmix.empty`；示範 `?fdemo=nopoints`）。
+- `fans-crm.html`：名人堂分頁加空狀態卡（`.empty-card`，award 圖示）「還沒有粉絲進名人堂」，平常收著，`?hof=empty` 時換掉清單；新鍵 `fans.hof.empty.title`、`fans.hof.empty.text`。腳本註解的「View explanations」改成「(i) 說明（不設說明開關）」，畫面本來就沒有開關。
+- `js/media-vault.js` 條件選單（`ruleMenuHtml`）：購買過、出席過某一類沒有任何對象時，那一類照常列出、放一顆停用選項「還沒有可選的商品或票券」「還沒有可選的活動」；示範 `?mvdemo=noopts`。新鍵 `vault.ac.noopts.bought`、`vault.ac.noopts.attended`。
+- `js/fans-guide-firstrun.js`：Admin 代管（`ztor.role` 是 admin）時不自動跳粉絲系統說明、也不記「看過」；Admin 自己打開說明頁同樣不記。讀不到存的資料時當作看過，本來就是。
+- `fg.earn.note`（`js/i18n.js`＋`fans-guide.html` 後備字）補一句「賽季加倍由你開啟，降級緩衝與沉睡天數由 Ztor 設定。」
+- 同一輪確認、不改：每種方法「N 人符合」、只靠鑰匙與上鎖卡說法、鑰匙清單「用途」欄與預設名、關閉通知照常能發訊息、各卡常駐 (i)——原型本來就這樣，這輪只是寫進規格。打得開人數不和上一期比較，原型本來就沒有。
+- 示範參數與呈現假設：ASSUMPTIONS UIA-354；UIA-299 第 7 點補一句（限縮版本預覽不導向屬原型機制）。
+
+## 2026-12-16（五百七十七）· 粉絲詳情近 7 天入帳 0 與負數的寫法、消費卡改依資料算並加已退款、分級徽章旁的降級倒數與沉睡；媒體庫還沒有粉絲與「0 位」（A spec · D567）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D567（使用者 2026-12-16 裁決，`note/狀態缺漏盤點-2026-10-30.md` 第十一批）；規格 `5.1.7.7` §2.2、§2.3、§2.5，`5.1.7.3` F3。近 7 天入帳屬 S117、媒體庫成效屬 S114（🟣 release2.4）；消費卡與明細屬 S118（⚪）；降級倒數與沉睡新登記 S154（⚪）。
+- `fan-detail.html` 近 7 天入帳（`paintActivity`）：加總為正維持「近 7 天入帳 +N」；0 寫「近 7 天沒有入帳」（一般小字）；負數寫「近 7 天 −N」（紅底 `.kpi__delta--neg`）。新鍵 `fan-detail.kpi.points-delta-none`、`fan-detail.kpi.points-delta-neg`。示範 `?fdemo=norecent`、`?fdemo=recentneg`。
+- 消費（頁首「消費額」、消費紀錄兩張數字卡、統計分頁「累計消費」）：
+  - 舊值寫死（$1,420、18 筆、$79、$308、+$110），改由消費明細算；金額照帳號幣別（`FANS.money`）。
+  - 消費明細改由腳本畫：第 1 位用示範訂單（18 筆付款＋1 筆已退款），其他粉絲取點數明細裡的購買。表格多一欄「狀態」，已退款寫灰色「已退款」，金額照列但不算進累積消費、訂單數、平均客單價與近 90 天。
+  - 0 筆：消費額「TWD 0」＋「累計 · 0 筆訂單」、平均客單價「—」。近 90 天比較四種：+X（綠）、−X（紅）、「與前 90 天相同」、「前 90 天沒有消費」（後兩種一般小字）。
+  - `fan-detail.kpi.spent-meta`、`fan-detail.spend.kpi.aov-meta` 改帶 `{n}`（另加 `-one`）；`fan-detail.spend.kpi.last90-delta` 換成 `last90-up`／`-down`／`-same`／`-noprior`；新鍵 `fan-detail.spend.refunded` 與 `fan-detail.spend.item.*`（7 個品項名）。
+  - 示範 `?fdemo=noorders`、`?fdemo=less`、`?fdemo=same`。
+- 分級徽章旁的小標籤（`[data-fd-tier-tag]`，S154）：沉睡中（灰）依最近一筆有效動作距今是否達平台沉睡天數；降級倒數 N 天（黃）只用 `?fdemo=grace` 示範。新鍵 `fan-detail.tier.grace`、`fan-detail.tier.dormant`。`feature-scope-map.md` 補登 S154、`js/devtools.js` FEAT_TIER 後備。
+- `js/media-vault.js`：粉絲總數 0 時已解鎖人數的小字改「還沒有粉絲」（舊值會寫「佔全部 0 位的 0%」）；以分級檢視或分級提示裡某一級 0 人時寫「0 位」，不寫「0/0」。新鍵 `vault.ov.unlocked.nofans`、`vault.ov.tier.zero`、`vault.ov.viewer.zero`。`js/tier-population.js` 加示範 `?nofans=1`。
+
 ## 2026-12-16（五百七十六）· 粉絲名冊匯出接上、退訂群發的粉絲停用發訊息、名人堂從沒升過級寫「尚未升級過」、點數來源全站活動 0%（A spec · D566）
 
 - 依據：`documents/decisions.md` D566（使用者 2026-12-16 裁決，`note/狀態缺漏盤點-2026-10-30.md` 第 1、2 節 E 類）；規格 `5.1.7` F1、F3、F5，`5.1.7.7` §2.2、§2.4、§2.7，`5.1.7.1`「與其他頁面的關係」第 3 點。這批改到的都是 S118（⚪，只在最終版：Who's who、匯出、群發、名人堂、點數來源），不寫交付版標籤。

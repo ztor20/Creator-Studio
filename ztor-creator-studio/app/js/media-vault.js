@@ -894,7 +894,9 @@
     var v1, l1, s1, extra = "", plays = false;
     if (lz.kind === "tier") {
       var tier = V.tiers.filter(function (x) { return x.key === lz.tier; })[0];
-      v1 = num(V.reachInTierAll(f, lz.tier)) + '<span class="vault-bento__of"> / ' + num(tier ? tier.count : 0) + "</span>";
+      /* D567：這一級 0 人時寫「0 位」，不寫「0 / 0」 */
+      v1 = tier && tier.count ? num(V.reachInTierAll(f, lz.tier)) + '<span class="vault-bento__of"> / ' + num(tier.count) + "</span>"
+        : esc(L("vault.ov.tier.zero"));
       l1 = L("vault.bento.tier", { who: tierName(lz.tier) });
     } else if (lz.kind === "person") {
       v1 = esc(L(lensLocked(f, lz) ? "vault.st.locked" : "vault.rail.in"));
@@ -907,9 +909,10 @@
       var N = V.reachAll(f), M = V.totalFans;
       v1 = num(N) + '<span class="vault-bento__of"> ' + esc(L("vault.ov.unlocked.unit")) + "</span>";
       l1 = L(listed ? "vault.ov.unlocked" : "vault.ov.unlocked.trial");
-      s1 = L("vault.ov.unlocked.of", { m: num(M), p: M ? Math.round(N / M * 100) : 0 });
+      /* D567：還沒有粉絲（M＝0）時不算百分比，改寫「還沒有粉絲」（示範 ?nofans=1） */
+      s1 = M ? L("vault.ov.unlocked.of", { m: num(M), p: Math.round(N / M * 100) }) : L("vault.ov.unlocked.nofans");
       extra = '<div class="tip__card" role="tooltip" id="vault-tier-tip">' + V.tiers.map(function (t) {
-        return '<div class="tip__row"><span class="tip__name">' + esc(tierName(t.key)) + '</span><span class="tip__qty">' + num(V.reachInTierAll(f, t.key)) + "/" + num(t.count) + "</span></div>";
+        return '<div class="tip__row"><span class="tip__name">' + esc(tierName(t.key)) + '</span><span class="tip__qty">' + (t.count ? num(V.reachInTierAll(f, t.key)) + "/" + num(t.count) : esc(L("vault.ov.tier.zero"))) + "</span></div>";
       }).join("") + "</div>";
       /* 查看／播放（D506，使用者裁決 2026-11-02：次要資訊不常駐）：原本成效格下面那張常駐卡，改成點這一格開彈窗。
          掛在第一格是因為每件的百分比分母就是這格的已解鎖人數；滑過仍是上面的分級提示，點擊才開彈窗，兩者並存。
@@ -1304,7 +1307,8 @@
       title = L("vault.person.pick");
     } else if (lz.kind === "tier") {
       var tier = V.tiers.filter(function (x) { return x.key === lz.tier; })[0];
-      title = L("vault.ov.viewer", { tier: esc(tierName(lz.tier)), n: num(V.reachInTierAll(f, lz.tier)), total: num(tier ? tier.count : 0) });
+      title = tier && tier.count ? L("vault.ov.viewer", { tier: esc(tierName(lz.tier)), n: num(V.reachInTierAll(f, lz.tier)), total: num(tier.count) })
+        : L("vault.ov.viewer.zero", { tier: esc(tierName(lz.tier)) });   /* D567：這一級 0 人 */
     } else {
       var w = V.fanWays(f, lz.fan.idx);
       title = L("vault.vas.in", { who: esc(lz.fan.name) });
@@ -1841,10 +1845,18 @@
 
     /* 五類可加的條件（D497）：分級、購買過（商品＋票券）、支持過（無選項，只有「曾支持過此藝人」）、
        出席過（含 Watch Party）、達成過（三項）。第六類「無條件」不是一條條件，是一種方法都不設的狀態。 */
+    /* D568：要選對象的類別（購買過、出席過）還沒有任何可選對象時，照常列出這一類，寫「還沒有可選的…」並停用，不藏掉整類。
+       示範 ?mvdemo=noopts 把兩類的對象清空（UIA-354）。 */
+    var noOpts = /[?&]mvdemo=noopts\b/.test(location.search);
     ["bought", "backed", "attended", "earned"].forEach(function (kind) {
       var grp = V.catalogue[kind];
+      var opts = noOpts && (kind === "bought" || kind === "attended") ? [] : grp.opts;
       out += '<div class="vault-rulemenu__group" role="presentation">' + esc(V.t(grp.label)) + "</div>";
-      out += grp.opts.map(function (o) {
+      if (!opts.length && (kind === "bought" || kind === "attended")) {
+        out += '<button type="button" role="menuitem" class="vault-rulemenu__opt" disabled>' + icon(grp.icon) + esc(L("vault.ac.noopts." + kind)) + "</button>";
+        return;
+      }
+      out += opts.map(function (o) {
         var n = V.reach([{ t: kind, v: o.id }]);
         return '<button type="button" role="menuitem" class="vault-rulemenu__opt" data-add="' + kind + ":" + o.id + '"' +
           (has(kind, o.id) ? " disabled" : "") + ">" + icon(o.ticket ? "ticket" : grp.icon) +
