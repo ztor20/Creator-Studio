@@ -1009,6 +1009,13 @@ cheat code 的 `route:` 規則在目標頁住在子目錄時（`funding-test/cre
 - `admin-platform-loyalty.html`：逐幣別基礎比率沿用設定列＋唯讀／編輯兩面（`.bmx__cell`），四列各一個 `data-ploy` 輸入；邀請朋友的扣回期間是事件表下方一列同寫法。
 - 媒體庫的拖曳排序、封面標記與封面預覽是元件層（`vault-stage.css`，§4.246）；已下架提醒是 `vault-open.css` 的 `.vault-way__hint--warn`（§4.247）。
 
+### 粉絲名冊匯出、退訂群發、名人堂、分級分布 0 人（2026-12-16，D566；UI-CHANGES 五百七十六）
+
+- 匯出：`fans-crm.html` 名冊篩選那支 IIFE 裡接 `[data-fans-export]`，重用 `matches()` 取目前名單；CSV 用 `js/csv-export.js` 的 `build()`／`download()`（不開 `confirm()` 視窗），提示用 `js/toast.js` 的 `ztorToast.show(…, { tone: 'success' })`。
+- 退訂：名冊列在 `paintRoster()` 把 `.fan-row__msg` 換成停用的 `button.dropdown__item`＋`.dropdown__note`（`dropdown-menu.css` 既有停用態）；粉絲詳情在 `paintIdentity()` 把 `[data-fd-msg]` 換成 `.tip.tip--btn.tip--end` 包住的停用 `btn--primary`。
+- 名人堂：`js/fans-roster.js` `peak(fan)` 回 `{ tier, year }` 或 `null`；`fan-detail.html` `paintIdentity()` 填 `[data-fd-peak]`／`[data-fd-peak-meta]`，切語言時重填。
+- **怎麼看分級分布某一級 0 人**：網址加 `?toppct=核心圈,超級粉絲,上榜粉絲`（三個累積的「前 % 名」，只這次載入有效、不寫進設定）。例：`fans-crm.html?version=full&toppct=1,1,30`＝超級粉絲 0 人；`toppct=1,10,10`＝上榜粉絲 0 人。打開「分級設定」看右欄 Who's who：那一級照列、0%、0 位、$0，洞察行不會挑到它。核心圈在池子非空時至少 1 人，所以核心圈看不到 0 人。
+
 ## 5a. 已知缺口（R 2.1.x 候選）
 
 - create-event 只實作 step 1（3-step 完整 flow 待建）；create-product 已改單頁三型完整表單（2026-06-12），2026-06-15 補多規格/庫存版本/取貨方式/每人限購/標籤（spec v2.6，D063/D064）

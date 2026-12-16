@@ -4868,6 +4868,10 @@
     'fans.sub':              { en: 'Fans are ranked by engagement; points come from purchases, event check-ins, interactions and platform activities.', zh: '粉絲依互動程度排序，以購買、活動報到、互動與全站活動計算點數。' },   // 2026-10-27 使用者定稿
     'fans.sub-p0':           { en: 'Ranked by loyalty points. Sort by points or tier.', zh: '依忠誠點數排名，可改依點數或分級排序。' },   // 2026-10-23 release2.4（S118 收起時的頁首說明）
     'fans.btn.csv':          { en: 'Export',                                zh: '匯出' },
+    'fans.export.toast':     { en: 'Exported {n} fans',                     zh: '已匯出 {n} 位粉絲' },   // 2026-12-16 D566 決定 2：匯出目前畫面上的名單（含搜尋與篩選）後的提示
+    'fans.export.toast-one': { en: 'Exported 1 fan',                        zh: '已匯出 1 位粉絲' },
+    'fans.export.file':      { en: 'Fans',                                  zh: '粉絲名冊' },   // 匯出檔名
+    'fans.export.email':     { en: 'Email',                                 zh: 'Email' },      // CSV 欄名（欄位為示意，欄位規格待產品確認）
     'fans.btn.tiers':        { en: 'Tier settings',                         zh: '分級設定' },
     'fans.btn.message':      { en: 'Message segment',                       zh: '群發訊息' },
     'fans.kpi.active':       { en: 'Active fans',                           zh: '活躍粉絲' },
@@ -9057,6 +9061,7 @@
     'fans.kpi.revenue.tip': { en: 'Total fan revenue in the last [[active|90]] days.', zh: '近 [[active|90]] 天內的粉絲營收總額。' },   // 2026-11-02 D497 第 10 項
     'fans.status.recovered':   { en: 'Recovered', zh: '已挽回' },
     'fans.row.message':        { en: 'Message', zh: '發訊息' },
+    'fans.row.message-unsub':  { en: 'This fan has unsubscribed from creator messages.', zh: '這位粉絲已退訂創作者群發' },   // 2026-12-16 D566 決定 3：名冊列與粉絲詳情的發訊息停用時的說明
     'fans.row.detail':         { en: 'Details', zh: '詳情' },
     'fans.row4.meta':          { en: 'meiling@mail · Kaohsiung', zh: 'meiling@mail · 高雄' },
     'fans.row5.meta':          { en: 'james@studio · London', zh: 'james@studio · 倫敦' },
@@ -9065,8 +9070,8 @@
     'fans.row8.meta':          { en: 'liam@mail · Sydney', zh: 'liam@mail · 雪梨' },
     'fans.row9.meta':          { en: 'emma@mail · Berlin', zh: 'emma@mail · 柏林' },
     'fans.loadmore':           { en: 'Load more', zh: '載入更多' },
-    'fans.empty':              { en: 'No fans match your filters.', zh: '沒有符合篩選的粉絲。' },
-    'fans.empty.noresult.title': { en: 'No fans match',             zh: '沒有符合的粉絲' },
+    'fans.empty':              { en: 'No fans match your search or filters. Try a different keyword or clear the filters.', zh: '沒有粉絲符合目前的搜尋或篩選。換個關鍵字或清除篩選。' },
+    'fans.empty.noresult.title': { en: 'No matching fans',          zh: '查無符合的粉絲' },
     'fans.empty.noresult.clear': { en: 'Clear filters',             zh: '清除篩選' },
     'fans.hof.intro':          { en: 'Long-term top contributors, by the highest tier they ever reached. Read-only — this does not change with current tier.', zh: '長期高貢獻粉絲，依其歷史曾達最高等級排列。唯讀，不隨現時分級變動。' },
     'fans.hof.peak.inner':     { en: 'Peak · Inner Circle', zh: '巔峰 · 核心圈' },
@@ -11754,7 +11759,9 @@
     'fan-detail.tags.suggest': { en: 'Existing tags', zh: '已有的標籤' },
     'fan-detail.stats.tenure-val': { en: '2.3 yrs', zh: '2.3 年' },
     'fan-detail.stats.tenure-meta': { en: 'Since Mar 2024', zh: '自 2024 年 3 月' },
-    'fan-detail.stats.peak-meta': { en: 'Reached 2025 · read-only', zh: '2025 年達成 · 唯讀紀錄' },
+    'fan-detail.stats.peak-meta': { en: 'Reached {y} · read-only', zh: '{y} 年達成 · 唯讀紀錄' },   // 2026-12-16 D566：年份依這位粉絲的紀錄填（舊值寫死 2025）
+    'fan-detail.stats.peak-none': { en: 'Not yet promoted', zh: '尚未升級過' },   // 2026-12-16 D566 決定 4：從沒升過級（一直停在一般粉絲），不寫年份
+    'fan-detail.stats.peak-none-meta': { en: 'Read-only', zh: '唯讀紀錄' },
     'fan-detail.stats.trend': { en: 'Points earned · last 12 months', zh: '近 12 個月入帳點數' },
     'fan-detail.stats.trend-sub': { en: 'Illustrative. Points earned each month, before fading.', zh: '示意資料：每月入帳的點數，未計衰減。' },
     /* 2026-10-27 分頁清單改表格：共用欄名 */
@@ -11811,6 +11818,7 @@
     'fan-detail.pts.filter.label': { en: 'Points category', zh: '點數分類' },
     'fan-detail.pts.filter.all': { en: 'All', zh: '全部' },
     'fan-detail.pts.filter.adjust': { en: 'Adjustments', zh: '調整' },
+    'fan-detail.pts.filter.offline': { en: 'Offline', zh: '線下' },   // D564
     'fan-detail.pts.cap': { en: 'Cap reached', zh: '已達上限' },
     'fan-detail.pts.empty': { en: 'No entries in this category yet.', zh: '這個分類還沒有紀錄。' },
     'fan-detail.pts.note': { en: 'Each row shows the points it earned when it happened. The total above fades over time, so it will not equal the sum of this list.', zh: '每列是該行為當時入帳的點數；上方總數會隨時間衰減，所以不會等於這份清單的加總。' },
@@ -11830,7 +11838,7 @@
     'fan-detail.repmix.referral': { en: 'Referrals', zh: '推薦' },
     /* D347（2026-10-02）：點數來源補全站活動（只在粉絲以你為主要應援對象時才有）。 */
     'fan-detail.repmix.platform': { en: 'Platform activities', zh: '全站活動' },
-    'fan-detail.repmix.note': { en: 'Illustrative split. Scoring follows your tier settings; platform activities and fading follow Ztor’s settings.', zh: '示意分布。計分依你的分級設定；全站活動與衰減依 Ztor 的平台設定。' },
+    'fan-detail.repmix.note': { en: 'Illustrative split. Platform activities aren’t live yet, so they show 0%. Scoring follows your tier settings; fading follows Ztor’s settings.', zh: '示意分布。全站活動還沒上線，先顯示 0%。計分依你的分級設定，衰減依 Ztor 的平台設定。' },   // 2026-12-16 D566 決定 5（舊值：…計分依你的分級設定；全站活動與衰減依 Ztor 的平台設定。）
     'fan-detail.spend.kpi.lifetime': { en: 'Lifetime spent', zh: '累計消費' },
     'fan-detail.spend.kpi.lifetime-meta': { en: 'Across shop, tickets, projects', zh: '橫跨商店、票券、企劃' },
     'fan-detail.spend.kpi.aov': { en: 'Avg order value', zh: '平均客單價' },
@@ -11840,7 +11848,7 @@
     'fan-detail.spend.title': { en: 'Spending records', zh: '消費紀錄' },
     'fan-detail.spend.sub': { en: 'Products, tickets, project support', zh: '商品、票券、企劃支持' },
     'fan-detail.spend.empty': { en: 'No spending yet — orders show up here once this fan buys something.', zh: '還沒有消費紀錄，這位粉絲下單後會記在這裡。' },   // Q170
-    'fan-detail.spend.none':  { en: 'No records from this source.', zh: '這個來源沒有紀錄。' },   // Q170
+    'fan-detail.spend.none':  { en: 'No entries in this category yet.', zh: '這個分類還沒有紀錄。' },   // Q170；D564 改成與點數明細同一句（舊值：No records from this source.／這個來源沒有紀錄。）
     'fan-detail.part.empty':  { en: 'No participation yet', zh: '還沒有參與紀錄' },   // Q170；D558 活動與項目都沒有時整張只一個空狀態
     'fan-detail.spend.r1': { en: '“Kowloon After Dark OST” vinyl (pre-order)', zh: '「九龍夜行 原聲帶」黑膠（預購）' },
     'fan-detail.spend.r1-meta': { en: 'E-Shop · Jun 13, 2026', zh: '電商 · 2026/6/13' },
@@ -12168,6 +12176,7 @@
     'vault.ov.unlock.draft':   { en: 'Never listed, so nobody has unlocked anything yet.', zh: '從沒上架過，還沒有人解開。' },
     'vault.ov.unlock.unlisted': { en: 'Unlisted: the total is what was unlocked before; no new unlocks until it is relisted.', zh: '已下架：累計是下架前的紀錄，重新上架前不會有新的解開。' },
     'vault.ov.unlock.pending': { en: '{n} items whose tasks have no per-fan data yet aren’t counted.', zh: '另有 {n} 件的任務還沒有逐人資料，沒有算進來。' },
+    'vault.share.uses.err': { en: 'Enter a whole number, 1 or more.', zh: '請輸入 1 以上的整數。' },
     'vault.ov.unlock.pending.one': { en: '1 item whose task has no per-fan data yet isn’t counted.', zh: '另有 1 件的任務還沒有逐人資料，沒有算進來。' },
     'vault.ov.items.ever':     { en: 'Unlocked in total {n}', zh: '累計解開過 {n}' },
     'vault.item.ever.sub':     { en: 'Never goes down, even if fans lose access later.', zh: '之後收回也不減。' },
