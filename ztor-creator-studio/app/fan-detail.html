@@ -269,11 +269,14 @@
           <button class="filter-tabs__item filter-tabs__item--active" type="button" role="tab" aria-selected="true" data-cat="all"><span data-i18n="fan-detail.pts.filter.all">All</span><span class="filter-tabs__count" data-cat-count></span></button>
           <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="purchase"><span data-i18n="fan-detail.repmix.spend">Purchases</span><span class="filter-tabs__count" data-cat-count></span></button>
           <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="event"><span data-i18n="fan-detail.repmix.events">Event check-ins</span><span class="filter-tabs__count" data-cat-count></span></button>
+          <!-- D564（2026-12-16）：照 P0 分類清單，「線下」（線下掃碼領點 A6）從活動報到拆出、獨立一格 -->
+          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="offline"><span data-i18n="fan-detail.pts.filter.offline">Offline</span><span class="filter-tabs__count" data-cat-count></span></button>
           <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="interact"><span data-i18n="fan-detail.repmix.interact">Interactions</span><span class="filter-tabs__count" data-cat-count></span></button>
           <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="referral"><span data-i18n="fan-detail.repmix.referral">Referrals</span><span class="filter-tabs__count" data-cat-count></span></button>
           <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="platform" data-feat="S118"><span data-i18n="fan-detail.repmix.platform">Platform activities</span><span class="filter-tabs__count" data-cat-count></span></button>
           <!-- 2026-11-02 #460：全站活動（Type C）屬後續階段，release2.4 沒有這類明細，分頁掛 S118 只在最終版出現（不留一個永遠是 0 的分頁）。 -->
-          <!-- 2026-10-30 使用者要求：拿掉「調整」分頁——調整列仍在「全部」裡（分類欄寫「調整」），完整紀錄改看卡片右上的「調整紀錄」 -->
+          <!-- D564（2026-12-16）：加回「調整」分類（Admin 查帳用，創作者也看得到）；舊值：2026-10-30 拿掉「調整」分頁、調整列只在「全部」裡 -->
+          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="adjust"><span data-i18n="fan-detail.pts.filter.adjust">Adjustments</span><span class="filter-tabs__count" data-cat-count></span></button>
         </nav>
           <div class="list-toolbar__actions">
             <button class="btn btn--outline btn--sm" type="button" data-fd-adjust-open data-admin-only data-feat="S110" hidden><i data-lucide="sliders-horizontal" class="ztor-icon"></i><span data-i18n="fan-detail.adjust.btn">Adjust points</span></button>
@@ -467,8 +470,9 @@
           </div>
           <div class="kpi bento--span-4">
             <div class="kpi__label" data-i18n="fan-detail.contrib.peak">Hall of fame · peak tier</div>
-            <div class="kpi__value"><span data-i18n="fan-detail.tier.inner">Inner Circle</span></div>
-            <div class="kpi__meta" data-i18n="fan-detail.stats.peak-meta">Reached 2025 · read-only</div>
+            <!-- D566（2026-12-16）：依這位粉絲的紀錄填（js/fans-roster.js peak()）；從沒升過級顯示「尚未升級過」、不寫年份。舊值寫死「核心圈 · 2025 年達成」。 -->
+            <div class="kpi__value" data-fd-peak><span data-i18n="fan-detail.tier.inner">Inner Circle</span></div>
+            <div class="kpi__meta" data-fd-peak-meta>Reached 2025 · read-only</div>
           </div>
           <section class="card bento--span-6">
             <div class="card__head">
@@ -476,21 +480,23 @@
             </div>
             <p class="text-sub" style="font-size: var(--fs-12);margin:0 0 12px" data-i18n="fan-detail.repmix.sub">Where this fan’s points come from. Older activity counts for less — points fade over time.</p>
             <!-- D347（2026-10-02）：點數來源＝四類行為＋全站活動（§7.5）。全站活動只在這位粉絲以你為主要應援對象時才有；
-                 比例是示意值（五項合計 100%），長條以最大項為 100% 等比。主要應援對象（是／否）欄本身不顯示（§8.29 第 5 項）。 -->
+                 比例是示意值（五項合計 100%）。主要應援對象（是／否）欄本身不顯示（§8.29 第 5 項）。
+                 D566（2026-12-16）：P0 沒有全站活動資料，全站活動照實寫 0%、不藏這一列；其他四項示意值改成合計 100%
+                 （舊值 38／25／18／12／全站活動 7）。 -->
             <!-- 2026-10-27 使用者裁示：點數來源改圓餅圖——問的是「這一整塊怎麼被分掉」，不是誰比誰長（同 fans-crm 粉絲組成）。 -->
             <div class="pie-figure">
-              <div class="pie" aria-hidden="true" style="--pie-size:140px;--pie-stops:var(--primary) 0 38%, var(--status-success) 0 63%, var(--status-info) 0 81%, var(--muted-foreground) 0 93%, var(--chart-5) 0 100%"></div>
+              <div class="pie" aria-hidden="true" style="--pie-size:140px;--pie-stops:var(--primary) 0 40%, var(--status-success) 0 67%, var(--status-info) 0 86%, var(--muted-foreground) 0 100%, var(--chart-5) 0 100%"></div>
               <div class="pie-figure__legend">
                 <div class="source-list">
-                <div class="source-row"><span class="source-row__swatch" style="background:var(--primary)"></span><span data-i18n="fan-detail.repmix.spend">x</span><span></span><span class="source-row__pct">38%</span></div>
-                <div class="source-row"><span class="source-row__swatch" style="background:var(--status-success)"></span><span data-i18n="fan-detail.repmix.events">x</span><span></span><span class="source-row__pct">25%</span></div>
-                <div class="source-row"><span class="source-row__swatch" style="background:var(--status-info)"></span><span data-i18n="fan-detail.repmix.interact">x</span><span></span><span class="source-row__pct">18%</span></div>
-                <div class="source-row"><span class="source-row__swatch" style="background:var(--muted-foreground)"></span><span data-i18n="fan-detail.repmix.referral">x</span><span></span><span class="source-row__pct">12%</span></div>
-                <div class="source-row"><span class="source-row__swatch" style="background:var(--chart-5)"></span><span data-i18n="fan-detail.repmix.platform">x</span><span></span><span class="source-row__pct">7%</span></div>
+                <div class="source-row"><span class="source-row__swatch" style="background:var(--primary)"></span><span data-i18n="fan-detail.repmix.spend">x</span><span></span><span class="source-row__pct">40%</span></div>
+                <div class="source-row"><span class="source-row__swatch" style="background:var(--status-success)"></span><span data-i18n="fan-detail.repmix.events">x</span><span></span><span class="source-row__pct">27%</span></div>
+                <div class="source-row"><span class="source-row__swatch" style="background:var(--status-info)"></span><span data-i18n="fan-detail.repmix.interact">x</span><span></span><span class="source-row__pct">19%</span></div>
+                <div class="source-row"><span class="source-row__swatch" style="background:var(--muted-foreground)"></span><span data-i18n="fan-detail.repmix.referral">x</span><span></span><span class="source-row__pct">14%</span></div>
+                <div class="source-row"><span class="source-row__swatch" style="background:var(--chart-5)"></span><span data-i18n="fan-detail.repmix.platform">x</span><span></span><span class="source-row__pct">0%</span></div>
                 </div>
               </div>
             </div>
-            <p class="text-sub" style="font-size: var(--fs-11);margin:12px 0 0" data-i18n="fan-detail.repmix.note">Illustrative split. Weights follow your tier settings; platform activities and fading follow Ztor’s settings.</p>
+            <p class="text-sub" style="font-size: var(--fs-11);margin:12px 0 0" data-i18n="fan-detail.repmix.note">Illustrative split. Platform activities aren’t live yet, so they show 0%. Scoring follows your tier settings; fading follows Ztor’s settings.</p>
           </section>
 
           <section class="card bento--span-6">
@@ -754,6 +760,39 @@
        所以連結在這裡依當下的 i18n 值重寫，不用寫死在 href 裡。 */
     const msgLink = document.querySelector('[data-fd-msg]');
     if (msgLink && name) msgLink.href = 'fans-crm.html?msg=inner&fan=' + encodeURIComponent(name);
+    /* D566 決定 3：這位粉絲已退訂創作者群發 → 發訊息停用，滑過說明原因（.tip--btn 的即時泡泡＋title 後備）。 */
+    if (fan && fan.unsub) {
+      const why = T('fans.row.message-unsub', 'This fan has unsubscribed from creator messages.');
+      if (msgLink) {
+        msgLink.insertAdjacentHTML('afterend',
+          '<span class="tip tip--btn tip--end" data-feat="S118" data-fd-msg-off>' +
+            '<button class="btn btn--primary" type="button" disabled aria-disabled="true" title=""><i data-lucide="send" class="ztor-icon"></i><span data-i18n="fan-detail.btn.message"></span></button>' +
+            '<span class="tip__bubble" role="tooltip" data-i18n="fans.row.message-unsub"></span></span>');
+        msgLink.remove();
+        const off = document.querySelector('[data-fd-msg-off]');
+        if (window.ztorIcons) window.ztorIcons.applyIcons(off);
+      }
+      const off = document.querySelector('[data-fd-msg-off]');
+      if (off) {
+        off.querySelector('button').title = why;
+        off.querySelector('[data-i18n="fan-detail.btn.message"]').textContent = T('fan-detail.btn.message', 'Message');
+        off.querySelector('.tip__bubble').textContent = why;
+      }
+    }
+    /* D566 決定 4：名人堂最高級別依這位粉絲的紀錄（js/fans-roster.js peak()）；從沒升過級＝「尚未升級過」、不寫年份。 */
+    const pkVal = document.querySelector('[data-fd-peak]'), pkMeta = document.querySelector('[data-fd-peak-meta]');
+    if (pkVal && pkMeta && FANS && fan) {
+      const pk = FANS.peak(fan);
+      if (pk) {
+        pkVal.innerHTML = '<span data-i18n="fans.tier.' + pk.tier + '"></span>';
+        pkVal.firstChild.textContent = T('fans.tier.' + pk.tier);
+        pkMeta.textContent = T('fan-detail.stats.peak-meta', 'Reached {y} · read-only').replace('{y}', pk.year);
+      } else {
+        pkVal.innerHTML = '<span data-i18n="fan-detail.stats.peak-none"></span>';
+        pkVal.firstChild.textContent = T('fan-detail.stats.peak-none', 'Not yet promoted');
+        pkMeta.textContent = T('fan-detail.stats.peak-none-meta', 'Read-only');
+      }
+    }
   }
   paintIdentity();
   document.addEventListener('i18n:applied', paintIdentity);
@@ -763,7 +802,7 @@
      「近 N 天入帳」「最近活躍」與分類計數都只算目前版本看得到的列（featOn）。 ── */
   const KEBAB = '<details class="dropdown" data-admin-only hidden><summary class="btn btn--icon btn--xs" aria-label="More actions" title="More actions" data-i18n-aria-label="e-shop.a.more" data-i18n-title="e-shop.a.more"><i data-lucide="more-vertical" class="ztor-icon"></i></summary>' +
     '<div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-fd-entry-edit><i data-lucide="pencil" class="ztor-icon"></i><span data-i18n="fan-detail.entry.edit">Edit points</span></button></div></details>';
-  const CAT_KEY = { purchase: 'fan-detail.repmix.spend', event: 'fan-detail.repmix.events', interact: 'fan-detail.repmix.interact', referral: 'fan-detail.repmix.referral', platform: 'fan-detail.repmix.platform', adjust: 'fan-detail.pts.filter.adjust' };
+  const CAT_KEY = { purchase: 'fan-detail.repmix.spend', event: 'fan-detail.repmix.events', offline: 'fan-detail.pts.filter.offline', interact: 'fan-detail.repmix.interact', referral: 'fan-detail.repmix.referral', platform: 'fan-detail.repmix.platform', adjust: 'fan-detail.pts.filter.adjust' };
   const ICON = { A3: 'ticket', A4: 'shopping-bag', A6: 'qr-code', B1: 'check', B4: 'heart', B5: 'star', B3: 'user-plus', ADJ: 'sliders-horizontal' };
   const X_ICON = { interact: 'heart', platform: 'check-circle', event: 'ticket', referral: 'user-plus', purchase: 'rocket' };
   const p2 = x => (x < 10 ? '0' : '') + x;
@@ -1097,7 +1136,7 @@
         none.hidden = shown > 0;
         const k = cat === 'all' ? 'fan-detail.spend.empty' : 'fan-detail.spend.none';
         none.setAttribute('data-i18n', k);
-        none.textContent = (window.i18nT && window.i18nT(k)) || (cat === 'all' ? 'No spending yet — orders show up here once this fan buys something.' : 'No records from this source.');
+        none.textContent = (window.i18nT && window.i18nT(k)) || (cat === 'all' ? 'No spending yet — orders show up here once this fan buys something.' : 'No entries in this category yet.');
       }
     }
     nav.addEventListener('click', e => {
@@ -1257,19 +1296,21 @@
     const groups = Array.from(document.querySelectorAll('[data-pts-group]'));
     const empty = document.getElementById('fd-pts-empty');
     let cat = 'all';
+    /* D564：「調整」分類＝System Adjust 的列＋被修改點數改過的列（P0：調整＝新增調整與修改點數）；其他分類看列本身的分類 */
+    const inCat = (r, c) => c === 'all' || r.dataset.cat === c || (c === 'adjust' && !!r.querySelector('[data-fd-edited]'));
     function render() {
       const rows = getRows();
       /* 2026-11-02 #460：計數只算目前版本看得到的列（S118 示範列在 release2.4 收起），分頁上的筆數跟著版本變 */
       const visible = rows.filter(r => (!r.hasAttribute('data-admin-only') || isAdmin()) && featOn(r.dataset.feat));
       nav.querySelectorAll('.filter-tabs__item').forEach(b => {
         const c = b.dataset.cat;
-        const n = c === 'all' ? visible.length : visible.filter(r => r.dataset.cat === c).length;
+        const n = visible.filter(r => inCat(r, c)).length;
         b.querySelector('[data-cat-count]').textContent = n;
       });
       const adminOk = isAdmin();
       rows.forEach(r => {
         const adm = r.hasAttribute('data-admin-only');
-        r.hidden = (adm && !adminOk) || !(cat === 'all' || r.dataset.cat === cat);
+        r.hidden = (adm && !adminOk) || !inCat(r, cat);
       });
       groups.forEach(g => { g.hidden = !g.querySelector('.data-list__row:not([hidden])'); });
       /* 本週入帳＝第一組（本週）看得到的列加總，不受分類篩選影響 */

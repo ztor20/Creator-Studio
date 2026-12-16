@@ -4,6 +4,8 @@
 
 ## Changelog
 
+- **2026-12-16** — Tooltip 的 `.tip--btn` 補上 `.tip--end`（泡泡靠右往左長，D566 粉絲詳情停用的「傳訊息」用）；`.tip--btn` 補展示 `design-system-components-flow.html#tip-btn` 與規格段落 `ds-specs/tooltip.md`。
+
 - **2026-12-15** — §4.22h Empty card 新增變體 `.empty-card__actions`（D562）：兩條路時包兩顆 `.btn` 並排置中（`--sp-8`、窄版換行），主要那顆 `btn--primary` 在前、另一顆 `btn--outline`；單顆照舊用 `__cta`。首個消費：粉絲名冊沒有粉絲時「建立項目」＋「開店」。展示頁 `design-system-components-lists.html` 的 Empty card 卡補一個示範（UI-CHANGES 五百七十一）。
 
 - **2026-11-19** — §4.7b Upload tile：相簿容器新增 `[data-gallery-kv-locked]`（D541，與 `[data-gallery-kv]` 並用）——主視覺由 bookyay 同步時，其餘格子不長「設為主視覺」星形鈕、不能換位；第一格由頁面畫成沒有 `data-upload` 的靜態已填格（沒有替換與刪除）。`partials/upload-tile.js` `initGalleryKv` 補 `locked()` 判斷；展示頁 `design-system-components-forms.html` 加第二個示範。消費：create-event `#ce-gallery`、event-detail `#ed-gallery`。

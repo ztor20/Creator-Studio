@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="ds-components/info-banner.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/explainer.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/dropdown-menu.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/toast.css?v=r2.2"><!-- D566：匯出後的「已匯出 N 位粉絲」提示 -->
 <link rel="stylesheet" href="ds-components/kpi.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/data-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/product-list.css?v=r2.2">
@@ -299,7 +300,7 @@
           </div>
           <!-- 2026-10-27 使用者裁示：匯出、群發訊息只留 icon，hover 立刻顯示名稱（.tip--btn＋.tip__bubble，不用原生 title 的延遲）。 -->
           <span class="tip tip--btn when-data" data-feat="S118" data-tab-actions="leaderboard">
-            <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Export" data-i18n-aria-label="fans.btn.csv"><i data-lucide="download" class="ztor-icon"></i></button>
+            <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Export" data-i18n-aria-label="fans.btn.csv" data-fans-export><i data-lucide="download" class="ztor-icon"></i></button>
             <span class="tip__bubble" role="tooltip" data-i18n="fans.btn.csv">Export</span>
           </span>
           <span class="tip tip--btn when-data" data-feat="S118" data-tab-actions="leaderboard">
@@ -571,8 +572,8 @@
         <section class="card hidden" id="fans-empty">
           <div class="empty-card">
             <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
-            <h3 class="empty-card__title" data-i18n="fans.empty.noresult.title">No fans match</h3>
-            <p class="empty-card__text" data-i18n="fans.empty">No fans match your filters.</p>
+            <h3 class="empty-card__title" data-i18n="fans.empty.noresult.title">No matching fans</h3>
+            <p class="empty-card__text" data-i18n="fans.empty">No fans match your search or filters. Try a different keyword or clear the filters.</p>
             <button class="btn btn--outline empty-card__cta" type="button" id="fans-empty-clear" data-i18n="fans.empty.noresult.clear">Clear filters</button>
           </div>
         </section>
@@ -1127,6 +1128,8 @@
 <script src="js/table-sort.js?v=r2.2"></script>
 <script src="js/loyalty-settings.js?v=r2.2"></script>
 <script src="js/fans-roster.js?v=r2.2"></script>
+<script src="js/toast.js?v=r2.2"></script><!-- D566：匯出提示 -->
+<script src="js/csv-export.js?v=r2.2"></script><!-- D566：匯出名冊 CSV（只用 build／download，不開匯出確認視窗） -->
 <script src="partials/date-input.js?v=r2.2"></script>
 <script src="js/sidebar.js?v=r2.2"></script>
 <script src="js/sticky-actions.js?v=r2.2"></script>
@@ -1211,6 +1214,20 @@
           pr.setAttribute('data-sort-value', g.top ? 101 : g.pct);
           if (g.top) pr.removeAttribute('title');
           else pr.title = g.need > 0 ? T('fans.row.next-need').replace('{n}', g.need.toLocaleString('en-US')) : T('fan-detail.kpi.progress-reached');
+        }
+        /* D566 決定 3：已退訂創作者群發的粉絲，這一列的「發訊息」停用，滑過說明原因（同活動列表 bookyay 活動的停用選項：
+           停用的 .dropdown__item＋title＋緊接的 .dropdown__note）。5.1.7.1：退訂者不納入發送。 */
+        if (fan.unsub) {
+          const msg = row.querySelector('.fan-row__msg');
+          const why = T('fans.row.message-unsub');
+          if (msg && msg.tagName === 'A') {
+            msg.insertAdjacentHTML('afterend',
+              '<button class="dropdown__item fan-row__msg" type="button" role="menuitem" disabled aria-disabled="true" data-feat="S118" data-fan-unsub title="' + esc(why) + '">' +
+                '<i data-lucide="send" class="ztor-icon"></i><span data-i18n="fans.row.message">' + esc(T('fans.row.message')) + '</span></button>' +
+              '<div class="dropdown__note" data-feat="S118" data-fan-unsub-note data-i18n="fans.row.message-unsub">' + esc(why) + '</div>');
+            msg.remove();
+            if (window.ztorIcons) window.ztorIcons.applyIcons(row);
+          } else if (msg) msg.title = why;
         }
         const st = row.querySelector('[data-fan-status]');
         if (st) {
@@ -1503,6 +1520,29 @@
          這也會再跑一次上面的 change handler，把 tag 設成 'all'，無害。 */
       tagSel.dispatchEvent(new Event('change', { bubbles: true }));
       resetLimit();
+    });
+
+    /* ── F1 · 匯出（D566 決定 2）：匯出目前畫面上的名單——搜尋、分級、標籤篩選都算進去（不受「載入更多」分頁影響，
+       排序照目前畫面）。原型真的產一份 CSV 下載，欄位是示意（名次、粉絲、Email、國家、分級、忠誠點數、消費、狀態），
+       正式欄位規格〔產品待確認〕；下載後用既有 toast 提示「已匯出 N 位粉絲」。 */
+    const exportBtn = document.querySelector('[data-fans-export]');
+    if (exportBtn) exportBtn.addEventListener('click', () => {
+      const T = (k, fb) => (window.i18nT && window.i18nT(k)) || fb || k;
+      const matched = rowsNow().filter(matches);
+      const txt = (r, sel) => { const el = r.querySelector(sel); return el ? el.textContent.trim() : ''; };
+      const headers = ['fans.col.rank', 'fans.col.fan', 'fans.export.email', 'fans.col.country', 'fans.col.tier', 'fans.col.rep', 'fans.col.spent', 'fans.col.status'].map(k => T(k));
+      const rows = matched.map(r => [
+        txt(r, '.fan-row__rank'), txt(r, '.data-list__title'), txt(r, '.data-list__meta').split(' · ')[0],
+        txt(r, '.fan-row__country'), txt(r, '.fan-row__tier'), txt(r, '.fan-row__rep'), txt(r, '.fan-row__spent'), txt(r, '.fan-row__status')
+      ]);
+      const n = matched.length;
+      if (window.ztorCsv) {
+        const d = new Date(), p2 = x => (x < 10 ? '0' : '') + x;
+        window.ztorCsv.download(window.ztorCsv.safeName(T('fans.export.file', 'Fans')) + '_' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '.csv',
+          window.ztorCsv.build(headers, rows));
+      }
+      const msg = n === 1 ? T('fans.export.toast-one', 'Exported 1 fan') : T('fans.export.toast', 'Exported {n} fans').replace('{n}', n.toLocaleString('en-US'));
+      if (window.ztorToast) window.ztorToast.show(msg, { tone: 'success' });
     });
 
     render();

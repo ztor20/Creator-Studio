@@ -25,7 +25,9 @@
 
    API（window.ztorFans）：
      list            名冊順序（依名次）的粉絲陣列；每位：
-                     { id, gen, points, rank, tier, quietDays, recovered, active, rev, name(lang), email, country(lang), tags }
+                     { id, gen, points, rank, tier, quietDays, recovered, active, rev, name(lang), email, country(lang), tags, unsub }
+                     unsub＝已退訂創作者群發（D566，示範第 6、8 位）
+     peak(fan)       名人堂最高級別 { tier, year }；從沒升過級回 null（D566）
      get(id)         取一位（id：名冊示範粉絲 '1'–'9'，生成的 'g10'…）
      ledger(id)      這位粉絲的點數明細（新到舊）：[{ code, cat, title, sub, t, amount, pts, cap, feat }]
      currency(fan)   帳號幣別（TWD／HKD／SGD／USD，依註冊地；2026-12-14 B2）
@@ -47,7 +49,20 @@
   var DAY = 86400000;
   var FALLBACK = { KA: 10, KC: { TWD: 10, HKD: 50, SGD: 200, USD: 300 }, gamma: { a3: 1.1, a4: 1.0 }, pts: { b1: 150, b4: 5, b5: 10, b3: 400 }, topPct: [1, 10, 30],
                    sFloor: 500, grace: 14, dormancy: 90, activeDays: 90, riskDays: 30, recentDays: 7, names: {}, switches: {} };
-  function settings() { return window.ztorLoyalty ? window.ztorLoyalty.get() : FALLBACK; }
+  /* D566 示範：網址帶 ?toppct=1,1,30 可暫時換掉三個「前 % 名」（只這次載入、不寫進設定），
+     用來看某一級 0 人時的畫面（例：1,1,30＝超級粉絲 0 人；1,10,10＝上榜粉絲 0 人）。 */
+  var DEMO_TOP = (function () {
+    try {
+      var v = new URLSearchParams(location.search).get('toppct');
+      if (!v) return null;
+      var a = v.split(',').map(Number);
+      return a.length === 3 && a.every(function (x) { return isFinite(x) && x >= 0 && x <= 100; }) ? a : null;
+    } catch (e) { return null; }
+  })();
+  function settings() {
+    var s = window.ztorLoyalty ? window.ztorLoyalty.get() : FALLBACK;
+    return DEMO_TOP ? Object.assign({}, s, { topPct: DEMO_TOP }) : s;
+  }
   /* 明細是已入帳的歷史分錄：點數照入帳當時的設定算（規格 5.1.0.8 F6：計分類參數只作用於之後的事件、不回算），
      原型把「當時」一律當成規格預設值。 */
   var BOOKED = window.ztorLoyalty ? window.ztorLoyalty.DEFAULTS : FALLBACK;
@@ -63,8 +78,9 @@
 
   /* ── 明細分錄（P0 事件；規格 §7.5、5.1.0.8 F9） ──
      A3 活動票券、A4 電子商店商品：點數＝金額 × K_A × γ；B1 共創投票、B4 按讚、B5 收藏、B3 邀請追蹤：固定點數；
-     A6 線下掃碼領點：QR 設定的每次點數（D499／D503，無金額）；ADJ：System Adjust。 */
-  var CAT = { A3: 'purchase', A4: 'purchase', A6: 'event', B1: 'interact', B4: 'interact', B5: 'interact', B3: 'referral', ADJ: 'adjust' };
+     A6 線下掃碼領點：QR 設定的每次點數（D499／D503，無金額）；ADJ：System Adjust。
+     分類（D564，2026-12-16）：A6 從活動報到拆出、獨立成 offline（線下）；舊值：A6: 'event'。 */
+  var CAT = { A3: 'purchase', A4: 'purchase', A6: 'offline', B1: 'interact', B4: 'interact', B5: 'interact', B3: 'referral', ADJ: 'adjust' };
   function booked(code, amount) {
     if (code === 'A3') return Math.round(amount * BOOKED.KA * BOOKED.gamma.a3);
     if (code === 'A4') return Math.round(amount * BOOKED.KA * BOOKED.gamma.a4);
@@ -141,6 +157,11 @@
   };
   var NAMED_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
   var NAMED_TAGS = { '1': 'vip high-spender', '2': 'high-spender', '3': 'event intl', '4': 'event', '5': 'intl', '6': '', '7': 'event', '8': 'intl', '9': '' };
+  /* D566（2026-12-16）：退訂創作者群發的示範粉絲（5.1.7.1：退訂者不納入發送）。名冊那一列與粉絲詳情的「發訊息」停用。 */
+  var NAMED_UNSUB = { '6': true, '8': true };
+  /* D566：名人堂最高級別的示範紀錄（唯讀、不隨目前分級改寫）。沒寫在這裡的人：目前在一般粉絲＝從沒升過級（顯示「尚未升級過」）；
+     其他人以目前分級當最高級、2026 年達成。第 7 位曾到上榜粉絲、現在掉回一般粉絲，示範「升過級又掉回」仍保留紀錄。 */
+  var NAMED_PEAK = { '1': ['inner', 2025], '7': ['devoted', 2025] };
 
   /* ── 生成的粉絲（固定種子，每次載入相同） ── */
   function rng(seed) {
@@ -217,7 +238,7 @@
   var FANS = [];
   NAMED_ORDER.forEach(function (id) {
     var L = NAMED[id];
-    FANS.push({ id: id, gen: false, tags: NAMED_TAGS[id], ledgerRaw: L });
+    FANS.push({ id: id, gen: false, tags: NAMED_TAGS[id], unsub: !!NAMED_UNSUB[id], ledgerRaw: L });
   });
   var gi = 10;
   BANDS.forEach(function (b) {
@@ -293,6 +314,15 @@
     return null;
   }
   function tierMin(tier) { return compute().mins[tier]; }
+  /* 名人堂最高級別（5.1.7.7 §2.7，D566）：回傳 { tier, year }；從沒升過級（一直停在一般粉絲）回 null。
+     最高級別取示範紀錄與目前分級較高的那一個（平台設定改了讓人升上去時，紀錄跟著往上，不會往下）。 */
+  function peak(fan) {
+    if (!fan) return null;
+    var rec = NAMED_PEAK[fan.id] || null, cur = fan.tier;
+    if (rec && TIERS.indexOf(rec[0]) <= TIERS.indexOf(cur)) return { tier: rec[0], year: rec[1] };
+    if (cur === 'fan') return null;
+    return { tier: cur, year: 2026 };
+  }
   function nextTier(tier) { var i = TIERS.indexOf(tier); return i > 0 ? TIERS[i - 1] : null; }
 
   /* 升級進度（5.1.7.7 §2.3，D497 第 9 項）：
@@ -382,7 +412,7 @@
   var api = {
     TIERS: TIERS, NOW: NOW,
     get list() { return compute().list; },
-    get: get, ledger: ledger, tierMin: tierMin, progress: progress, status: status, summary: summary,
+    get: get, ledger: ledger, tierMin: tierMin, peak: peak, progress: progress, status: status, summary: summary,
     currency: currency, money: money,
     settings: settings, daysAgo: daysAgo,
     get S_FLOOR() { return settings().sFloor; },
