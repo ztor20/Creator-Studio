@@ -4882,6 +4882,8 @@
     'fans.kpi.rep':          { en: 'Avg loyalty points',                    zh: '平均忠誠點數' },
     'fans.kpi.rep-meta':     { en: '+12 vs last month',                     zh: '較上月 +12' },
     'fans.who.title':        { en: "Who's who",                             zh: '粉絲組成' },
+    /* D562（2026-12-15）：洞察行直接點名挑中的分級（{tier} 由 fans-crm.html 依 i18n 分級名填入，{x}{y} 是人數與收入占比） */
+    'fans.pareto.line':      { en: 'The {tier} tier is just {x}% of fans but drives {y}% of revenue.', zh: '人數只占 {x}% 的{tier}，貢獻 {y}% 收入。' },
     'fans.compose.sub':      { en: '{n} active fans, by tier', zh: '{n} 位活躍粉絲，依分級' },   // 2026-11-03 S133
     'fans.who.tier':         { en: 'Tier settings',                         zh: '等級設定' },
     'fans.who.benefits':     { en: 'Edit benefits',                         zh: '編輯權益' },
@@ -12463,6 +12465,8 @@
     'fans.empty.account.title':     { en: 'No fans yet', zh: '尚無粉絲' },
     'fans.empty.account.text':      { en: "Share a project or open your shop to start drawing in your first fans — they'll show up here ranked by value.", zh: '分享項目或開店，吸引你的第一批粉絲——他們會依價值排序顯示在這裡。' },
     'fans.empty.account.cta':       { en: 'Create a project', zh: '建立項目' },
+    /* D562（2026-12-15）：沒有粉絲時給兩條路——建立項目、開店；第二顆前往電子商店 */
+    'fans.empty.account.cta-shop':  { en: 'Open your shop', zh: '開店' },
     'earnings.empty.summary.title':   { en: 'No earnings yet', zh: '尚無收入' },
     'earnings.empty.summary.text':    { en: 'Revenue, net income, pending and available balances appear here once your sales, events or royalties start coming in.', zh: '尚無任何收入。當你的銷售、活動或版稅開始入帳，總收入、淨利、待結算與可提領會顯示於此。' },
     'earnings.empty.summary.cta':     { en: 'Go to projects', zh: '前往項目' },

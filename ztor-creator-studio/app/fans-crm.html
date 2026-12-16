@@ -320,7 +320,7 @@
         <!-- 次層篩選列（2026-07-31 改成與項目頁同一套）：搜尋上移到分頁列右側之後，
              這一排只剩兩個篩選軸——
                分級：互斥、單選 → .filter-tabs--brand（同 projects 的狀態列）
-               標籤：可複選 → 維持 .chip-group，接在同一列後面
+               標籤：單選下拉（D562；原本是可複選 chip，見下方說明），接在同一列後面
              兩者不同軸所以不混成一組 pill，中間用一道細分隔線隔開。 -->
         <div class="list-status-row fans-filter-row">
           <nav class="filter-tabs filter-tabs--brand" id="fans-tier-filter" role="tablist" aria-label="Fan tier" data-i18n-aria-label="fans.filter.label">
@@ -634,7 +634,12 @@
           <span class="empty-card__icon"><i data-lucide="users" class="ztor-icon"></i></span>
           <h3 class="empty-card__title" data-i18n="fans.empty.account.title">No fans yet</h3>
           <p class="empty-card__text" data-i18n="fans.empty.account.text">Share a project or open your shop to start drawing in your first fans — they'll show up here ranked by value.</p>
-          <a class="btn btn--primary empty-card__cta" href="create-project.html" data-i18n="fans.empty.account.cta">Create a project</a>
+          <!-- D562（2026-12-15 使用者裁決）：兩條路——建立項目（主要）、開店（次要，前往電子商店）。
+               兩顆並排用 .empty-card__actions（empty-card 的雙按鈕變體）；舊值只有「建立項目」一顆 .empty-card__cta。 -->
+          <div class="empty-card__actions">
+            <a class="btn btn--primary" href="create-project.html" data-i18n="fans.empty.account.cta">Create a project</a>
+            <a class="btn btn--outline" href="e-shop.html" data-i18n="fans.empty.account.cta-shop">Open your shop</a>
+          </div>
         </div></section>
       </div>
 
@@ -1276,7 +1281,9 @@
     const box  = document.getElementById('fans-pareto');
     const text = document.getElementById('fans-pareto-text');
     if (!box) return;
-    let lastX = null, lastY = null;   // i18n:applied 重繪要用最近一次算出的數字，不是重新掃一次 DOM 的舊值
+    /* lastKey＝挑中那一級名稱的 i18n 鍵（讀該列 [data-i18n]），語言切換時用它重新取分級名，
+       不存翻好的字串——存字串的話切語言後分級名會停在舊語言。 */
+    let lastX = null, lastY = null, lastKey = null;   // i18n:applied 重繪要用最近一次算出的數字，不是重新掃一次 DOM 的舊值
 
     /* 抽成函式而不是跑一次即忘：分級設定頁改「前 % 名」時人數會重算（見下方
        tier-editing 那支 <script>），這裡要能被它叫回來重新掃一次 DOM，
@@ -1291,21 +1298,28 @@
         const fanShare = +r.dataset.tierShare || 0;
         const revShare = totalRev ? (+r.dataset.rev || 0) / totalRev * 100 : 0;
         if (revShare > fanShare) {
-          if (!best || fanShare < best.fanShare) best = { fanShare, revShare };
+          if (!best || fanShare < best.fanShare) best = { fanShare, revShare, row: r };
         }
       });
-      if (!best) { box.hidden = true; box.classList.add('hidden'); lastX = null; return; }
+      if (!best) { box.hidden = true; box.classList.add('hidden'); box.removeAttribute('data-tier'); lastX = null; lastKey = null; return; }
       lastX = Math.round(best.fanShare);
       lastY = Math.round(best.revShare);
+      const nameEl = best.row.querySelector('[data-i18n]');
+      lastKey = nameEl ? nameEl.getAttribute('data-i18n') : null;
+      box.setAttribute('data-tier', lastKey || '');
       paint();
       box.hidden = false; box.classList.remove('hidden');
     }
+    /* D562（2026-12-15 使用者裁決）：句子直接點名挑中的分級，不寫「最頂端／最小的」這類代稱
+       （挑中的不一定是最高級，代稱可能說錯）。舊值：zh「最頂端的 X% 粉絲貢獻了 Y% 收入。」、
+       en「Your top X% of fans drive Y% of revenue.」。分級名走 i18n（含平台自訂分級名的掛勾）。 */
     function paint() {
       if (lastX == null) return;
-      const zh = (document.documentElement.lang === 'zh-Hant');
-      text.textContent = zh
-        ? ('最頂端的 ' + lastX + '% 粉絲貢獻了 ' + lastY + '% 收入。')
-        : ('Your top ' + lastX + '% of fans drive ' + lastY + '% of revenue.');
+      const T = window.i18nT || (() => null);
+      const nameEl = lastKey ? document.querySelector('#fans-tier-list [data-i18n="' + lastKey + '"]') : null;
+      const tier = (lastKey && T(lastKey)) || (nameEl ? nameEl.textContent.trim() : '');
+      const tpl = T('fans.pareto.line') || 'The {tier} tier is just {x}% of fans but drives {y}% of revenue.';
+      text.textContent = tpl.replace('{tier}', tier).replace('{x}', lastX).replace('{y}', lastY);
     }
     refresh();
     document.addEventListener('i18n:applied', paint);
