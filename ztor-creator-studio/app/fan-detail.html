@@ -102,7 +102,7 @@
   .product-list--fd-points .product-list__head,
   .product-list--fd-points .product-list__row { grid-template-columns: minmax(200px, 1fr) 96px 136px 64px 104px 72px 32px; gap: var(--sp-16); }
   .product-list--fd-spend .product-list__head,
-  .product-list--fd-spend .product-list__row { grid-template-columns: minmax(200px, 1fr) 104px 136px 88px 24px; gap: var(--sp-16); }
+  .product-list--fd-spend .product-list__row { grid-template-columns: minmax(200px, 1fr) 104px 136px 104px 88px 24px; gap: var(--sp-16); }   /* D567：多一欄狀態（只有已退款寫字） */
   .product-list--fd-part .product-list__head,
   .product-list--fd-part .product-list__row { grid-template-columns: minmax(200px, 1fr) 72px 96px 136px 88px; gap: var(--sp-16); }
   .product-list--fd-points .product-list__row,
@@ -178,6 +178,9 @@
             <h1 class="fan-hero__name" data-i18n="fan-detail.name">Wei Yu-han</h1>
             <span class="badge badge--tier badge--tier-inner"><span data-i18n="fan-detail.tier.inner">Inner Circle</span></span>
             <span class="badge badge--success" data-feat="S118"><span data-i18n="fan-detail.status.active">Active</span></span>
+            <!-- D567（2026-12-16）：分級徽章旁的小標籤——降級緩衝期內「降級倒數 N 天」（黃＝要你注意，Q156）、沉睡粉絲「沉睡中」（灰＝沒在動，Q156）；
+                 判定照 §7.5，由下方腳本填；示範參數 ?fdemo=grace／dormant（UIA-354）。掛 S154。 -->
+            <span class="badge" data-fd-tier-tag data-feat="S154" hidden></span>
           </div>
           <div class="fan-hero__facts">
             <span class="fan-hero__fact"><i data-lucide="mail" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.email">yuhan@studio</span></span>
@@ -235,8 +238,9 @@
           </div>
           <div class="kpi bento--span-3" data-feat="S118">
             <div class="kpi__label" data-i18n="fan-detail.kpi.spent">Spent</div>
-            <div class="kpi__value">$1,420</div>
-            <div class="kpi__meta" data-i18n="fan-detail.kpi.spent-meta">Lifetime · 18 orders</div>
+            <!-- D567：累積消費與訂單數由消費明細算（已退款不算），下方腳本填；舊值寫死 $1,420／18 筆 -->
+            <div class="kpi__value" data-fd-spent>—</div>
+            <div class="kpi__meta" data-fd-spent-meta></div>
           </div>
           <div class="kpi bento--span-3" data-feat="S128">
             <!-- 2026-11-02 D497 第 9 項：下一級進度由 js/fans-roster.js 算（同名冊）：未達最高級＝進度 %＋「還差 X 分」；
@@ -312,6 +316,8 @@
             </div>
 
             <p class="text-sub" id="fd-pts-empty" style="font-size: var(--fs-13);margin:16px 0 0" data-i18n="fan-detail.pts.empty" hidden>No entries in this category yet.</p>
+            <!-- D568（2026-12-16）：明細下方說明句——明細加總對不上頁首總數是衰減造成的。release2.4 沒有衰減（總數＝明細加總），所以掛 S118 只在最終版（UIA-354）。 -->
+            <p class="text-sub" style="font-size: var(--fs-12);margin:12px 0 0" data-i18n="fan-detail.pts.note" data-feat="S118" data-fd-pts-note>Each row shows the points it earned when it happened. The total above fades over time, so it will not equal the sum of this list.</p>
           </section>
 
         </div>
@@ -322,13 +328,15 @@
         <div class="bento">
           <div class="kpi bento--span-6">
             <div class="kpi__label" data-i18n="fan-detail.spend.kpi.aov">Avg order value</div>
-            <div class="kpi__value">$79</div>
-            <div class="kpi__meta" data-i18n="fan-detail.spend.kpi.aov-meta">18 paid orders</div>
+            <!-- D567：依消費明細算；0 筆寫「—」 -->
+            <div class="kpi__value" data-fd-aov>—</div>
+            <div class="kpi__meta" data-fd-aov-meta></div>
           </div>
           <div class="kpi bento--span-6">
             <div class="kpi__label" data-i18n="fan-detail.spend.kpi.last90">Last 90 days</div>
-            <div class="kpi__value">$308</div>
-            <div class="kpi__delta" data-i18n="fan-detail.spend.kpi.last90-delta">+$110 vs prior 90d</div>
+            <!-- D567：與前 90 天比較四種寫法（多／少／相同／前 90 天沒有消費），下方腳本填 -->
+            <div class="kpi__value" data-fd-last90>—</div>
+            <div class="kpi__delta" data-fd-last90-delta></div>
           </div>
         </div>
 
@@ -355,36 +363,12 @@
               <div role="columnheader" data-i18n="fan-detail.spend.src.label">Source</div>
               <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
               <div role="columnheader" class="fd-cell--num" data-i18n="fan-detail.col.amount">Amount</div>
+              <div role="columnheader" data-i18n="fan-detail.col.status">Status</div>
               <div role="columnheader" aria-label="Open"></div>
             </div>
-            <div class="product-list__row product-list__row--link fd-spend-row" role="row" data-cat="eshop" data-go="order-detail.html" tabindex="0">
-              <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="shopping-bag" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.spend.r1">x</div></div></div>
-              <div class="fd-cell" role="cell" data-i18n="fan-detail.spend.src.eshop">x</div>
-              <div class="fd-cell" role="cell">2026/10/25 14:32</div>
-              <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">$48</div>
-              <div class="fd-cell" role="cell"><i data-lucide="chevron-right" class="ztor-icon" aria-hidden="true"></i></div>
-            </div>
-            <div class="product-list__row product-list__row--link fd-spend-row" role="row" data-cat="events" data-go="order-detail.html" tabindex="0">
-              <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.spend.r2">x</div></div></div>
-              <div class="fd-cell" role="cell" data-i18n="fan-detail.spend.src.events">x</div>
-              <div class="fd-cell" role="cell">2026/03/20 12:05</div>
-              <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">$60</div>
-              <div class="fd-cell" role="cell"><i data-lucide="chevron-right" class="ztor-icon" aria-hidden="true"></i></div>
-            </div>
-            <div class="product-list__row product-list__row--link fd-spend-row" role="row" data-cat="projects" data-go="order-detail.html" tabindex="0">
-              <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.spend.r3">x</div></div></div>
-              <div class="fd-cell" role="cell" data-i18n="fan-detail.spend.src.projects">x</div>
-              <div class="fd-cell" role="cell">2026/03/02 11:20</div>
-              <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">$200</div>
-              <div class="fd-cell" role="cell"><i data-lucide="chevron-right" class="ztor-icon" aria-hidden="true"></i></div>
-            </div>
-            <div class="product-list__row product-list__row--link fd-spend-row" role="row" data-cat="eshop" data-go="order-detail.html" tabindex="0">
-              <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="shopping-bag" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.spend.r4">x</div></div></div>
-              <div class="fd-cell" role="cell" data-i18n="fan-detail.spend.src.eshop">x</div>
-              <div class="fd-cell" role="cell">2026/01/18 15:40</div>
-              <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">$54</div>
-              <div class="fd-cell" role="cell"><i data-lucide="chevron-right" class="ztor-icon" aria-hidden="true"></i></div>
-            </div>
+            <!-- D567（2026-12-16）：消費明細改由下方腳本依這位粉絲畫（第 1 位用示範訂單，含一筆已退款；其他粉絲取點數明細裡的購買），
+                 舊值寫死 4 列（r1–r4）。已退款照列、狀態寫「已退款」，金額不算進累積消費、平均客單價與近 90 天。 -->
+            <div data-fd-spend-rows></div>
           </section>
           </div>
           <!-- Q170（2026-11-09）：篩到 0 筆（或這位粉絲還沒有消費）時一句說明，不留空白 -->
@@ -431,11 +415,27 @@
                 <div class="fd-cell" role="cell">2026/03/02 11:20</div>
                 <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">$200</div>
               </div>
+              <!-- D568（2026-12-16）：活動狀態照活動模組的票券狀態列四種——已出席（已核銷）、已報名（場次還沒到）、已撤銷（票被撤銷）、未出席（場次結束仍未核銷）。
+                   這兩列是示範，徽章用灰（Q156：沒在動、你不用處理）。 -->
+              <div class="product-list__row" role="row">
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r3">x</div></div></div>
+                <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
+                <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--neutral"><span data-i18n="fan-detail.events.voided">x</span></span></div>
+                <div class="fd-cell" role="cell">2026/02/14 20:00</div>
+                <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
+              </div>
               <div class="product-list__row" role="row">
                 <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.projects.r2">x</div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.project">x</div>
                 <div class="fd-cell fd-cell--status" role="cell"><span class="badge "><span data-i18n="fan-detail.projects.following">x</span></span></div>
                 <div class="fd-cell" role="cell">2025/12/08 20:15</div>
+                <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
+              </div>
+              <div class="product-list__row" role="row">
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r4">x</div></div></div>
+                <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
+                <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--neutral"><span data-i18n="fan-detail.events.noshow">x</span></span></div>
+                <div class="fd-cell" role="cell">2025/11/20 19:30</div>
                 <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
               </div>
           </section>
@@ -465,8 +465,8 @@
           </div>
           <div class="kpi bento--span-4">
             <div class="kpi__label" data-i18n="fan-detail.contrib.lifetime">Lifetime spent</div>
-            <div class="kpi__value">$1,420</div>
-            <div class="kpi__meta" data-i18n="fan-detail.kpi.spent-meta">Lifetime · 18 orders</div>
+            <div class="kpi__value" data-fd-spent>—</div>
+            <div class="kpi__meta" data-fd-spent-meta></div>
           </div>
           <div class="kpi bento--span-4">
             <div class="kpi__label" data-i18n="fan-detail.contrib.peak">Hall of fame · peak tier</div>
@@ -484,7 +484,9 @@
                  D566（2026-12-16）：P0 沒有全站活動資料，全站活動照實寫 0%、不藏這一列；其他四項示意值改成合計 100%
                  （舊值 38／25／18／12／全站活動 7）。 -->
             <!-- 2026-10-27 使用者裁示：點數來源改圓餅圖——問的是「這一整塊怎麼被分掉」，不是誰比誰長（同 fans-crm 粉絲組成）。 -->
-            <div class="pie-figure">
+            <!-- D568（2026-12-16）：粉絲一點都沒有時不畫圓餅，改一句「還沒有點數紀錄」（與點數明細空狀態一致；示範 ?fdemo=nopoints） -->
+            <p class="text-sub" style="font-size: var(--fs-13);margin:0" data-i18n="fan-detail.repmix.empty" data-fd-repmix-empty hidden>No points yet</p>
+            <div class="pie-figure" data-fd-repmix>
               <div class="pie" aria-hidden="true" style="--pie-size:140px;--pie-stops:var(--primary) 0 40%, var(--status-success) 0 67%, var(--status-info) 0 86%, var(--muted-foreground) 0 100%, var(--chart-5) 0 100%"></div>
               <div class="pie-figure__legend">
                 <div class="source-list">
@@ -496,7 +498,7 @@
                 </div>
               </div>
             </div>
-            <p class="text-sub" style="font-size: var(--fs-11);margin:12px 0 0" data-i18n="fan-detail.repmix.note">Illustrative split. Platform activities aren’t live yet, so they show 0%. Scoring follows your tier settings; fading follows Ztor’s settings.</p>
+            <p class="text-sub" style="font-size: var(--fs-11);margin:12px 0 0" data-i18n="fan-detail.repmix.note" data-fd-repmix>Illustrative split. Platform activities aren’t live yet, so they show 0%. Scoring follows your tier settings; fading follows Ztor’s settings.</p>
           </section>
 
           <section class="card bento--span-6">
@@ -725,6 +727,11 @@
   const fanId = (function () { try { return new URLSearchParams(location.search).get('fan') || '1'; } catch (e) { return '1'; } })();
   const fan = FANS ? (FANS.get(fanId) || FANS.get('1')) : null;
   const swapped = !!fan && fan.id !== '1';
+  /* 示範參數 ?fdemo=a,b（2026-12-16 D567／D568，ASSUMPTIONS UIA-354）：讓各種狀態都看得到。
+     grace＝降級倒數；dormant＝沉睡中；recentneg＝近 7 天被 Admin 扣 60 點（淨值為負）；norecent＝近 7 天沒有入帳；
+     nopoints＝一點都沒有；noorders＝0 筆訂單；less／same＝近 90 天比前 90 天少／一樣多（只對第 1 位）。 */
+  const DEMO = (function () { try { return new Set((new URLSearchParams(location.search).get('fdemo') || '').split(',').filter(Boolean)); } catch (e) { return new Set(); } })();
+  var demoPtsDelta = 0;
   const TIER_BADGE = { inner: ['badge--tier badge--tier-inner', 'fans.tier.inner'], super: ['badge--tier badge--tier-super', 'fans.tier.super'], devoted: ['badge--tier badge--tier-ranked', 'fans.tier.devoted'], fan: ['badge--tier badge--tier-fan', 'fans.tier.fan'] };   /* Q158：分級＝中性底＋圖示 */
   const STATUS_BADGE = { active: ['badge--success', 'fans.status.active'], recovered: ['badge--info', 'fans.status.recovered'], risk: ['badge--warning', 'fans.status.risk'] };   /* Q156：流失風險＝要你處理＝黃 */
   function setBadge(badge, pair) {
@@ -752,6 +759,19 @@
       const badges = document.querySelectorAll('.fan-hero__title > .badge');
       if (badges[0]) { badges[0].setAttribute('data-fd-tier', ''); setBadge(badges[0], TIER_BADGE[fan.tier]); }
       if (badges[1]) { badges[1].setAttribute('data-fd-status', ''); setBadge(badges[1], STATUS_BADGE[FANS.status(fan)]); }
+      /* D567：分級徽章旁的小標籤（§7.5「衰減、重算與沉睡」）。沉睡＝連續沒有行為達平台設定的天數（預設 90）；
+         降級倒數要有「掉到門檻以下的那一天」，原型沒有逐日分級紀錄，只用示範參數 ?fdemo=grace 呈現（UIA-354）。 */
+      const tag = document.querySelector('[data-fd-tier-tag]');
+      if (tag) {
+        const st = FANS.settings();
+        const dormant = DEMO.has('dormant') || (!DEMO.has('grace') && fan.quietDays >= st.dormancy);
+        const grace = !dormant && DEMO.has('grace');
+        tag.hidden = !(dormant || grace);
+        tag.classList.toggle('badge--neutral', dormant);
+        tag.classList.toggle('badge--warning', grace);
+        tag.textContent = dormant ? T('fan-detail.tier.dormant', 'Dormant')
+          : grace ? T('fan-detail.tier.grace', 'Drops in {n} days').replace('{n}', Math.min(9, st.grace)) : '';
+      }
     }
     const curEl = document.querySelector('[data-fd-cur]');
     if (curEl && fan) curEl.textContent = T('fan-detail.hero.currency', 'Account currency: {c}').replace('{c}', FANS.currency(fan));
@@ -811,7 +831,20 @@
   (function renderLedger() {
     const host = document.querySelector('[data-panel="points"] [data-fd-ledger]');
     if (!host || !FANS || !fan) return;
-    host.innerHTML = FANS.ledger(fan.id).map(x => {
+    let list = FANS.ledger(fan.id);
+    const p0 = x => !x.feat || x.feat === 'O43';
+    if (DEMO.has('nopoints')) { demoPtsDelta = -fan.points; list = []; }
+    else {
+      if (DEMO.has('norecent')) {
+        list.filter(x => FANS.daysAgo(x.t) < FANS.RECENT_DAYS && p0(x)).forEach(x => { demoPtsDelta -= x.pts; });
+        list = list.filter(x => FANS.daysAgo(x.t) >= FANS.RECENT_DAYS);
+      }
+      if (DEMO.has('recentneg')) {
+        list.unshift({ code: 'ADJ', cat: 'adjust', title: 'fan-detail.pts.adjust-title', sub: null, t: FANS.NOW.getTime() - 30 * 60000, amount: null, pts: -60, cap: false, feat: null });
+        demoPtsDelta -= 60;
+      }
+    }
+    host.innerHTML = list.map(x => {
       const icon = x.code === 'X' ? (X_ICON[x.cat] || 'heart') : ICON[x.code];
       const pts = x.pts > 0 ? '+' + x.pts.toLocaleString('en-US') : x.pts < 0 ? '−' + Math.abs(x.pts).toLocaleString('en-US') : '0';
       return '<div class="product-list__row fd-ledger-row" role="row" data-cat="' + x.cat + '" data-pts="' + x.pts + '" data-t="' + x.t + '" data-code="' + x.code + '"' + (x.feat ? ' data-feat="' + x.feat + '"' : '') + '>' +
@@ -827,6 +860,77 @@
     host.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.getAttribute('data-i18n')); });
     if (window.ztorIcons) window.ztorIcons.applyIcons(host);
   })();
+
+  /* ── 消費明細與兩組數字（2026-12-16 D567，5.1.7.7 §2.3、§2.5）────────────────────────
+     第 1 位用一份示範訂單（18 筆付款＋1 筆已退款）；其他粉絲取點數明細裡的購買（A3 票券、A4 電子商店）。
+     已退款照列、狀態「已退款」，金額不算進累積消費、訂單數、平均客單價與近 90 天。金額標帳號幣別（FANS.money）。 */
+  const ITEM = { eshop1: 'fan-detail.spend.r1', ticket2: 'fan-detail.spend.r2', project1: 'fan-detail.spend.r3', s04: 'fan-detail.spend.r4',
+    s01: 'fan-detail.spend.item.s01', s02: 'fan-detail.spend.item.s02', s03: 'fan-detail.spend.item.s03', photobook: 'fan-detail.spend.item.photobook',
+    sticker: 'fan-detail.spend.item.sticker', keychain: 'fan-detail.spend.item.keychain', ticket1: 'fan-detail.spend.item.ticket1' };
+  const SRC = t => t === 'project1' ? 'projects' : /^ticket/.test(t) ? 'events' : 'eshop';
+  const SRC_ICON = { eshop: 'shopping-bag', events: 'ticket', projects: 'rocket' };
+  const dayAt = (d, hm) => { const x = new Date(FANS ? FANS.NOW : Date.now()); x.setDate(x.getDate() - d); const m = hm.split(':'); x.setHours(+m[0], +m[1], 0, 0); return x.getTime(); };
+  function ordersOf() {
+    if (!fan || DEMO.has('noorders')) return [];
+    let list;
+    if (fan.id === '1') {
+      list = [
+        ['eshop1', 8, 48, '14:32'], ['s01', 12, 35, '21:10', true], ['s04', 20, 54, '13:05'], ['s03', 35, 64, '19:40'], ['ticket2', 50, 60, '12:05'],
+        ['ticket1', 57, 15, '19:00'], ['s02', 70, 42, '20:41'],
+        ['s01', 100, 35, '16:44'], ['s04', 118, 54, '13:15'], ['ticket2', 135, 60, '11:48'], ['s02', 160, 41, '20:02'], ['sticker', 170, 8, '18:16'],
+        ['ticket2', 204, 60, '12:05'], ['project1', 245, 200, '11:20'], ['s04', 288, 54, '15:40'], ['photobook', 300, 12, '10:05'],
+        ['s03', 320, 64, '14:25'], ['keychain', 340, 15, '09:33'], ['s01', 360, 35, '17:12']
+      ];
+      if (DEMO.has('less')) list.push(['project1', 150, 200, '11:20']);
+      if (DEMO.has('same')) list.push(['s03', 140, 85, '15:20']);
+      list = list.map(o => ({ title: o[0], t: dayAt(o[1], o[3]), amount: o[2], refunded: !!o[4] }));
+    } else {
+      list = FANS.ledger(fan.id).filter(x => (x.code === 'A3' || x.code === 'A4') && !x.feat)
+        .map(x => ({ title: x.title.replace('fan-detail.tl.', ''), t: x.t, amount: x.amount || 0, refunded: false }));
+    }
+    return list.sort((a, b) => b.t - a.t);
+  }
+  const ORDERS = ordersOf();
+  (function renderSpendRows() {
+    const host = document.querySelector('[data-fd-spend-rows]');
+    if (!host) return;
+    host.outerHTML = ORDERS.map(o => {
+      const src = SRC(o.title);
+      return '<div class="product-list__row product-list__row--link fd-spend-row" role="row" data-cat="' + src + '" data-go="order-detail.html" tabindex="0">' +
+        '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="' + SRC_ICON[src] + '" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="' + (ITEM[o.title] || 'fan-detail.tl.' + o.title) + '"></div></div></div>' +
+        '<div class="fd-cell" role="cell" data-i18n="fan-detail.spend.src.' + src + '"></div>' +
+        '<div class="fd-cell" role="cell">' + stampOf(o.t) + '</div>' +
+        '<div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)" data-fd-amt="' + o.amount + '"></div>' +
+        '<div class="fd-cell" role="cell">' + (o.refunded ? '<span class="badge badge--neutral"><span data-i18n="fan-detail.spend.refunded"></span></span>' : '') + '</div>' +
+        '<div class="fd-cell" role="cell"><i data-lucide="chevron-right" class="ztor-icon" aria-hidden="true"></i></div></div>';
+    }).join('');
+    document.querySelectorAll('.fd-spend-row [data-i18n]').forEach(el => { el.textContent = T(el.getAttribute('data-i18n')); });
+    if (window.ztorIcons) document.querySelectorAll('.fd-spend-row').forEach(r => window.ztorIcons.applyIcons(r));
+  })();
+  function paintSpend() {
+    if (!fan) return;
+    const m = v => FANS.money(fan, v);
+    document.querySelectorAll('[data-fd-amt]').forEach(el => { el.textContent = m(+el.dataset.fdAmt); });
+    const paid = ORDERS.filter(o => !o.refunded);
+    const total = paid.reduce((s, o) => s + o.amount, 0), n = paid.length;
+    const sum = (lo, hi) => paid.filter(o => { const d = FANS.daysAgo(o.t); return d >= lo && d < hi; }).reduce((s, o) => s + o.amount, 0);
+    const meta = T(n === 1 ? 'fan-detail.kpi.spent-meta-one' : 'fan-detail.kpi.spent-meta').replace('{n}', n);
+    document.querySelectorAll('[data-fd-spent]').forEach(el => { el.textContent = m(total); });
+    document.querySelectorAll('[data-fd-spent-meta]').forEach(el => { el.textContent = meta; });
+    const aov = document.querySelector('[data-fd-aov]'), aovMeta = document.querySelector('[data-fd-aov-meta]');
+    if (aov) aov.textContent = n ? m(Math.round(total / n)) : '—';
+    if (aovMeta) aovMeta.textContent = T(n === 1 ? 'fan-detail.spend.kpi.aov-meta-one' : 'fan-detail.spend.kpi.aov-meta').replace('{n}', n);
+    const last = sum(0, 90), prior = sum(90, 180), diff = last - prior;
+    const lv = document.querySelector('[data-fd-last90]'), ld = document.querySelector('[data-fd-last90-delta]');
+    if (lv) lv.textContent = m(last);
+    if (ld) {
+      const key = prior === 0 ? 'fan-detail.spend.kpi.last90-noprior' : diff > 0 ? 'fan-detail.spend.kpi.last90-up' : diff < 0 ? 'fan-detail.spend.kpi.last90-down' : 'fan-detail.spend.kpi.last90-same';
+      ld.textContent = T(key).replace('{x}', m(Math.abs(diff)));
+      ld.className = prior === 0 || diff === 0 ? 'kpi__meta' : diff > 0 ? 'kpi__delta' : 'kpi__delta kpi__delta--neg';
+    }
+  }
+  paintSpend();
+  document.addEventListener('i18n:applied', paintSpend);
 
   // Section-nav ↔ panels switching (2026-08-26：橫排 tabs 改左側 section-nav，選擇器隨之更新).
   const tabs = Array.from(document.querySelectorAll('.section-nav__item[data-tab]'));
@@ -857,7 +961,7 @@
   }
   /* 操作者（editBy）：原型沒有 Admin 帳號資料，用一位示範 Admin 名字（ASSUMPTIONS UIA-324）。 */
   const ADMIN_NAME = 'Kelly Wu';
-  let points = fan ? fan.points : 874;
+  let points = fan ? fan.points + demoPtsDelta : 874;
 
   /* 帳本資料層：每一列＝一筆原始分錄（orig，取自 data-pts、之後不再寫）＋掛在它底下的校正分錄清單。
      淨值一律由兩者加總，不把修改後的數字寫回原筆。 */
@@ -904,7 +1008,17 @@
     const rows = Array.from(document.querySelectorAll('[data-panel="points"] .fd-ledger-row')).filter(r => featOn(r.dataset.feat));
     const recent = rows.filter(r => FANS.daysAgo(+r.dataset.t) < N).reduce((sum, r) => sum + netOf(r), 0);
     const rEl = document.querySelector('[data-fd-recent]');
-    if (rEl) rEl.textContent = T('fan-detail.kpi.points-delta').replace('{x}', fmtPts(recent));
+    /* D567：三種寫法——正數「近 7 天入帳 +N」、0「近 7 天沒有入帳」、負數「近 7 天 −N」；0 與負數不用綠色漲幅底 */
+    if (rEl) {
+      const key = recent > 0 ? 'fan-detail.kpi.points-delta' : recent < 0 ? 'fan-detail.kpi.points-delta-neg' : 'fan-detail.kpi.points-delta-none';
+      rEl.textContent = T(key).replace('{x}', fmtPts(recent));
+      rEl.className = recent > 0 ? 'kpi__delta' : recent < 0 ? 'kpi__delta kpi__delta--neg' : 'kpi__meta';
+    }
+    /* D568：一點都沒有時，點數構成卡不畫圓餅、改一句說明 */
+    const noPts = !rows.length;
+    document.querySelectorAll('[data-fd-repmix]').forEach(el => { el.hidden = noPts; });
+    const rmEmpty = document.querySelector('[data-fd-repmix-empty]');
+    if (rmEmpty) rmEmpty.hidden = !noPts;
     const acts = rows.filter(r => r.dataset.code !== 'ADJ' && r.dataset.cat !== 'adjust').sort((a, b) => +b.dataset.t - +a.dataset.t);
     const lv = document.querySelector('[data-fd-last]'), lm = document.querySelector('[data-fd-last-meta]');
     if (!lv || !lm) return;

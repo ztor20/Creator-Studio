@@ -29,8 +29,10 @@
   var FALLBACK = { inner: 13, superfan: 115, devoted: 257, fan: 898 };
   var ROSTER_KEY = { inner: 'inner', superfan: 'super', devoted: 'devoted', fan: 'fan' };
   var S = window.ztorFans ? window.ztorFans.summary() : null;
+  /* 示範參數 ?nofans=1（2026-12-16 D567，ASSUMPTIONS UIA-354）：四級都 0 人，看「還沒有粉絲」「0 位」的寫法。 */
+  var NO_FANS = /[?&]nofans=1\b/.test(location.search);
   var TIERS = ['inner', 'superfan', 'devoted', 'fan'].map(function (k) {
-    return { key: k, i18n: 'tier-settings.tier.' + k, count: S ? S.tiers[ROSTER_KEY[k]].active : FALLBACK[k] };
+    return { key: k, i18n: 'tier-settings.tier.' + k, count: NO_FANS ? 0 : S ? S.tiers[ROSTER_KEY[k]].active : FALLBACK[k] };
   });
   var TOTAL = TIERS.reduce(function (a, x) { return a + x.count; }, 0);   /* 預設 1,283 */
 
