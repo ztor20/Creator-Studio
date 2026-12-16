@@ -42,17 +42,28 @@
   }
   var onFullBase = fullBaseVersion();
 
+  /* D568（2026-12-16，5.1.7.5 F4）：Admin 代管創作者時不自動導向、也不替創作者記「看過」——
+     Admin 看過不代表創作者看過。身分讀 ztor.role（與 js/sidebar.js 的 adminScope() 同一把 key；這支在 <head> 早於 sidebar.js）。
+     讀不到存的資料時（例：瀏覽器封鎖 localStorage）一律當作已看過、不導向（seen() 回 true），寧可少打擾。 */
+  function adminScope() {
+    try { return localStorage.getItem("ztor.role") === "admin"; }
+    catch (e) { return typeof window.ztorRoleId === "function" && window.ztorRoleId() === "admin"; }
+  }
+  var asAdmin = adminScope();
+
   var here = (location.pathname.split("/").pop() || "").toLowerCase();
 
   /* On the guide itself: this counts as having been shown. Covers both
      the redirect and someone opening it deliberately — either way they
      have now seen it, so it must not ambush them later. */
   if (here === GUIDE) {
-    if (onFullBase) markSeen();   /* 限縮版直開說明頁會被導回 E-Shop，沒看到就不算看過 */
+    if (onFullBase && !asAdmin) markSeen();   /* 限縮版直開說明頁會被導回 E-Shop，沒看到就不算看過；Admin 自己打開也不算創作者看過（D568） */
     return;
   }
 
   if (seen()) return;
+
+  if (asAdmin) return;
 
   if (!onFullBase) return;
 

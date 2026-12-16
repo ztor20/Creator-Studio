@@ -621,6 +621,24 @@
           </div>
           </div>
         </div>
+        <!-- D568（2026-12-16）：還沒有人上榜時，名人堂分頁只放一張空狀態卡、不放假資料（做法同 F5 空狀態）。
+             示範參數 ?hof=empty（UIA-354）。 -->
+        <section class="card" data-hof-empty hidden>
+          <div class="empty-card">
+            <span class="empty-card__icon"><i data-lucide="award" class="ztor-icon"></i></span>
+            <h3 class="empty-card__title" data-i18n="fans.hof.empty.title">No one in the Hall of fame yet</h3>
+            <p class="empty-card__text" data-i18n="fans.hof.empty.text">Fans who make long-term top contributions show up here.</p>
+          </div>
+        </section>
+        <script>
+          (function () {
+            if (!/[?&]hof=empty\b/.test(location.search)) return;
+            var panel = document.querySelector('[data-panel="hof"]');
+            if (!panel) return;
+            panel.querySelector('.product-list-scroll').hidden = true;
+            panel.querySelector('[data-hof-empty]').hidden = false;
+          })();
+        </script>
       </div>
 
 
@@ -1136,7 +1154,7 @@
 <script>
 /* ───────────────────────────────────────────────────────────
    Fans CRM 互動（demo 級，靜態資料；無真實後端）
-   F1 tab 切換 · F1 View explanations · F3 Pareto 自動計算 ·
+   F1 tab 切換 · F2 (i) 說明（D568：不設說明開關） · F3 Pareto 自動計算 ·
    F4 流失橫幅條件顯示 · F6 搜尋／分級／chip 過濾 + Load more。
    ─────────────────────────────────────────────────────────── */
 (function () {
