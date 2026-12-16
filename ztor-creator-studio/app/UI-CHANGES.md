@@ -15,6 +15,49 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-16（五百七十六）· 粉絲名冊匯出接上、退訂群發的粉絲停用發訊息、名人堂從沒升過級寫「尚未升級過」、點數來源全站活動 0%（A spec · D566）
+
+- 依據：`documents/decisions.md` D566（使用者 2026-12-16 裁決，`note/狀態缺漏盤點-2026-10-30.md` 第 1、2 節 E 類）；規格 `5.1.7` F1、F3、F5，`5.1.7.7` §2.2、§2.4、§2.7，`5.1.7.1`「與其他頁面的關係」第 3 點。這批改到的都是 S118（⚪，只在最終版：Who's who、匯出、群發、名人堂、點數來源），不寫交付版標籤。
+- 分級分布 0 人那一級（D566 決定 1）：原型本來就照常列出（`updateComposition()` 分母用 `S.active || 1`，0 人＝0%、0 位、$0，不會算出 NaN），不改程式。新增示範參數 `?toppct=`（`js/fans-roster.js` `settings()`，只這次載入、不寫進設定）：`fans-crm.html?toppct=1,1,30` 看超級粉絲 0 人、`?toppct=1,10,10` 看上榜粉絲 0 人，名冊、分級分頁、粉絲詳情跟著同一組設定算。測法記在 BUILD-SPEC。
+- 匯出（D566 決定 2）：工具列「匯出」原本按了沒反應，改成匯出目前畫面上的名單——搜尋、分級、標籤篩選都算進去、不受「載入更多」影響、照目前排序。
+  - 原型真的產一份 CSV 下載（`js/csv-export.js` 的 `build()`／`download()`，不開匯出確認視窗）；檔名 `粉絲名冊_YYYY-MM-DD.csv`／`Fans_YYYY-MM-DD.csv`；欄位是示意（名次、粉絲、Email、國家、分級、忠誠點數、消費、狀態），正式欄位〔產品待確認〕。
+  - 下載後用既有 toast 提示「已匯出 N 位粉絲」／"Exported N fans"（1 位時 "Exported 1 fan"）。新鍵 `fans.export.toast`、`fans.export.toast-one`、`fans.export.file`、`fans.export.email`；`fans-crm.html` 加連 `toast.css`、`js/toast.js`、`js/csv-export.js`。
+- 退訂創作者群發（D566 決定 3）：`js/fans-roster.js` 示範第 6、8 位（李佳恩、吳承翰）標 `unsub`。
+  - 名冊那一列 ⋮ 選單的「發訊息」換成停用的 `.dropdown__item`＋`title`＋緊接的 `.dropdown__note`「這位粉絲已退訂創作者群發」（同活動列表 bookyay 活動停用選項的做法）；新鍵 `fans.row.message-unsub`。
+  - 粉絲詳情頁首「傳訊息」停用（`btn--primary` disabled），外包 `.tip.tip--btn.tip--end`，滑過立刻浮出同一句；`title` 當後備。
+- 名人堂最高級別（D566 決定 4）：粉絲詳情「名人堂 · 最高級別」原本寫死「核心圈 · 2025 年達成」，改依這位粉絲的紀錄（`js/fans-roster.js` 新增 `peak()`）：從沒升過級（一直停在一般粉絲）顯示「尚未升級過」／"Not yet promoted"、副標只寫「唯讀紀錄」，不寫年份；`fan-detail.stats.peak-meta` 改成帶 `{y}` 的樣板。名冊生成的粉絲（`?fan=g…`）同樣適用。示範：第 1 位核心圈 2025、第 7 位曾到上榜粉絲 2025（現在一般粉絲）、其餘以目前分級、2026。
+- 點數來源（D566 決定 5）：「全站活動」照實寫 0%、不藏這一列；其他四項示意值改成 40／27／19／14（合計 100%，舊值 38／25／18／12／全站活動 7）；說明改「示意分布。全站活動還沒上線，先顯示 0%。計分依你的分級設定，衰減依 Ztor 的平台設定。」
+- 設計系統：Tooltip `.tip--btn` 補 `.tip--end`（泡泡靠右往左長、可換行；`shared.css`）；展示頁 `design-system-components-flow.html#tip-btn`、`ds-specs/tooltip.md`、`design-system-changelog.md` 同步，重跑 `gen_design_gallery.py`。
+
+## 2026-12-16（五百七十五）· 媒體庫補回「另有 N 件沒算進來」、NFC 可用次數填錯擋下；粉絲名冊無結果改「查無符合的粉絲」（A spec · D565）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D565（使用者 2026-12-16 裁決，`note/狀態缺漏盤點-2026-10-30.md` 第 3 節第 6、12、13 題＋名冊、詳情兩題）；規格 `5.1.7.3` F3、F4、F6、F10，`5.1.7` F5，`5.1.7.7` §2.3。成效三格屬 S114、名冊屬 S115（🟣 release2.4）；鑰匙（NFC）屬 S123（⚪，只在最終版）。
+- `js/media-vault.js` 成效三格（`renderBento`）：任務沒有逐人資料的件不算進「累計解開過」「目前看得到」，有這種件時三格底下多一行「另有 N 件的任務還沒有逐人資料，沒有算進來」（沿用 `vault.ov.unlock.pending(.one)`）。2026-11-02 改成三格時這句漏搬，本條補回。
+- 刪除庫房確認（`askDeleteVault`）：「將有 N 位粉絲失去」的口徑小字後面，有這種件時接同一句；`js/vault-store.js` `deleteImpact` 多回 `pending` 件數。
+- NFC 可用次數（鑰匙抽屜「做成 NFC 商品」）：
+  - 不再用 `Math.max(1, parseInt(...)||1)` 默默改成 1；填 0、負數、小數或空白時擋下、不建立，欄位下顯示 Field error「請輸入 1 以上的整數。」（英文 "Enter a whole number, 1 or more."，新鍵 `vault.share.uses.err`）＋ `aria-invalid`，做法同粉絲詳情調整點數（D563）。
+  - 輸入框拿掉 `max="100000"`：上限交產品定（主規格 §8.31 第 21 項），不在畫面上暗示任何數字。
+- `js/i18n.js`＋`fans-crm.html`：名冊搜尋／篩選無結果的標題 `fans.empty.noresult.title` 由「沒有符合的粉絲／No fans match」改「查無符合的粉絲／No matching fans」；同一張卡的說明 `fans.empty` 改「沒有粉絲符合目前的搜尋或篩選。換個關鍵字或清除篩選。」，跟訂單清單同一種寫法。
+- 同一輪確認、不改：指定一位粉絲時判定待確認的件一律未解開（`itemStatusForFan`）、粉絲詳情最近活躍的算法（`paintActivity`），原型本來就是 D565 定的做法。媒體庫六項呈現細節留在原型，列在 ASSUMPTIONS UIA-352。
+- 設計系統：Vault stage 新增 `.vault-bento__note`（三格底下橫跨整排的一行小字，`--fs-12`、muted）；`ds-specs/4.246-vault-stage.md`、`design-system-components-cards.html` demo 同步。
+
+## 2026-12-16（五百七十四）· 粉絲詳情點數明細分類改 7 類加「全部」：線下、調整各自獨立；消費來源篩選的空狀態改成同一句（A spec · D564）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D564 決定 3、4（使用者 2026-12-16 裁決，照 P0 需求的分類清單）；規格 `5.1.7.7` §2.4、§2.5，`7.5`「活動報到」。點數明細屬 S127（🟣 release2.4）；消費紀錄分頁屬 S118（⚪，只在最終版）。
+- `fan-detail.html` 點數分類篩選（`#fd-pts-filter`）：順序改成全部／購買／活動報到／線下／互動／推薦／全站活動／調整。
+  - 新增「線下」（`data-cat="offline"`）、「調整」（`data-cat="adjust"`）兩格；「全站活動」仍掛 S118。
+  - 「調整」格算 System Adjust 的列，加上被修改點數改過、狀態欄標「已人工修改」的列（P0：調整＝新增調整與修改點數）；修改後筆數即時跟著變。
+  - 分類欄對照 `CAT_KEY` 加 `offline`。每格筆數與空狀態「這個分類還沒有紀錄。」沿用原本做法。
+  - 撤除 2026-10-30「拿掉調整分頁」的做法（C 撤除那一筆被本條推翻）。
+- `js/fans-roster.js`：A6 線下掃碼領點的分類由 `event` 改 `offline`；示範資料第 1 位已有 3 筆線下、1 筆 System Adjust，篩得出來。
+- `js/i18n.js`：新增 `fan-detail.pts.filter.offline`（線下／Offline）；`fan-detail.spend.none` 由「這個來源沒有紀錄。／No records from this source.」改成與點數明細同一句「這個分類還沒有紀錄。／No entries in this category yet.」，頁內預設文字同步。
+- 同一輪確認、不改：粉絲詳情不放計算時點提示（D564 決定 1）、消費紀錄分頁 2 張指標（決定 2）、來源篩選每格帶筆數（決定 3）、名冊名次欄（決定 5），原型本來就是這樣。
+- 設計系統：沿用 `.filter-tabs`，沒有新增或修改元件。8 格在較窄的視窗會出現橫向捲動（`.filter-tabs` 本來就有的行為）。
+
 ## 2026-12-16（五百七十三）· 粉絲詳情參與紀錄：有支持的項目在名稱下顯示所選方案（A spec · D563）
 
 - 依據：`documents/decisions.md` D563 決定 3（使用者 2026-12-16 裁決：照規格顯示方案名稱，「已支持」徽章保留）；規格 `5.1.7.7` §2.6。參與紀錄分頁屬 S118（⚪ 未排定，只在最終版），所以不寫交付版標籤。

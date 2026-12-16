@@ -944,7 +944,8 @@
   /* 刪除的影響（F10，D477 推導 6）：N＝重新上架後看得到本庫房至少一件內容的人數，
      也就是整座庫房「目前看得到」的上架後試算；以及會一併失效的有效鑰匙把數。 */
   function deleteImpact(v) {
-    return { fans: vaultUnlocks(v).now, keys: keyStats(v).live };
+    var u = vaultUnlocks(v);   /* D565：任務沒有逐人資料的件不算進 fans，件數另回 pending */
+    return { fans: u.now, pending: u.pending, keys: keyStats(v).live };
   }
   function removeVault(id) {
     for (var i = 0; i < VAULTS.length; i++) if (VAULTS[i].id === id) { VAULTS.splice(i, 1); return true; }

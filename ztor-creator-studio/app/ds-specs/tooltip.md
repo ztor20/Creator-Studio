@@ -19,6 +19,14 @@ shadcn baseline — not promoted to a project CSS file
 - 表格不能 `overflow:hidden`：`.restock-table` 因此改由表頭自帶上圓角。
 - 展示：`design-system-components-flow.html#tip-label`。
 
+### 變體 · 按鈕名稱 `.tip--btn`（＋`.tip--end`）
+
+- 包住只有圖示的按鈕，hover／鍵盤聚焦立刻顯示名稱（2026-10-27 使用者裁示）；也用來說明停用按鈕為什麼不能按（2026-12-16 D566，粉絲詳情停用的「傳訊息」）。
+- 泡泡置中在按鈕上方、`white-space: nowrap`；`.tip--end`（2026-12-16 新增）：按鈕貼在容器右緣時泡泡靠右緣往左長、可換行（說明句比按鈕名稱長），置中會超出右緣被裁掉。
+- 按鈕本身要有 `aria-label`；停用按鈕保留 `title` 當後備。
+- 用在：粉絲名冊工具列（匯出、群發訊息）、粉絲詳情頁首停用的「傳訊息」（`.tip--end`）。
+- 展示：`design-system-components-flow.html#tip-btn`。
+
 ### 變體 · 資訊卡型 `.tip--card`（原 §4.89 Stock tip，2026-11-09 Q172 合併）
 
 **Q172（2026-11-09 使用者裁決）**：Stock tip 是同一支提示的大版本，改成 tooltip 的變體 `.tip--card`，樣式搬進 `shared.css`（`.tip` 旁邊），`stock-tip.css` 留墓碑、總表標 ✝。class 對照：`.stock-tip`→`.tip--card`、`.stock-tip__pop`→`.tip__card`、`.stock-tip__row／__name／__qty（--low／--out）`→`.tip__row／.tip__name／.tip__qty（--low／--out）`、`.stock-tip--anchored／--up／--follow`→`.tip--anchored／.tip--up／.tip--follow`（只在 `.tip--card` 上有效）。消費頁（`e-shop.html`、`store-settings.html`、`media-vault.html`＋`js/media-vault.js`）同輪改名，行為不變。`.tip--card` 單獨掛在觸發格上，**不與 `.tip` 併用**——`.tip` 的 `inline-grid`／`cursor: help` 會改掉儲存格本身的排版。下文舊 class 名一律照上面對照讀。
