@@ -926,7 +926,11 @@
     }
     els.bento.innerHTML = tile("S93", v1, l1, s1, extra, plays) +
       tile("S114", num(u.ever), L("vault.ov.unlock.ever"), L("vault.bento.ever.s")) +
-      tile("S114", num(u.now), L(listed ? "vault.ov.unlock.now" : "vault.ov.unlock.now.trial"), L("vault.bento.now.s"));
+      tile("S114", num(u.now), L(listed ? "vault.ov.unlock.now" : "vault.ov.unlock.now.trial"), L("vault.bento.now.s")) +
+      /* D565：任務沒有逐人判定資料的件不算進後兩格（也不算進刪除時「將有 N 人失去」），這裡另寫一句件數。
+         2026-11-02 改成三格時這句漏搬（原在舊解開紀錄卡），本輪補回。 */
+      (u.pending ? '<p class="vault-bento__note" data-feat="S114">' +
+        esc(L(u.pending === 1 ? "vault.ov.unlock.pending.one" : "vault.ov.unlock.pending", { n: num(u.pending) })) + "</p>" : "");
     els.bento.querySelectorAll(".tip--card").forEach(wireTip);
     var go = els.bento.querySelector("[data-vault-plays-open]");
     if (go) {
@@ -1566,7 +1570,9 @@
          只留鑰匙一併失效與不可復原。已下架照原口徑（重新上架後看得到至少一件的人數）。 */
       body: listHtml((f.status === "draft" ? [] : [
           L(imp.fans === 1 ? "vault.del.fans.one" : "vault.del.fans", { n: num(imp.fans) }) +
-            '<span class="vault-confirm__sub">' + esc(L("vault.del.fans.note")) + "</span>"
+            '<span class="vault-confirm__sub">' + esc(L("vault.del.fans.note")) +
+            /* D565：任務沒有逐人資料的件不算進 N，有的話同一行補一句件數 */
+            (imp.pending ? (isZh() ? "" : " ") + esc(L(imp.pending === 1 ? "vault.ov.unlock.pending.one" : "vault.ov.unlock.pending", { n: num(imp.pending) })) : "") + "</span>"
         ]).concat(V.keysOn() ? [
           esc(imp.keys ? L(imp.keys === 1 ? "vault.del.keys.one" : "vault.del.keys", { n: num(imp.keys) }) : L("vault.del.keys.none"))
         ] : [])) +   /* 鑰匙（S123）不在版本內：不列「鑰匙一併失效」 */
@@ -1639,9 +1645,12 @@
     if (!isGift) {
       out += '<div class="field"><label class="field__label" for="vshare-uses">' +
         tx("How many products in this run?", "這一批要做幾件商品？") + "</label>" +
-        '<input class="input" id="vshare-uses" type="number" min="1" max="100000" value="500">' +
+        /* D565：可用次數限 1 以上的整數；0、負數、小數、空白擋下不建立（做法同粉絲詳情調整點數，D563）。
+           上限交產品定〔產品待確認〕，不在輸入框寫死 max。 */
+        '<input class="input" id="vshare-uses" type="number" inputmode="numeric" min="1" step="1" value="500" aria-describedby="vshare-uses-err">' +
         '<span class="field__hint">' + tx("One product = one use. Unclaimed uses are stock, not people — they never count toward who gets in.",
-                                          "一件商品＝一次。未領取的次數是庫存、不是人，永遠不會被算進「誰進得來」。") + "</span></div>";
+                                          "一件商品＝一次。未領取的次數是庫存、不是人，永遠不會被算進「誰進得來」。") + "</span>" +
+        '<p class="field__error" id="vshare-uses-err" hidden>' + esc(L("vault.share.uses.err")) + "</p></div>";
     }
 
     out += '<button class="btn btn--primary" type="button" data-vshare-create>' + icon("key") +
@@ -2355,7 +2364,17 @@
         var vlt = vault();
         var nameEl = els.drawerBody.querySelector("#vshare-name");
         var usesEl = els.drawerBody.querySelector("#vshare-uses");
-        var uses = share.intent === "gift" ? 1 : Math.max(1, parseInt(usesEl && usesEl.value, 10) || 1);
+        var uses = 1;
+        if (share.intent !== "gift") {
+          /* D565：不再默默改成 1——parseInt 會把 1.5 當 1、把 0 與空白改成 1，改用 Number 判斷並擋下 */
+          var rawUses = String((usesEl && usesEl.value) || "").trim(), nUses = Number(rawUses);
+          var okUses = rawUses !== "" && Number.isInteger(nUses) && nUses >= 1;
+          var usesErr = els.drawerBody.querySelector("#vshare-uses-err");
+          if (usesErr) usesErr.hidden = okUses;
+          if (usesEl) { if (okUses) usesEl.removeAttribute("aria-invalid"); else usesEl.setAttribute("aria-invalid", "true"); }
+          if (!okUses) { if (usesEl) usesEl.focus(); return; }
+          uses = nUses;
+        }
         var label = (nameEl && nameEl.value.trim()) ||
           (share.intent === "gift" ? tx("Gift key", "禮物鑰匙") : tx("NFC batch", "NFC 批次"));
         var key = {
