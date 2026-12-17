@@ -131,6 +131,9 @@
     return el ? el.textContent.trim() : key;
   }
   function vaultName(v) { return v.custom ? v.custom : V.t(v.name); }
+  /* D569（2026-12-17）：副標題與描述——創作者填過就用填的字（字串），沒填過就用示範資料的雙語值（vault-store.js 的 sub／note）。 */
+  function vaultSub(v) { return v.subtitle != null ? v.subtitle : V.t(v.sub || { en: "", zh: "" }); }
+  function vaultDesc(v) { return v.desc != null ? v.desc : V.t(v.note || { en: "", zh: "" }); }
 
   /* ── 第二層：每件內容的任務（D377，2026-10-08）──────────────────
      命名規則：「鑰匙」只指第一層的進庫憑證；第二層一律叫「任務」。本檔所有第二層文案
@@ -871,8 +874,10 @@
     else if (f.status === "draft") primary = btn("btn--primary", "publish", "send", "vault.act.publish", empty);
     else if (f.status === "unlisted") primary = btn("btn--primary", "relist", "eye", "vault.act.relist", empty);
     else primary = btn("btn--outline", "unlist", "eye-off", "vault.act.unlist");
-    /* 2026-12-14（B1）：名稱下一行是副標題（沒填就不畫）；⋯ 選單多一項「編輯副標題與描述」 */
-    var subT = f.subtitle ? '<p class="vault-bar__sub">' + esc(f.subtitle) + "</p>" : "";
+    /* 2026-12-14（B1）：名稱下一行是副標題（沒填就不畫）；⋯ 選單多一項「編輯副標題與描述」
+       D569（2026-12-17）：副標題下面再顯示描述（沒填就不畫，需求第 266 行「標題區有名稱、狀態、說明」）。 */
+    var subV = vaultSub(f), descV = vaultDesc(f);
+    var subT = (subV ? '<p class="vault-bar__sub">' + esc(subV) + "</p>" : "") + (descV ? '<p class="vault-bar__desc">' + esc(descV) + "</p>" : "");
     els.head.innerHTML =
       '<div class="vault-bar__lead"><div class="vault-bar__title">' + name + statusBadge(f).replace("<span ", '<span data-feat="S112" ') +
         (sched ? '<span class="vault-bar__sched" data-feat="S112">' + icon("calendar-clock", "ztor-icon--xs") + esc(sched) + "</span>" : "") + "</div>" + subT + "</div>" +
@@ -1105,8 +1110,8 @@
       body = head + '<section class="form-section form-section--outlined"><div class="field"><label class="field__label" for="vault-wiz-name">' + esc(L("vault.wiz.name")) +
         ' <span class="field__req">*</span></label><input class="input" id="vault-wiz-name" data-wiz-name value="' + esc(w.draftName != null ? w.draftName : (f ? vaultName(f) : "")) + '" placeholder="' + esc(L("vault.wiz.name.ph")) + '"></div>' +
         /* 2026-12-14（B1）：副標題、描述兩欄（選填） */
-        '<div class="field mt-16"><label class="field__label" for="vault-wiz-subtitle">' + esc(L("vault.det.sub")) + '</label><input class="input" id="vault-wiz-subtitle" data-wiz-subtitle value="' + esc(f ? (f.subtitle || "") : "") + '" placeholder="' + esc(L("vault.det.sub.ph")) + '"></div>' +
-        '<div class="field mt-16"><label class="field__label" for="vault-wiz-desc">' + esc(L("vault.det.desc")) + '</label><textarea class="textarea" rows="3" id="vault-wiz-desc" data-wiz-desc placeholder="' + esc(L("vault.det.desc.ph")) + '">' + esc(f ? (f.desc || "") : "") + "</textarea></div></section>";
+        '<div class="field mt-16"><label class="field__label" for="vault-wiz-subtitle">' + esc(L("vault.det.sub")) + '</label><input class="input" id="vault-wiz-subtitle" data-wiz-subtitle value="' + esc(f ? vaultSub(f) : "") + '" placeholder="' + esc(L("vault.det.sub.ph")) + '"></div>' +
+        '<div class="field mt-16"><label class="field__label" for="vault-wiz-desc">' + esc(L("vault.det.desc")) + '</label><textarea class="textarea" rows="3" id="vault-wiz-desc" data-wiz-desc placeholder="' + esc(L("vault.det.desc.ph")) + '">' + esc(f ? vaultDesc(f) : "") + "</textarea></div></section>";
     } else if (n === 2) {
       body = head + '<section class="vault-pool' + (f.items.length ? "" : " vault-pool--empty") + '"><div class="vault-pool__grid" data-wiz-grid>' + poolHtml(f) + "</div></section>";
     } else {
@@ -1198,8 +1203,8 @@
   function openDetails() {
     var f = vault(), m = els.det;
     if (!m) return;
-    m.querySelector("[data-det-sub]").value = f.subtitle || "";
-    m.querySelector("[data-det-desc]").value = f.desc != null ? f.desc : V.t(f.note || { en: "", zh: "" });
+    m.querySelector("[data-det-sub]").value = vaultSub(f);
+    m.querySelector("[data-det-desc]").value = vaultDesc(f);
     m.hidden = false; document.body.classList.add("is-modal-open");
     m.querySelector("[data-det-sub]").focus();
   }
@@ -1221,7 +1226,7 @@
       (cv ? '<img src="' + esc(cv.img) + '" alt="">' : '<span class="vault-coverpv__glyph">' + icon("music", "ztor-icon--lg") + "</span>") +
       '<span class="vault-coverpv__lock">' + icon("lock") + "</span>" +
       '<span class="vault-coverpv__cap"><span class="vault-coverpv__name">' + esc(vaultName(f)) + "</span>" +
-        (f.subtitle ? '<span class="vault-coverpv__sub">' + esc(f.subtitle) + "</span>" : "") + "</span>";
+        (vaultSub(f) ? '<span class="vault-coverpv__sub">' + esc(vaultSub(f)) + "</span>" : "") + "</span>";
     if (window.ztorIcons && window.ztorIcons.render) window.ztorIcons.render(m);
     m.hidden = false; document.body.classList.add("is-modal-open");
   }
@@ -1856,11 +1861,16 @@
         out += '<button type="button" role="menuitem" class="vault-rulemenu__opt" disabled>' + icon(grp.icon) + esc(L("vault.ac.noopts." + kind)) + "</button>";
         return;
       }
+      /* D569（2026-12-17）：「購買過」的商品依建立時間由新到舊排（需求 Q&A 10）；已下架的商品標「已下架」並停用，不能再選。
+         已經用到它的舊條件照舊顯示下架提醒（renderGate 的 delisted 提示）。只在這裡排序，不動 CATALOGUE 的陣列順序（示範人數依它指派）。 */
+      if (kind === "bought") opts = opts.slice().sort(function (a, b) { return String(b.created || "").localeCompare(String(a.created || "")); });
       out += opts.map(function (o) {
         var n = V.reach([{ t: kind, v: o.id }]);
+        var gone = kind === "bought" && o.delisted;
         return '<button type="button" role="menuitem" class="vault-rulemenu__opt" data-add="' + kind + ":" + o.id + '"' +
-          (has(kind, o.id) ? " disabled" : "") + ">" + icon(o.ticket ? "ticket" : grp.icon) +
-          esc(V.t(o.label)) + '<span class="vault-rulemenu__n">' + num(n) + "</span></button>";
+          (has(kind, o.id) || gone ? " disabled" : "") + ">" + icon(o.ticket ? "ticket" : grp.icon) +
+          esc(V.t(o.label)) + (gone ? ' <span class="badge badge--neutral">' + esc(L("vault.ac.delisted.badge")) + "</span>" : "") +
+          '<span class="vault-rulemenu__n">' + num(n) + "</span></button>";
       }).join("");
     });
     return out;

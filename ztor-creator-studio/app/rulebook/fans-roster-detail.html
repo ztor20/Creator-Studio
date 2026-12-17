@@ -211,7 +211,7 @@ table.map td:nth-child(2){width:22%}
         <ul class="plain">
           <li>正在降級緩衝期內：寫「降級倒數 N 天」（Drops in N days），N 是緩衝期還剩的天數；期間回到門檻以上就拿掉</li>
           <li>已是沉睡粉絲：寫「沉睡中」（Dormant）；回來做任何一件事就拿掉</li>
-          <li>判定方式見<a href="fans-tiers.html#decay">衰減與沉睡</a></li>
+          <li>判定方式見<a href="fans-tiers.html#recalc">點數入帳與升降級的時機</a>、<a href="fans-tiers.html#dormant">沉睡粉絲</a></li>
         </ul>
       </li>
       <li>狀態：活躍、流失風險或已挽回，條件見<a href="fans-roster.html#status">粉絲狀態</a></li>
@@ -267,7 +267,7 @@ table.map td:nth-child(2){width:22%}
   </tbody>
 </table></div>
 <ul class="plain">
-  <li>進度＝目前點數 ÷ D，最多 100%</li>
+  <li>進度＝目前點數 ÷ D，取到小數點後一位，最多 100%；還沒到 D 時最多顯示 99.9%</li>
   <li>還差 X 分＝D − 目前點數</li>
   <li>從不到 500 達到 500 只是取得排名資格，名次要進前 % 名才真正升級，見<a href="fans-tiers.html#gates">兩道門檻</a></li>
 </ul>
@@ -294,7 +294,7 @@ table.map td:nth-child(2){width:22%}
   <li>邀請朋友追蹤：每位被邀的朋友追蹤時，「推薦」分類多一筆 +400；這筆被扣回時（朋友追蹤未滿 14 天就取消，或帳號被封號），另外多一筆扣回，原本那筆不改，規則見<a href="fans-tiers.html#sources">點數從哪來</a></li>
   <li>每一筆寫出當時入帳的點數；調整點數新增的減分那一筆是負數</li>
   <li>調整點數新增的調整，創作者也看得到：分類寫「調整」、標題寫「System Adjust」；原因與操作者只在調整紀錄</li>
-  <li>點數明細下方有一句說明：每列是當時入帳的點數，總數會隨時間衰減，所以不等於清單加總；衰減見<a href="fans-tiers.html#decay">衰減與沉睡</a></li>
+  <li>忠誠點數等於點數明細每一筆的加總</li>
   <li>附「點數從哪來」說明卡，概覽點數來自哪些行為，卡上的百分比是示意，不能編輯；各類行為怎麼給分見<a href="fans-tiers.html#sources">點數從哪來</a></li>
   <li>粉絲一點都沒有時，說明卡不畫比例，改寫「還沒有點數紀錄」</li>
   <li>全站活動還沒上線，說明卡上的全站活動照實顯示 0%，不隱藏這一項</li>
@@ -343,7 +343,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>副說明</td><td>—</td><td>QR 名稱</td></tr>
     <tr><td>日期時間</td><td>—</td><td>領取時間</td></tr>
     <tr><td>金額</td><td>—</td><td>無消費金額，顯示「—」</td></tr>
-    <tr><td>點數</td><td>—</td><td>+該 QR 設定的每次領取點數；不乘份量、不吃賽季加倍、不衰減，見<a href="pickup-detail.html#scan-rules">發點規則</a></td></tr>
+    <tr><td>點數</td><td>—</td><td>+該 QR 設定的每次領取點數；不乘份量、不吃賽季加倍，見<a href="pickup-detail.html#scan-rules">發點規則</a></td></tr>
     <tr><td>狀態</td><td>—</td><td>不會有「已達上限」，因為不受 90 天滾動上限<br>被修改過點數就標「已人工修改」</td></tr>
     <tr><td>修改點數（每一筆的 ⋮）<span class="tag adm">Admin</span></td><td>只在 Admin 代管創作者時出現</td><td>用來校正，會新增一筆校正分錄，不改原筆，規則見<a href="fans-tiers.html#manual-adjust">Admin 手動調整點數</a></td></tr>
   </tbody>
@@ -476,7 +476,7 @@ table.map td:nth-child(2){width:22%}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.7.7-粉絲詳情.md</code>（最後更新 2026-12-16）、<code>5.1.7-粉絲關係管理.md</code>（最後更新 2026-12-16）、<code>7.5-粉絲分級與指標術語.md</code>（最後更新 2026-12-16）、<code>0-設計規格書.md</code>（v5.67）§7.5／§8.29／§8.33</li>
+    <li>規格：<code>5.1.7.7-粉絲詳情.md</code>（最後更新 2026-12-17）、<code>5.1.7-粉絲關係管理.md</code>（最後更新 2026-12-17）、<code>7.5-粉絲分級與指標術語.md</code>（最後更新 2026-12-16）、<code>0-設計規格書.md</code>（v5.67）§7.5／§8.29／§8.33</li>
     <li>決策：D169、D347、D348、D494、D495、D497、D498、D499、D503、D507、D510、D556、D558、D561、D563、D564、D565、D566、D567、D568</li>
   </ul>
   <p class="k">尚待確認</p>
@@ -495,7 +495,7 @@ table.map td:nth-child(2){width:22%}
     <li>下一級目前沒有人時，升級進度顯示 100% 還是「已達最高級」</li>
     <li>行為時間線、消費紀錄、參與紀錄、標籤與長期貢獻四區，是否用切換的方式共用同一塊畫面（規格標為呈現參考）</li>
   </ul>
-  <p class="k">最近同步：2026-12-16（D567 近 7 天入帳、消費指標、已退款、降級倒數與沉睡的寫法；D568 關閉通知、明細說明句、活動四種狀態、說明卡沒有點數；對照規格 5.1.7.7 2026-12-16 版）</p>
+  <p class="k">最近同步：2026-12-17（D569 點數不衰減、拿掉明細下方的說明句，忠誠點數等於明細加總；升級進度取到小數點後一位；對照規格 5.1.7.7 最後更新 2026-12-17）</p>
 </details>
 </div>
 </body>

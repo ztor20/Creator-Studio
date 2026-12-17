@@ -209,13 +209,13 @@
     S118: 'tbd', S119: 'release2.4',   // 2026-10-23 粉絲管理 P0 以外（名冊與詳情延伸／分級設定編輯、權益與計分），只在最終版；S119 於 2026-11-06 使用者裁示改進 release2.4（分級設定可修改）
     S58: 'release2.3',   // 2026-09-29 D335（活動：描述與說明區塊內文的圖片與影片）
     S59: 'release2.3', S60: 'retired', S61: 'release2.3',   // 2026-09-30 D340（活動：內文粗體與清單／粉絲頁說明區塊／顯示設定）
-    S65: 'release2.4' /* 2026-11-02 D498 改 🟣（需求站 dev 頁 Global Setting P0） */, S66: 'tbd',               // 2026-10-02 D347（平台忠誠點數設定頁／分級設定的各購買品項的份量與互動推薦每 90 天最多得分）
+    S65: 'release2.4' /* 2026-11-02 D498 改 🟣（需求站 dev 頁 Global Setting P0） */, S66: 'release2.4',        // 2026-12-17 D569 改 🟣。2026-10-02 D347（平台忠誠點數設定頁／分級設定的各購買品項的份量與互動推薦每 90 天最多得分）
     S134: 'release2.3', O41: 'release2.3',   // 2026-11-05 D514（換匯手續費：Admin 設定／訂單明細）
     S146: 'tbd',   // 2026-11-24 D549 改未排定（不進 release2.3、release2.4，只在最終版）；2026-11-19 D542（匯率告警設定：平台費率設定頁 F7；D543 起為換匯手續費標題列「警告設定」按鈕＋彈窗（收件人名單、逐配對門檻）；告警信 emails/rate-alert-zh.html 一併算在內）
     S147: 'release2.4', S148: 'release2.4',   // 2026-11-19 D541（bookyay 帶入活動：ztor 自己的封面照／bookyay 同步新增門票的待上架標示與儀表板待處理事項）
     S135: 'retired',   // 2026-11-06 D517（新增幣別）；2026-11-17 D539 退場（功能表 ⚫，幣別只剩四種）
     S133: 'tbd',   // 2026-11-03 活躍粉絲卡可點、開粉絲組成彈窗（預設未排定，只在最終版）
-    S132: 'tbd',   // 2026-11-02 D498：平台忠誠點數設定裡 dev 頁 P1／P2 或沒有的區塊（全站活動、賽季加倍、衰減、平台常數、誠信規則），只在最終版
+    S132: 'tbd',   // 2026-11-02 D498：平台忠誠點數設定裡 dev 頁 P1／P2 或沒有的區塊（全站活動、賽季加倍、等級保留、平台常數、誠信規則），只在最終版
     S68: 'tbd', S69: 'tbd', S144: 'release2.3' /* 2026-11-08 D520 商品貼文分頁；2026-11-09 使用者指示從 release2.3 起生效 */, S145: 'release2.3' /* 2026-11-09 D525 修改庫存；使用者指示從 release2.3 起生效 */, S70: 'tbd', S71: 'tbd', O33: 'tbd',   // 2026-10-05 D360（需求看板頁／商品層需求入口／服飾配件分類與屬性／尺寸顏色快捷預設／訂單收件國家城市）
     S62: 'release2.3',   // 2026-10-07 使用者裁示：時間層級與定時上架上限隨 release2.3
     S63: 'release2.3', S64: 'release2.3',   // 2026-10-16 使用者指示組合包納入 release2.3（原 2026-10-09 D390 補登為 tbd）
@@ -1179,10 +1179,10 @@
      localStorage `ztor.feat-off`，store 同步讀；值跟上次不同就重新整理一次（同一個值不會再重整，不會循環）。 */
   (function () {
     try {
-      var off = ['S150'].filter(function (id) { return !window.ztorDevState.featOn(id); }).join(',');
+      var off = ['S150', 'S118', 'S153'].filter(function (id) { return !window.ztorDevState.featOn(id); }).join(',');   /* D569：S118／S153 給 fans-roster.js 算總數 */
       if ((localStorage.getItem('ztor.feat-off') || '') === off) return;
       localStorage.setItem('ztor.feat-off', off);
-      if (localStorage.getItem('ztor.feat-off') === off && window.ztorEvents) location.reload();
+      if (localStorage.getItem('ztor.feat-off') === off && (window.ztorEvents || window.ztorFans)) location.reload();
     } catch (e) { /* 存取不到就不重整 */ }
   })();
   emit();

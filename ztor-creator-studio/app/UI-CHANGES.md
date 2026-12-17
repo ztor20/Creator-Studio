@@ -15,6 +15,28 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-17（五百七十九）· 忠誠點數不衰減、升降級都在每週重算、按讚與收藏各自上限 750、計分設定進 release2.4、「達成過」改名忠誠點數 800 點以上、購買過選單排序與已下架停用、庫房副標題與描述、較上月改用示範資料算、升級進度一位小數（A spec · D569）
+
+**標籤**：release2.4
+
+- 依據：`documents/decisions.md` D569（使用者 2026-12-17 裁決「全部照建議」，`note/loyalty-requirement-p0.md` 對齊 16 項）；規格 `7.5`、`5.1.0.8` F4、F9、`5.1.7` F2、`5.1.7.3` F1、F2、`5.1.7.6` F3、`5.1.7.7` §2.2。功能多屬 S65、S66（本筆改 🟣）、S117、S118、S120、S130（🟣 release2.4）；平台延伸區 S132 仍是 ⚪。
+- 點數不衰減：
+  - `admin-platform-loyalty.html` 拿掉「衰減半衰期」欄（舊值 45 天），卡名改「等級保留」；回填說明拿掉「照原交易日期計算衰減」那一句；退款說明改「回沖該筆的點數」。
+  - `fan-detail.html` 拿掉點數明細下方的說明句（D568 放回的 `fan-detail.pts.note`）。
+  - `js/fans-roster.js`：忠誠點數＝看得到的明細加總。讀 devtools 的 `ztor.feat-off`（關閉清單擴到 S118、S153），被關掉的示範列不算進總數；`js/devtools.js` 切版本時有 `ztorFans` 也重新整理。
+  - `fans-guide.html` 計分摘要「衰減」列換成「累計方式：點數一路累加，不會隨時間減少」；`js/i18n.js` 相關句子拿掉衰減。
+- 升級改每週重算：分級設定的生效說明、粉絲詳情底部說明、Admin 重算說明（`fans.tiers.effective`、`tier-settings.rules.timing-body`、`fan-detail.batch-note`、`fan-detail.footer2`、`ploy.tier.recompute-hint` 等）改寫成升級與降級都在每週重算。
+- 按讚與收藏各自上限：`admin-platform-loyalty.html` 兩列 1,500 改 750；`fans-crm.html`、`tier-settings.html` 的「按讚與收藏合計」拆成按讚、收藏兩列各 750（新鍵 `tier-settings.cap.like`、`tier-settings.cap.save` 與 hint，舊鍵 `cap.likesave` 拿掉）；`js/loyalty-settings.js` 加 `cap.b4／b5／b3` 對照。
+- `feature-scope-map.md`：S66 ⚪ → 🟣 release2.4；S65 說明的 K_A 改逐幣別 K_c；`js/devtools.js` 的 `FEAT_TIER` 同步。
+- 媒體庫：
+  - `js/vault-store.js`「達成過」第二項改名「忠誠點數 800 點以上／800+ loyalty points」（`js/lab-media-vault.js` 同步）；購買過的選項補建立日期；六座示範庫房補副標題。
+  - `js/media-vault.js`：購買過選單依建立時間新到舊排（只在畫面排，資料順序不動，母體抽樣靠它）；已下架的選項接「已下架」徽章（新鍵 `vault.ac.delisted`）並停用；標頭副標題下多一行描述（`vault-bar__desc`），建立流程預填、編輯彈窗、封面預覽改用同一組取值。
+  - `ds-components/vault-stage.css` 新增 `.vault-bar__desc`（`--fs-12`、`--lh-relaxed`、muted、兩行截斷）；`ds-specs/4.246-vault-stage.md` 與 `design-system-components-cards.html` demo 同步，重跑 `scripts/gen_design_gallery.py`。
+- `fans-crm.html` 平均忠誠點數的「較上月」改用示範資料算（上月月底快照差額，`js/fans-roster.js` 的 `summary()` 回傳 `prevAvg`、`avgDelta`），負數用負值樣式；沒有快照寫「還沒有上月的快照」（新鍵 `fans.kpi.rep-meta-none`）。
+- `js/fans-roster.js` 升級進度取到小數點後一位（例：88.6%），還沒到 D 時最多 99.9%。
+- 規則手冊同步：`fans-tiers`、`admin-loyalty`、`admin-loyalty-other`（頁名改「全站活動、賽季與等級保留設定」，`shell.js` 同步）、`fans-roster`、`fans-roster-detail`、`fans-vault-rules`、`fans-tier-settings`、`fans-guide`、`fans-campaigns`、`pickup-detail`、`index`。
+- 假設記在 `ASSUMPTIONS.md` UIA-355。
+
 ## 2026-12-16（五百七十八）· 粉絲詳情點數說明句、參與紀錄加已撤銷與未出席、點數構成沒有點數時一句話；名人堂空狀態；媒體庫條件選單某類沒有對象時停用；Admin 代管不自動跳粉絲系統說明；說明句補賽季加倍與降級緩衝（A spec · D568）
 
 **標籤**：release2.4

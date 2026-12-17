@@ -35,7 +35,8 @@
      progress(fan, points)  升級進度 { top } 或 { top:false, D, pct, need, next }
      status(fan)     'active'｜'risk'｜'recovered'
      summary(over)   （over＝暫時覆寫的設定，例如 { topPct:[2,10,30] }，預覽用）
-                     { total, active, risk, riskGroups, revenue, avg, tiers:{ inner:{ all, active, rev } … } }
+                     { total, active, risk, riskGroups, revenue, avg, prevAvg, avgDelta, tiers:{ inner:{ all, active, rev } … } }
+                     prevAvg／avgDelta＝上月月底快照的平均與差額（D569；沒有快照時 null）
      tierMin(tier)   某一級目前最低分（沒人回 null）
      settings()      目前生效的平台設定（js/loyalty-settings.js 的 get()；沒載入就用預設）
      daysAgo(t)      距示範「今天」（2026-11-02）幾天
@@ -94,7 +95,7 @@
   function e(code, title, t, o) {
     o = o || {};
     /* 2026-12-14（採納清單 A2）：B1 共創投票延到 P2，P0 示範明細不再有投票。原本的投票列換成同分數的
-       電子商店小物（15 × K_TWD 10 × γ 1.0 ＝ 150 點），名次與分級不變；最終版另以 feat 'S153' 的列示範投票（不計入總數）。 */
+       電子商店小物（15 × K_TWD 10 × γ 1.0 ＝ 150 點），名次與分級不變；最終版另以 feat 'S153' 的列示範投票（D569 起最終版也計入總數）。 */
     if (code === 'B1' && !o.feat) { code = 'A4'; title = 'keychain'; o = Object.assign({}, o, { amount: 15 }); }
     var amount = o.amount == null ? null : o.amount;
     var pts = o.cap ? 0 : (o.pts != null ? o.pts : booked(code, amount));
@@ -105,7 +106,7 @@
 
   /* 第 1 位（林詩涵，粉絲詳情原本的示範對象）：P0 明細合計 874。
      掛 S118 的是最終版才有的事件（每日簽到、留言、分享、項目支持、推薦 N 位新粉絲、帶購票金額的報到…），
-     release2.4 不顯示；最終版的點數另含衰減，總數本來就不等於明細加總（ASSUMPTIONS UIA-332）。 */
+     release2.4 不顯示；最終版看得到時也算進總數（D569：點數不衰減，總數＝看得到的明細加總）。 */
   var L1 = [
     e('A6', 'a6a', ago(0, '18:42'), { pts: 2, sub: 'a6a-sub', feat: 'O43' }),
     e('A6', 'a6b', ago(0, '17:31'), { pts: 10, sub: 'a6b-sub', feat: 'O43' }),
@@ -263,11 +264,18 @@
     }
   });
 
-  /* 由明細算：點數（P0 淨額）、最近一筆有效動作、上一筆的間隔、事件標記 */
+  /* D569（2026-12-17）：P0 點數不衰減，忠誠點數＝明細加總——在每個版本都要等於畫面上看得到的明細加總。
+     最終版看得到的 S118（後續階段事件）、S153（共創投票）示範列也算進總數；收起它們的版本就不算。
+     devtools.js 排在頁面最後才載入，這裡先讀它上次寫下的 localStorage `ztor.feat-off`（同 events-store.js 的 S150 做法），
+     值變了 devtools 會重新整理一次。舊值：只加 P0 列，最終版總數不等於明細加總（當時以衰減解釋）。 */
+  var FEAT_OFF = (function () { try { return (localStorage.getItem('ztor.feat-off') || '').split(',').filter(Boolean); } catch (e) { return []; } })();
+  function counted(x) { return !x.feat || x.feat === 'O43' || FEAT_OFF.indexOf(x.feat) < 0; }
+
+  /* 由明細算：點數（目前版本看得到的明細淨額）、最近一筆有效動作、上一筆的間隔、事件標記（後三者只看 P0 列） */
   FANS.forEach(function (f, order) {
     var p0 = f.ledgerRaw.filter(function (x) { return !x.feat || x.feat === 'O43'; });
     f.order = order;
-    f.points = p0.reduce(function (s, x) { return s + x.pts; }, 0);
+    f.points = f.ledgerRaw.filter(counted).reduce(function (s, x) { return s + x.pts; }, 0);
     var acts = p0.filter(function (x) { return x.code !== 'ADJ'; }).map(function (x) { return daysAgo(x.t); }).sort(function (a, b) { return a - b; });
     f.quietDays = acts.length ? acts[0] : 9999;
     f.prevGap = acts.length > 1 ? acts[1] - acts[0] : 0;
@@ -340,8 +348,12 @@
       D = c.mins[next];
       if (D === null) return { top: false, D: null, pct: 100, need: 0, next: next };
     }
-    var pct = Math.min(100, Math.round(p / D * 100));
-    return { top: false, D: D, pct: pct, need: Math.max(0, D - p), next: next };
+    /* D569（2026-12-17）：顯示到小數一位、四捨五入（需求例：620 ÷ 700 ＝ 88.6%）；還沒達標時最多 99.9%，不會進位成 100%。
+       舊值：四捨五入到整數（88.6% 顯示成 89%）。 */
+    var need = Math.max(0, D - p);
+    var pct = Math.min(100, Math.round(p / D * 1000) / 10);
+    if (need > 0 && pct >= 100) pct = 99.9;
+    return { top: false, D: D, pct: pct, need: need, next: next };
   }
 
   /* 狀態（5.1.7 F4）：近 N 天（流失風險視窗）沒有任何有效動作＝流失風險；
@@ -367,8 +379,20 @@
       }
     });
     var riskGroups = TIERS.filter(function (t) { return groups[t]; }).map(function (t) { return groups[t]; });
+    /* D569（2026-12-17）：平均忠誠點數「較上月」＝現在的平均 − 上月月底快照的平均（5.1.7 F2，D556）。
+       原型沒有存快照，用明細回推：上月月底那一刻，有任何一筆明細的粉絲算進分母，點數＝當時以前的明細加總。
+       舊值：寫死「較上月 +12」。 */
+    var snapAt = new Date(NOW.getFullYear(), NOW.getMonth(), 1).getTime() - 1, snapSum = 0, snapN = 0;
+    c.list.forEach(function (f) {
+      var rows = f.ledgerRaw.filter(function (x) { return counted(x) && x.t <= snapAt; });
+      if (!rows.length) return;
+      snapN++;
+      snapSum += Math.max(0, rows.reduce(function (n, x) { return n + x.pts; }, 0));
+    });
+    var avg = total ? Math.round(sum / total) : 0, prevAvg = snapN ? Math.round(snapSum / snapN) : null;
     return {
-      total: total, active: active, revenue: revenue, avg: total ? Math.round(sum / total) : 0,
+      total: total, active: active, revenue: revenue, avg: avg,
+      prevAvg: prevAvg, avgDelta: prevAvg == null ? null : avg - prevAvg,
       risk: riskGroups.reduce(function (n, g) { return n + g.n; }, 0), riskGroups: riskGroups,
       tiers: tiers, settings: s
     };

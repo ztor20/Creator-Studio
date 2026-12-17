@@ -41,6 +41,8 @@
     KC: Object.freeze({ TWD: 10, HKD: 50, SGD: 200, USD: 300 }),
     gamma: Object.freeze({ a3: 1.1, a4: 1.0 }),   /* 活動票券、電子商店商品 */
     pts: Object.freeze({ b1: 150, b4: 5, b5: 10, b3: 400 }),   /* 共創投票、按讚、收藏、邀請追蹤 */
+    /* D569（2026-12-17）：按讚、收藏各自一個上限（滾動視窗內最多幾點），預設各 750（暫定，Admin 可改）；舊值：兩者合計 1,500。 */
+    cap: Object.freeze({ b4: 750, b5: 750, b3: 4000 }),
     topPct: Object.freeze([1, 10, 30]),       /* 核心圈／超級粉絲／上榜粉絲（累積） */
     sFloor: 500,                              /* 全域最低忠誠點數 */
     grace: 14,                                /* 降級緩衝天數 */
@@ -63,6 +65,9 @@
     ['pts.b4',     inputKey('ploy.ev.b4', 'ploy.ev.col.points')],
     ['pts.b5',     inputKey('ploy.ev.b5', 'ploy.ev.col.points')],
     ['pts.b3',     inputKey('ploy.ev.b3', 'ploy.ev.col.points')],
+    ['cap.b4',     inputKey('ploy.ev.b4', 'ploy.ev.cap-max')],
+    ['cap.b5',     inputKey('ploy.ev.b5', 'ploy.ev.cap-max')],
+    ['cap.b3',     inputKey('ploy.ev.b3', 'ploy.ev.cap-max')],
     ['topPct.0',   inputKey('fans.tier.inner', 'ploy.tier.col.top')],
     ['topPct.1',   inputKey('fans.tier.super', 'ploy.tier.col.top')],
     ['topPct.2',   inputKey('fans.tier.devoted', 'ploy.tier.col.top')],
@@ -92,6 +97,7 @@
       KC: { TWD: DEFAULTS.KC.TWD, HKD: DEFAULTS.KC.HKD, SGD: DEFAULTS.KC.SGD, USD: DEFAULTS.KC.USD },
       gamma: { a3: DEFAULTS.gamma.a3, a4: DEFAULTS.gamma.a4 },
       pts: { b1: DEFAULTS.pts.b1, b4: DEFAULTS.pts.b4, b5: DEFAULTS.pts.b5, b3: DEFAULTS.pts.b3 },
+      cap: { b4: DEFAULTS.cap.b4, b5: DEFAULTS.cap.b5, b3: DEFAULTS.cap.b3 },
       topPct: DEFAULTS.topPct.slice(),
       sFloor: DEFAULTS.sFloor, grace: DEFAULTS.grace, dormancy: DEFAULTS.dormancy,
       activeDays: DEFAULTS.activeDays, riskDays: DEFAULTS.riskDays, recentDays: DEFAULTS.recentDays,
