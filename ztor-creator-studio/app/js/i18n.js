@@ -134,7 +134,7 @@
     'fg.close':       { en: 'All four are really one thing: turning \u201Cpeople like you\u201D into a relationship you can run \u2014 and earn from.', zh: '四件事其實是同一件：把「有人喜歡你」變成一套你管得動、也能靠它賺錢的關係。' },
     'fg.cta.benefits':{ en: 'Set tier benefits', zh: '設定分級權益' },
     'fg.cta.fans':    { en: 'See my fans', zh: '看看我的粉絲' },
-    /* 第一幕補計分模型摘要（D347，2026-10-02；§7.5）：來源、衰減、入帳與升降級時機（D476 起點數即時入帳、達標即時升級，降級每週重算）。 */
+    /* 第一幕補計分模型摘要（D347，2026-10-02；§7.5）：來源、累計方式、入帳與升降級時機（D569 起升級與降級都在每週重算時判定；舊值 D476：達標即時升級）。 */
     'fg.earn.buy': { en: 'Purchases', zh: '購買' },
     'fg.earn.buy-v': { en: 'Set per currency \u2014 by default 10 pts per NT$1 × purchase type value', zh: '依幣別計算，預設每 1 台幣 10 點 × 該品項的份量' },   // 2026-12-15 D559（舊：每 1 元基準幣別換 10 點，D556 已改逐幣別 K_c）
     'fg.earn.event': { en: 'Event check-ins', zh: '活動報到' },
@@ -143,11 +143,12 @@
     'fg.earn.engage-v': { en: 'Interactions and referrals, capped per 90 days', zh: '互動與推薦，每 90 天有上限' },
     'fg.earn.platform': { en: 'Platform activities', zh: '全站活動' },
     'fg.earn.platform-v': { en: 'Credited to the fan’s current primary creator — fans can switch anytime', zh: '計入粉絲當下選定的主要應援對象，粉絲可隨時換' },   // 2026-10-30 D495 第 5 項（舊：首次領取時選定）
-    'fg.earn.fade': { en: 'Fading', zh: '衰減' },
-    'fg.earn.fade-v': { en: 'Half value after 45 days by default', zh: '預設 45 天後價值剩一半' },   // 2026-12-15 D559 第 1 題標預設
+    /* D569（2026-12-17）：P0 點數不衰減（舊鍵 fg.earn.fade「衰減：預設 45 天後價值剩一半」） */
+    'fg.earn.total': { en: 'How points add up', zh: '累計方式' },
+    'fg.earn.total-v': { en: 'Points keep adding up and don’t shrink over time', zh: '點數一路累加，不會隨時間減少' },
     'fg.earn.recompute': { en: 'Points and tiers', zh: '入帳與升降級' },
-    'fg.earn.recompute-v': { en: 'Points land instantly and fans move up the moment they qualify; demotion has a grace countdown and is checked at the next weekly recompute after it ends', zh: '點數即時入帳、達標即時升級；降級先倒數緩衝天數，到期後下一次每週重算仍未達標才降' },
-    'fg.earn.note': { en: 'Figures marked default are where everyone starts. Activity value, purchase type value and max points per 90 days can be adjusted in tier settings. Ztor sets points per currency, platform activities and fading. You turn on season multipliers; Ztor sets the grace period before a tier drops and how long until a fan goes dormant.', zh: '標「預設」的數字是一開始的設定。各類行為的份量、各購買品項的份量與互動推薦每 90 天最多得分，可在分級設定調整；各幣別換幾點、全站活動與衰減由 Ztor 設定。賽季加倍由你開啟，降級緩衝與沉睡天數由 Ztor 設定。' },   // 2026-12-15 D559 第 1 題；2026-12-16 D568 補賽季加倍、降級緩衝與沉睡天數
+    'fg.earn.recompute-v': { en: 'Points land instantly. Tiers are recomputed once a week, and that’s when fans move up or down; a drop first waits out a grace countdown', zh: '點數即時入帳；分級每週重算一次，升級與降級都在那時判定；降級先倒數緩衝天數' },   // D569（舊：達標即時升級、降級每週重算）
+    'fg.earn.note': { en: 'Figures marked default are where everyone starts. Activity value, purchase type value and max points per 90 days can be adjusted in tier settings. Ztor sets points per currency and platform activities. You turn on season multipliers; Ztor sets the grace period before a tier drops and how long until a fan goes dormant.', zh: '標「預設」的數字是一開始的設定。各類行為的份量、各購買品項的份量與互動推薦每 90 天最多得分，可在分級設定調整；各幣別換幾點、全站活動由 Ztor 設定。賽季加倍由你開啟，降級緩衝與沉睡天數由 Ztor 設定。' },   // 2026-12-15 D559 第 1 題；2026-12-16 D568 補賽季加倍、降級緩衝與沉睡天數
     'fg.earn.settings': { en: 'Open tier settings', zh: '前往分級設定' },   // 2026-12-15 D559：連到 fans-crm.html?tier=settings
     'nav.brandcmp':     { en: 'Fan campaigns', zh: '粉絲活動' },
     'nav.brandcmp-sub': { en: 'Brand collabs your fans unlock', zh: '由粉絲掃碼解鎖的品牌合作' },
@@ -455,18 +456,17 @@
     'ploy.season.confirm': { en: 'Add', zh: '新增' },
     'ploy.season.err': { en: 'The end date must be after the start date.', zh: '結束日須晚於開始日。' },
     'ploy.cancel': { en: 'Cancel', zh: '取消' },
-    'ploy.decay.title': { en: 'Decay and tier retention', zh: '衰減與等級保留' },
-    'ploy.decay.half': { en: 'Decay half-life', zh: '衰減半衰期' },
-    'ploy.decay.half-hint': { en: 'Days until points are worth half', zh: '點數價值剩一半所需的天數' },
+    /* D569（2026-12-17）：P0 點數不衰減——卡名改「等級保留」，半衰期兩個鍵拿掉（舊值：衰減與等級保留／衰減半衰期 45 天）。 */
+    'ploy.decay.title': { en: 'Tier retention', zh: '等級保留' },
     'ploy.decay.active': { en: 'Inactive days before dropping a tier', zh: '多久沒有行為就往下掉一階' },
-    'ploy.decay.active-hint': { en: 'Every time a fan goes this many days with no activity, their tier cap drops one step; points stay and keep fading', zh: '粉絲每滿這麼多天沒有任何行為，等級上限就往下掉一階，點數保留並繼續衰減' },
+    'ploy.decay.active-hint': { en: 'Every time a fan goes this many days with no activity, their tier cap drops one step; points stay', zh: '粉絲每滿這麼多天沒有任何行為，等級上限就往下掉一階，點數照常保留' },
     'ploy.decay.grace': { en: 'Demotion grace', zh: '降級緩衝' },
     'ploy.decay.grace-hint': { en: 'Starts when a fan falls below a tier’s bar and stops if they get back above it; they drop only if still short at the first weekly recompute after the days run out', zh: '粉絲掉到該級門檻以下就開始倒數；期間回到門檻以上就取消，天數到期後的下一次每週重算仍未達標才降級' },
     'ploy.int.title': { en: 'Integrity rules', zh: '誠信規則' },
     'ploy.int.ledger': { en: 'Event ledger', zh: '事件帳本' },
     'ploy.int.ledger-hint': { en: 'Every point traces to one event; each entry carries its event ID, time, order ID (when there is an order) and rule version. Corrections are reversals, never edits', zh: '每一分對應一個事件；每筆帶事件編號、時間、訂單編號（有訂單時）與規則版本。帳本只加不改，修正一律反向沖銷' },
     'ploy.int.refund': { en: 'Refunds and chargebacks', zh: '退款與拒付' },
-    'ploy.int.refund-hint': { en: 'Reversed at the value left after fading', zh: '回沖，以沖銷當下已衰減的價值計' },
+    'ploy.int.refund-hint': { en: 'The points from that order are reversed', zh: '回沖該筆的點數' },
     'ploy.int.vote': { en: 'Vote eligibility', zh: '投票資格' },
     'ploy.int.vote-hint': { en: 'Eligible projects only, one vote per project', zh: '只限有資格的項目，每項目一票' },
     'ploy.int.self': { en: 'Self-invite detection', zh: '自我邀請偵測' },
@@ -596,7 +596,7 @@
     'ploy.tier.floor': { en: 'Minimum loyalty points', zh: '最低忠誠點數門檻' },
     'ploy.tier.floor-hint': { en: 'One value for every tier. Below it a fan is always Fan and isn’t ranked. Set to 0 to turn it off', zh: '所有分級共用一個值；低於它一律是一般粉絲，不進排名；設 0＝關閉門檻' },   // D557
     'ploy.tier.recompute': { en: 'Tier recompute', zh: '分級重算' },
-    'ploy.tier.recompute-hint': { en: 'Cut-off scores and demotions update then; promotions happen right away', zh: '切點分數與降級在這時更新；升級即時發生' },
+    'ploy.tier.recompute-hint': { en: 'Cut-off scores, promotions and demotions all update then', zh: '切點分數、升級與降級都在這時更新' }   /* D569（舊：升級即時發生） */,
     'ploy.tier.weekly': { en: 'Every week', zh: '每週一次' },
     'ploy.kpi.title': { en: 'Fans KPI windows', zh: '粉絲管理 KPI 視窗' },
     'ploy.kpi.active': { en: 'Active fans', zh: '活躍粉絲' },
@@ -654,7 +654,6 @@
     'ploy.bf.from-hint': { en: 'Only orders placed within 365 days before launch are backfilled; earlier ones aren’t', zh: '只回填上線前 365 天內的訂單，更早的不回填' },
     'ploy.bf.from-v': { en: '365 days before launch', zh: '上線前 365 天' },
     'ploy.bf.r1': { en: 'Orders placed before launch are scored with this model, so fans have points on day one.', zh: '上線前的歷史訂單依本模型回算成點數，粉絲一上線就有分。' },
-    'ploy.bf.r2': { en: 'Backfilled points fade from the original order date, so very old orders are worth very little.', zh: '回填點數照原交易日期計算衰減，很舊的訂單只剩很少分數。' },
     'ploy.bf.r3': { en: 'No season boost applies, and refunded orders are skipped.', zh: '回填不套用賽季加倍；已退款的訂單不回填。' },
     'ploy.bf.r4': { en: 'Each backfilled entry is marked “Backfill” in the ledger with its original order ID.', zh: '每筆回填點數在帳本標記「回填」來源，帶原訂單編號。' },
     'pprom.sub': { en: 'Two kinds of platform-wide promotion for buyers — threshold discounts and platform codes — each set up as its own record. Creators absorb the cost of threshold discounts and the platform absorbs the cost of platform codes; exclude individual creators globally or per record below.', zh: '平台對買家的兩種促銷——滿額折扣與平台優惠碼——各自逐筆獨立設定。滿額折扣成本由創作者吸收、平台優惠碼成本由平台吸收；可在全局或逐筆設定例外藝人。' },
@@ -4884,7 +4883,8 @@
     'fans.kpi.revenue':      { en: 'Revenue (active)',                      zh: '活躍粉絲收入' },
     'fans.kpi.revenue-meta': { en: 'Trailing [[active|90]] days',           zh: '近 [[active|90]] 天' },   // 2026-11-02 #460：天數讀平台設定的活躍視窗（js/loyalty-settings.js）
     'fans.kpi.rep':          { en: 'Avg loyalty points',                    zh: '平均忠誠點數' },
-    'fans.kpi.rep-meta':     { en: '+12 vs last month',                     zh: '較上月 +12' },
+    'fans.kpi.rep-meta':     { en: '{d} vs last month',                     zh: '較上月 {d}' },   // D569：{d} 由上月月底快照算（舊值寫死 +12）
+    'fans.kpi.rep-meta-none': { en: 'No snapshot from last month yet',      zh: '還沒有上月的快照' },
     'fans.who.title':        { en: "Who's who",                             zh: '粉絲組成' },
     /* D562（2026-12-15）：洞察行直接點名挑中的分級（{tier} 由 fans-crm.html 依 i18n 分級名填入，{x}{y} 是人數與收入占比） */
     'fans.pareto.line':      { en: 'The {tier} tier is just {x}% of fans but drives {y}% of revenue.', zh: '人數只占 {x}% 的{tier}，貢獻 {y}% 收入。' },
@@ -5037,7 +5037,7 @@
     'fans.tiers.rules':      { en: 'Rules',                                zh: '規則' },
     'fans.tiers.mult-sub': { en: 'What each behaviour is worth in loyalty points. One set for every tier.', zh: '每種行為換算成忠誠點數的方式。這一組套用到所有分級。' },
     'fans.tiers.modal.title':{ en: 'Edit tiers & benefits',                zh: '編輯分級與權益' },
-    'fans.tiers.effective': { en: 'Points land instantly and fans move up the moment they qualify. Threshold changes apply at the next weekly recompute; scoring changes apply only to what happens after you save; benefit changes apply immediately.', zh: '點數即時入帳、達標即時升級。門檻變更於下次每週重算時生效；計分設定儲存後只作用於之後發生的事件；權益立即生效。' },
+    'fans.tiers.effective': { en: 'Points land instantly; tiers move up or down at the weekly recompute. Threshold changes apply at the next weekly recompute; scoring changes apply only to what happens after you save; benefit changes apply immediately.', zh: '點數即時入帳，升級與降級都在每週重算時判定。門檻變更於下次每週重算時生效；計分設定儲存後只作用於之後發生的事件；權益立即生效。' },
     'fans.tiers.history':    { en: 'Change history',                       zh: '變更歷史' },
     'fans.tiers.history-sub': { en: 'Each save creates a version recording who saved, when, and the old and new values. Changes only apply going forward; revenue and badges already earned are never rewritten, so this record is read-only.', zh: '每次儲存產生一個版本，記錄操作者、時間與原值、新值。變更只往後生效，已賺到的收入與徽章不會被改寫，所以這份紀錄唯讀。' },
     /* 變更歷史示範列（2026-10-02 D347：原本硬編中文、且名稱與數值停在舊模型，改走 i18n）。 */
@@ -11717,7 +11717,7 @@
     'fan-detail.kpi.progress-reached': { en: 'At the next tier’s bar', zh: '已達下一級門檻' },   // 2026-11-02 D497：還差 0 分或下一級目前無人
     'fan-detail.kpi.last-active': { en: 'Last active', zh: '最近活躍' },
     'fan-detail.kpi.last-active-val': { en: '2 days ago', zh: '2 天前' },
-    'fan-detail.batch-note': { en: 'Points land instantly and fans move up the moment they qualify; a fan below a tier’s bar gets a grace countdown, and drops only if still short at the next weekly recompute after it ends.', zh: '點數即時入帳、達標即時升級；掉到該級門檻以下先倒數緩衝天數，天數到期後下一次每週重算仍未達標才降。' },
+    'fan-detail.batch-note': { en: 'Points land instantly; tiers move up or down at the weekly recompute. A fan below a tier’s bar gets a grace countdown, and drops only if still short at the next weekly recompute after it ends.', zh: '點數即時入帳，升級與降級都在每週重算時判定；掉到該級門檻以下先倒數緩衝天數，天數到期後下一次每週重算仍未達標才降。' },
     'fan-detail.tab.timeline': { en: 'Loyalty points', zh: '忠誠點數' },
     'fan-detail.tab.spending': { en: 'Spending records', zh: '消費紀錄' },
     'fan-detail.tab.participation': { en: 'Participation', zh: '參與紀錄' },
@@ -11770,7 +11770,7 @@
     'fan-detail.stats.peak-none': { en: 'Not yet promoted', zh: '尚未升級過' },   // 2026-12-16 D566 決定 4：從沒升過級（一直停在一般粉絲），不寫年份
     'fan-detail.stats.peak-none-meta': { en: 'Read-only', zh: '唯讀紀錄' },
     'fan-detail.stats.trend': { en: 'Points earned · last 12 months', zh: '近 12 個月入帳點數' },
-    'fan-detail.stats.trend-sub': { en: 'Illustrative. Points earned each month, before fading.', zh: '示意資料：每月入帳的點數，未計衰減。' },
+    'fan-detail.stats.trend-sub': { en: 'Illustrative. Points earned each month.', zh: '示意資料：每月入帳的點數。' },
     /* 2026-10-27 分頁清單改表格：共用欄名 */
     'fan-detail.col.action': { en: 'Action', zh: '行為' },
     'fan-detail.col.item': { en: 'Item', zh: '項目' },
@@ -11828,7 +11828,7 @@
     'fan-detail.pts.filter.offline': { en: 'Offline', zh: '線下' },   // D564
     'fan-detail.pts.cap': { en: 'Cap reached', zh: '已達上限' },
     'fan-detail.pts.empty': { en: 'No entries in this category yet.', zh: '這個分類還沒有紀錄。' },
-    'fan-detail.pts.note': { en: 'Each row shows the points it earned when it happened. The total above fades over time, so it will not equal the sum of this list.', zh: '每列是該行為當時入帳的點數；上方總數會隨時間衰減，所以不會等於這份清單的加總。' },
+    /* D569（2026-12-17）：拿掉 fan-detail.pts.note（「總數會隨時間衰減，不等於清單加總」）——P0 點數不衰減，總數＝明細加總。 */
     'fan-detail.tl.checkin': { en: 'Daily check-in', zh: '每日簽到' },
     'fan-detail.tl.checkin-meta': { en: 'Platform · 3 days ago', zh: '全站活動 · 3 天前' },
     'fan-detail.tl.interact2': { en: 'Replied in the club thread', zh: '在後援會討論串回覆' },
@@ -11838,14 +11838,14 @@
     /* 標題寫「these points」而非「these loyalty points」：正上方的 KPI 已經寫明
        Loyalty points，全稱在 364px 的卡片裡會斷成兩行、比鄰卡標題矮一截。 */
     'fan-detail.repmix.title': { en: 'What drives these points', zh: '忠誠點數的來源' },
-    'fan-detail.repmix.sub': { en: 'Where this fan’s points come from. Older activity counts for less — points fade over time.', zh: '這位粉絲的忠誠點數從哪裡來。越早的行為份量越輕──點數會隨時間衰減。' },
+    'fan-detail.repmix.sub': { en: 'Where this fan’s points come from.', zh: '這位粉絲的忠誠點數從哪裡來。' },
     'fan-detail.repmix.spend': { en: 'Purchases', zh: '購買' },
     'fan-detail.repmix.events': { en: 'Event check-ins', zh: '活動報到' },
     'fan-detail.repmix.interact': { en: 'Interactions', zh: '互動' },
     'fan-detail.repmix.referral': { en: 'Referrals', zh: '推薦' },
     /* D347（2026-10-02）：點數來源補全站活動（只在粉絲以你為主要應援對象時才有）。 */
     'fan-detail.repmix.platform': { en: 'Platform activities', zh: '全站活動' },
-    'fan-detail.repmix.note': { en: 'Illustrative split. Platform activities aren’t live yet, so they show 0%. Scoring follows your tier settings; fading follows Ztor’s settings.', zh: '示意分布。全站活動還沒上線，先顯示 0%。計分依你的分級設定，衰減依 Ztor 的平台設定。' },   // 2026-12-16 D566 決定 5（舊值：…計分依你的分級設定；全站活動與衰減依 Ztor 的平台設定。）
+    'fan-detail.repmix.note': { en: 'Illustrative split. Platform activities aren’t live yet, so they show 0%. Scoring follows your tier settings.', zh: '示意分布。全站活動還沒上線，先顯示 0%。計分依你的分級設定。' },   // 2026-12-16 D566 決定 5（舊值：…計分依你的分級設定；全站活動與衰減依 Ztor 的平台設定。）
     'fan-detail.spend.kpi.lifetime': { en: 'Lifetime spent', zh: '累計消費' },
     'fan-detail.spend.kpi.lifetime-meta': { en: 'Across shop, tickets, projects', zh: '橫跨商店、票券、企劃' },
     'fan-detail.spend.kpi.aov': { en: 'Avg order value', zh: '平均客單價' },
@@ -11907,7 +11907,7 @@
     'fan-detail.contrib.peak': { en: 'Hall of fame · peak tier', zh: '名人堂 · 最高級別' },
     'fan-detail.contrib.note': { en: '<strong>Hall of fame is read-only.</strong> Peak tier records the highest tier ever reached and the year it happened — it does not change when the current tier moves (F12).', zh: '<strong>名人堂為唯讀。</strong>最高級別記錄曾達到的最高分級與發生年份──當前分級變動時不會更動（F12）。' },
     'fan-detail.footer1': { en: 'Fan profile · part of Fans CRM', zh: '粉絲檔案 · Fans CRM 的一部分' },
-    'fan-detail.footer2': { en: 'Points credited instantly · demotion after a grace period, checked weekly', zh: '點數即時入帳 · 降級先過緩衝天數、每週重算判斷' },
+    'fan-detail.footer2': { en: 'Points credited instantly · tiers update weekly, demotion after a grace period', zh: '點數即時入帳 · 分級每週更新，降級先過緩衝天數' },
     /* D476（2026-10-23）手動調整粉絲點數：只有 Admin（代管態）看得到入口 */
     'fan-detail.adjust.btn': { en: 'Adjust points', zh: '調整點數' },
     'fan-detail.adjust.title': { en: 'Add points', zh: '新增點數' },
@@ -12323,6 +12323,7 @@
     'vault.ov.tier.zero': { en: '0 fans', zh: '0 位' },   // 2026-12-16 D567：某一級 0 人時不寫「0/0」
     'vault.ov.viewer.zero': { en: 'Viewing as {tier}: no fans in this tier yet', zh: '以「{tier}」檢視：這一級目前 0 位' },   // 2026-12-16 D567
     'vault.ac.noopts.bought': { en: 'No products or tickets to choose yet', zh: '還沒有可選的商品或票券' },   // 2026-12-16 D568：這一類沒有對象時停用
+    'vault.ac.delisted.badge': { en: 'Delisted', zh: '已下架' },   // 2026-12-17 D569：已下架的商品在新增條件選單裡標這個並停用
     'vault.ac.noopts.attended': { en: 'No events to choose yet', zh: '還沒有可選的活動' },
     'vault.plays.title': { en: 'Views & plays', zh: '查看／播放' },
     'vault.plays.close': { en: 'Close', zh: '關閉' },   // D506：查看／播放改成點成效第一格開的彈窗
@@ -12372,7 +12373,7 @@
     'tier-settings.tier.fan-count': { en: '898 fans today', zh: '今日 898 位粉絲' },
     'tier-settings.tier.fan-base': { en: 'Base tier — every fan starts here. No threshold to set.', zh: '基礎級別──每位粉絲皆由此開始。無需設定門檻。' },
     'tier-settings.thresh.preview': { en: '<strong>Before saving:</strong> a live preview shows “will re-tier N fans”. Both ladders must stay monotonic — the top % increasing and the points floor decreasing as you go down. <em>Validation logic — TBC; the exact rule and preview count are owned upstream and not invented here.</em>', zh: '<strong>儲存前：</strong>即時預覽會顯示「將重新分級 N 位粉絲」。兩道階梯都必須單調——往下走時前 % 名遞增、最低點數遞減——才能儲存。<em>驗證邏輯──待確認；確切規則與預覽數字由上游掌管，此處不自行發明。</em>' },
-    'tier-settings.thresh.batch': { en: 'Points land instantly and fans move up the moment they qualify; falling below a tier’s bar starts a grace countdown, and a fan drops only if still short at the next weekly recompute after it ends. Threshold changes take effect at the next recompute.', zh: '點數即時入帳、達標即時升級；掉到門檻以下先倒數緩衝天數，天數到期後下一次每週重算仍未達標才降。門檻變更於下次每週重算時生效。' },
+    'tier-settings.thresh.batch': { en: 'Points land instantly; tiers move up or down at the weekly recompute. Falling below a tier’s bar starts a grace countdown, and a fan drops only if still short at the next weekly recompute after it ends. Threshold changes take effect at the next recompute.', zh: '點數即時入帳，升級與降級都在每週重算時判定；掉到門檻以下先倒數緩衝天數，天數到期後下一次每週重算仍未達標才降。門檻變更於下次每週重算時生效。' },
     'tier-settings.mult.title': { en: 'Activity value', zh: '各類行為的份量' },
     /* 2026-07-28 使用者裁示：原句 24 字、一半在講免責，讀完還是不知道這欄在幹嘛。改成先說白話——每種行為值多少忠誠點數、調高會怎樣；評分公式歸屬只留三個字，頁面上方已有「示例數值」的說明，不必再講一次。 */
     'tier-settings.mult.sub': { en: 'Each behaviour’s points are multiplied by this value. Raise one to rank those fans higher.', zh: '每種行為的點數乘上這個數值。調高一項，做這件事的粉絲排名就往前。' },
@@ -12419,7 +12420,7 @@
     'tier-settings.rules.when':      { en: 'When changes take effect',    zh: '變更何時生效' },
     'tier-settings.rules.when-body': { en: 'Gate changes apply at the next weekly recompute; scoring settings apply only to events after you save; benefits apply immediately.', zh: '門檻變更於下次每週重算時生效；計分設定儲存後只作用於之後發生的事件；權益立即生效。' },
     'tier-settings.rules.timing': { en: 'When fans move tiers', zh: '升降級的時機' },
-    'tier-settings.rules.timing-body': { en: 'Points land within 5 seconds and fans move up the moment they qualify. Falling below a tier’s bar starts a grace countdown (set by Admin, 14 days by default); if the fan gets back above the bar it is cancelled, and if the days run out a fan drops only when still short at the next weekly recompute.', zh: '點數在交易或行為成立後 5 秒內入帳，達到門檻當下即時升級；掉到該級門檻以下就開始倒數降級緩衝天數（Admin 設定，預設 14 天），期間回到門檻以上就取消，天數到期後的下一次每週重算仍未達標才降。' },
+    'tier-settings.rules.timing-body': { en: 'Points land within 5 seconds. Tiers are recomputed once a week, and fans move up or down only then. Falling below a tier’s bar starts a grace countdown (set by Admin, 14 days by default); if the fan gets back above the bar it is cancelled, and if the days run out a fan drops only when still short at the next weekly recompute.', zh: '點數在交易或行為成立後 5 秒內入帳；分級每週重算一次，升級與降級都只在那時判定；掉到該級門檻以下就開始倒數降級緩衝天數（Admin 設定，預設 14 天），期間回到門檻以上就取消，天數到期後的下一次每週重算仍未達標才降。' },
     'tier-settings.rules.round': { en: 'Seats per tier', zh: '各級名額' },
     'tier-settings.rules.sub': { en: 'How the tier system behaves. These are product rules — surfaced here, owned upstream.', zh: '分級系統的運作方式。這些是產品規則──在此呈現，由上游掌管。' },
     'tier-settings.rules.dualgate': { en: 'Dual-gate upgrade', zh: '雙重門檻升級' },
@@ -12436,7 +12437,7 @@
        各購買品項的份量五項＝本規格既有實體（付費首映對應哪個實體〔產品待確認〕，不列成欄位）；
        互動與推薦每 90 天最多得分四項＝有給分數值的那幾項（留言／回應／私訊／帶進新粉絲的給分與上限
        〔產品待確認〕、候選兩項功能是否存在〔產品待確認〕，都不列成欄位）。
-       全站活動、賽季加倍與衰減由 Admin 在平台忠誠點數設定管理，這裡只有一句說明。 */
+       全站活動與賽季加倍由 Admin 在平台忠誠點數設定管理，這裡只有一句說明（D569 起點數不衰減）。 */
     'tier-settings.weight.title': { en: 'Purchase type value', zh: '各購買品項的份量' },
     'tier-settings.weight.desc': { en: 'Purchases earn 10 points per 1 unit of base currency, multiplied by the value of what was bought. The amount is the list price converted to the base currency — tier discounts and promo codes aren’t deducted, and paying with Popcorn or cash makes no difference.', zh: '購買類每 1 元基準幣別換 10 點，再乘上買了什麼的份量。金額以商品定價換算成基準幣別，不扣分級折扣與優惠碼；用爆米花或現金付都一樣。' },
     'tier-settings.weight.rental-hint': { en: 'Counts on payment, no viewing needed; renting the same film again within 90 days counts once', zh: '付款成功即入帳，不需觀看；同一部片 90 天內重複租只計第一次' },
@@ -12453,8 +12454,11 @@
     'tier-settings.cap.desc': { en: 'Counted over a rolling 90 days. Activity past the cap earns no points.', zh: '以滾動 90 天計，超過上限不再給分。' },
     'tier-settings.cap.vote': { en: 'Co-create votes', zh: '共創投票' },
     'tier-settings.cap.vote-hint': { en: '150 pts per vote', zh: '每票 150 點' },
-    'tier-settings.cap.likesave': { en: 'Likes and saves', zh: '按讚與收藏' },
-    'tier-settings.cap.likesave-hint': { en: 'Like 5 pts, save 10 pts, counted together', zh: '按讚 5 點、收藏 10 點，合併計算' },
+    /* D569（2026-12-17）：按讚、收藏各自一個上限（舊鍵 cap.likesave「按讚與收藏・合併計算」） */
+    'tier-settings.cap.like': { en: 'Likes', zh: '按讚' },
+    'tier-settings.cap.like-hint': { en: '5 pts per like', zh: '每次按讚 5 點' },
+    'tier-settings.cap.save': { en: 'Saves', zh: '收藏' },
+    'tier-settings.cap.save-hint': { en: '10 pts per save, kept 7 days', zh: '每次收藏 10 點，保留滿 7 天才算' },
     'tier-settings.cap.taste': { en: 'Tastemaker sales', zh: '帶貨推薦' },
     'tier-settings.cap.taste-hint': { en: '50% of the buyer’s purchase points', zh: '買家那筆消費點數的 50%' },
     'tier-settings.cap.invite': { en: 'Invites to follow you', zh: '邀請朋友追蹤你' },
@@ -12465,7 +12469,7 @@
     'tier-settings.ext': { en: 'External platform signals', zh: '外部平台訊號' },
     'tier-settings.ext-hint': { en: 'Activity fans authorise from Spotify, YouTube and others', zh: '粉絲授權的 Spotify、YouTube 等外部平台行為' },
     'tier-settings.ext.badge': { en: 'Not counted in this version', zh: '本版暫不計入' },
-    'tier-settings.platform.note': { en: 'Platform activities (daily check-ins, streaks, community posts, invites to Ztor), platform-wide season boosts and how points fade are set by Ztor for all creators — not here.', zh: '全站活動（每日簽到、連續簽到、全站發文互動、邀請朋友加入 Ztor）、全平台的賽季加倍與點數衰減，由 Ztor 為所有創作者統一設定，不在這裡調整。' },
+    'tier-settings.platform.note': { en: 'Platform activities (daily check-ins, streaks, community posts, invites to Ztor) and platform-wide season boosts are set by Ztor for all creators — not here.', zh: '全站活動（每日簽到、連續簽到、全站發文互動、邀請朋友加入 Ztor）與全平台的賽季加倍，由 Ztor 為所有創作者統一設定，不在這裡調整。' },
     /* D476（2026-10-23）創作者自己的賽季加倍（覆寫平台設定、同層取最高） */
     'tier-settings.season.title': { en: 'My season boost', zh: '我的賽季加倍' },
     'tier-settings.season.desc': { en: 'Boost the points fans earn on your board for a period. On your board, your boost overrides Ztor’s; when several boosts at the same level overlap, the highest applies — they don’t stack.', zh: '在一段期間內加倍粉絲在你榜上拿到的點數。在你的榜上，你設的加倍優先於平台設定；同一層級有多個加倍同時生效時不相乘，取最高。' },

@@ -290,7 +290,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>小字的分級</td><td>流失風險粉絲分屬好幾個分級</td><td>寫分級最高的那一級（核心圈 &gt; 超級粉絲 &gt; 上榜粉絲 &gt; 一般粉絲）</td></tr>
     <tr><td>完整清單</td><td>滑鼠移到小字上</td><td>每一個有流失風險的分級一行，分級高的在前，例如：<br>「2 位核心圈 · 沉默 10/90 天」<br>「5 位超級粉絲 · 沉默 21/90 天」（數字為假設）</td></tr>
     <tr><td>小字的 N</td><td>—</td><td>該級流失風險粉絲裡，最近一次有效動作的那一位，距今幾天；也就是這群人每一位都至少沉默 N 天</td></tr>
-    <tr><td>小字的 M</td><td>—</td><td>幾天沒有行為就往下掉一級，由 Admin 在<a href="admin-loyalty.html">平台忠誠點數設定</a>設定，預設 90 天，見<a href="fans-tiers.html#decay">衰減與沉睡</a></td></tr>
+    <tr><td>小字的 M</td><td>—</td><td>幾天沒有行為就往下掉一級，由 Admin 在<a href="admin-loyalty.html">平台忠誠點數設定</a>設定，預設 90 天，見<a href="fans-tiers.html#dormant">沉睡粉絲</a></td></tr>
     <tr><td>剛有行為</td><td>N 是 0；流失風險要求近 30 天沒有有效動作，實際上不會出現</td><td>小字只寫分級，例如「超級粉絲」</td></tr>
     <tr><td>沒有流失風險</td><td>流失風險人數是 0</td><td>數字是 0，小字寫「無」</td></tr>
     <tr class="grp"><td colspan="3">活躍粉絲收入</td></tr>
@@ -344,7 +344,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>分級（Tier）</td><td>目前分級</td></tr>
     <tr><td>忠誠點數（Loyalty points）</td><td>決定分級的排名分數，見<a href="fans-tiers.html#points">忠誠點數</a></td></tr>
     <tr><td>累積消費（Spent）</td><td>累積消費金額</td></tr>
-    <tr><td>升級進度（Progress）</td><td>升級進度百分比，例如「升級進度 92%」（數字為假設），算法見粉絲詳情的<a href="fans-roster-detail.html#detail-progress">升級進度怎麼算</a><br>核心圈不顯示百分比，改顯示「已達最高級」</td></tr>
+    <tr><td>升級進度（Progress）</td><td>升級進度百分比，例如「升級進度 88.6%」（數字為假設），取到小數點後一位，算法見粉絲詳情的<a href="fans-roster-detail.html#detail-progress">升級進度怎麼算</a><br>核心圈不顯示百分比，改顯示「已達最高級」</td></tr>
     <tr><td>狀態（Status）</td><td>粉絲狀態，見<a href="#status">粉絲狀態</a></td></tr>
   </tbody>
 </table></div>
@@ -417,7 +417,7 @@ table.map td:nth-child(2){width:22%}
 </table></div>
 <ul class="plain">
   <li>流失風險目前只標是或否，沒有機率分數</li>
-  <li>流失風險、降級緩衝、沉睡是三套並存的規則；降級緩衝見<a href="fans-tiers.html#recalc">點數入帳與升降級的時機</a>，沉睡見<a href="fans-tiers.html#decay">衰減與沉睡</a></li>
+  <li>流失風險、降級緩衝、沉睡是三套並存的規則；降級緩衝見<a href="fans-tiers.html#recalc">點數入帳與升降級的時機</a>，沉睡見<a href="fans-tiers.html#dormant">沉睡粉絲</a></li>
 </ul>
 
 <h3 id="status-time">狀態的時間門檻</h3>
@@ -438,7 +438,7 @@ table.map td:nth-child(2){width:22%}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.7-粉絲關係管理.md</code>（最後更新 2026-12-16）、<code>5.1.7.5-粉絲系統說明.md</code>（最後更新 2026-11-02）F4、<code>5.1.7.7-粉絲詳情.md</code>（最後更新 2026-12-16）、<code>0-設計規格書.md</code>（v5.67）§6.10／§7.5／§8.33</li>
+    <li>規格：<code>5.1.7-粉絲關係管理.md</code>（最後更新 2026-12-17）、<code>5.1.7.5-粉絲系統說明.md</code>（最後更新 2026-11-02）F4、<code>5.1.7.7-粉絲詳情.md</code>（最後更新 2026-12-16）、<code>0-設計規格書.md</code>（v5.67）§6.10／§7.5／§8.33</li>
     <li>決策：D069、D150、D169、D493、D495、D497、D498、D505、D507、D509、D511、D556、D558、D561、D562、D564、D566、D568</li>
   </ul>
   <p class="k">尚待確認</p>
@@ -460,7 +460,7 @@ table.map td:nth-child(2){width:22%}
     <li>摘要指標：統計期間沒有營收時，活躍粉絲收入顯示什麼</li>
     <li>粉絲詳情相關的待確認列在<a href="fans-roster-detail.html">粉絲詳情</a>頁尾</li>
   </ul>
-  <p class="k">最近同步：2026-12-16（D568 指標說明改常駐 (i)、不設說明開關，名人堂沒有人上榜時的空狀態；對照規格 5.1.7 最後更新 2026-12-16）</p>
+  <p class="k">最近同步：2026-12-17（D569 升級進度取到小數點後一位，沉睡改連到沉睡粉絲；對照規格 5.1.7 最後更新 2026-12-17）</p>
 </details>
 </div>
 <script>
