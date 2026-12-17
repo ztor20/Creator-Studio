@@ -179,7 +179,7 @@ System-level discipline. Component-level Do / Don't lives inside each component 
   - 橘**當字或 icon**（底不是橘）→ `--brand-ink`，**不得** `var(--primary)`（白底 1.92:1）
   - 字**鋪在實色橘上** → `--on-primary` 深墨，**不得** `--primary-foreground`（亮色是白字，白對橘 1.99:1）
 - **Q9 hover 底色**
-  互動 hover 一律 `--accent`（亮 `#F3F3F3` / 暗 `#2A2B2C`，2026-07-17 midnight-v2 壓暗）。
+  互動 hover 一律 `--accent`（亮 `#F3F3F3` / 暗 `#2A2B2C`，2026-07-17 midnight-v2 壓暗）。例外：浮層（下拉、選擇器、頂欄選單等玻璃浮層）裡的選項 hover 用 `--ztu-glass-strong`（2026-12-17，Q78 再修訂）——實色底疊在玻璃浮層上會像貼了一塊灰補丁。
   `--muted` 只給斑馬紋／襯底，不做 hover。
   `--secondary` 已退役（全站零消費，已自 `_tokens.css` 移除）。
   例外：`.filter-tabs__item:hover` 仍用 `--muted`（因其 active 也是灰 muted，hover 不可比已選更重）。

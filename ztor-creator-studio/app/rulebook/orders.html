@@ -175,6 +175,7 @@ tr:last-child td{border-bottom:0}
     <tr><td>狀態分頁</td><td>—</td><td>選項：<br>全部（All status）<br>待付款（Unpaid）<br>已付款（Paid）<br>待出貨（To ship）<br>已出貨（Shipped）<br>已完成（Completed）<br>爭議（Disputed）<br>已取消（Cancelled）<br>已過期（Expired）<br>沒有「已退款」選項<br>「已取消」只篩出所有品項都已取消的訂單；只有部分品項被取消的訂單留在原本的狀態<br>「已過期」見<a href="#orders-scope">列在這裡的訂單</a></td></tr>
     <tr><td>匯出（Export）</td><td>—</td><td>放在篩選工作列<br>匯出目前的篩選結果<br>匯出前可勾選「包含收件資料」，見<a href="#orders-export">匯出的檔案內容</a><br>按下後出現「匯出中」提示，檔案產生完成時提示變成匯出完成，並開始下載<br>每次匯出都出現這個提示，不分筆數多少</td></tr>
     <tr><td>匯出紀錄</td><td>—</td><td>每次匯出留一筆紀錄：誰匯出、何時、篩選條件、筆數</td></tr>
+    <tr><td><span class="tag adm">Admin</span> 結算報表（Settlement report）</td><td>不另設按鈕：匯出視窗裡的第二種檔案類型，只在 Admin 代管創作者時出現；預設仍是交易明細（Excel）</td><td>匯出這位創作者電子商店的周邊結算報表（Excel），只套用目前的訂單日期區間，其他篩選不影響<br>只收商品與只含商品的組合包；含門票的組合包在活動的門票報表<br>檔案內容見財務術語的<a href="common-finance.html#settlement">結算報表</a><br>匯出中提示與匯出紀錄同上方的匯出</td></tr>
     <tr><td>清除篩選</td><td>有訂單、但篩選沒有結果時</td><td>清掉目前的篩選，回到完整清單，見<a href="#orders-empty">沒有資料時</a></td></tr>
   </tbody>
 </table></div>
@@ -184,7 +185,7 @@ tr:last-child td{border-bottom:0}
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
-    <tr><td>檔案格式</td><td>—</td><td>CSV（用逗號分欄的純文字檔）<br>編碼是 UTF-8 加 BOM，Excel 直接打開，中文不會變亂碼</td></tr>
+    <tr><td>檔案格式</td><td>—</td><td>Excel（.xlsx），一個工作表、第一列是表頭<br>開頭是 0 的號碼、長編號與日期照原樣保留，不會被 Excel 改掉</td></tr>
     <tr><td>匯出範圍</td><td>—</td><td>照目前的篩選結果<br>已取消的訂單照列，狀態欄寫已取消<br>已過期的訂單照列，付款狀態與履約狀態都寫已過期，付款欄留空</td></tr>
     <tr><td>包含收件資料</td><td>匯出前出現<br>選填，預設不勾</td><td>勾選才多匯出收件姓名、收件電話、收件地址<br>沒勾時，買家只匯出名稱與電子郵件</td></tr>
   </tbody>
@@ -193,7 +194,7 @@ tr:last-child td{border-bottom:0}
   <thead><tr><th style="width:22%">欄位組</th><th>欄位</th></tr></thead>
   <tbody>
     <tr><td>訂單基本</td><td>訂單編號<br>訂單日期，含時分秒<br>訂單類型，含好幾種時用 / 隔開<br>訂單來源<br>付款狀態<br>履約狀態</td></tr>
-    <tr><td>金額</td><td>幣別<br>商品小計<br>折扣合計<br>運費<br>買家實付（基準幣別，不含換匯手續費）<br>平台費<br>支付費<br>創作者淨額<br>創作者本人匯出的金額一律是創作者幣別<br>付款幣別、匯率、粉絲實付與換匯手續費四欄只出現在 Admin（含 Admin 代管態）的匯出，而且只有跨幣別訂單有值</td></tr>
+    <tr><td>金額</td><td>幣別<br>商品小計<br>折扣合計<br>運費<br>買家實付（基準幣別，不含換匯手續費）<br>平台費<br>支付費<br>撤銷金額，有撤銷品項才有值<br>費用退回，有撤銷品項才有值<br>信用卡退單準備金<br>退款服務費，有撤銷品項才有值<br>創作者淨額<br>創作者本人匯出的金額一律是創作者幣別<br>付款幣別、匯率、粉絲實付與換匯手續費四欄只出現在 Admin（含 Admin 代管態）的匯出，而且只有跨幣別訂單有值</td></tr>
     <tr><td>付款</td><td>付款時間<br>金流商<br>付款方式<br>付款編號，不含卡號</td></tr>
     <tr><td>履約</td><td>發貨時間<br>物流商<br>追蹤碼<br>品項摘要，一格寫完，不拆成好幾列<br>已撤銷品項數</td></tr>
     <tr><td>買家</td><td>買家名稱<br>買家電子郵件<br>收件姓名，勾選「包含收件資料」才有<br>收件電話，勾選「包含收件資料」才有<br>收件地址，勾選「包含收件資料」才有</td></tr>
@@ -201,10 +202,12 @@ tr:last-child td{border-bottom:0}
 </table></div>
 <ul class="plain">
   <li>金額欄只寫數字，不帶貨幣符號與千分位，免費訂單的金額是 0</li>
-  <li>創作者淨額與收入管理（Earnings）同口徑，匯出時不重算</li>
+  <li>每一列從買家實付往下扣，加得到創作者淨額：買家實付 − 平台費 − 支付費 − 撤銷金額 ＋ 費用退回 − 信用卡退單準備金 − 退款服務費 ＝ 創作者淨額</li>
+  <li>撤銷金額是被撤銷品項的實付；費用退回是撤銷那部分對應的平台費與支付費調整</li>
+  <li>創作者淨額與收入管理（Earnings）同口徑，匯出時不重算；扣項見財務術語的<a href="common-finance.html#reserve-fees">信用卡退單準備金與退款服務費</a></li>
   <li>空白代表沒有值，不用 0 代替不適用</li>
   <li>未付款與免費訂單的付款欄留空</li>
-  <li>檔名是「訂單_起訖日期.csv」</li>
+  <li>檔名是「訂單_起訖日期.xlsx」</li>
 </ul>
 
 <h3 id="orders-empty">沒有資料時</h3>
@@ -243,7 +246,7 @@ tr:last-child td{border-bottom:0}
     <tr><td>篩選結果是 0 筆</td><td>篩選沒有訂單時按匯出</td><td><span class="tag wait">尚待確認</span></td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.5.3 F1、F2、F3、F4、頁面狀態；主規格 §6、§7.2、§7.3；D169、D252、D253、D411、D416、D424、D425、D465、D470、D490。</p>
+<p class="note">依據：5.1.5.3 F1、F2、F3、F4、頁面狀態；主規格 §6、§7.2、§7.3、§7.18；D169、D252、D253、D411、D416、D424、D425、D465、D470、D490、D572。</p>
 
 <h2 id="orders-scope"><span class="n"></span>列在這裡的訂單</h2>
 <p>訂單列表收電子商店的所有訂單，也收直接購買活動門票的訂單。一筆訂單算哪一種類型，見<a href="#orders-type">訂單類型</a>；同一筆訂單還會出現在哪裡，見<a href="#orders-where">同一筆訂單出現的地方</a>。</p>
@@ -278,10 +281,10 @@ tr:last-child td{border-bottom:0}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.5.3-訂單管理.md</code>（v1.23）頁面定位、F1～F4、頁面狀態、使用情境</li>
+    <li>規格：<code>5.1.5.3-訂單管理.md</code>（v1.27）頁面定位、F1～F4、頁面狀態、使用情境</li>
     <li>規格：<code>5.1.6.3-活動詳情.md</code>（v109）§2.7</li>
-    <li>規格：<code>0-設計規格書.md</code>（v5.43）§6、§7.2、§7.3</li>
-    <li>決策：D169、D252、D253、D407、D411、D414、D416、D424、D425、D465、D470、D490、D514、D517</li>
+    <li>規格：<code>0-設計規格書.md</code>（v5.69）§6、§7.2、§7.3、§7.6、§7.18</li>
+    <li>決策：D169、D252、D253、D407、D411、D414、D416、D424、D425、D465、D470、D490、D514、D517、D572</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
@@ -293,7 +296,7 @@ tr:last-child td{border-bottom:0}
     <li>匯出失敗、篩選結果是 0 筆時按匯出，畫面怎麼顯示</li>
     <li>關鍵字搜尋是否打部分字串就能命中、支不支援多個關鍵字</li>
   </ul>
-  <p class="k">最近同步：2026-11-17（D539 換匯手續費只給 Admin、幣別四種、無條件進位；對照主規格 v5.54）；2026-11-16（D538 頁名與場次用詞改名；對照主規格 v5.53）；2026-11-06（D517 匯出金額欄補匯率；對照主規格 v5.43 與 5.1.5.3 分頁）</p>
+  <p class="k">最近同步：2026-12-17（D575 匯出加撤銷金額、費用退回兩欄；D574 交易明細匯出改成 Excel；D573 結算報表改成匯出視窗裡的檔案類型；D572 匯出加信用卡退單準備金與退款服務費兩欄；對照 5.1.5.3 v1.30）</p>
 </details>
 </div>
 </body>

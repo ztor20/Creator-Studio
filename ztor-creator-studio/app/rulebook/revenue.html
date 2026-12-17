@@ -276,7 +276,7 @@ tr:last-child td{border-bottom:0}
     <tr><td>交易項目</td><td>名稱與分類</td><td>收款銀行與遮蔽帳號</td><td>名稱；撤銷沖銷另附被沖銷的原交易連結</td></tr>
     <tr><td>金額與匯率</td><td>創作者只看創作者幣別的金額，例如 TWD 3,744<br>電子商店商品與活動票券的粉絲付款幣別原幣與匯率，只有 Admin（含 Admin 代管態）看得到<br>其他收入類別跨幣別時，顯示原幣、換算後金額與匯率，例如 USD 120.00 → TWD 3,744（31.20）；同幣別只顯示金額<br>匯率是粉絲結帳時鎖定的匯率<br>原幣金額是品項金額，不含換匯手續費</td><td>提款金額</td><td>負值</td></tr>
     <tr><td>狀態</td><td>待結算<br>可提領<br>已付款（Paid）<br>爭議中（Disputed）</td><td>提款申請中（Payout Requested）<br>已付款（Paid）<br>提款失敗（Failed）</td><td>已取消<br>已扣款</td></tr>
-    <tr><td>逐筆扣項</td><td>平台費、支付費</td><td>留白</td><td>留白</td></tr>
+    <tr><td>逐筆扣項</td><td>平台費、支付費、信用卡退單準備金</td><td>留白</td><td>撤銷沖銷列：退款服務費<br>扣款列：留白</td></tr>
     <tr><td>該筆淨額</td><td>收入扣掉逐筆扣項</td><td>實際入帳金額</td><td>負值</td></tr>
     <tr><td>費率版本</td><td>展開後顯示</td><td>留白</td><td>沿用原交易的版本</td></tr>
     <tr><td>事件編號</td><td>展開後顯示，可複製</td><td>提款批次編號</td><td>沖銷單號與原事件編號</td></tr>
@@ -327,11 +327,11 @@ tr:last-child td{border-bottom:0}
   <tbody>
     <tr><td>收入事件</td><td>這一筆自己的收入去向：計算基準、費率與逐項扣項<br>費率版本：售出當時凍結的費率<br>事件編號</td></tr>
     <tr><td>提款</td><td>這批提款含哪些收入事件<br>收款銀行<br>送出與入帳時間<br>失敗原因</td></tr>
-    <tr><td>撤銷沖銷與扣款</td><td>被沖銷的原交易（可跳轉）<br>撤銷沖銷由哪一層吸收：沖銷準備金、當期可分配淨利或結轉赤字，見<a href="common-finance.html#void-reserve">撤銷沖銷與爭議</a></td></tr>
+    <tr><td>撤銷沖銷與扣款</td><td>被沖銷的原交易（可跳轉）<br>撤銷沖銷由哪一層吸收：信用卡退單準備金、當期可分配淨利或結轉赤字，見<a href="common-finance.html#void-reserve">撤銷沖銷與爭議</a></td></tr>
     <tr><td>手動補登</td><td>來源說明<br>附件<br>為什麼不計入可提領</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.8 F7、F10；主規格 §7.2、§7.3、§7.6；D250、D253、D316、D452。</p>
+<p class="note">依據：5.1.8 F7、F10；主規格 §7.2、§7.3、§7.6；D250、D253、D316、D452、D572。</p>
 
 <h2 id="rev-breakdown"><span class="n"></span>項目收益</h2>
 <p>項目收益分頁看錢怎麼從總收入一路扣到淨利：本期間全部收入的去向見<a href="#rev-waterfall">收入去向</a>；單一項目的收益見<a href="#rev-project">單一項目收益拆解</a>。</p>
@@ -363,7 +363,7 @@ tr:last-child td{border-bottom:0}
 <p class="note">依據：5.1.8 F11、F12、頁面佈局；主規格 §5.2.2、§7.3、§7.6；D041。</p>
 
 <h2 id="rev-payouts"><span class="n"></span>提款管理</h2>
-<p>提款管理分頁看可提領金額、提款紀錄與進度，並從這裡申請提款：選銀行見<a href="#rev-banks">提款銀行</a>；可分配淨利見<a href="#rev-pool">可分配淨利與沖銷準備金</a>；過去的提款見<a href="#rev-history">提款紀錄</a>。</p>
+<p>提款管理分頁看可提領金額、提款紀錄與進度，並從這裡申請提款：選銀行見<a href="#rev-banks">提款銀行</a>；可分配淨利見<a href="#rev-pool">可分配淨利與信用卡退單準備金</a>；過去的提款見<a href="#rev-history">提款紀錄</a>。</p>
 <p>Admin 代管時不能申請提款，Admin 代管時不能更改收款帳戶，見<a href="admin-actions.html#limits">Admin 代管不能做的事</a>；提款與收款帳戶由創作者本人處理。</p>
 
 <h3 id="rev-banks">提款銀行</h3>
@@ -395,12 +395,12 @@ tr:last-child td{border-bottom:0}
   </tbody>
 </table></div>
 
-<h3 id="rev-pool">可分配淨利與沖銷準備金</h3>
+<h3 id="rev-pool">可分配淨利與信用卡退單準備金</h3>
 <div class="tablewrap"><table>
   <thead><tr><th style="width:26%">項目</th><th>顯示什麼</th></tr></thead>
   <tbody>
     <tr><td>可分配淨利（畫面上的 Distributable profit）</td><td>本期可分配的淨利，是收入去向的最後一段<br>為負時改成警示並暫停分配，說明虧損往後結轉、已撥出的款不追回</td></tr>
-    <tr><td>沖銷準備金（Void Reserve）</td><td>預扣來緩衝撤銷沖銷的金額，吸收順序見<a href="common-finance.html#void-reserve">撤銷沖銷與爭議</a>；預扣比例尚待確認</td></tr>
+    <tr><td>信用卡退單準備金（Chargeback reserve）</td><td>每筆成交預扣 0.5%，用來緩衝撤銷沖銷與信用卡退單，見<a href="common-finance.html#reserve-fees">信用卡退單準備金與退款服務費</a><br>吸收順序見<a href="common-finance.html#void-reserve">撤銷沖銷與爭議</a></td></tr>
   </tbody>
 </table></div>
 
@@ -416,7 +416,7 @@ tr:last-child td{border-bottom:0}
     <tr><td>失敗時的處理</td><td>只有提款失敗</td><td>查看原因<br>更新付款資訊<br>重新申請</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.8 F8；5.1.8.1 §2；主規格 §7.2、§7.3、§7.6；D041、D253。</p>
+<p class="note">依據：5.1.8 F8；5.1.8.1 §2；主規格 §7.2、§7.3、§7.6；D041、D253、D572。</p>
 
 <h2 id="rev-tax"><span class="n"></span>稅務文件</h2>
 <p>稅務文件分頁讓創作者在同一頁查看與下載收入相關的稅務文件：怎麼找與下載見<a href="#rev-tax-docs">文件清單</a>；哪些地區自動產出見<a href="#rev-tax-regions">支援的地區</a>。</p>
@@ -475,14 +475,15 @@ tr:last-child td{border-bottom:0}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.8-收入管理.md</code>（最後更新 2026-11-05）F1～F12、頁面佈局、頁面狀態、情境；<code>5.1.8.1-申請提款流程.md</code>（2026-11-05）§2；<code>0-設計規格書.md</code>（v5.42）§5.2.2、§7.2、§7.3、§7.6</li>
-    <li>決策：D041、D181、D250、D253、D316、D325、D452、D510、D513、D514、D517</li>
+    <li>規格：<code>5.1.8-收入管理.md</code>（最後更新 2026-12-17）F1～F12、頁面佈局、頁面狀態、情境；<code>5.1.8.1-申請提款流程.md</code>（2026-11-05）§2；<code>0-設計規格書.md</code>（v5.69）§5.2.2、§7.2、§7.3、§7.6</li>
+    <li>決策：D041、D181、D250、D253、D316、D325、D452、D510、D513、D514、D517、D572</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
     <li>結算週期（T+N 日、月結或其他）：待結算卡的解鎖時間與交易明細「幾月幾日可提領」的日期目前只是示意</li>
     <li>撤銷沖銷的金額口徑：沖銷是否連同平台費與支付費退給創作者、平台外實際退款金額與沖銷金額怎麼對帳、跨幣別用哪個匯率</li>
-    <li>要不要預扣沖銷準備金（目前預扣比例是 0%，是 v1 的暫定設定）</li>
+    <li>信用卡退單準備金預扣之後，會不會、何時退還給創作者</li>
+    <li>退款服務費的費率值</li>
     <li>淨利是負值、可提領是 0、收入趨勢上升下降持平或前一期是 0，以及交易明細篩選查不到時的畫面</li>
     <li>收入趨勢資料點的「同步延遲」「含手動補登」兩種資料狀態的畫面</li>
     <li>交易明細是否另有排序、分頁，以及每頁幾筆；我的項目表格是否可排序</li>
@@ -492,7 +493,7 @@ tr:last-child td{border-bottom:0}
     <li>自動提款規則與最低提款金額的內容</li>
     <li>各分頁載入中與載入失敗的畫面</li>
   </ul>
-  <p class="k">最近同步：2026-11-17（D539 換匯手續費只給 Admin、幣別四種、無條件進位；對照主規格 v5.54）；2026-11-06（D517 換匯手續費併進售價；對照規格 v5.43）</p>
+  <p class="k">最近同步：2026-12-17（D572 沖銷準備金改名信用卡退單準備金、每筆預扣 0.5%，撤銷沖銷列另扣退款服務費；對照 5.1.8 2026-12-17 版）</p>
 </details>
 </div>
 </body>

@@ -162,6 +162,7 @@ Rows are split by source ownership. `ds-components/` rows are independently impo
 | [Member picker](../ds-specs/4.244-member-picker.md) | 🟡 molecule | 📄 頁面專用：組合包編輯器（create-bundle.html） | 組合物挑選：空狀態大按鈕＋「加入更多」，點開彈窗搜尋、篩選、一次勾多個。詳見 §4.244 | [member-picker.css](../ds-components/member-picker.css) |
 | [Vault list](../ds-specs/4.245-vault-list.md) | 🟡 molecule | 📄 頁面專用：媒體庫（media-vault.html、media-vault-popup.html） | 媒體庫左欄：庫房一列（直式封面、名稱、狀態圓點・狀態字・人數）與同形狀的虛線「新增庫房」；選中只靠底色。詳見 §4.245 | [vault-list.css](../ds-components/vault-list.css) |
 | [Vault stage](../ds-specs/4.246-vault-stage.md) | 🟠 organism | 📄 頁面專用：媒體庫（media-vault.html、media-vault-popup.html） | 媒體庫主欄：庫房標頭、成效三格、灰底容器內固定三欄的直式內容卡片與「添加」卡。詳見 §4.246 | [vault-stage.css](../ds-components/vault-stage.css) |
+| [Layer link](../ds-specs/4.248-layer-link.md) | 🟡 molecule | ✓ App | 整層跳轉入口：卡片下方一張整寬的卡面連結（圖示＋目的地＋說明＋箭頭），帶人去另一頁 | [layer-link.css](../ds-components/layer-link.css) |
 | [Vault open](../ds-specs/4.247-vault-open.md) | 🟡 molecule | 📄 頁面專用：媒體庫（media-vault.html、media-vault-popup.html） | 媒體庫開啟方式：條件開啟、鑰匙開啟兩列開關、方法小卡、鑰匙列。詳見 §4.247 | [vault-open.css](../ds-components/vault-open.css) |
 | [Roster picker](../ds-specs/4.203-roster-picker.md) | 🟠 organism | ✝ 退場（2026-11-09） | 上面選人、下面看那一位：上段是一張卡一個對象的網格（可換行、窄畫面掉成一欄），下段是選定那一位的內容、佔整個內容寬度 | [roster-picker.css](../ds-components/roster-picker.css) |
 | [Row disclosure](../ds-specs/4.204-row-disclosure.md) | 🟡 molecule | ✓ App | 母列收成一列、點開才看到底下每一筆 | [row-disclosure.css](../ds-components/row-disclosure.css) |
