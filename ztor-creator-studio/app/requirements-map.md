@@ -42,6 +42,8 @@
 
 發現上游缺口或實作衝突時記入 [`ASSUMPTIONS.md`](ASSUMPTIONS.md)。不得因畫面已存在就把行為寫回上游。
 
+> **2026-12-17 D570 原型同步（UI-CHANGES 五百八十一；release2.4）**：商品現場 QR 領取「購買時索取粉絲收貨地址」——5.1.5.2 F4 → `create-product.html` `#cp-collect-addr`；5.1.5.1 §2.11 → `product-detail.html` `#pd-collect-addr`（`product.collectAddr`，`js/products-store.js` 預設 true）；5.1.5.3.1 §2.4 → `js/orders-store.js` 示範單 ZT-10484 帶收件資料；S156 🟣 release2.4。
+
 > **2026-11-26 D550 訂單詳情補同步（UI-CHANGES 五百五十九；release2.4）**：5.1.5.3.1 §2「收件」→ `js/orders-store.js` `ticketOrder` 依活動 `publish.collectAddr` 帶收件資料、`order-detail.html` 沿用既有收件三列；示範 `album-signing-taipei`。
 
 > **2026-11-26 D550／D551 原型同步（UI-CHANGES 五百五十七、五百五十八；ASSUMPTIONS UIA-346）**：D550 電子門票「購買時索取收貨地址」——5.1.6.1 F24 → `create-event.html` `#ce-ship-addr`；5.1.6.2 F14 → `event-detail.html` `#ed-pub-addr`（`publish.collectAddr`）；S149 🟣 release2.4。D551 鎖定庫存未排定——S150 ⚪，`js/events-store.js` `stripLocks`／`lockFeatOn`，event-detail、create-event、`js/bundle-editor.js`、create-bundle、bundle-detail 的鎖定欄位依版本收起（release2.3、release2.4）。

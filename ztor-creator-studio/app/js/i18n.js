@@ -8404,6 +8404,10 @@
     'cp.delivery.session.manage': { en: 'Redemption & points',  zh: '核銷與領點' },
     'cp.delivery.session.view':   { en: 'View session',       zh: '查看場次' },
     'cp.delivery.session.none': { en: 'Not linked yet',      zh: '尚未關聯' },
+    /* D570（2026-12-17）：現場 QR 領取的索取收貨地址勾選框，用詞比照活動電子門票（D550） */
+    'cp.delivery.addr':         { en: "Ask for the fan's shipping address at checkout", zh: '購買時索取粉絲收貨地址' },
+    'cp.delivery.addr.hint':    { en: 'Fans who pick up on site must enter an address, so anything not collected can be shipped instead.', zh: '粉絲選現場領取時要填地址，沒到場領的可以改用寄的。' },
+    'pd.delivery.addr.hint':    { en: 'Fans who pick up on site must enter an address, so anything not collected can be shipped instead. Changes apply to new orders only.', zh: '粉絲選現場領取時要填地址，沒到場領的可以改用寄的。改了只影響之後的新訂單。' },
     'cp.delivery.session.tpe':  { en: 'Taipei signing — pickup (today)', zh: '台北簽書會取貨（今日）' },
     'cp.delivery.session.khh':  { en: 'Kaohsiung fan-meet — pickup (Jul 12)', zh: '高雄粉絲見面會取貨（7/12）' },
     'cp.delivery.session.new':  { en: 'Create session', zh: '建立場次' },
