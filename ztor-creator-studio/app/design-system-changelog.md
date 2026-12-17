@@ -4,6 +4,18 @@
 
 ## Changelog
 
+- **2026-12-17** — Q78 再修訂（使用者：「顏色又不對了」「要是玻璃質感」，`lab-order-bundle.html` 並排 A／B／C 選 B）：深色模式 `--float-glass` 由 `color-mix(--popover 72%)` 改為 `var(--ztu-glass-bg)`（白 5%，同 L1 卡片），`--float-blur` 由 24px 改為 `var(--ztu-blur-heavy)`（50px）；吃這兩支 token 的下拉、選擇器、彈窗、抽屜、toast、提示泡泡、貼底／貼頂層一起變。`.dropdown__menu` 投影加 `--shadow-edge-top`；`.dropdown__item:hover`／`.is-hinted` 由 `--accent`、`.zselect__option--active` 由 `--muted` 改為 `--ztu-glass-strong`。淺色模式不動。
+
+- **2026-12-17** — 新元件 Layer link（§4.248，`layer-link.css`）：卡片下方整寬、自己是一層 L1 卡面的跳轉入口（圖示＋目的地＋說明＋箭頭）。首用 `order-detail.html`「在收入管理查看」（原卡內右下 `btn--outline btn--sm`）。demo 在 `design-system-components-cards.html#layer-link`。
+
+- **2026-12-17** — 換裝補漏（使用者：「怎麼還有這種顏色的 UI」）：連結欄位 `.linkf__row`（`link-field.css`）與掃碼器連結格 `.scanner-access__url code`（`pickup.css`）還吃暗色實色 `--input-surface`（#2A2B2D），改成跟 `.input` 同一個 `--ztu-film` 薄膜；`.linkf__input` 沒聚焦時拿掉 `.input` 的 box-shadow 外圈（換裝後外框改用 box-shadow，原本的 `border-color: transparent` 擋不到，框裡多一圈）。影響頁：order-detail 付款編號、product-detail、bundle-detail、auction-detail、pickup-detail 掃碼器連結。
+
+- **2026-12-17** — Row disclosure 加 `.rowdis__group--quiet`（常駐面板，`lab-order-amounts.html` 定案）：平常無底色無外框、滑過才出現，展開保留薄膜底色、外框只在滑過時出現，母列下一條淡分隔線。首用：`order-detail.html` 金額拆解（換匯手續費、撤銷、平台費三組）。規格 `ds-specs/4.204-row-disclosure.md`，demo 在 `design-system-components-lists.html` 4.204。
+
+- **2026-12-17** — Q176 薄膜調淡：`--ztu-film` 由 `rgba(255,255,255,0.085)` 降到 `0.035`（`--layer-2-surface`、暗色 `--chip-surface` 跟著變，消費者 .nest／.card--muted／輸入框／分段切換／徽章／chip 等一起變淡）；`.radio-cards .segmented__btn--active` 已選底 11% → 6%。沒有新增 token 或 class。
+
+- **2026-12-17** — Q78 擴大（使用者裁示「整個 DS 都是用一致的玻璃質感」）：還在用實色的浮層與貼頂／貼底層全部改成 `--float-glass`＋`--float-blur`——`.drawer__panel`、`.ztor-toast`、`.tip__bubble`、`.sticky-actions`、`.ss-actionbar`、`.scanner-sheet`、`.work-cards__nav`、`.payout-dialog .bmx__head`、`.pstage__side` 與其貼頂表頭、`.od-amt__sub`、`.fc-cc-results`、`.theme-toggle`。提示泡泡由反白實色改深色玻璃。沒有新增 token 或 class。
+
 - **2026-12-16** — Tooltip 的 `.tip--btn` 補上 `.tip--end`（泡泡靠右往左長，D566 粉絲詳情停用的「傳訊息」用）；`.tip--btn` 補展示 `design-system-components-flow.html#tip-btn` 與規格段落 `ds-specs/tooltip.md`。
 
 - **2026-12-15** — §4.22h Empty card 新增變體 `.empty-card__actions`（D562）：兩條路時包兩顆 `.btn` 並排置中（`--sp-8`、窄版換行），主要那顆 `btn--primary` 在前、另一顆 `btn--outline`；單顆照舊用 `__cta`。首個消費：粉絲名冊沒有粉絲時「建立項目」＋「開店」。展示頁 `design-system-components-lists.html` 的 Empty card 卡補一個示範（UI-CHANGES 五百七十一）。

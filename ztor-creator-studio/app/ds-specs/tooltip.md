@@ -62,7 +62,7 @@ shadcn baseline — not promoted to a project CSS file
 
 **Token usage**（→ Pillar 2 Role）
 
-- bg `--card` · shadow `--shadow-float`（E3，跟 dropdown／readiness pop 同一階）· radius `--radius-md` · text `--foreground` / `--foreground-muted`（標籤）· status `--status-warning` / `--status-error` · font `--fs-12` / `--fw-medium` / `--lh-normal`
+- bg `--float-glass`＋`backdrop-filter: blur(var(--float-blur))`（Q78；`.tip__bubble` 2026-12-17 起由反白實色改同一配方） · shadow `--shadow-float`（E3，跟 dropdown／readiness pop 同一階）· radius `--radius-md` · text `--foreground` / `--foreground-muted`（標籤）· status `--status-warning` / `--status-error` · font `--fs-12` / `--fw-medium` / `--lh-normal`
 
 **Notes / gotchas**
 

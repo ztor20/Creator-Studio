@@ -1531,6 +1531,66 @@
     });
   }
 
+  /* ── 信用卡退單準備金與退款服務費（2026-12-17 · D572，§7.6）────────────────
+     兩筆都從創作者收入扣，比照平台費：
+       · 信用卡退單準備金＝品項實付 × 0.5%，每筆成交預扣（原沖銷準備金）。
+       · 退款服務費＝被撤銷品項的金額 × 費率（示意 5%，值待確認），有撤銷品項才有。
+     費率讀 js/platform-fees.js 的 DEDUCT（與平台費率設定頁同一份示意值）。
+     資料裡寫死的 amounts.net 是「扣平台費、支付費後」的舊口徑，這裡在顯示與匯出時再扣兩筆，
+     不回頭改 ORDERS 的字串——撤銷是在頁面上即時發生的，退款服務費要跟著當下的撤銷狀態算。
+     已過期與免費訂單不計收入，兩筆都是 0。 */
+  function deductOf(order) {
+    var F = window.ztorFees, A = order.amounts || {}, d = order.discount || {};
+    var dec = order.dec != null ? order.dec : 2;
+    var rnd = function (c) { return dec === 0 ? Math.round(c / 100) * 100 : Math.round(c); };
+    var netOldC = toCents(A.net);
+    var fm = function (c) { return c < 0 ? '\u2212' + fmtCents(-c, order.cur, order.dec) : fmtCents(c, order.cur, order.dec); };   /* 負的淨額寫成 −$7.54，不寫 $-7.54 */
+    /* 2026-12-17（§7.6 撤銷的財務口徑第 1 項，D513）：撤銷沖回該品項已認列的商品收入——A.net 是成交當下的淨額、
+       含已撤銷品項，所以淨額要再扣掉沖回金額（voidC）。平台費、支付費是否跟著退（§7.6 待確認第 2 項）規格未定；
+       原型跟結算報表（settlement-report.js 依未撤銷比例收費）與活動交易明細合計同一口徑：撤銷那部分的平台費、支付費退回（feeBackC）。
+       起點 startC＝商品金額＋運費−折抵，訂單詳情「你拿到多少」從這裡起算（換匯手續費歸平台，不在這段）。 */
+    var startC = toCents(A.goods) + toCents(A.shipping) - (toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount));
+    var voidLines = [];
+    var share0 = 1;
+    (function () {
+      var g = toCents(A.goods), dsc = toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount);
+      share0 = g > 0 ? (g - dsc) / g : 0;
+    })();
+    (order.items || []).forEach(function (it) {
+      if (voidState(it, order) !== 'voided') return;
+      var c = it.amt != null ? Math.round(Number(it.amt) * 100 * share0) : 0;
+      voidLines.push({ item: it, c: c, amt: '\u2212' + fm(c) });
+    });
+    var voidAllC = voidLines.reduce(function (a, l) { return a + l.c; }, 0);
+    var voidRawC = voidLines.reduce(function (a, l) { return a + (l.item.amt != null ? Math.round(Number(l.item.amt) * 100) : 0); }, 0);
+    var goodsRawC = toCents(A.goods);
+    var feeBackC = goodsRawC > 0 ? Math.round((toCents(A.platform) + toCents(A.payment)) * voidRawC / goodsRawC) : 0;
+    /* 換匯手續費折成創作者幣別（買家實付的創作者幣別金額 − 商品與運費折後金額），訂單詳情 ② 用它跟上面幾列同一種幣別 */
+    var fxo = order.fx, discAll = toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount);
+    var swapBase = fxo && fxo.paidBase ? fm(toCents(fxo.paidBase) - startC) : '';
+    var base = { swapBase: swapBase, startC: startC, start: fm(startC), voidC: voidAllC, void: '\u2212' + fm(voidAllC), voidLines: voidLines,
+                 feeBackC: feeBackC, feeBack: '+' + fm(feeBackC), voidNet: '\u2212' + fm(voidAllC - feeBackC),
+                 netBase: fm(netOldC - voidAllC + feeBackC) };   /* 不扣準備金與退款服務費的淨額（版本不含 S157 時用） */
+    if (!F || order.pay === 'expired' || order.pay === 'unpaid' || netOldC === 0) {
+      return Object.assign(base, { reserveC: 0, refundC: 0, netC: netOldC - voidAllC + feeBackC, net: fm(netOldC - voidAllC + feeBackC), has: false });
+    }
+    /* 品項實付＝品項金額扣掉依比例分到的折扣。已撤銷品項不預扣準備金、改收退款服務費（基準同樣是折後實付）——
+       與活動交易明細、結算報表同一口徑（UIA-356 呈現假設） */
+    var goodsC = toCents(A.goods), discC = toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount);
+    var share = goodsC > 0 ? (goodsC - discC) / goodsC : 0;
+    var voidC = 0;
+    (order.items || []).forEach(function (it) {
+      if (voidState(it, order) !== 'voided') return;
+      voidC += it.amt != null ? Math.round(Number(it.amt) * 100 * share) : 0;
+    });
+    var reserveC = rnd(Math.max(0, goodsC - discC - voidC) * F.DEDUCT.reserve / 100);
+    var refundC = voidC ? rnd(voidC * F.DEDUCT.refund / 100) : 0;
+    var netC = netOldC - voidC + feeBackC - reserveC - refundC;
+    return Object.assign(base, { reserveC: reserveC, refundC: refundC, netC: netC, has: true,
+             reserve: '\u2212' + fm(reserveC), refund: '\u2212' + fm(refundC), net: fm(netC),
+             reservePct: F.DEDUCT.reserve, refundPct: F.DEDUCT.refund });
+  }
+
   /* ── 門票訂單（2026-10-13 · D411 決定三）──────────────────────────────
      直接購買活動門票的訂單、與活動裡的組合包訂單，共用電子商店的訂單管理與訂單詳情。
      資料不在本檔另寫一份：來源是 js/events-store.js 的交易明細（transactions／bundleTransactions），
@@ -1727,7 +1787,9 @@
       H('orderid', 'Order #'), H('orderdate', 'Order date'), H('ordertype', 'Order type'), H('source', 'Order source'),
       H('paystatus', 'Payment status'), H('fulstatus', 'Fulfilment status'),
       H('cur', 'Currency'), H('subtotal', 'Items subtotal'), H('discount', 'Total discounts'), H('shipping', 'Shipping'),
-      H('paid', 'Buyer paid'), H('platform', 'Platform fee'), H('payfee', 'Payment fee'), H('net', 'Net to creator')
+      H('paid', 'Buyer paid'), H('platform', 'Platform fee'), H('payfee', 'Payment fee'),
+      H('voidamt', 'Voided amount'), H('feeback', 'Fees returned'),
+      H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee'), H('net', 'Net to creator')
     ];
     /* D539：付款幣別、換匯手續費、粉絲實付三欄只在 Admin 匯出時出現；創作者匯出只有創作者幣別的金額。 */
     if (admin) headers.push(H('paycur', 'Payment currency'), H('swap', 'Currency swap fee'), H('paidfx', 'Fan paid (payment currency)'));
@@ -1761,9 +1823,14 @@
       var row = [
         o.id, orderAt, types, o.source === 'ztor' ? T('csv.source.ztor', 'ztor storefront') : (o.source || ''),
         payLabel(o), fulfil,
-        cur, f(goodsC), f(discC), f(shipC), f(goodsC - discC + shipC),
-        f(toCents(A.platform)), f(toCents(A.payment)), f(toCents(A.net))
+        cur, f(goodsC), f(discC), f(shipC), f(o.pay === 'expired' ? 0 : goodsC - discC + shipC),   /* 逾期未付的訂單買家沒有付錢，買家實付寫 0，整列才加得起來 */
+        f(toCents(A.platform)), f(toCents(A.payment))
       ];
+      /* D572：信用卡退單準備金與退款服務費（沒有撤銷時退款服務費留空），淨額跟著扣 */
+      var DX = deductOf(o);
+      /* D575：撤銷金額與費用退回，有撤銷品項才有值；整列 買家實付−平台費−支付費−撤銷＋退回−準備金−退款服務費＝淨額 */
+      row.push(DX.voidC ? f(DX.voidC) : '', DX.voidC ? f(DX.feeBackC || 0) : '');
+      row.push(f(DX.reserveC), DX.refundC ? f(DX.refundC) : '', f(DX.netC));
       if (admin) row.push(FX ? FX.currency : '', FX && FX.swap ? num(FX.swap.amount) : '', FX ? num(FX.paid) : '');
       row.push(
         pm ? pm.paidAt : '', pm ? pm.provider : '', pm ? T(METHOD_KEY[pm.method] || '', METHOD_EN[pm.method] || pm.method) : '', pm ? pm.paymentId : '',
@@ -1839,6 +1906,8 @@
     returnTarget: returnTarget,                        /* D465：撤銷退回原本賣出的那個鎖定 */
     isCancelled: isCancelled,
     platformLines: platformLines,
+    deductOf: deductOf,                                 /* D572：信用卡退單準備金、退款服務費與扣完的淨額 */
+    toCents: toCents,
     payFee: ticketPayFee,                              /* D418：門票／活動組合包訂單的支付費（活動詳情交易明細共用同一支） */
     typesOf: typesOf,                                   /* D411：訂單類型（product／ticket／bundle） */
     payLabel: payLabel, fulfilLabel: fulfilLabel,        /* D416：匯出與交易明細共用的狀態字樣 */

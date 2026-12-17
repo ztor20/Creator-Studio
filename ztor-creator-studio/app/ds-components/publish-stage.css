@@ -62,7 +62,7 @@
   position: sticky;
   top: var(--pstage-top, var(--sp-24));
   max-height: calc(100vh - var(--pstage-top, 24px) - var(--sp-32));
-  background: var(--card);
+  background: var(--float-glass); -webkit-backdrop-filter: blur(var(--float-blur)); backdrop-filter: blur(var(--float-blur));   /* 2026-12-17 使用者：「整個 DS 都是用一致的玻璃質感」——浮層與貼頂／貼底的層一律 Q78 玻璃配方 */
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--sp-16);
@@ -217,12 +217,12 @@
    捲動的是抽屜的 .drawer__body；中間兩層（.ztor-table-scroll 的 overflow-x:auto、.ztor-table 的 overflow:hidden）都會變成
    sticky 的參考框，表頭只會黏在自己的表裡、等於沒黏。兩層改 overflow:clip——照樣裁圓角與溢出，但不算捲動容器——
    表頭 th 就能黏在抽屜頂端；分組列（.pp-group-row）黏在表頭正下方（--pp-head-h＝表頭高，約 46px）。
-   底色用抽屜面板同一色（--card），捲上來的列不會從表頭底下透出來。 */
+   底色 2026-12-17 起改抽屜面板同一個玻璃配方（--float-glass＋--float-blur），捲上來的列只透成模糊色塊、不會壓字。 */
 [data-stage-drawer] .ztor-table-scroll,
 [data-stage-drawer] .pp-table { overflow: clip; }
 /* top 取負的抽屜內距（.drawer__body 上內距 --sp-24）：sticky 會停在「捲動區扣掉內距」的位置，不扣的話表頭上方留 24px 縫、列會從縫裡透出來 */
-[data-stage-drawer] .pp-table thead th { position: sticky; top: calc(var(--sp-24) * -1); z-index: 2; background: var(--card); }
-[data-stage-drawer] .pp-group-row td { position: sticky; top: calc(var(--pp-head-h, 46px) - var(--sp-24)); z-index: 1; background: var(--card); }
+[data-stage-drawer] .pp-table thead th { position: sticky; top: calc(var(--sp-24) * -1); z-index: 2; background: var(--float-glass); -webkit-backdrop-filter: blur(var(--float-blur)); backdrop-filter: blur(var(--float-blur));   /* 2026-12-17 使用者：「整個 DS 都是用一致的玻璃質感」——浮層與貼頂／貼底的層一律 Q78 玻璃配方 */ }
+[data-stage-drawer] .pp-group-row td { position: sticky; top: calc(var(--pp-head-h, 46px) - var(--sp-24)); z-index: 1; background: var(--float-glass); -webkit-backdrop-filter: blur(var(--float-blur)); backdrop-filter: blur(var(--float-blur));   /* 2026-12-17 使用者：「整個 DS 都是用一致的玻璃質感」——浮層與貼頂／貼底的層一律 Q78 玻璃配方 */ }
 
 /* 桌機／手機預覽尺寸切換（使用者：「這裡放一個切換桌機和手機預覽尺寸的切換鈕」）：
    兩顆圖示鈕疊在主欄右上角（.pstage 格線子項），選手機時前台鏡像收成 390px 置中、加框，粉絲頁自己的容器查詢依寬度切成手機版型。 */

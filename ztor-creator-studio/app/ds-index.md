@@ -36,7 +36,7 @@
 - 5.4 Data Visualization
 - 5.5 Workflow patterns
 
-## Pillar 4 速查 · 元件（ds-components/，共 138 支；主 class 前 5 個 ｜ 用途 ｜ 規格檔）
+## Pillar 4 速查 · 元件（ds-components/，共 139 支；主 class 前 5 個 ｜ 用途 ｜ 規格檔）
 
 - `accordion.css` — .ztor-accordion, .ztor-accordion__item, .ztor-accordion__trigger, .ztor-accordion__chevron, .ztor-accordion__content ｜ Collapsible sections (chevron-rotate, height transition) ｜ 規格 `ds-specs/4.14-accordion.md`
 - `admin-ip-bank-table.css` — .admin-table-wrap, .admin-table-wrap--fluid, .admin-table-wrap--menu, .admin-table__film, .admin-table__thumb ｜ Admin IP Bank 與 Reporting 的 Film／Owner 分配表與報表篩選列 ｜ 規格 `ds-specs/admin-ip-bank-table.md`
@@ -103,6 +103,7 @@
 - `issue-panel.css` — .issue-panel, .issue-panel__head, .issue-panel__toggle, .issue-panel__title, .issue-panel__n ｜ 待辦事項面板：把「還等著創作者處理的事」整批攤開，依來源模組分組、一次展開一則 ｜ 規格 `ds-specs/issue-panel.md`
 - `kpi.css` — .kpi, .kpi__label, .kpi__value, .kpi__delta, .kpi__value-row ｜ 儀表板與收入頁的關鍵指標卡，以大字顯示單一數字；只放頁面層，卡裡的數字用 Stat row（Q162） ｜ 規格 `ds-specs/4.12-kpi.md`
 - `kv-list.css` — .kv, .kv--lead, .kv__k, .kv__sub, .kv__sub--over ｜ 唯讀鍵值列（鍵左值右、逐列 hairline；2026-11-09 Fact list 併入，Q140）：詳情頁 meta 卡、狀態摘要 ｜ 規格 `ds-specs/4.50-kv-list.md`
+- `layer-link.css` — .layer-link, .layer-link__icon, .layer-link__body, .layer-link__title, .layer-link__hint ｜ 整層跳轉入口：卡片下方一張整寬的卡面連結（圖示＋目的地＋說明＋箭頭），帶人去另一頁 ｜ 規格 `ds-specs/4.248-layer-link.md`
 - `leave-dialog.css` — .leave-dialog, .leave-dialog__scrim, .leave-dialog__card, .leave-dialog__close, .leave-dialog__title ｜ 建立／編輯流程的返回離開確認彈窗（spec §5.2.4），由 `partials/wizard-chrome.js` 注入、6 建立頁共用 ｜ 規格 `ds-specs/leave-dialog.md`
 - `limit-set.css` — .limit-set, .limit-set__head, .limit-set__sub, .limit-set__act, .limit-set__fields ｜ 限購：一欄＋一句輔助說明、只換單位（件／組／張） ｜ 規格 `ds-specs/4.234-limit-set.md`
 - `link-field.css` — .linkf, .linkf__label, .linkf__row, .linkf__input, .linkf__act ｜ 系統產生、不可編輯、要能整條帶走的連結：唯讀等寬輸入框吃滿寬、行尾複製與重置、底下一行說明 ｜ 規格 `ds-specs/4.206-link-field.md`
@@ -138,7 +139,7 @@
 - `review-row.css` — .review-row, .review-row__item, .review-row__head, .review-row__name, .review-row__action ｜ 流程 Review 步驟的摘要列，顯示欄位名、值與右側編輯連結 ｜ 規格 `ds-specs/4.49-review-row.md`
 - `review-status.css` — .review-status, .review-status--flat, .review-status__head, .review-status__thumb, .review-status__title ｜ 送審件的狀態面板，顯示審核狀態、退件理由與可用的動作 ｜ 規格 `ds-specs/4.119-review-status.md`
 - `rich-body.css` — .rich-body, .rich-body__blocks, .rich-body__block, .rich-body__main, .rich-body__grip ｜ 描述區塊編輯器：描述＝一串可排序的區塊，三種型別——文字／圖片／影片 ｜ 規格 `ds-specs/4.222-rich-body.md`
-- `row-disclosure.css` — .rowdis__group, .product-list-scroll, .rowdis__group--gutter, .rowdis__head, .rowdis__label ｜ 母列收成一列、點開才看到底下每一筆 ｜ 規格 `ds-specs/4.204-row-disclosure.md`
+- `row-disclosure.css` — .rowdis__group, .product-list-scroll, .rowdis__group--gutter, .rowdis__group--quiet, .rowdis__head ｜ 母列收成一列、點開才看到底下每一筆 ｜ 規格 `ds-specs/4.204-row-disclosure.md`
 - `sched-restore.css` — .sched-restore, .sched-restore__label, .sched-restore__group, .sched-restore__list, .sched-restore__item ｜ 重新上架被擋下時的提示區塊，逐列列出已過期或未通過檢查的時間 ｜ 規格 `ds-specs/schedule-restore.md`
 - `search-collapse.css` — .search-collapse, .search-collapse__field, .search-collapse__close ｜ 收合於工具列的搜尋：平常只見放大鏡、點擊滑開成 field-pill（重用 field-pill、不重造輸入） ｜ 規格 `ds-specs/search.md`、`ds-specs/search-collapse.md`
 - `section-nav.css` — .section-nav-layout, .section-nav, .section-nav__item, .settings-nav__item, .section-nav__item--active ｜ 分頁內的側欄分節導覽 ｜ 規格 `ds-specs/4.22h0-section-nav.md`
@@ -632,7 +633,7 @@
 - `--ztu-glass-bg`: rgba(255, 255, 255, 0.05)
 - `--ztu-glass-strong`: rgba(255, 255, 255, 0.12)
 - `--ztu-glass-rim`: rgba(255, 255, 255, 0.15)
-- `--ztu-film`: rgba(255, 255, 255, 0.085)
+- `--ztu-film`: rgba(255, 255, 255, 0.035)
 - `--ztu-canvas`: #0a0a09
 - `--ztu-blur-shell`: 14px
 - `--ztu-shell-gutter`: 14px

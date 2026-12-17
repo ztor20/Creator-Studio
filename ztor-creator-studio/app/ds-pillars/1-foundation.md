@@ -93,9 +93,9 @@ Ztor Creator Studio · R 2.2 runs on a **clean white canvas with neutral light-g
 | `--ztu-glass-bg` | `rgba(255,255,255,0.05)`（2026-08-31 調參器定案，舊值 0.07，Q98） | 玻璃卡半透明底 | `.card`／`.kpi`／`.alert--bar`／`.readiness`／`.preview-card`／`.form-section--outlined`／`.list-toolbar`／`.app-topbar`／`.wizard__top::before`（頂列膠囊）／filter-tabs 已選殼 等（13 處；`.wizard__bottom` 2026-09-23 改同色遮色片後不再吃玻璃） |
 | `--ztu-glass-strong` | `rgba(255,255,255,0.12)` | 玻璃 hover 加強 | 上述玻璃卡的浮層內排除補丁 hover、`.field-pill:hover`、`.chip:hover`、`.upload-tile:hover` 等（6 處） |
 | `--ztu-glass-rim` | `rgba(255,255,255,0.15)` | 頂緣內光／浮層邊框色 | `.dropdown__menu`／`.zselect__panel`／`.preview-panel__sheet`／`.payout-dialog` 的 `border`、breadcrumb hover 圓鈕的 inset 邊 等（9 處） |
-| `--float-glass` | `color-mix(in srgb, var(--popover) 72%, transparent)` | 浮層玻璃底（2026-10-27，Q78 修訂） | 下拉選單、選擇器、popover、提示框、彈窗共用；`.payout-dialog` 也吃它（不掛 backdrop-filter） |
-| `--float-blur` | `var(--ztu-blur-glass)`（24px） | 浮層背景模糊（2026-10-27，Q78 修訂） | 與 `--float-glass` 成對使用；沒有模糊的半透明浮層會讓底下的字透上來 |
-| `--ztu-film` | `rgba(255,255,255,0.085)`（2026-08-31 調參器定案，舊值 0.06，Q98） | 巢狀薄膜——卡中卡、控件凹槽、縮圖框、中性徽章共用的「疊上去的一層」，比玻璃低一階、刻意不帶 `backdrop-filter` | `.card--muted`／`.kpi.card--muted`／`.nest`／form-section 巢狀內層／`.input`／`.textarea`／`.select`／`.field-pill`／`.upload-tile`／`.badge`／`.stock-bar` 軌道／`.chip`／側欄項 hover 等（全站最多消費者，29 處） |
+| `--float-glass` | 淺色：`color-mix(in srgb, var(--popover) 72%, transparent)`<br>深色：`var(--ztu-glass-bg)`（白 5%，2026-12-17 起） | 浮層玻璃底（2026-10-27，Q78 修訂；2026-12-17 擴大到所有浮在內容上的層；同日深色改成卡片同一個玻璃配方） | 下拉選單、選擇器、popover、提示框、彈窗共用；2026-12-17 起抽屜、toast、提示泡泡、貼底動作列、貼頂表頭等也一律吃它＋`--float-blur`；`.payout-dialog` 也吃它（不掛 backdrop-filter，模糊由遮罩提供） |
+| `--float-blur` | 淺色：`var(--ztu-blur-glass)`（24px）<br>深色：`var(--ztu-blur-heavy)`（50px，2026-12-17 起） | 浮層背景模糊（2026-10-27，Q78 修訂；2026-12-17 深色加強，白 5% 底要靠強模糊才糊得掉底下的字） | 與 `--float-glass` 成對使用；沒有模糊的半透明浮層會讓底下的字透上來 |
+| `--ztu-film` | `rgba(255,255,255,0.035)`（2026-12-17 Q176 由 0.085 降到 0.035；0.085 是 2026-08-31 調參器定案，更早是 0.06，Q98） | 巢狀薄膜——卡中卡、控件凹槽、縮圖框、中性徽章共用的「疊上去的一層」，比玻璃低一階、刻意不帶 `backdrop-filter` | `.card--muted`／`.kpi.card--muted`／`.nest`／form-section 巢狀內層／`.input`／`.textarea`／`.select`／`.field-pill`／`.upload-tile`／`.badge`／`.stock-bar` 軌道／`.chip`／側欄項 hover 等（全站最多消費者，29 處） |
 
 **Foundation · App shell 檯面與外殼**
 

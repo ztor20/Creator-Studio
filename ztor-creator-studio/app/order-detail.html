@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="ds-components/badge.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/chip.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/data-list.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/dropdown-menu.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/row-disclosure.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/card.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/form-section.css?v=r2.2">
@@ -30,6 +31,7 @@
 <link rel="stylesheet" href="ds-components/toast.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/table.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/link-field.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/layer-link.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/alert.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/sortable.css?v=r2.2"><!-- 點欄名排序（js/table-sort.js）：門票表 -->
 <link rel="stylesheet" href="shared.css?v=r2.2">
@@ -39,76 +41,99 @@
      區隔感一起變弱（線本來同時在做兩件事：分隔每一行、標出淨額是結論）。使用者選擇拿掉，
      這裡不用線挑，改用行距把「商品金額／運費／平台費／支付費」壓緊成一組、淨額前多留
      一點空隙——區隔改交給間距，不是線條。 */
-  .od-amt { display:flex; justify-content:space-between; align-items:baseline; padding:var(--sp-4) 0; font-size: var(--fs-13); }
+  /* 2026-12-17 三段金額表（定稿在 lab-order-amounts.html）：列距 8、字級 14；一般列次要淺色，合計列主文字色加粗。 */
+  .od-amt { display:flex; justify-content:space-between; align-items:baseline; gap:var(--sp-16); padding:var(--sp-8) 0; font-size: var(--fs-14); color: var(--foreground-muted); font-variant-numeric: tabular-nums; }
+  .od-amt--total { color: var(--foreground); font-weight: var(--fw-semibold); padding-top: var(--sp-12); }
+  .od-amt--total .od-amt__hint { font-weight: var(--fw-body); }
+  .od-amt--net { font-size: var(--fs-16); }
+  .od-amt--net > span:last-child { color: var(--ztu-orange-hi); font-size: var(--fs-18); }
+  .od-amt-split { height:1px; background: var(--border); margin: var(--sp-16) calc(var(--card-pad) * -1); }
+  .od-amt-tag { font-size: var(--fs-11); color: var(--muted-foreground); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 0 var(--sp-6); font-weight: var(--fw-body); }
   /* 淨額＝容器的最後一列。限定直屬子層（2026-09-29）：平台費展開後，群組面板裡的最後
      一列子列也是 :last-child，不限定的話它會被誤套成淨額的粗體與上外距。 */
-  [data-od-amounts] > .od-amt:last-child { margin-top:var(--sp-8); font-weight: var(--fw-bold); }
   /* 平台費展開列（D333）：左格兩行——「葉節點 · 費率」＋ 計費基準小字；右格該列平台費。
      子列字級與顏色由 row-disclosure 的 .rowdis__child 退一階，這裡只排兩行與行距。 */
   .od-amt--line { padding-block:var(--sp-6); }
   .od-amt__stack { display:flex; flex-direction:column; gap:var(--sp-2); }
   .od-amt__hint { font-size: var(--fs-12); color: var(--muted-foreground); }
   .od-amt__amt { display:inline-flex; align-items:center; gap:var(--sp-4); }
-  .od-amt .rowdis__toggle { color: var(--muted-foreground); }
-  .od-amt__neg { color: var(--foreground-muted); }
-  /* 買家實付的組成：收在金額數字底下，hover／focus 才浮出（2026-08-07 使用者裁示；D517 起匯率與時點寫在換匯手續費列的展開）。
-     金額本身永遠看得到，換算細節是想看才看的第二層。
-     用 position:absolute 而非撐開列高，避免 hover 時把下面「平台費」那幾列往下推；
-     浮層補卡片底色＋陰影，否則文字會疊在下一列數字上。
-     沿用站上既有的 hover 浮現慣例（readiness__pop 的 opacity／visibility／transform
-     三件套＋ prefers-reduced-motion 關動畫），不另寫一套。 */
-  .od-amt__value { position:relative; display:inline-flex; align-items:center; gap:var(--sp-4); cursor:default; }
-  /* info 圖示是「這裡還有說明」的唯一線索——匯率預設收起來，畫面上必須有東西告訴人
-     可以滑，否則就是把資訊藏到沒人找得到。沿用收入管理 KPI 卡的既有慣例。 */
-  .od-amt__value .ztor-icon { color: var(--muted-foreground); flex:none; }
-  .od-amt__sub {
-    position:absolute; top:100%; right:0; margin-top:var(--sp-4);
-    padding:var(--sp-4) var(--sp-8);
-    /* 補一條 hairline：深色主題的 --card／--popover 同色（#212223），浮層疊在卡片上時
-       只有陰影撐邊界、輪廓讀不出來，加邊框才看得出這是獨立的一層。 */
-    background:var(--popover); border:1px solid var(--border);
-    border-radius:var(--radius-md); box-shadow:var(--shadow-float);
-    white-space:nowrap; font-size: var(--fs-12); color: var(--muted-foreground);
-    opacity:0; visibility:hidden; transform:translateY(-2px); pointer-events:none;
-    transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing), visibility var(--duration) var(--easing);
-    z-index:5;
-  }
-  .od-amt__value:hover .od-amt__sub,
-  .od-amt__value:focus-visible .od-amt__sub { opacity:1; visibility:visible; transform:translateY(0); pointer-events:auto; }
-  @media (prefers-reduced-motion: reduce) { .od-amt__sub { transition:none; } }
+  .od-amt .rowdis__toggle { color: var(--muted-foreground); margin-block: calc(var(--sp-4) * -1); }   /* 把手不撐高列 */
+  /* 可展開的金額列：左右兩格垂直置中（baseline 對齊時把手會把右格往下推，標籤與金額看起來不在同一行） */
+  .od-amt.rowdis__head { align-items: center; }
+  /* 2026-12-17 照 lab-order-amounts.html 定稿：金額右緣對齊上方品項表的「小計」欄（讓出 ⋯ 欄寬＋欄距），
+     左側內縮同一個量的品項列一樣是 --sp-16，左右留白對稱；分隔線維持貼邊。 */
+  [data-od-amounts] .od-amt { padding-left: var(--sp-16); padding-right: calc(var(--sp-32) + var(--sp-12)); }
+  /* 展開面板收窄（2026-12-17 使用者：「展開時兩邊左右間距可以小一點」）：面板左緣只往外長 --sp-8、右緣停在金額外 --sp-24，
+     標籤與金額離面板邊各 24px、左右對稱；文字 x 與面板外的列一致（標籤 16、金額右緣仍對齊小計欄）。 */
+  [data-od-amounts] .rowdis__group.rowdis__group--quiet { margin-left: calc(var(--sp-8) * -1); margin-right: calc(var(--sp-32) + var(--sp-12) - var(--sp-24)); padding-inline: var(--sp-8); }
+  [data-od-amounts] .rowdis__group--quiet .od-amt { margin-inline: 0; padding-left: var(--sp-16); padding-right: var(--sp-16); }
+  .od-amt__neg { color: inherit; }   /* 2026-12-17：扣除項與其他一般列同一層級，不再單獨降色 */
   /* 品項明細五欄表（訂單明細專用，不動全站 data-list）：商品名稱（名稱＋灰色分類）｜數量｜單價｜出貨狀態（含取貨）｜小計。
      .od-items 自己是 grid 並定義欄軌；表頭與每一列用 subgrid 共用同一組欄軌 → 表頭與資料欄對齊。
      （若表頭與各列各自 grid、欄用 auto，欄寬會依各自內容獨立計算而錯位，這是先前對不齊的原因。）
      只在 .od-items 範圍生效，不動全站 data-list。商品／出貨兩欄 minmax(0,fr) 可收縮換行防溢出。 */
   /* 第六欄＝列動作（2026-09-08 作廢品項）：與訂單清單頁一樣把逐列操作放在行尾，
      欄寬 auto＝沒有按鈕的列不占寬。表頭那格留白（欄名由按鈕自己說），只掛 aria-label。 */
-  .od-items { display:grid; grid-template-columns: minmax(0,1.4fr) auto auto minmax(0,1fr) auto auto; }
+  .od-items { display:grid; grid-template-columns: minmax(0,1fr) auto auto calc(var(--sp-32) * 4) minmax(calc(var(--sp-32) * 3), auto) var(--sp-32); }   /* 2026-12-17 組合包展開定稿（lab-order-bundle.html）：出貨狀態欄固定寬、小計欄給下限（成員的去處按鈕放這欄），剩下全給商品名稱；舊值 minmax(0,1.4fr) auto auto minmax(0,1fr) auto */   /* ⋯ 欄固定按鈕寬（2026-12-17，下方金額才對得到小計欄） */
+  .od-items .od-col-r .btn, .od-items .od-item-menu { justify-self: end; }
   .od-items .data-list__row,
-  .od-items__head { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; gap:var(--sp-12); align-items:start; }
-  /* L3 遷移（2026-09-04）新增：.rowdis__group／.rowdis__frame 把 .data-list__row 包了一層，
-     這兩層本身也要接力傳遞 subgrid 欄軌，否則群組／框內的列會脫離 .od-items 的欄軌、
-     各自重新算欄寬（正是本次遷移實測踩到的欄位跑版）。 */
-  .od-items .rowdis__group,
-  .od-items .rowdis__frame { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; }
+  .od-items__head { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; gap:var(--sp-12) var(--sp-24); align-items:start; }   /* 2026-12-17 使用者：「欄位左右間距要稍微留多一點」——欄距 12→24 */
+  .od-items .data-list__row, .od-items__head { padding-left: var(--sp-16); }
   /* 手機（2026-10-15，375px 實測）：六欄擠進約 290px，商品與出貨兩欄被壓到 0、欄位文字互相疊字（出貨狀態壓在小計上）。
      改成跟下方「票券」表同一個做法：欄給下限、表在卡內橫向捲動，頁面本身不溢出。 */
   @media (max-width: 720px) {
-    .od-items { grid-template-columns: minmax(150px,1.4fr) auto auto minmax(110px,1fr) auto auto; overflow-x:auto; }
+    .od-items { grid-template-columns: minmax(150px,1fr) auto auto calc(var(--sp-32) * 4) minmax(calc(var(--sp-32) * 3), auto) var(--sp-32); overflow-x:auto; }
   }
   .od-items__head { padding-bottom:var(--sp-8); border-bottom:1px solid var(--border); font-size: var(--fs-12); color: var(--muted-foreground); }
   .od-cell { font-size: var(--fs-13); }
   .od-col-r { text-align:right; }
   .od-item-pickup { display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-4); font-size: var(--fs-12); }
-  /* 2026-09-03（D240 一物一碼）：現場 QR 品項與組合品項的彙總列（「N 件中已核銷 M 件」）
-     可展開看每個領取單位／每個成員。展開列＝共用元件 row-disclosure（Q107 裁決後站上的
-     單一答案，見 ds-specs/4.204-row-disclosure.md）；本頁只留「把手與彙總文字並排」這一格的排版。 */
-  .od-item-pickup__head { display:flex; align-items:center; gap:var(--sp-4); }
+  /* 組合包列首的展開把手（2026-12-17）：跟縮圖垂直置中，往左吃掉把手本身的內距，縮圖不被推太遠 */
+  .od-item-lead { flex:none; align-self:center; width: var(--sp-32); display:grid; place-items:center; margin-left: calc(var(--sp-8) * -1); }   /* 每一列都留同寬的把手位置（沒有把手也留），縮圖才排在同一條線上（lab-order-bundle.html 定稿） */
+  .od-items__head > :first-child { padding-left: calc(var(--sp-32) + var(--sp-4)); }   /* 表頭「商品名稱」對齊縮圖：把手槽 32 − 8 ＋ 列內間距 12 */
   /* [hidden] 的保險線：上面那條 .od-items .data-list__row 自己寫了 display:grid，與
      元件層的 [hidden] 同權重，誰贏取決於來源順序——收合中的子列藏不藏得住不留給運氣。 */
   .od-items .data-list__row[hidden] { display:none; }
-  .od-unit-code { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: var(--fs-13); }
+  /* ── 組合包展開（2026-12-17 使用者裁示「套到正式頁」，定稿在 lab-order-bundle.html）──
+     整組（主列＋組合內容）一起換底色；底色畫在 ::before、往內縮 8，開合只換底色，位置不動。
+     組合內容面板從縮圖那一格開始，成員用淡線框包起來，欄軌沿用上面的表（subgrid），成員的數量、狀態跟主列同一欄。
+     收合時面板照樣排版、只是高度 0 且看不見——欄寬把面板裡的按鈕與徽章也算進去，展開前後每一欄都不變（換語言也一樣）。 */
+  .od-bx { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; column-gap: var(--sp-24); position:relative; isolation:isolate; padding-block: var(--sp-8); border-bottom: 1px solid var(--border-soft); }
+  .od-items > .od-bx:last-child { border-bottom: 0; }
+  .od-bx > .data-list__row { border-bottom: 0; }
+  .od-bx::before { content:''; position:absolute; inset: var(--sp-8) 0; z-index:-1; border-radius: var(--radius-md); transition: background-color var(--duration) var(--easing); }
+  .od-bx.is-open::before { background: var(--ztu-film); }
+  .od-bx.is-open { border-bottom-color: transparent; }
+  .od-bx__toggle { color: var(--muted-foreground); }
+  .od-bx__toggle .ztor-icon { transition: transform var(--duration) var(--easing); }
+  .od-bx.is-open .od-bx__toggle .ztor-icon { transform: rotate(180deg); }
+  .od-bx__panel { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; column-gap: var(--sp-24); margin: 0 0 var(--sp-4) calc(var(--sp-16) + var(--sp-32) - var(--sp-8) + var(--sp-12)); }
+  /* 收合不用 hidden（全站 [hidden] 是 display:none，面板就不算進欄寬了）：高度 0、看不見，但仍參與排版 */
+  .od-bx:not(.is-open) > .od-bx__panel { height:0; margin-block:0; overflow:hidden; visibility:hidden; }
+  .od-bx__phead { grid-column:1 / -1; padding: var(--sp-12); font-size: var(--fs-12); }
+  .od-bx__ext { display:inline-flex; align-items:center; gap: var(--sp-4); border-bottom-color: transparent; transition: border-color var(--duration) var(--easing); }
+  .od-bx__ext:hover, .od-bx__ext:focus-visible { border-bottom-color: var(--border); }   /* 底線只在滑過時出現 */
+  .od-bx__ext .ztor-icon { width: var(--sp-12); height: var(--sp-12); }
+  .od-bx__mbox { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; column-gap: var(--sp-24); border:1px solid var(--border-soft); border-radius: var(--radius-md); margin: 0 var(--sp-12) var(--sp-12) 0; }
+  .od-bx__m { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; column-gap: var(--sp-24); align-items:start; padding: var(--sp-12); border-top: 1px solid var(--border-soft); }
+  .od-bx__mbox > .od-bx__m:first-child { border-top: 0; }
+  .od-bx__mbox > .od-bx__u:first-child::before { display: none; }   /* 單售的現場領取：框裡第一個領取碼上方就是框線，不再畫分隔線 */
+  .od-bx__pact { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; column-gap: var(--sp-24); padding: var(--sp-4) calc(var(--sp-12) * 2) var(--sp-12) 0; }   /* 右側內距＝線框外距 12＋框內 12，按鈕右緣跟組合成員的按鈕同一條線 */
+  /* 領取碼直接列在成員底下（不再第二層展開）；每個碼上方一條細線，只畫到出貨狀態欄、左右不碰線框 */
+  .od-bx__u { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; column-gap: var(--sp-24); align-items:center; padding: var(--sp-12); position:relative; }
+  .od-bx__u::before { content:''; position:absolute; grid-column: 1 / 5; top:0; left:0; right:0; height:1px; background: var(--border-soft); }
+  .od-bx__u[hidden] { display:none; }
+  .od-bx__code { font-family: var(--font-mono); font-size: var(--fs-12); color: var(--muted-foreground); letter-spacing: .02em; }
+  .od-bx__code > span { font-family: var(--font-ui); letter-spacing: 0; }
+  .od-bx__ust { grid-column: 4; display:flex; }
+  .od-bx__mact { grid-column: 5; justify-self: end; }
+  .od-bx__mact .btn { margin-block: calc(var(--sp-4) * -1); }   /* 按鈕不撐高成員列 */
+  .od-bx__more { grid-column:1 / -1; padding: var(--sp-4) var(--sp-12) var(--sp-12); }
+  .od-bx__more .btn { padding-inline: 0; }
+  .od-frac { font-size: var(--fs-13); font-variant-numeric: tabular-nums; }
+  .od-item-pickup > .badge, .od-bx__ust > .badge { margin-left: 0; }   /* badge--inline 自帶的左距是給句中用的；放在欄位開頭時歸零，徽章左緣跟狀態文字同一條線 */
   /* 金額拆解併入品項明細後，與上方商品列表以細線分隔 */
-  .od-amt-group { border-top:1px solid var(--border); margin-top:var(--sp-16); padding-top:var(--sp-8); }
+  .od-amt-group { margin-top:var(--sp-16); }   /* 2026-12-17：上緣改由第一條貼邊分隔線 .od-amt-split 負責 */
   /* 收入對帳降為右下角常駐入口 */
   .od-amt-foot { margin-top:var(--sp-12); text-align:right; }
   /* 墓碑（2026-09-09，D253）：§2.6 退款 popup 的 .od-refund-branch／.od-refund-pick
@@ -204,14 +229,17 @@
                  退款金額本身、也不提供退款查詢介面（§2.6）；作廢後的結果只呈現為品項層
                  的已取消徽章，不再另外陳述退款事實。 -->
 
-            <!-- §2.3.3 收入對帳降為右下角常駐入口（取代原獨立區塊）：到收入管理查看此訂單入帳。
-                 2026-08-07 使用者裁示改成按鈕：沿用站上同類「前往某處 →」連結的既有樣式
-                 （btn--outline btn--sm，如 §2.7 商品快照的「管理此商品 →」、拍賣詳情的
-                 「前往訂單管理 →」），不新造樣式。 -->
-            <div class="od-amt-foot">
-              <a class="btn btn--outline btn--sm" href="earnings.html" data-i18n="od.amt.cta">View in Earnings →</a>
-            </div>
+            <!-- §2.3.3 收入對帳入口：2026-08-07 起是卡內右下的 btn--outline 按鈕；2026-12-17 使用者裁示移到卡片下方，
+                 改成整寬的一層入口（layer-link，見下方 data-od-earn-link）。這個 div 只剩已過期訂單的「不計收入」說明。 -->
+            <div class="od-amt-foot" data-od-amt-note hidden></div>
           </section>
+          <!-- 2026-12-17 使用者：「移到下面變成一個 layer 的按鈕」——收入管理入口從卡內右下的小按鈕，改成卡片下方獨立一層的
+               整寬入口（元件 layer-link，ds-specs/4.248）。已過期訂單不計收入，入口收起（D424 決定 1）。 -->
+          <a class="layer-link" href="earnings.html" data-od-earn-link>
+            <span class="layer-link__icon"><i data-lucide="banknote" class="ztor-icon"></i></span>
+            <span class="layer-link__body"><span class="layer-link__title" data-i18n="od.amt.cta.title">View in Earnings</span><span class="layer-link__hint" data-i18n="od.amt.cta.hint">Where this order's revenue is recorded and settled</span></span>
+            <span class="layer-link__arrow"><i data-lucide="arrow-right" class="ztor-icon"></i></span>
+          </a>
 
           <!-- §2.3.4 門票資料（D411）：訂單含門票（直接買票，或組合包裡的門票成員）才出現。一張票一列：
                票券編號／活動與場次／票種（獨立票加標籤）／來源（直接購買或組合包名稱）／狀態。不顯示票券 QR。
@@ -557,6 +585,7 @@
 <script src="js/listing-state.js?v=r2.2"></script>
 <script src="js/products-store.js?v=r2.2"></script>
 <script src="js/events-store.js?v=r2.2"></script><!-- D411：門票訂單（活動交易明細）的資料來源 -->
+<script src="js/platform-fees.js?v=r2.2"></script><!-- D572：信用卡退單準備金與退款服務費率（金額拆解） -->
 <script src="js/orders-store.js?v=r2.2"></script>
 <script src="js/table-sort.js?v=r2.2"></script>
 <script src="js/demand-store.js?v=r2.2"></script><!-- D360 · O33：只用 countryName（國家名跟語言） -->
@@ -691,61 +720,9 @@
     };
     return badge(MAP[u.status] || MAP.pending);
   };
-  /* label 由 S.unitSummary() 的 {total,done,voided,unset} 推導（D242）：全 unset／全
-     voided 各自講狀態本身；其餘情況照舊講「N 件中已核銷 M 件」，voided>0 時額外帶出
-     「X 件已取消」——彙總需要讓創作者分辨還有幾件待領、幾件已因作廢失效
-     （規格 5.1.5.3.1 §2.3.1）。voided 的件不算進待核銷，所以不影響 done/total 語意。 */
-  var labelFromAgg = function (agg) {
-    if (!agg || !agg.total) return null;
-    if (agg.unset === agg.total) return { mode: 'unset' };
-    if (agg.voided === agg.total) return { mode: 'void' };
-    /* 分母＝這個脈絡下還該領的件數（扣掉已取消的），與核銷場次名單、scanner 的計數同口徑；
-       買了幾件由同列的 Qty 欄承擔，這裡不重複。 */
-    return { mode: 'summary', done: agg.done, total: agg.total - agg.voided, voided: agg.voided };
-  };
-  /* unset／void 用靜態 key（全站 i18n.js 的 apply() 自動處理）；summary 帶 {done}/{total}
-     （／{voided}）變數、存在 data 屬性上，換語言時交給下方 paint() 重畫（同頁既有慣例，
-     見 od.items.count）。 */
-  var summaryHtml = function (label) {
-    if (!label) return '';
-    if (label.mode === 'unset') return '<span data-i18n="od.units.unset">Redemption session not set</span>';
-    /* 已全數作廢的品項：終態用徽章講，與領取單位列、取貨名單、scanner 同一顆
-       badge--error（2026-09-08 作廢明細一併統一，原本這裡是一句素文字） */
-    if (label.mode === 'void') return badge({ cls: 'badge--error badge--inline', key: 'od.units.void', text: 'Cancelled' });
-    if (label.voided) {
-      return '<span data-od-unit-summary data-od-done="' + label.done + '" data-od-total="' + label.total +
-        '" data-od-voided="' + label.voided + '">' +
-        label.done + ' of ' + label.total + ' redeemed · ' + label.voided + ' cancelled</span>';
-    }
-    return '<span data-od-unit-summary data-od-done="' + label.done + '" data-od-total="' + label.total + '">' +
-      label.done + ' of ' + label.total + ' redeemed</span>';
-  };
-  /* D471（5.1.5.3.1 §2.3.1；修訂 D470 的「買家下單時選場次」）：品項取貨狀態寫出領取單位所屬的那一場——照品項所屬商品
-     （組合包設了自己的場次時照組合包）的場次，就是領取單位上的 session；連到那一場的詳情，核銷場次待設定時連核銷與領點。品項與組合成員共用。 */
-  var sessionLinkHtml = function (it) {
-    var ss = S.sessionOf ? S.sessionOf(it) : null;
-    if (ss) return '<a class="card__link" href="' + esc(ss.href) + '"' + (ss.nameKey ? ' data-i18n="' + esc(ss.nameKey) + '"' : '') + '>' + esc(T(ss.nameKey, ss.name)) + '</a>';
-    return '<a class="card__link" href="pickup.html" data-i18n="od.pk.goto">' + esc(T('od.pk.goto', 'Open Redemption & points →')) + '</a>';
-  };
-  var toggleHtml = function (gid) {
-    return '<button class="btn btn--icon btn--sm rowdis__toggle" type="button" data-rowdis="' + gid + '"' +
-      ' aria-expanded="false" aria-label="Expand" data-i18n-aria-label="od.units.expand">' +
-      '<i data-lucide="chevron-down" class="ztor-icon"></i></button>';
-  };
-  /* 零縮排（L3 整組換層，2026-09-04）：階層不再靠 level-2／level-3 縮排刻度說，
-     改由容器承擔——第一層（品項／組合包）是 `.rowdis__group`，第二層（組合成員 →
-     成員各自的領取單位）是 `.rowdis__frame`。unitChildRow 因此不再接 level 參數。 */
-  var unitChildRow = function (u, gid) {
-    return '<div class="data-list__row rowdis__child rowdis__child--compact" data-rowdis-child="' + gid + '" hidden>' +
-        '<div class="data-list__row-main"><div class="data-list__body"><div class="data-list__title od-unit-code">' + esc(u.code) + '</div></div></div>' +
-        '<span class="od-cell"></span><span class="od-cell"></span>' +
-        '<div class="od-item-pickup">' + unitStatusBadge(u) +
-          (u.status === 'done' && u.at ? '<span class="text-sub" data-od-unit-at="' + esc(u.at) + '"></span>' : '') +
-        '</div>' +
-        '<span class="data-list__amount"></span>' +
-        '<span class="od-cell"></span>' +
-      '</div>';
-  };
+  /* 墓碑（2026-12-17，D576 後續）：舊的領取單位彙總與展開（labelFromAgg／summaryHtml／sessionLinkHtml／toggleHtml／unitChildRow，
+     「N 件中已核銷 M 件」＋場次連結＋row-disclosure 子列）退場——單售的現場領取品項改跟組合包同一套展開（見下方 .od-bx），
+     使用者 2026-12-17：「和組合包一樣」。原碼見 git 歷史。 */
 
   /* ── 作廢品項的按鈕（2026-09-08；2026-09-09 隨 D253 擴大範圍到所有未完成品項）──
      可不可以按由資料層的 S.voidState(it, order) 回答，誰可以按由 adminScope() 回答，
@@ -790,13 +767,7 @@
     if (it.voidReason) line += ' · ' + esc(it.voidReason);
     return '<div class="data-list__meta">' + line + '</div>';
   };
-  /* D465（2026-10-21）：品項賣出時的那一格（訂單品項記下 lockFrom）與撤銷時退回哪一格，兩句共用 */
-  function lockFromText(lf) {
-    if (!lf) return '';
-    if (lf.kind === 'single') return T('od.lock.from.single', 'Sold from: single-sale lock');
-    if (lf.kind === 'bundle') return T('od.lock.from.bundle', 'Sold from: bundle lock{name}').replace('{name}', lf.bundleName ? T('od.lock.name', ' ({name})').replace('{name}', lf.bundleName) : '');
-    return T('od.lock.from.free', 'Sold from: unlocked stock');
-  }
+  /* D465（2026-10-21）：撤銷時退回哪一格（依訂單品項記下的 lockFrom）。「賣出自」那一句 2026-12-17 起不在品項列顯示，函式已移除 */
   function lockBackText(rt) {
     if (!rt) return '';
     if (rt.gone) return T('od.lock.back.gone', 'Returned to unlocked stock (the lock it was sold from is gone)');
@@ -812,72 +783,185 @@
     var why = st === 'expired' ? { key: 'od.expired.why', en: 'This order expired before payment — there is nothing to fulfil, void or resend.' }   /* D424：已過期 */
       : st === 'redeemed' ? (it.redeemed ? { key: 'od.void.why.checkedin', en: "A ticket in this bundle has been checked in — can't be voided" } : (VOID_WHY_FULFILLED[it.mode] || VOID_WHY_FULFILLED.pickup))
       : (adminScope() ? null : VOID_WHY_ADMIN);
-    return '<button class="btn btn--soft btn--destructive btn--sm od-void-open" type="button"' +
-      ' data-od-void="' + i + '"' +
-      (why ? ' disabled aria-disabled="true" title="' + esc(why.en) + '" data-i18n-title="' + why.key + '"' : '') +
-      '><span data-i18n="od.void.action">Void</span></button>';
+    /* 2026-12-17 使用者：「正式訂單詳情頁也改成三個點點」——品項列的撤銷收進 ⋯ 下拉（同訂單管理列表的列操作）。
+       不能撤銷時選項留著但停用，原因寫在下方 .dropdown__note（D375：功能保留、停用並說明），不靠 title。 */
+    return '<details class="dropdown od-item-menu"><summary class="btn btn--icon btn--xs" aria-label="More actions" title="More actions" data-i18n-aria-label="orders.a.more" data-i18n-title="orders.a.more"><i data-lucide="more-vertical" class="ztor-icon"></i></summary>' +
+      '<div class="dropdown__menu" role="menu">' +
+      '<button class="dropdown__item dropdown__item--danger od-void-open" type="button" role="menuitem" data-od-void="' + i + '"' +
+      (why ? ' disabled aria-disabled="true"' : '') +
+      '><i data-lucide="ban" class="ztor-icon"></i><span data-i18n="od.void.item.menu">Void this item</span></button>' +
+      (why ? '<div class="dropdown__note" data-i18n="' + why.key + '">' + esc(why.en) + '</div>' : '') +
+      '</div></details>';
   };
 
   /* 重畫用（作廢之後）：把表頭以外的列全部清掉再重建。列的結構——群組容器、子列、
      第六欄的按鈕——都跟品項狀態綁在一起，逐格 patch 比整段重畫更容易漏掉一處。 */
-  var rowdisReady = false;
+  /* ── 組合包展開與門票列（2026-12-17 使用者裁示「套到正式頁」，定稿在 lab-order-bundle.html）──
+     出貨狀態欄只寫「完成數/總數」（例 0/2），完整說法放在滑鼠提示（paint() 依語言重寫）：
+       主列 members＝完成了幾個成員；門票 in＝報到幾張；領取 redeemed＝核銷幾件。
+     一個成員的門票全部報到、領取單位全部核銷、已出貨或已交付，才算完成（呈現假設，ASSUMPTIONS UIA-358）。 */
+  var fracHtml = function (done, total, kind) {
+    return '<span class="od-frac" data-od-frac="' + kind + '" data-od-done="' + done + '" data-od-total="' + total + '">' + done + '/' + total + '</span>';
+  };
+  /* 這個品項的門票逐張狀態：有門票資料（活動訂單）就照門票資料（直接買的＝來源空白、組合包＝來源是組合名稱）；
+     電子商店的票務組合包沒有逐張資料，跟下方 §2.3.4 同一個推導（作廢＝已撤銷、組合標了已報到＝已報到）。 */
+  function ticketsOf(it) {
+    if (order.tickets && order.tickets.length) {
+      return order.tickets.filter(function (t) { return it.mode === 'ticket' ? !t.source : t.source === it.name; })
+        .map(function (t) { return t.status; });
+    }
+    var n = it.mode === 'ticket' ? it.qty : 0, out = [];   /* 直接買的門票沒有逐張資料時，照張數推導 */
+    (it.members || []).forEach(function (m) { if (m.mode === 'ticket') n += m.qty; });
+    for (var k = 0; k < n; k++) out.push(it.voided ? 'void' : it.redeemed ? 'in' : 'valid');
+    return out;
+  }
+  var shipDone = function () { return shipStage === 'shipped' || shipStage === 'completed'; };
+  function memberDone(m, it) {
+    if (m.mode === 'ticket') { var t = ticketsOf(it).filter(function (x) { return x !== 'void'; }); return t.length > 0 && t.every(function (x) { return x === 'in'; }); }
+    if (m.mode === 'pickup') { var u = (m.units || []).filter(function (x) { return x.status !== 'void'; }); return u.length > 0 && u.every(function (x) { return x.status === 'done'; }); }
+    if (m.mode === 'digital') return !!(order.delivery && order.delivery.on);
+    return shipDone();
+  }
+  var CANCELLED = function () { return badge({ cls: 'badge--error badge--inline', key: 'od.unit.status.void', text: 'Cancelled' }); };
+  var TK_VOIDED = function () { return badge({ cls: 'badge--error badge--inline', key: 'od.tk.st.void', text: 'Voided' }); };
+  function memberCellHtml(m, it) {
+    if (order.pay === 'expired') return '<span class="text-sub">—</span>';
+    if (S.voidState(it, order) === 'voided') return m.mode === 'ticket' ? TK_VOIDED() : CANCELLED();
+    if (m.mode === 'ticket') {
+      var t = ticketsOf(it);
+      return fracHtml(t.filter(function (x) { return x === 'in'; }).length, t.filter(function (x) { return x !== 'void'; }).length, 'in');
+    }
+    if (m.mode === 'pickup') {
+      var a = S.unitSummary(m);
+      if (a.total && a.unset === a.total) return '<span data-i18n="od.units.unset">Redemption session not set</span>';
+      return fracHtml(a.done, a.total - a.voided, 'redeemed');   /* 場次名稱與核銷時間不在這裡（按「開啟領取場次」看得到，2026-12-17 使用者） */
+    }
+    if (m.mode === 'digital') return (order.delivery && order.delivery.on)
+      ? badge({ cls: 'badge--success badge--inline', key: 'orders.status.completed', text: 'Completed' })
+      : badge({ cls: 'badge--warning badge--inline', key: 'od.dig.pending', text: 'Not yet released' });
+    return shipCell();
+  }
+  /* 成員的去處按鈕放在小計欄（⋯ 那欄留給整個品項的操作）：門票→下方門票資料；現場領取→該場次（未設定→核銷與領點）；
+     已出貨的寄送成員→出貨與履約彈窗看物流商與追蹤碼（2026-12-17 使用者：物流資訊不寫在狀態欄，改按鈕開彈窗） */
+  function memberActionHtml(m, it) {
+    if (order.pay === 'expired') return '';
+    var voided = S.voidState(it, order) === 'voided';
+    if (m.mode === 'ticket') return '<a class="btn btn--outline btn--sm" href="#od-tickets" data-i18n="od.bx.tickets">View tickets</a>';
+    if (m.mode === 'pickup') {
+      if (voided) return '';
+      var a = S.unitSummary(m);
+      if (a.total && a.unset === a.total) return '<a class="btn btn--outline btn--sm" href="pickup.html" data-i18n="od.bx.session.set">Set session</a>';
+      var ss = S.sessionOf ? S.sessionOf(m) : null;
+      return '<a class="btn btn--outline btn--sm" href="' + esc(ss ? ss.href : 'pickup.html') + '" data-i18n="od.bx.session.open">Open session</a>';
+    }
+    if (m.mode !== 'digital' && shipDone() && !voided) return '<button class="btn btn--outline btn--sm" type="button" data-od-track data-i18n="od.bx.track">Track shipment</button>';
+    return '';
+  }
+  /* 領取碼直接列在成員底下（不再第二層展開）：「領取碼：」＋碼＋狀態徽章；超過 3 件先收起，按「再顯示」看全部 */
+  function unitRowsHtml(m, gid) {
+    if (m.mode !== 'pickup' || order.pay === 'expired') return '';
+    var html = '', more = 0;
+    (m.units || []).forEach(function (u, k) {
+      var hide = k >= 3;
+      if (hide) more++;
+      html += '<div class="od-bx__u"' + (hide ? ' data-od-more="' + gid + '" hidden' : '') + '>' +
+        '<span class="od-bx__code"><span data-i18n="od.bx.code">Pickup code:</span> ' + esc(u.code) + '</span>' +
+        '<span class="od-bx__ust">' + unitStatusBadge(u) + '</span></div>';
+    });
+    if (more) html += '<div class="od-bx__more"><button class="btn btn--ghost btn--xs" type="button" data-od-show-more="' + gid + '" data-od-n="' + more + '">Show ' + more + ' more</button></div>';
+    return html;
+  }
+  var bxToggle = function (gid) {
+    return '<button class="btn btn--icon btn--xs od-bx__toggle" type="button" data-od-bx aria-controls="od-bx-' + gid + '" aria-expanded="false"' +
+      ' aria-label="Expand" data-i18n-aria-label="od.units.expand"><i data-lucide="chevron-down" class="ztor-icon"></i></button>';
+  };
+  /* 單售的現場領取品項（2026-12-17 使用者：「和組合包一樣」）：展開後是同一塊面板——上面一列放去處按鈕（開啟／設定領取場次，
+     跟組合成員一樣在小計欄），下面線框裡直接列領取碼與狀態。沒有成員，所以不再重複寫品項名稱。 */
+  function pickupPanelHtml(it, gid) {
+    var act = memberActionHtml(it, it);
+    return '<div class="od-bx__panel" id="od-bx-' + gid + '">' +
+      (act ? '<div class="od-bx__pact"><span class="od-bx__mact">' + act + '</span></div>' : '') +
+      '<div class="od-bx__mbox">' + unitRowsHtml(it, gid) + '</div></div>';
+  }
+  function bundlePanelHtml(it, gid) {
+    var members = it.members.map(function (m, j) {
+      return '<div class="od-bx__m">' +
+          '<div class="data-list__body"><div class="data-list__title">' + (m.nameKey ? '<span data-i18n="' + esc(m.nameKey) + '">' + esc(m.name) + '</span>' : esc(m.name)) + '</div></div>' +
+          '<span class="od-cell">' + m.qty + '</span><span></span>' +
+          '<div class="od-item-pickup">' + memberCellHtml(m, it) + '</div>' +
+          '<span class="od-bx__mact">' + memberActionHtml(m, it) + '</span>' +
+        '</div>' + unitRowsHtml(m, gid + '-' + j);
+    }).join('');
+    /* 活動名稱已寫在活動組合包的名稱裡，主列不另列；展開後面板最上面寫活動名稱，另開視窗連到活動詳情。電子商店組合包沒有這一行。 */
+    var head = it.event ? '<div class="od-bx__phead"><a class="card__link od-bx__ext" href="event-detail.html?id=' + encodeURIComponent(it.event.id) + '" target="_blank" rel="noopener">' +
+      esc(it.event.name) + '<i data-lucide="external-link" class="ztor-icon" aria-hidden="true"></i></a></div>' : '';
+    return '<div class="od-bx__panel" id="od-bx-' + gid + '">' + head + '<div class="od-bx__mbox">' + members + '</div></div>';
+  }
+  /* 直接買的門票：不展開（逐張資料在下方門票資料）；撤銷在活動詳情（D411、D548），⋯ 下拉只放「查看門票」與去哪裡撤 */
+  function ticketMenuHtml(it) {
+    if (order.pay === 'expired') return '';
+    var tk = ticketsOf(it), allVoid = tk.length > 0 && tk.every(function (x) { return x === 'void'; });
+    var nk = (order.event && order.event.bky) ? 'od.tk.note.bky' : 'od.tk.note.event';
+    return '<details class="dropdown od-item-menu"><summary class="btn btn--icon btn--xs" aria-label="More actions" title="More actions" data-i18n-aria-label="orders.a.more" data-i18n-title="orders.a.more"><i data-lucide="more-vertical" class="ztor-icon"></i></summary>' +
+      '<div class="dropdown__menu" role="menu">' +
+      (allVoid ? '' : '<a class="dropdown__item" role="menuitem" href="#od-tickets"><i data-lucide="ticket" class="ztor-icon"></i><span data-i18n="od.bx.tickets">View tickets</span></a>') +
+      '<div class="dropdown__note" data-i18n="' + nk + '">' + esc(T(nk, 'Ticket voiding happens in the event.')) + '</div>' +
+      '</div></details>';
+  }
+  document.addEventListener('click', function (e) {
+    var tg = e.target.closest('[data-od-bx]');
+    if (tg) {
+      var g = tg.closest('.od-bx'), open = !g.classList.contains('is-open');
+      g.classList.toggle('is-open', open);
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
+    var mo = e.target.closest('[data-od-show-more]');
+    if (mo) {
+      document.querySelectorAll('[data-od-more="' + mo.getAttribute('data-od-show-more') + '"]').forEach(function (x) { x.hidden = false; });
+      mo.parentElement.remove();
+      return;
+    }
+    if (e.target.closest('[data-od-track]')) shipBtn.click();
+    var tkLink = e.target.closest('.od-items a[href="#od-tickets"]');
+    if (tkLink) { var d = tkLink.closest('details'); if (d) d.open = false; }
+  });
+
   function renderItems() {
     [].slice.call(itemsHost.children).forEach(function (el) {
       if (!el.classList.contains('od-items__head')) el.remove();
     });
     order.items.forEach(function (it, i) {
-      var cellHtml, extraRowsHtml = '', isGroup = false;
+      var cellHtml, leadToggle = '', panelHtml = '';
       if (it.mode === 'pickup' && it.units && it.units.length) {
-        isGroup = true;
-        var gid = 'i' + i;
-        cellHtml = '<div class="od-item-pickup__head">' + toggleHtml(gid) + summaryHtml(labelFromAgg(S.unitSummary(it))) + '</div>' +
-          sessionLinkHtml(it);
-        it.units.forEach(function (u) { extraRowsHtml += unitChildRow(u, gid); });
+        /* 2026-12-17 使用者：「和組合包一樣」——把手在列首、出貨狀態欄寫已核銷/件數（扣掉已取消），領取碼在展開面板裡 */
+        var pa = S.unitSummary(it), pst = S.voidState(it, order);
+        if (order.pay === 'expired') cellHtml = '<span class="text-sub">—</span>';
+        else {
+          leadToggle = bxToggle('i' + i);
+          cellHtml = pst === 'voided' ? CANCELLED()
+            : (pa.total && pa.unset === pa.total) ? '<span data-i18n="od.units.unset">Redemption session not set</span>'
+            : fracHtml(pa.done, pa.total - pa.voided, 'redeemed');
+          panelHtml = pickupPanelHtml(it, 'i' + i);
+        }
       } else if (it.mode === 'bundle' && it.members) {
-        /* 組合本身不產生領取碼（D240 裁決二）：主列彙總只合計成員裡 pickup 成員的 units，
-           展開後逐成員顯示各自的取貨方式；pickup 成員再帶自己的展開單位，ship 成員沿用
-           訂單層 shipStage 徽章（§2.6：混合取貨方式依各成員自己的取貨方式分別顯示）。
-           成員本身是第一層群組的子列；有自己單位的成員再連同其單位一起包進
-           `.rowdis__frame`（第二層，填色最多兩層、第三層改用 1px 框，見
-           ds-components/nest.css 檔頭與 row-disclosure.css §第二層）——成員列本身
-           兼任那個框的把手（rowdis__head），沒有自己單位的成員（ship）維持素樸子列。 */
-        isGroup = true;
+        /* 2026-12-17 改版（lab-order-bundle.html 定稿）：把手在列首；出貨狀態欄只寫完成了幾個成員（例 1/2）；
+           展開是一塊組合內容面板——活動名稱（連到活動）＋線框裡逐成員一列，成員的狀態、去處按鈕各自一欄，
+           現場領取成員的領取碼直接列在底下（舊版是成員再各自展開一層）。組合本身不產生領取碼（D240 裁決二）。 */
         var gid = 'i' + i;
-        var agg = S.unitSummary(it);
-        var label = labelFromAgg(agg);
-        cellHtml = '<div class="od-item-pickup__head">' + toggleHtml(gid) +
-          (label ? summaryHtml(label) : '<span data-i18n="od.bundle.members">View members</span>') +
-          '</div>';
-        it.members.forEach(function (m, j) {
-          var mgid = gid + '-' + j;
-          var memberFulfil, memberExtra = '', memberIsGroup = false;
-          if (m.mode === 'pickup' && m.units && m.units.length) {
-            memberIsGroup = true;
-            memberFulfil = '<div class="od-item-pickup__head">' + toggleHtml(mgid) + summaryHtml(labelFromAgg(S.unitSummary(m))) + '</div>' + sessionLinkHtml(m);
-            m.units.forEach(function (u) { memberExtra += unitChildRow(u, mgid); });
-          } else if (m.mode === 'ticket') {
-            /* 票券成員（2026-09-29，D292 票務商品＝組合包）：不寄送、不經核銷場次，履約欄
-               只說明這是電子門票；電子門票與領取單位的關係仍待確認（主規格 §8.1）。 */
-            memberFulfil = badge({ cls: 'badge--neutral badge--inline', key: 'ed.pub.pickup.eticket', text: 'E-ticket' });
-          } else {
-            memberFulfil = shipCell();
-          }
-          var memberRowHtml =
-            '<div class="data-list__row rowdis__child rowdis__child--compact' + (memberIsGroup ? ' rowdis__head' : '') + '" data-rowdis-child="' + gid + '" hidden>' +
-              '<div class="data-list__row-main"><div class="data-list__body"><div class="data-list__title">' +
-                (m.nameKey ? '<span data-i18n="' + esc(m.nameKey) + '">' + esc(m.name) + '</span>' : esc(m.name)) + '</div></div></div>' +
-              '<span class="od-cell">' + m.qty + '</span><span class="od-cell"></span>' +
-              '<div class="od-item-pickup">' + memberFulfil + '</div>' +
-              '<span class="data-list__amount"></span>' +
-              '<span class="od-cell"></span>' +
-            '</div>';
-          extraRowsHtml += memberIsGroup
-            ? ('<div class="rowdis__frame">' + memberRowHtml + memberExtra + '</div>')
-            : memberRowHtml;
-        });
-      } else if (it.mode === 'ticket' && !it.voided) {
-        /* D411：直接買票的品項——電子門票付款當下交付，逐張狀態看 §2.3.4 門票資料 */
-        cellHtml = badge({ cls: 'badge--neutral badge--inline', key: 'ed.pub.pickup.eticket', text: 'E-ticket' });
+        var bst = S.voidState(it, order);
+        leadToggle = bxToggle(gid);
+        cellHtml = bst === 'voided' ? CANCELLED()
+          : order.pay === 'expired' ? '<span class="text-sub">—</span>'
+          : fracHtml(it.members.filter(function (m) { return memberDone(m, it); }).length, it.members.length, 'members');
+        panelHtml = bundlePanelHtml(it, gid);
+      } else if (it.mode === 'ticket') {
+        /* D411：直接買票的品項——出貨狀態欄寫「已報到／張數」（例 1/2），撤銷的張數另起一行；全部撤銷寫已撤銷 */
+        var tk = ticketsOf(it), tv = tk.filter(function (x) { return x === 'void'; }).length;
+        cellHtml = order.pay === 'expired' ? '<span class="text-sub">—</span>'
+          : (it.voided || (tk.length && tv === tk.length)) ? TK_VOIDED()
+          : fracHtml(tk.filter(function (x) { return x === 'in'; }).length, tk.length - tv, 'in') +
+            (tv ? '<span class="text-sub" data-od-tk-voided="' + tv + '">' + tv + ' voided</span>' : '');
       } else if (it.voided) {
         /* 出貨型／數位品項作廢（D253）：沒有領取單位可失效，改讀品項自己的 voided
            旗標——已作廢的品項一律顯示已取消徽章，不再讀 shipStage／交付狀態。 */
@@ -915,15 +999,16 @@
         ? '<img class="data-list__thumb data-list__thumb--lg" src="images/products/' + esc(thumbSrc) + '" alt="" loading="lazy">'
         : '<div class="data-list__icon"><i data-lucide="' + iconName + '" class="ztor-icon"></i></div>';
       var row = document.createElement('div');
-      row.className = 'data-list__row' + (isGroup ? ' rowdis__head' : '');
+      row.className = 'data-list__row';
       row.innerHTML =
         '<div class="data-list__row-main">' +
+          '<span class="od-item-lead">' + leadToggle + '</span>' +
           thumbHtml +
           '<div class="data-list__body">' +
             /* §2.3.1 品項名稱點擊開商品快照 popup，不直接連活商品。
                D411：門票訂單的品項（名稱來自活動資料、沒有 i18n key）——門票沒有商品快照，名稱寫純文字；
                分類下多一行活動名稱，連到活動詳情。 */
-            '<div class="data-list__title">' + (it.snap
+            '<div class="data-list__title" title="' + esc(it.nameKey ? T(it.nameKey, it.name) : it.name) + '">' + (it.snap
               ? '<a class="card__link od-snap-open" role="button" href="#"' +
                 ' data-snap-name-key="' + esc(it.nameKey) + '" data-snap-name="' + esc(it.name) + '"' +
                 ' data-snap-price="' + esc(it.snap.price) + '" data-snap-cat-key="' + esc(it.catKey) + '"' +
@@ -933,9 +1018,9 @@
               : esc(it.name)) +
               (it.solo ? ' <span class="badge badge--neutral badge--inline"><span data-i18n="od.tk.solo">Standalone ticket</span></span>' : '') + '</div>' +
             '<div class="data-list__meta" data-i18n="' + esc(catI18nKey) + '">—</div>' +
-            (it.event ? '<div class="data-list__meta"><a class="card__link" href="event-detail.html?id=' + encodeURIComponent(it.event.id) + '">' + esc(it.event.name) + '</a></div>' : '') +
-            /* D465：賣出時從哪一格賣的（訂單品項記下的 lockFrom；撤銷時據此退回原鎖定） */
-            (it.lockFrom && it.mode !== 'digital' && !(S.voidState(it, order) === 'voided') ? '<div class="data-list__meta">' + esc(lockFromText(it.lockFrom)) + '</div>' : '') +
+            (it.event && it.mode !== 'bundle' ? '<div class="data-list__meta"><a class="card__link" href="event-detail.html?id=' + encodeURIComponent(it.event.id) + '">' + esc(it.event.name) + '</a></div>' : '') +
+            /* D465 的 lockFrom（賣出時從哪一格賣的）不在品項列顯示（2026-12-17 使用者：「拿掉，只在撤銷視窗顯示」）——
+               大多數品項都是「未鎖定」、平常沒有資訊量；只在撤銷視窗的效果說明寫庫存退回哪一格。 */
             voidRecordHtml(it) +
           '</div>' +
         '</div>' +
@@ -944,27 +1029,19 @@
         '<div class="od-item-pickup">' + cellHtml + '</div>' +
         /* D411：門票訂單照活動幣別（order.cur，例 NT$、整數）；電子商店訂單照舊 $ 兩位小數 */
         '<span class="data-list__amount">' + (order.cur ? order.cur + Math.round(it.amt).toLocaleString('en-US') : '$' + it.amt.toFixed(2)) + '</span>' +
-        '<span class="od-cell od-col-r">' + voidBtnHtml(it, i) + '</span>';
-      /* L3 整組換層：可展開的品項（isGroup）與它的子列一起包進 `.rowdis__group
-         rowdis__group--gutter`（清單型容器要補內距，見 row-disclosure.css）；
-         不可展開的品項（digital／純出貨）維持素樸列，不套群組容器。 */
-      if (isGroup) {
-        var groupWrap = document.createElement('div');
-        groupWrap.className = 'rowdis__group rowdis__group--gutter';
-        groupWrap.appendChild(row);
-        if (extraRowsHtml) groupWrap.insertAdjacentHTML('beforeend', extraRowsHtml);
-        itemsHost.appendChild(groupWrap);
+        '<span class="od-cell od-col-r">' + (it.mode === 'ticket' ? ticketMenuHtml(it) : voidBtnHtml(it, i)) + '</span>';
+      /* 可展開的品項（組合包、單售的現場領取）包進 .od-bx，連同組合內容／領取碼面板；其餘維持素樸列。 */
+      if (panelHtml) {
+        var bx = document.createElement('div');
+        bx.className = 'od-bx';
+        bx.appendChild(row);
+        bx.insertAdjacentHTML('beforeend', panelHtml);
+        itemsHost.appendChild(bx);
       } else {
         itemsHost.appendChild(row);
       }
     });
 
-    /* 展開／收合歸共用元件 row-disclosure（js/row-disclosure.js）：把手 data-rowdis="gid"、
-       子列 data-rowdis-child="gid"，組合主列與各成員的把手各自只操作自己 gid 底下的子列。
-       點擊走 document 級委派，所以容器只登記一次；重畫後改呼叫 sync() 對齊新列的收合態
-       （每次都 init 會讓同一個容器被登記很多份）。 */
-    if (rowdisReady) window.rowDisclosure.sync(itemsHost);
-    else { window.rowDisclosure.init(itemsHost); rowdisReady = true; }
     /* 重畫出來的節點沒經過 icons.js／i18n.js 的初次掃描，兩支都要對這一段再跑一次
        （applyI18n 會發 i18n:applied，帶變數的彙總文字由下方 paint() 接手）。 */
     if (window.ztorIcons) window.ztorIcons.applyIcons(itemsHost);
@@ -973,153 +1050,189 @@
   renderItems();
 
   /* ── §2.3.2 金額拆解（數位訂單無運費列）───────────────────── */
+  /* 2026-12-17 使用者裁示「套到正式頁」（定稿在探索頁 lab-order-amounts.html）：金額表分三段，每筆錢只出現一次——
+       ① 品項明細（上方表格）：買了什麼
+       ② 買家付了多少：商品金額、運費、換匯手續費〔歸平台〕→ 買家實付（Admin＋跨幣別）；其餘情況合計寫「訂單金額」
+       ③ 你拿到多少：從「訂單金額＝商品＋運費」起算 → 撤銷 → 平台費 → 支付費 → 折抵 → 準備金 → 退款服務費 → 淨額
+     換匯手續費歸平台、從不經過創作者，所以只在 ② 出現、③ 不再扣（舊版在 ③ 再扣一次，看起來像收兩次）。
+     撤銷照 §7.6 撤銷的財務口徑第 1 項沖回品項收入（D513），排在費用前面（先調營收、再扣費用）；
+     平台費、支付費是否跟著退（§7.6 待確認第 2 項）未定，跟結算報表同一口徑：撤銷那部分的平台費、支付費退回（ASSUMPTIONS UIA-357）。
+     創作者檢視（或同幣別訂單）② 的合計已經是「訂單金額」，③ 的起點列只在 ② 合計是「買家實付」時出現，避免同一個數字連寫兩次。
+     段與段之間用貼邊分隔線 .od-amt-split；一般列用次要淺色，合計列（買家實付／訂單金額／淨額）用主文字色加粗。
+     頁內撤銷後 window.odPaintDeduct() 整段重畫（撤銷列、準備金、退款服務費、淨額都會變）。 */
   var A = order.amounts;
+  var amtHost = $('[data-od-amounts]');
   var amtRow = function (key, label, val, neg) {
     var c = neg ? ' class="od-amt__neg"' : '';
     return '<div class="od-amt"><span' + c + ' data-i18n="' + key + '">' + esc(label) + '</span><span' + c + '>' + esc(val) + '</span></div>';
   };
-  var amtHtml = amtRow('od.amt.goods', 'Goods', A.goods, false);
-  if (A.shipping) amtHtml += amtRow('od.amt.shipping', 'Shipping', A.shipping, false);
-  /* 跨幣別（§2.3.2／§7.3；D514、D517 決定一、二）＝拆解表裡的兩列，不是表外註腳：換匯手續費與買家實付。
-     粉絲端只看到一個價格；D539 起這兩列只給 Admin（含代管態）看，創作者模式整組隱藏（data-od-admin-only，見下方 syncAdminOnly），
-     創作者看到的金額一律是創作者幣別。換匯手續費列可展開成換算前金額、匯率、換算後金額（展開沿用 row-disclosure，同平台費列）。
-     位置在「商品金額＋運費」之後、費用扣項之前：順著讀就是「買家付了多少 → 扣掉哪些費 → 你拿到多少」。
-     換匯手續費歸平台，不進下面的平台費、支付費與淨額。金額是付款幣別，上面兩列是基準幣別；買家實付另附創作者幣別金額。
-     同幣別訂單（order.fx 為 null）兩列都不產生。 */
-  if (order.fx) {
-    var FX = order.fx, SW = FX.swap;
-    var swapLine = function (label, sub, val) {
-      return '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-swap" hidden>' +
-        '<span class="od-amt__stack">' + label + sub + '</span><span>' + esc(val) + '</span></div>';
-    };
-    amtHtml += '<div class="rowdis__group rowdis__group--gutter" data-feat="O41" data-od-admin-only>' +
-      '<div class="od-amt rowdis__head" data-rowdis-row="od-swap">' +
+  var SPLIT = '<div class="od-amt-split" aria-hidden="true"></div>';
+  var chev = function (id, feat) {
+    return '<button class="btn btn--icon btn--xs rowdis__toggle" type="button" data-rowdis="' + id + '"' + (feat ? ' data-feat="' + feat + '"' : '') + ' aria-expanded="false"' +
+      ' aria-label="Expand" data-i18n-aria-label="od.units.expand"><i data-lucide="chevron-down" class="ztor-icon"></i></button>';
+  };
+  var voidAtOf = function (it) {
+    var at = it.voidedAt;
+    if (!at && it.units && it.units.length) at = it.units[0].at;
+    return at || '—';
+  };
+  var dedOn = !window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S157');
+
+  function buildAmounts() {
+    var DX = S.deductOf(order);
+    var html = SPLIT;
+    /* ── ② 買家付了多少 ── */
+    html += amtRow('od.amt.goods', 'Goods', A.goods, false);
+    if (A.shipping) html += amtRow('od.amt.shipping', 'Shipping', A.shipping, false);
+    /* 粉絲分級折抵（D275）→ 優惠碼折抵（D274）→ 平台滿額折抵：資料缺席不產生。2026-12-17 起放在 ②：折抵讓買家少付，
+       放這裡 ② 才加得起來（商品＋運費−折抵＋換匯手續費＝買家實付）；③ 的起點「訂單金額」已是折後，不再扣第二次。
+       等級名跟著語系切換（D348）；優惠碼是每筆訂單的資料、不翻譯。 */
+    var disc = order.discount;
+    if (disc && disc.tierAmount) {
+      var tierName = disc.tierKey
+        ? '<span data-i18n="' + esc(disc.tierKey) + '">' + esc((window.i18nT && window.i18nT(disc.tierKey)) || disc.tier || '') + '</span>'
+        : esc(disc.tier);
+      html += '<div class="od-amt"><span class="od-amt__neg"><span data-i18n="od.amt.tier">Tier discount</span> · ' + tierName +
+        '</span><span class="od-amt__neg">' + esc(disc.tierAmount) + '</span></div>';
+    }
+    if (disc && disc.codeAmount) {
+      html += '<div class="od-amt"><span class="od-amt__neg"><span data-i18n="od.amt.code">Coupon discount</span> · ' + esc(disc.code) +
+        '</span><span class="od-amt__neg">' + esc(disc.codeAmount) + '</span></div>';
+    }
+    if (disc && disc.thresholdAmount) html += amtRow('od.amt.threshold', 'Platform threshold discount', disc.thresholdAmount, true);
+    /* 跨幣別（§2.3.2／§7.3；D514、D517、D539）：換匯手續費與買家實付只給 Admin（含代管態），創作者模式整組隱藏。
+       換匯手續費列收起時只寫名稱與〔歸平台〕標籤；展開才看幣別對、下單時鎖定的匯率、換算金額與手續費率。
+       買家實付的金額寫創作者幣別（跟上面幾列同一種幣別，才加得起來），付款幣別金額寫在小字。 */
+    var fxPaid = !!order.fx && order.pay !== 'unpaid';   /* 還沒付款的跨幣別單沒有「買家實付」，也還沒收換匯手續費 */
+    if (fxPaid) {
+      var FX = order.fx, SW = FX.swap;
+      var swapLine = function (label, sub, val) {
+        return '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-swap" hidden>' +
+          '<span class="od-amt__stack"><span>' + label + '</span>' + sub + '</span><span>' + esc(val) + '</span></div>';
+      };
+      html += '<div class="rowdis__group rowdis__group--gutter rowdis__group--quiet" data-feat="O41" data-od-admin-only>' +
+        '<div class="od-amt rowdis__head" data-rowdis-row="od-swap">' +
+          '<span><span data-i18n="od.amt.swap">Currency swap fee</span> <span class="od-amt-tag" data-i18n="od.amt.swap.tag">To platform</span></span>' +
+          '<span class="od-amt__amt">' + chev('od-swap') + esc(DX.swapBase || SW.amount) + '</span>' +
+        '</div>' +
+        swapLine(SW.pair ? '<span data-i18n="fees.swap.pair.' + SW.pair + '">' + esc(SW.pair.replace('-', '↔')) + '</span>' : '<span data-i18n="od.amt.swap.rate">Exchange rate</span>',
+          '<span class="od-amt__hint" data-od-swap-at></span>', FX.rate) +
+        swapLine('<span data-i18n="od.amt.swap.after">After conversion</span>',
+          '<span class="od-amt__hint"><span data-i18n="od.amt.swap.before">Before conversion</span> ' + esc(FX.before) + '</span>', FX.after) +
+        swapLine('<span data-i18n="od.amt.swap.fee">Swap fee</span> · ' + SW.pct + '%', '', SW.amount + (DX.swapBase ? ' ≈ ' + DX.swapBase : '')) +
+      '</div>';
+      html += '<div class="od-amt od-amt--total" data-od-admin-only>' +
+        '<span class="od-amt__stack"><span data-i18n="od.amt.fxpaid">Buyer paid</span><span class="od-amt__hint" data-od-paid-in></span></span>' +
+        '<span>' + esc(FX.paidBase) + '</span></div>';
+    }
+    html += '<div class="od-amt od-amt--total"' + (fxPaid ? ' data-od-creator-only' : '') + '>' +
+      '<span data-i18n="od.amt.order">Order amount</span><span>' + esc(DX.start) + '</span></div>';
+    html += SPLIT;
+    /* ── ③ 你拿到多少 ── */
+    var hasDisc = order.discount && (order.discount.tierAmount || order.discount.codeAmount || order.discount.thresholdAmount);
+    if (fxPaid) {
+      html += '<div class="od-amt" data-od-admin-only><span class="od-amt__stack"><span data-i18n="od.amt.order">Order amount</span>' +
+        (hasDisc ? '<span class="od-amt__hint" data-i18n="od.amt.order.hint.disc">Goods + shipping − discounts</span>' : '<span class="od-amt__hint" data-i18n="od.amt.order.hint">Goods + shipping</span>') +
+        '</span><span>' + esc(DX.start) + '</span></div>';
+    }
+    if (DX.voidLines.length) {
+      html += '<div class="rowdis__group rowdis__group--gutter rowdis__group--quiet">' +
+        '<div class="od-amt rowdis__head" data-rowdis-row="od-void-amt">' +
+          '<span><span data-i18n="od.amt.void">Voided</span> · ' + DX.voidLines.length + ' <span data-i18n="od.amt.void.items">item(s)</span></span>' +
+          '<span class="od-amt__amt">' + chev('od-void-amt') + esc(DX.feeBackC ? DX.voidNet : DX.void) + '</span>' +
+        '</div>';
+      DX.voidLines.forEach(function (l) {
+        var it = l.item;
+        html += '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-void-amt" hidden>' +
+          '<span class="od-amt__stack"><span' + (it.nameKey ? ' data-i18n="' + esc(it.nameKey) + '"' : '') + '>' + esc(it.name) + '</span>' +
+          '<span class="od-amt__hint" data-od-void-at="' + esc(voidAtOf(it)) + '" data-od-void-who="' + esc(it.voidedBy || 'admin') + '"></span></span>' +
+          '<span>' + esc(l.amt) + '</span></div>';
+      });
+      /* 撤銷那部分的平台費、支付費退回（同結算報表；§7.6 待確認第 2 項，ASSUMPTIONS UIA-357） */
+      if (DX.feeBackC) html += '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-void-amt" hidden>' +
+        '<span class="od-amt__stack"><span data-i18n="od.amt.void.feeback">Platform and payment fees returned</span>' +
+        '<span class="od-amt__hint" data-i18n="od.amt.void.feeback.hint">The fees on the voided part</span></span>' +
+        '<span>' + esc(DX.feeBack) + '</span></div>';
+      html += '</div>';
+    }
+    /* 平台費可展開（2026-09-29 D333，§2.3.2）：同一張單的品項可能落在不同費率葉節點，平台費是逐組算完再加總。
+       母列只講合計——全部同一費率時附費率、不只一種時寫「多種費率」；展開後每個「葉節點＋費率」一列。
+       資料來自 orders-store 的 platformLines()（訂單凍結的費率）。把手與展開列掛 data-feat="O32"：版本閘藏起時母列仍在、只是展不開。 */
+    var feeLines = S.platformLines(order);
+    var feePcts = feeLines.reduce(function (a, l) { if (a.indexOf(l.pct) < 0) a.push(l.pct); return a; }, []);
+    var feeRateHtml = feePcts.length === 1 ? ' · ' + feePcts[0] + '%' : ' · <span data-i18n="od.amt.platform.mixed">Mixed rates</span>';
+    html += '<div class="rowdis__group rowdis__group--gutter rowdis__group--quiet">' +
+      '<div class="od-amt rowdis__head" data-rowdis-row="od-fee">' +
+        '<span class="od-amt__neg"><span data-i18n="od.amt.platform">Platform fee</span>' + feeRateHtml + '</span>' +
+        '<span class="od-amt__amt od-amt__neg">' + chev('od-fee', 'O32') + esc(A.platform) + '</span>' +
+      '</div>';
+    feeLines.forEach(function (l) {
+      html += '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-fee" data-feat="O32" hidden>' +
         '<span class="od-amt__stack">' +
-          '<span><span data-i18n="od.amt.swap">Currency swap fee</span>' +
-            (SW.pair ? ' · <span data-i18n="fees.swap.pair.' + SW.pair + '">' + esc(SW.pair.replace('-', '↔')) + '</span>' : '') +
-            ' · ' + SW.pct + '%</span>' +
-          '<span class="od-amt__hint" data-i18n="od.amt.swap.note">Included in the one price the fan saw. It goes to the platform and isn’t part of the creator’s earnings.</span>' +
-        '</span>' +
-        '<span class="od-amt__amt">' +
-          '<button class="btn btn--icon btn--xs rowdis__toggle" type="button" data-rowdis="od-swap" aria-expanded="false"' +
-            ' aria-label="Expand" data-i18n-aria-label="od.units.expand"><i data-lucide="chevron-down" class="ztor-icon"></i></button>' +
-          esc(SW.amount) +
-        '</span>' +
-      '</div>' +
-      swapLine('<span data-i18n="od.amt.swap.before">Before conversion</span>', '', FX.before) +
-      swapLine('<span data-i18n="od.amt.swap.rate">Exchange rate</span>', '<span class="od-amt__hint" data-od-swap-at></span>', FX.rate) +
-      swapLine('<span data-i18n="od.amt.swap.after">After conversion</span>', '', FX.after) +
-    '</div>';
-    amtHtml += '<div class="od-amt" data-od-admin-only>' +
-      '<span class="od-amt__stack">' +
-        '<span data-i18n="od.amt.fxpaid">Buyer paid</span>' +
-        '<span class="od-amt__hint" data-od-paid-base></span>' +
-      '</span>' +
-      '<span class="od-amt__value" tabindex="0">' +
-        '<i data-lucide="info" class="ztor-icon ztor-icon--xs" aria-hidden="true"></i>' +
-        esc(FX.paid) +
-        /* 浮層講這個數字怎麼來的：品項與運費＋換匯手續費。 */
-        '<span class="od-amt__sub" data-od-paid-sub></span>' +
-      '</span></div>';
+          '<span><span data-i18n="' + esc(l.leafKey) + '">' + esc(l.leaf) + '</span> · ' + l.pct + '%</span>' +
+          '<span class="od-amt__hint"><span data-i18n="od.amt.fee.base">Fee base</span> ' + esc(l.base) + '</span>' +
+        '</span><span>' + esc(l.fee) + '</span></div>';
+    });
+    html += '</div>' + amtRow('od.amt.payment', 'Payment fee · 2.4%', A.payment, true);
+    /* D572：信用卡退單準備金（每筆預扣）與退款服務費（有撤銷品項才出現）；版本不含 S157 時兩列不出、淨額不扣這兩項。 */
+    var withDed = dedOn && DX.has;
+    if (withDed) {
+      html += '<div class="od-amt" data-feat="S157"><span class="od-amt__neg"><span data-i18n="od.amt.reserve">Chargeback reserve</span> · ' + DX.reservePct + '%</span>' +
+        '<span class="od-amt__neg">' + esc(DX.reserve) + '</span></div>';
+      if (DX.refundC) html += '<div class="od-amt" data-feat="S157"><span class="od-amt__neg"><span data-i18n="od.amt.refundfee">Refund service fee</span> · ' + DX.refundPct + '%</span>' +
+        '<span class="od-amt__neg">' + esc(DX.refund) + '</span></div>';
+    }
+    html += '<div class="od-amt od-amt--total od-amt--net"><span data-i18n="od.amt.net">Net to you</span><span data-od-net>' +
+      esc(withDed ? DX.net : (DX.voidLines.length ? DX.netBase : A.net)) + '</span></div>';
+    /* D424 決定 1：已過期訂單不計收入——只留「商品金額（＋運費）」說明這張單原本多少，淨額直接寫 0，底下一句說明；收入管理入口收起。 */
+    if (order.pay === 'expired') {
+      html = SPLIT + amtRow('od.amt.goods', 'Goods', A.goods, false) +
+        (A.shipping ? amtRow('od.amt.shipping', 'Shipping', A.shipping, false) : '') +
+        '<div class="od-amt od-amt--total od-amt--net"><span data-i18n="od.amt.net">Net to you</span><span>' + esc(A.net) + '</span></div>';
+      var amtFoot = document.querySelector('[data-od-amt-note]');
+      if (amtFoot) { amtFoot.innerHTML = '<p class="field__hint" data-i18n="od.amt.expired">Expired orders don’t count toward revenue, and the reserved stock went back on sale.</p>'; amtFoot.hidden = false; }
+      var earnLink = document.querySelector('[data-od-earn-link]');
+      if (earnLink) earnLink.hidden = true;
+    }
+    return html;
   }
-  /* 平台費可展開（2026-09-29 D333，§2.3.2）：同一張單的品項可能落在不同費率葉節點，
-     平台費是逐組算完再加總。母列只講合計——全部同一費率時附費率、不只一種時寫
-     「多種費率」；展開後每個「葉節點＋費率」一列，列出計費基準與該列平台費，加總
-     等於母列。資料來自 orders-store 的 platformLines()（訂單凍結的費率，不讀費率
-     設定頁的當前值）。展開沿用共用元件 row-disclosure（清單型 `--gutter`，同
-     project-detail 的收支小計）；把手貼在金額左邊（Q109 清單型「把手貼著金額」），
-     擺左邊而不是右邊，是因為這張表只有這一列有把手，放右邊會把它的金額推離其他
-     列的右基準線。整列可點（data-rowdis-row）。支付費一張單只算一次（D333 決定二），
-     維持單列、不展開。把手與展開列掛 data-feat="O32"（feature-scope-map，未排定期別）：
-     版本閘藏起時母列仍在、只是展不開。 */
-  var feeLines = S.platformLines(order);
-  var feePcts = feeLines.reduce(function (a, l) { if (a.indexOf(l.pct) < 0) a.push(l.pct); return a; }, []);
-  var feeRateHtml = feePcts.length === 1
-    ? ' · ' + feePcts[0] + '%'
-    : ' · <span data-i18n="od.amt.platform.mixed">Mixed rates</span>';
-  amtHtml += '<div class="rowdis__group rowdis__group--gutter">' +
-    '<div class="od-amt rowdis__head" data-rowdis-row="od-fee">' +
-      '<span class="od-amt__neg"><span data-i18n="od.amt.platform">Platform fee</span>' + feeRateHtml + '</span>' +
-      '<span class="od-amt__amt od-amt__neg">' +
-        '<button class="btn btn--icon btn--xs rowdis__toggle" type="button" data-rowdis="od-fee" data-feat="O32" aria-expanded="false"' +
-          ' aria-label="Expand" data-i18n-aria-label="od.units.expand"><i data-lucide="chevron-down" class="ztor-icon"></i></button>' +
-        esc(A.platform) +
-      '</span>' +
-    '</div>';
-  feeLines.forEach(function (l) {
-    amtHtml += '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-fee" data-feat="O32" hidden>' +
-      '<span class="od-amt__stack">' +
-        '<span><span data-i18n="' + esc(l.leafKey) + '">' + esc(l.leaf) + '</span> · ' + l.pct + '%</span>' +
-        '<span class="od-amt__hint"><span data-i18n="od.amt.fee.base">Fee base</span> ' + esc(l.base) + '</span>' +
-      '</span>' +
-      '<span>' + esc(l.fee) + '</span>' +
-    '</div>';
-  });
-  amtHtml += '</div>' + amtRow('od.amt.payment', 'Payment fee · 2.4%', A.payment, true);
-  /* 優惠碼折抵／平台滿額折抵（D274）：創作者收入的獨立扣項，各列一行、放平台費／
-     支付費之後、淨額之前——兩項扣抵都不影響上面兩列費用的計算基礎（平台費仍以標示
-     售價、支付費仍以買家實付計）。訂單沒有折扣（order.discount 不存在，或個別欄位
-     為 0／undefined／空字串）時，對應那一列不產生。優惠碼那列要顯示碼本身，碼是
-     每筆訂單的資料、不是可翻譯字串，所以標籤只放可翻譯的「優惠碼折抵」，碼另外接在
-     後面（同站既有作法，見 fan-detail.html 徽章列「核心圈 · 2025」）。 */
-  var disc = order.discount;
-  /* 粉絲分級折抵（D275 決定 1）：比照優惠碼，是創作者收入的獨立扣項，列在優惠碼折抵
-     之前——分級折扣先套用、優惠碼再疊上去，跟平台滿額門檻「看買家層折後的品項小計」
-     的判斷順序一致。資料缺席不產生。
-     等級名 2026-10-02（D348）起跟著語系切換：分級是平台固定的四級、有正式中英名，
-     不是每筆訂單各自的資料（優惠碼才是），所以掛 data-i18n 引用 tier-settings.tier.*，
-     切語言時由 applyI18n 換字；store 的 tier 只當沒有 key 時的後備。 */
-  if (disc && disc.tierAmount) {
-    const tierName = disc.tierKey
-      ? '<span data-i18n="' + esc(disc.tierKey) + '">' + esc((window.i18nT && window.i18nT(disc.tierKey)) || disc.tier || '') + '</span>'
-      : esc(disc.tier);
-    amtHtml += '<div class="od-amt"><span class="od-amt__neg">' +
-      '<span data-i18n="od.amt.tier">Tier discount</span> · ' + tierName +
-      '</span><span class="od-amt__neg">' + esc(disc.tierAmount) + '</span></div>';
-  }
-  if (disc && disc.codeAmount) {
-    amtHtml += '<div class="od-amt"><span class="od-amt__neg">' +
-      '<span data-i18n="od.amt.code">Coupon discount</span> · ' + esc(disc.code) +
-      '</span><span class="od-amt__neg">' + esc(disc.codeAmount) + '</span></div>';
-  }
-  if (disc && disc.thresholdAmount) {
-    amtHtml += amtRow('od.amt.threshold', 'Platform threshold discount', disc.thresholdAmount, true);
-  }
-  amtHtml += amtRow('od.amt.net', 'Net to you', A.net, false);
-  /* D424 決定 1：已過期訂單不計收入——金額拆解只留「商品金額（＋運費）」說明這張單原本多少，
-     平台費、支付費、折抵整段不出現（沒有付款就沒有這些），淨額直接寫 0，底下一句說明；收入管理入口收起。 */
-  if (order.pay === 'expired') {
-    amtHtml = amtRow('od.amt.goods', 'Goods', A.goods, false) +
-      (A.shipping ? amtRow('od.amt.shipping', 'Shipping', A.shipping, false) : '') +
-      amtRow('od.amt.net', 'Net to you', A.net, false);
-    var amtFoot = document.querySelector('.od-amt-foot');
-    if (amtFoot) amtFoot.innerHTML = '<p class="field__hint" data-i18n="od.amt.expired">Expired orders don’t count toward revenue, and the reserved stock went back on sale.</p>';
-  }
-  var amtHost = $('[data-od-amounts]');
-  amtHost.innerHTML = amtHtml;
   /* 帶變數的字（D514）：掛不了 data-i18n，語言一換要自己重填 */
   function paintFx() {
-    var F = order.fx; if (!F) return;
     var tt = function (k, fb) { return (window.i18nT && window.i18nT(k)) || fb; };
+    /* 撤銷列展開後的「撤銷於 日期 · 執行者」：帶變數，同樣在這裡填 */
+    amtHost.querySelectorAll('[data-od-void-at]').forEach(function (el) {
+      var who = el.dataset.odVoidWho;
+      who = who === 'bookyay' ? 'bookyay' : tt(who === 'creator' ? 'od.void.record.creator' : 'od.void.record.admin', who === 'creator' ? 'Creator' : 'Admin');
+      el.textContent = tt('od.void.record', 'Voided {date} · {who}').replace('{date}', el.dataset.odVoidAt).replace('{who}', who);
+    });
+    var F = order.fx; if (!F) return;
     var atEl = amtHost.querySelector('[data-od-swap-at]');
     if (atEl) atEl.textContent = tt('od.amt.swap.locked', 'Locked {at}').replace('{at}', F.at);
-    var baseEl = amtHost.querySelector('[data-od-paid-base]');
-    if (baseEl) baseEl.textContent = tt('od.amt.fxpaid.base', 'Creator currency {amt}').replace('{amt}', F.paidBase);
-    var subEl = amtHost.querySelector('[data-od-paid-sub]');
-    if (subEl) subEl.textContent = tt('od.amt.fxpaid.sum', 'Items and shipping {sum} + swap fee {fee}').replace('{sum}', F.sum).replace('{fee}', F.swap.amount);
+    var inEl = amtHost.querySelector('[data-od-paid-in]');
+    if (inEl) inEl.textContent = tt('od.amt.fxpaid.in', 'Paid in {cur}: {amt}').replace('{cur}', tt('currency.name.' + F.currency, F.currency || '')).replace('{amt}', F.paid);
   }
-  paintFx();
-  document.addEventListener('i18n:applied', paintFx);
-  /* 換匯手續費與粉絲付款幣別只給 Admin 看（D539 決定一）：創作者模式整組藏起來，Admin 身分（含代管態）才顯示。
+  /* 換匯手續費與買家實付只給 Admin 看（D539 決定一）；創作者看到 ② 的合計「訂單金額」。
      身分由 orders-store 的 isAdminView() 讀當下值；cheat code 在頁內切身分（ztor:creator-changed）時跟著切。 */
   function syncAdminOnly() {
     var admin = !!(S.isAdminView && S.isAdminView());
     amtHost.querySelectorAll('[data-od-admin-only]').forEach(function (el) { el.hidden = !admin; });
+    amtHost.querySelectorAll('[data-od-creator-only]').forEach(function (el) { el.hidden = admin; });
   }
-  syncAdminOnly();
+  var amtReady = false;
+  function renderAmounts() {
+    amtHost.innerHTML = buildAmounts();
+    paintFx();
+    syncAdminOnly();
+    if (amtReady) {
+      window.rowDisclosure.sync(amtHost);
+      if (window.ztorIcons) window.ztorIcons.applyIcons(amtHost);
+      if (window.applyI18n) window.applyI18n(amtHost);
+    } else { window.rowDisclosure.init(amtHost); amtReady = true; }
+  }
+  renderAmounts();
+  window.odPaintDeduct = renderAmounts;
+  document.addEventListener('i18n:applied', paintFx);
   document.addEventListener('ztor:creator-changed', syncAdminOnly);
-  /* 金額拆解只畫一次（不像品項表會因作廢重畫），init 一次即可；點擊走 document 級委派。 */
-  window.rowDisclosure.init(amtHost);
 
   /* ── §2.1 返回脈絡（D411）：從活動詳情的交易明細打開（?from=event&ev=<活動>）→ 返回該活動的交易明細 ── */
   (function renderBack() {
@@ -1264,20 +1377,15 @@
     if (tkc && tkc.dataset.odTkN) tkc.textContent = T('od.tk.count', '{n} tickets').replace('{n}', tkc.dataset.odTkN);
     /* 墓碑（2026-09-09，D253）：退款事實那一行與可退品項標題／分類的重畫邏輯移除，
        隨 §2.6 退款彈窗與事實列一起退場——平台不記錄退款金額、不呈現退款事實。 */
-    /* 領取單位彙總「N 件中已核銷 M 件」與單位子列的最近核銷時間：兩個變數，同一套
-       data-od-done/-total／-od-unit-at 重畫慣例（見上方 §2.3.1 建列） */
-    document.querySelectorAll('[data-od-unit-summary]').forEach(function (el) {
-      if (el.dataset.odVoided) {
-        el.textContent = T('od.units.summary.void', '{done} of {total} redeemed · {voided} cancelled')
-          .replace('{done}', el.dataset.odDone).replace('{total}', el.dataset.odTotal).replace('{voided}', el.dataset.odVoided);
-        return;
-      }
-      el.textContent = T('od.units.summary', '{done} of {total} redeemed')
-        .replace('{done}', el.dataset.odDone).replace('{total}', el.dataset.odTotal);
+    /* 組合包與門票列的「完成數/總數」：完整說法放滑鼠提示；「再顯示 N 件」「N 張已撤銷」帶變數 */
+    var FRAC = { members: ['od.bx.frac.members', '{done} of {total} items complete'], 'in': ['od.bx.frac.in', '{done} of {total} checked in'], redeemed: ['od.units.summary', '{done} of {total} redeemed'] };
+    document.querySelectorAll('[data-od-frac]').forEach(function (el) {
+      var f = FRAC[el.dataset.odFrac];
+      var t = T(f[0], f[1]).replace('{done}', el.dataset.odDone).replace('{total}', el.dataset.odTotal);
+      el.title = t; el.setAttribute('aria-label', t);
     });
-    document.querySelectorAll('[data-od-unit-at]').forEach(function (el) {
-      el.textContent = T('od.unit.redeemed-at', 'Redeemed at {at}').replace('{at}', el.dataset.odUnitAt);
-    });
+    document.querySelectorAll('[data-od-show-more]').forEach(function (el) { el.textContent = T('od.bx.more', 'Show {n} more').replace('{n}', el.dataset.odN); });
+    document.querySelectorAll('[data-od-tk-voided]').forEach(function (el) { el.textContent = T('od.bx.tk.voided', '{n} voided').replace('{n}', el.dataset.odTkVoided); });
   }
   paint();
   document.addEventListener('i18n:applied', paint);
@@ -1312,8 +1420,6 @@
     const T = (k, fb) => (window.i18nT ? window.i18nT(k) : null) || fb;
 
     const open = () => {
-      /* 免費訂單（D414：金額 0、不經金流）沒有款項可退，不出現 Stripe 退款提醒（UIA-261〔推導〕） */
-      if (stripeEl) stripeEl.hidden = !!order.free;
       modal.hidden = false; document.body.classList.add('is-modal-open');
     };
     const close = () => { modal.hidden = true; document.body.classList.remove('is-modal-open'); };
@@ -1352,8 +1458,6 @@
     const manage = document.getElementById('od-snap-manage');
 
     const open = () => {
-      /* 免費訂單（D414：金額 0、不經金流）沒有款項可退，不出現 Stripe 退款提醒（UIA-261〔推導〕） */
-      if (stripeEl) stripeEl.hidden = !!order.free;
       modal.hidden = false; document.body.classList.add('is-modal-open');
     };
     const close = () => { modal.hidden = true; document.body.classList.remove('is-modal-open'); };
@@ -1486,6 +1590,7 @@
     document.addEventListener('click', e => {
       const btn = e.target.closest && e.target.closest('[data-od-void]');
       if (!btn || btn.disabled) return;
+      const menu = btn.closest('details.dropdown'); if (menu) menu.open = false;   /* ⋯ 選單點完就收起 */
       const item = order.items[Number(btn.dataset.odVoid)];
       if (!item || S.voidState(item, order) !== 'ok') return;
       target = item;
@@ -1527,6 +1632,7 @@
         if (!doneAll) return;
         view.items();
         view.status();
+        if (window.odPaintDeduct) window.odPaintDeduct();
         if (window.renderWholeVoid) window.renderWholeVoid();
         if (window.applyI18n) window.applyI18n(document);
         if (window.ztorToast) window.ztorToast.show(T('od.void.whole.toast', 'Voided the whole order.'), { tone: 'success' });
@@ -1539,6 +1645,7 @@
       if (!done) return;
       view.items();
       view.status();
+      if (window.odPaintDeduct) window.odPaintDeduct();
       if (window.renderWholeVoid) window.renderWholeVoid();
       if (window.applyI18n) window.applyI18n(document);
       if (window.ztorToast) {

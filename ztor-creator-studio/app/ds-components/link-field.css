@@ -24,7 +24,7 @@
          button.btn.linkf__act    （重置，選配）
        .linkf__hint               （一行說明）
 
-   surface：`__row` 自帶 `--input-surface` 底與 1px `--border`，白底與灰底上都成立。
+   surface：`__row` 自帶 `--ztu-film` 薄膜底與 1px `--border`（2026-12-17 起；原實色 `--input-surface`）。
    ============================================================ */
 
 .linkf {
@@ -48,7 +48,7 @@
   padding: var(--sp-6);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--input-surface);
+  background: var(--ztu-film);   /* ztorUI 換裝補漏 2026-12-17（使用者：「怎麼還有這種顏色的 UI」）：舊值 var(--input-surface)＝暗色實色 #2A2B2D，跟 .input 一樣改吃薄膜 */
   transition: border-color var(--duration) var(--easing), background-color var(--duration) var(--easing);
 }
 
@@ -63,6 +63,9 @@
   border-color: transparent;
   background: transparent;
 }
+/* .input 換裝後外框改用 box-shadow 畫（input.css），上面的 border-color 擋不到，框裡又多一圈——
+   沒聚焦時拿掉；聚焦時保留 .input 的 focus 環，鍵盤使用者看得到焦點。 */
+.linkf__input.input:not(:focus) { box-shadow: none; }
 
 /* 動作鈕：不被連結擠壓；複製鈕在「複製 → 已複製」之間換字，給一個下限寬度免得整列跳動。 */
 .linkf__act {

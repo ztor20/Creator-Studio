@@ -1579,6 +1579,7 @@
                 <span data-ed-editmode-label data-i18n="event-detail.btn.edit">Edit event</span>
               </button>
               <button class="btn btn--outline" type="button" data-tx-export data-view-safe data-nav-act="tx" hidden><i data-lucide="download" class="ztor-icon"></i><span data-i18n="event-detail.tx.export">Export transactions</span></button>
+              <!-- 墓碑 2026-12-17（D573）：獨立的「匯出結算報表」鈕（[data-settle-export]，D572）退場——結算報表改成匯出視窗裡的第二種檔案類型（只有 Admin 看得到） -->
               <!-- 墓碑 2026-10-28：「匯出紀錄」鈕（[data-tx-export-log]，D424 決定 4）退場——紀錄改列在匯出視窗下半部（同訂單管理） -->
               <button class="btn btn--outline" type="button" data-view-safe data-nav-act="roster" data-ed-export="attendees" hidden><i data-lucide="download" class="ztor-icon"></i><span data-i18n="event-detail.att.export">Export attendee list</span></button>
             </div>
@@ -2209,6 +2210,8 @@
 <script src="js/events-store.js?v=r2.2"></script>
 <script src="js/orders-store.js?v=r2.2"></script><!-- D416：交易明細匯出借用訂單的付款／履約狀態字樣（訂單資料層，不渲染） -->
 <script src="js/csv-export.js?v=r2.2"></script><!-- D416：匯出確認視窗＋CSV 產生 -->
+<script src="js/xlsx-lite.js?v=r2.2"></script><!-- D572：結算報表的 .xlsx 寫入器 -->
+<script src="js/settlement-report.js?v=r2.2"></script><!-- D572：門票結算報表（§7.18） -->
 <script src="js/listing-state.js?v=r2.2"></script><!-- D488：組合包下架時保存的排程（relistBlockers／relist） -->
 <script src="partials/relist-restore.js?v=r2.2"></script><!-- D488／D489：D448 彈窗的提示內容 -->
 <script src="js/ticket-bundle.js?v=r2.2"></script><!-- D342：售票期間須落在活動上架區間內（共用比對規則） -->
@@ -3473,7 +3476,14 @@
   /* D418（2026-10-15）：淨額一律＝毛額 − 平台費 − 支付費，與電子商店訂單詳情、訂單管理匯出、收入管理同一口徑。
      支付費不在本頁另寫算式：借 js/orders-store.js 的 payFee（§7.6 支付費率、一筆訂單只算一次），門票訂單詳情也是這一支。 */
   function txPayFee(t) { return (window.ztorOrders && window.ztorOrders.payFee) ? window.ztorOrders.payFee(t.gross) : 0; }
-  function withNet(t) { t.payFee = txPayFee(t); t.net = t.gross - t.fee - t.payFee; return t; }
+  /* D572（§7.6）：信用卡退單準備金（每筆預扣，基準＝品項實付）與退款服務費（撤銷時收，基準＝被撤銷金額），
+     兩筆都從創作者收入扣。活動金額是整數幣別，四捨五入到整數。版本不含 S157 時兩筆都是 0（舊口徑）。 */
+  function txDedOn() { return !window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S157'); }
+  function txReserve(t) { const F = window.ztorFees; return (F && txDedOn() && t.status !== 'voided') ? Math.round(t.gross * F.DEDUCT.reserve / 100) : 0; }
+  function txRefundFee(t) { const F = window.ztorFees; return (F && txDedOn() && t.status === 'voided') ? Math.round(t.gross * F.DEDUCT.refund / 100) : 0; }
+  /* 一筆交易額外扣多少：已付款扣準備金；已撤銷不留準備金、改扣退款服務費（同訂單詳情 deductOf 與結算報表，UIA-356） */
+  function txExtraDed(t) { return txReserve(t) + txRefundFee(t); }
+  function withNet(t) { t.payFee = txPayFee(t); t.reserve = txReserve(t); t.net = t.gross - t.fee - t.payFee - t.reserve; return t; }
   const money = n => '$' + fmtNum(n);
   /* 2026-09-09（D253）：狀態 'refunded' 全面改成 'voided'——顯示徽章沿用 orders 模組
      已定案的用詞「Cancelled／已取消」＋ badge--error（見 order-detail.html 的
@@ -3511,7 +3521,8 @@
       H('orderid', 'Order #'), H('orderdate', 'Order date'), H('ordertype', 'Order type'), H('source', 'Order source'),
       H('paystatus', 'Payment status'), H('fulstatus', 'Fulfilment status'),
       H('cur', 'Currency'), H('subtotal', 'Items subtotal'), H('discount', 'Total discounts'), H('shipping', 'Shipping'),
-      H('paid', 'Buyer paid'), H('platform', 'Platform fee'), H('payfee', 'Payment fee'), H('net', 'Net to creator'),
+      H('paid', 'Buyer paid'), H('platform', 'Platform fee'), H('payfee', 'Payment fee'),
+      H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee'), H('net', 'Net to creator'),
       H('paidat', 'Paid at'), H('provider', 'Payment provider'), H('method', 'Payment method'), H('payid', 'Payment ID'),
       H('event', 'Event'), H('buyer', 'Buyer name'), H('item', 'Item'), H('itemkind', 'Item type'), H('qty', 'Quantity'),
       H('tixrev', 'Ticket revenue'), H('evrev', 'Event revenue'), H('status', 'Status'), H('voidat', 'Voided at'), H('voidby', 'Voided by')
@@ -3528,7 +3539,7 @@
         T('csv.source.ztor', 'ztor storefront'),
         paid ? T('orders.pay.paid', 'Paid') : T('orders.pay.cancelled', 'Cancelled'),
         !paid ? T('orders.pay.cancelled', 'Cancelled') : (od && O.fulfilLabel ? O.fulfilLabel(od) : ''),
-        cur, t.gross, 0, 0, t.gross, t.fee, txPayFee(t), t.gross - t.fee - txPayFee(t),
+        cur, t.gross, 0, 0, t.gross, t.fee, txPayFee(t), txReserve(t), txRefundFee(t) || '', t.gross - t.fee - txPayFee(t) - txExtraDed(t),
         t.paidAt || '', t.provider || '', TX_METHOD_KEY[t.method] ? T(TX_METHOD_KEY[t.method], t.method) : '', t.paymentId || '',
         ev.name, t.buyer || '', t.tier, kind, t.qty,
         paid ? (t.ticketGross != null ? t.ticketGross : t.gross) : '', paid ? t.gross : '',
@@ -3547,9 +3558,33 @@
     if (from || to) filters.push({ k: 'orders.filter.date', v: (from || '…') + ' – ' + (to || '…') });
     return filters;
   }
+  /* D572／D573：門票結算報表——匯出視窗的第二種檔案類型，只有 Admin（含代管態）看得到；範圍＝這場活動＋目前的訂單日期區間
+     （已付款與已取消都列，不看其他篩選），Excel 兩個工作表 */
+  function settleKind() {
+    const dev = window.ztorDevState;
+    if (!edAdminScope() || !window.ztorSettlement || !window.ztorXlsx || (dev && dev.featOn && !dev.featOn('S157'))) return null;
+    const from = (document.querySelector('[data-tx-date-from]') || {}).value || '';
+    const to = (document.querySelector('[data-tx-date-to]') || {}).value || '';
+    const range = (from || to) ? (from || '…') + ' – ' + (to || '…') : '';
+    const list = txFilteredList();
+    return {
+      key: 'settle', title: T('settle.kind', 'Settlement report (Excel)'), sub: T('settle.kind.sub', 'For finance and artist settlement'),
+      count: list.length, withShip: false, note: T('settle.note', 'Only the order date range applies. Paid and cancelled orders are both included.'),
+      filters: range ? [{ k: 'orders.filter.date', v: range }] : [],
+      onExport: () => {
+        const wb = window.ztorSettlement.ticketWorkbook(ev, list, range);
+        const name = window.ztorCsv.safeName(T('settle.file.ticket', 'Settlement_Tickets')) + '_' + window.ztorCsv.safeName(ev.name) + '_' +
+          window.ztorCsv.fileRange(from, to) + '.xlsx';
+        window.ztorCsv.run({ scope: 'tx:' + ev.id, name: name, count: list.length, filters: range ? [{ k: 'orders.filter.date', v: range }] : [],
+          make: () => window.ztorXlsx.build(wb.sheets) });
+      }
+    };
+  }
   function openTxExport() {
     const list = txExportList();
+    const settle = settleKind();
     window.ztorCsv.confirm({
+      kinds: settle ? [{ key: 'csv', title: T('csv.kind', 'Transaction details (Excel)'), sub: T('csv.kind.sub', 'One row per order, for day-to-day checks') }, settle] : null,
       title: T('csv.tx.title', 'Export transactions'),
       count: list.length,
       withShip: false,
@@ -3561,11 +3596,11 @@
         const from = (document.querySelector('[data-tx-date-from]') || {}).value || '';
         const to = (document.querySelector('[data-tx-date-to]') || {}).value || '';
         const name = window.ztorCsv.safeName(T('csv.file.tx', 'Transactions')) + '_' + window.ztorCsv.safeName(ev.name) + '_' +
-          window.ztorCsv.fileRange(from, to) + '.csv';
+          window.ztorCsv.fileRange(from, to) + '.xlsx';   /* D574：改 Excel */
         const filters = txFilterSummary();
         window.ztorCsv.run({
           scope: 'tx:' + ev.id, name: name, count: rows.length, filters: filters,
-          make: () => { const t = txExportTable(rows); return window.ztorCsv.build(t.headers, t.rows); }
+          make: () => { const t = txExportTable(rows); return window.ztorCsv.xlsx(t.headers, t.rows, 'Transactions'); }
         });
       }
     });
@@ -3585,7 +3620,7 @@
     const voided = txList.filter(t => t.status === 'voided');
     const gross = paidAll.reduce((a, t) => a + t.gross, 0);
     const fee = paidAll.reduce((a, t) => a + t.fee, 0);
-    const payFee = paidAll.reduce((a, t) => a + txPayFee(t), 0);   // D418
+    const payFee = paidAll.reduce((a, t) => a + txPayFee(t), 0) + txEvery.reduce((a, t) => a + (t.status === 'paid' ? txReserve(t) : txRefundFee(t)), 0);   // D418；D572 併入準備金與退款服務費
     $('#ed-tx-gross').textContent = money(gross);
     $('#ed-tx-orders').textContent = T('event-detail.tx.orders', '{n} orders · {q} tickets')
       .replace('{n}', fmtNum(paidAll.length)).replace('{q}', fmtNum(paidAll.reduce((a, t) => a + (t.kind === 'bundle' ? t.tickets : t.qty), 0)));
@@ -3733,7 +3768,7 @@
     /* Q167：減號改由算式列表的列首運算子承擔，金額本身不再帶「−」 */
     setVal('ed-fin-fee', money(fee));
     setVal('ed-fin-payfee', money(payFee));   // D418
-    setVal('ed-fin-net', money(gross - fee - payFee));
+    setVal('ed-fin-net', money(gross - fee - payFee - rv.ded));   // D572
     setVal('ed-fin-cancelled', fmtNum(voided.length));
     const tiers = ev.tiers || [];
     if (!tiers.length || !(ev.sold || 0)) {
@@ -6948,7 +6983,8 @@
       total: all.reduce((a, t) => a + t.gross, 0),
       tickets: all.reduce((a, t) => a + (t.ticketGross != null ? t.ticketGross : t.gross), 0),
       fee: all.reduce((a, t) => a + t.fee, 0),
-      pay: all.reduce((a, t) => a + txPayFee(t), 0)   // D418：支付費（一筆只算一次），淨額＝total − fee − pay
+      pay: all.reduce((a, t) => a + txPayFee(t), 0),   // D418：支付費（一筆只算一次），淨額＝total − fee − pay − ded
+      ded: all.reduce((a, t) => a + txReserve(t), 0) + S.transactions(ev.id).concat(S.bundleTransactions ? S.bundleTransactions(ev.id) : []).filter(t => t.status === 'voided').reduce((a, t) => a + txRefundFee(t), 0)   // D572
     };
   }
   const edTixRevText = v => T('event-detail.rev.tickets', 'Ticket revenue {v} (incl. tickets in bundles)').replace('{v}', '$' + fmtNum(v));
@@ -7889,8 +7925,8 @@
       set('#ed-wrap-dup', times(ci.used));
       set('#ed-wrap-invalid', times(ci.invalid));
     }
-    set('#ed-wrap-net', money0(gross - fee - payFee));   // D418
-    set('#ed-wrap-net-calc', money0(gross - fee - payFee));   // Q167：算式列表的結果列
+    set('#ed-wrap-net', money0(gross - fee - payFee - rvw.ded));   // D418；D572 再扣準備金與退款服務費
+    set('#ed-wrap-net-calc', money0(gross - fee - payFee - rvw.ded));   // Q167：算式列表的結果列
     set('#ed-wrap-gross', money0(gross));
     /* Q167：減號改由算式列表的列首運算子承擔，金額本身不再帶「−」 */
     set('#ed-wrap-fee', money0(fee));
