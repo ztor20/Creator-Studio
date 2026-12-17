@@ -1,0 +1,46 @@
+/* ============================================================
+   Layer link（整層跳轉入口）— 2026-12-17 建（訂單詳情「在收入管理查看」）
+   ------------------------------------------------------------
+   使用者：「移到下面變成一個 layer 的按鈕」。一個跳到別頁的入口，自己是一層
+   卡面（跟上方 .form-section--outlined 同一層：L1 玻璃、1px --border、
+   --radius-xl、卡片陰影），寬度跟所在欄一樣滿，放在相關卡片的下方。
+   用在「看完這張卡，下一步常要去另一頁」的位置；卡內的小按鈕會跟卡內的
+   內容搶層級，獨立一層讀得出「這是離開這裡的出口」。
+   結構：<a class="layer-link"> 左邊 __icon（選配）＋ __body（__title、__hint 選配），
+   右邊 __arrow。整張可點；hover 底色提亮一階、箭頭往右挪一點；鍵盤焦點＝全站 focus ring。
+   規格：ds-specs/4.248-layer-link.md
+   Consumers: order-detail.html
+   ============================================================ */
+.layer-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+  width: 100%;
+  padding: var(--sp-16) var(--sp-24);
+  background: var(--layer-1-surface);
+  backdrop-filter: blur(var(--ztu-blur-glass));
+  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card), var(--shadow-edge-top);
+  color: var(--foreground);
+  font-size: var(--fs-14);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--easing);
+}
+.layer-link[hidden] { display: none; }
+.layer-link:hover { background: var(--ztu-glass-strong); }
+.layer-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.layer-link__icon { flex: none; display: inline-grid; place-items: center; color: var(--muted-foreground); }
+.layer-link__icon .ztor-icon { width: var(--sp-18); height: var(--sp-18); }
+.layer-link__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.layer-link__title { font-weight: var(--fw-medium); }
+.layer-link__hint { font-size: var(--fs-12); color: var(--muted-foreground); }
+.layer-link__arrow { flex: none; display: inline-grid; place-items: center; color: var(--muted-foreground); transition: transform var(--duration) var(--easing), color var(--duration) var(--easing); }
+.layer-link__arrow .ztor-icon { width: var(--sp-16); height: var(--sp-16); }
+.layer-link:hover .layer-link__arrow { color: var(--foreground); transform: translateX(var(--sp-2)); }
+@media (prefers-reduced-motion: reduce) { .layer-link, .layer-link__arrow { transition: none; } .layer-link:hover .layer-link__arrow { transform: none; } }
+/* 跟著一張卡：緊接在 outlined 卡片後面時留 --sp-16（比卡與卡之間的 --sp-24 近一階，讀得出「這是上面那張卡的出口」）。
+   下一張卡與它的距離仍由 form-section.css 的 `.form-section--outlined ~ .form-section--outlined` 給 --sp-24。 */
+.form-section--outlined + .layer-link { margin-top: var(--sp-16); }

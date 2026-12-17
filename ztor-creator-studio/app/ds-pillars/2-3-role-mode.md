@@ -138,11 +138,11 @@ E0–E4 管「抬多高」（陰影），`--layer-*` 管「疊上去該多亮」
 | L2 薄膜 | `--layer-2-surface` | `--ztu-film` | `.nest`／`.card--muted`／`.kpi.card--muted`，以及 Q66 落地的 15 支分組面（`.funding-panel`、`.payout-bank-*`、`.scanner-access`、`.review-status`、`.ss-status`、`.msg-schedule`、`.bd-sec`…；Q64 第二批已遷，濃度由 4% 統一到 8.5%） |
 | L2 邊 | `--layer-2-line` | `--nest-line` | L2 上緣髮絲線，亮色可見、暗色歸零（已採用） |
 | L3 線框 | `--layer-3-surface` | `transparent` | 第三層起不再疊填色（待採用：L3 用例都只寫線、不寫底，這支目前無消費者） |
-| L3 線 | `--layer-line` | `--border` | L3 的 1px 框：`.bd-pick`／`.bd-tbl`／`.variant-option`／`.control-group`／`.control-row`／`.album-tracks__list`／`.rowdis__frame` 等 9 支（Q64 第一批已遷）；Q63 選 B＝現行線色收進系統、不覆議亮度 |
+| L3 線 | `--layer-line` | `--border` | L3 的 1px 框：`.bd-pick`／`.bd-tbl`／`.variant-option`／`.control-group`／`.control-row`／`.album-tracks__list`／`.rowdis__frame`（2026-12-17 起無產品頁使用，退場候選）等 9 支（Q64 第一批已遷）；Q63 選 B＝現行線色收進系統、不覆議亮度 |
 
 **token 名的 L2／L3 是亮度階，不是卡內第幾層**：卡內分組的順序照 Q161（2026-11-09）——第 2 層線框（`.control-group`，吃 `--layer-line`）、第 3 層填色（`.nest`，吃 `--layer-2-surface`）；Q66 的「L2 填色、L3 線框」順序作廢。
 
-規則不變：疊上去要比父層亮（Q66）、填色只疊兩層（Q24）、浮層玻璃＋模糊（Q78，2026-10-27 修訂）、玻璃裡不套玻璃（Q108）。Q64 遷移（2026-09-15）後 `--nest-surface`（4%）在產品 CSS 已無消費者（只剩 `design-layers.html` 對照組與本文件色票），L2 只剩 8.5% 一種濃度；`--nest-surface` 保留為退役中的 token，新寫法一律 `--layer-2-surface`。清單「不確定」的 9 支（`canvas-stage`／`fan-store`／`detail-sheet`／`preview-column` 的 `--ztu-canvas` 效果用法、`list-toolbar`／`.detail-bar` 的黏頂玻璃、`.lockset`／`.scanner-count` 的線框）判定為材質或效果、不屬層級系統，維持原 token。逐支清單：`docs/Q64-表面階層遷移清單-2026-09-15.md`。
+規則不變：疊上去要比父層亮（Q66）、填色只疊兩層（Q24）、浮層玻璃＋模糊（Q78，2026-10-27 修訂）、玻璃裡不套玻璃（Q108）。Q64 遷移（2026-09-15）後 `--nest-surface`（4%）在產品 CSS 已無消費者（只剩 `design-layers.html` 對照組與本文件色票），L2 只剩一種濃度（2026-12-17 Q176 起 3.5%，之前 8.5%）；`--nest-surface` 保留為退役中的 token，新寫法一律 `--layer-2-surface`。清單「不確定」的 9 支（`canvas-stage`／`fan-store`／`detail-sheet`／`preview-column` 的 `--ztu-canvas` 效果用法、`list-toolbar`／`.detail-bar` 的黏頂玻璃、`.lockset`／`.scanner-count` 的線框）判定為材質或效果、不屬層級系統，維持原 token。逐支清單：`docs/Q64-表面階層遷移清單-2026-09-15.md`。
 
 ### 2.6 Cross-component rules
 
@@ -190,7 +190,11 @@ Principles every component obeys (not a token scale; html 版各附 live 示例)
 
 ### 3.2 Translucent surface pitfall
 
-> **2026-10-27 再反轉（使用者裁示，Q78 修訂）：浮層改回半透明玻璃＋背景模糊，全站同一個配方。** 底＝`--float-glass`（`--popover` 的 72%）、模糊＝`--float-blur`（＝`--ztu-blur-glass`，24px），兩個 token 定義在 `_tokens.css`。套用範圍：`.dropdown__menu`、`.zselect__panel`、`.combobox__menu`、`.app-topbar__dropdown`、`.app-sidebar__lang-panel`、`.preview-panel__sheet`、`.owner-lookup__results`、`.src-status__panel`、`.readiness__pop .readiness`、`.vault-rulemenu`、`.list-dock` 貼頂篩選浮層、`.stock-tip__pop`、`.chart-tip`／`.fin-tip`（提示框）；彈窗 `.payout-dialog` 本來就是 72%（2026-09-01），改吃同一個 `--float-glass`，**不掛** `backdrop-filter`（遮罩 `.payout-modal` 已帶模糊、是背景根）。下面「Wave 2a 起」那段與 Q78「浮層一律不透明」的敘述已被取代，留著當歷史；**模糊是這個配方成立的條件**——沒有模糊的半透明浮層會讓底下的字原樣浮上來（Q78 當初擔心的看穿兩層玻璃），有模糊透過來的只是糊掉的色塊。釘在底的動作列（`.sticky-actions`／`.ss-actionbar`）不是浮層，沒動。
+> **2026-12-17 深色配方改成卡片玻璃（使用者裁示：「要是玻璃質感」，`lab-order-bundle.html` A／B／C 比較選 B）：** 深色模式的 `--float-glass` 從「`--popover` 72%」改成 `--ztu-glass-bg`（白 5%，跟 L1 卡片同一個底），`--float-blur` 從 24px 加到 `--ztu-blur-heavy`（50px）。舊配方是深灰 72% 不透明，看起來像實心灰卡、讀不出玻璃。下拉選單另外加上 `--shadow-edge-top` 頂緣內光；下拉與選擇器的 hover／鍵盤高亮從實色（`--accent`、`--muted`）換成 `--ztu-glass-strong`（白 12%）。淺色模式不動。
+>
+> **2026-12-17 擴大範圍（使用者裁示：「半透明也要有背景模糊，我們整個 DS 都是用一致的玻璃質感才對」）：所有浮在內容上的層一律玻璃＋模糊，沒有例外。** 同一個配方（`--float-glass`＋`backdrop-filter: blur(var(--float-blur))`）補到 `.drawer__panel`、`.ztor-toast`、`.tip__bubble`、`.sticky-actions`、`.ss-actionbar`、`.scanner-sheet`、`.work-cards__nav`、`.payout-dialog .bmx__head`、`.pstage__side` 與其貼頂表頭、`.od-amt__sub`（2026-12-17 隨買家實付浮層移除）、`.fc-cc-results`、`.theme-toggle`。下段「釘在底的動作列不是浮層、沒動」作廢：貼底動作列與貼頂表頭也蓋在捲動內容上，一樣吃玻璃，模糊讓底下透上來的只剩色塊、不會壓字。提示泡泡原本是反白實色（白底黑字），改成同一種深色玻璃。淺色主題的貼頂膠囊（`.list-toolbar`、`.list-dock` 貼頂、`.wizard__top`、`.detail-topbar` 貼頂）原本白底實色，也一起改玻璃、保留卡片陰影；`.fc-pick__results` 同改。仍保留實色的只有「不是層」的東西：票券撕口圓點（要跟頁底同色才像挖空）、影片黑底、時間軸節點等。
+
+> **2026-10-27 再反轉（使用者裁示，Q78 修訂）：浮層改回半透明玻璃＋背景模糊，全站同一個配方。** 底＝`--float-glass`（`--popover` 的 72%）、模糊＝`--float-blur`（＝`--ztu-blur-glass`，24px），兩個 token 定義在 `_tokens.css`。套用範圍：`.dropdown__menu`、`.zselect__panel`、`.combobox__menu`、`.app-topbar__dropdown`、`.app-sidebar__lang-panel`、`.preview-panel__sheet`、`.owner-lookup__results`、`.src-status__panel`、`.readiness__pop .readiness`、`.vault-rulemenu`、`.list-dock` 貼頂篩選浮層、`.stock-tip__pop`、`.chart-tip`／`.fin-tip`（提示框）；彈窗 `.payout-dialog` 本來就是 72%（2026-09-01），改吃同一個 `--float-glass`，**不掛** `backdrop-filter`（遮罩 `.payout-modal` 已帶模糊、是背景根）。下面「Wave 2a 起」那段與 Q78「浮層一律不透明」的敘述已被取代，留著當歷史；**模糊是這個配方成立的條件**——沒有模糊的半透明浮層會讓底下的字原樣浮上來（Q78 當初擔心的看穿兩層玻璃），有模糊透過來的只是糊掉的色塊。釘在底的動作列（`.sticky-actions`／`.ss-actionbar`）不是浮層，沒動（已被上方 2026-12-17 段取代）。
 
 > **ztorUI 換裝反轉了本節的結論（2026-08-28，Wave 2a §3.6）**：換裝前的規則是「浮層一律吃毛玻璃」；換裝後的規則正好相反——**內容卡片改玻璃、彈出層改實色**。以下先記錄現況，換裝前的舊規則留在小節末尾備查。
 

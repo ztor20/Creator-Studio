@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>組合包展開改版 · 設計探索 · Ztor Creator Studio</title>
+<script src="js/theme.js?v=r2.2"></script>
+<link rel="stylesheet" href="ds-components/_tokens.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/fonts.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/button.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/card.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/badge.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/data-list.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/form-section.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/icon.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/dropdown-menu.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/payout-modal.css?v=r2.2">
+<link rel="stylesheet" href="shared.css?v=r2.2">
+<style>
+  /* ── 探索頁（2026-12-17 使用者：「這個展開要重新設計，做 demo，把各種狀況都列出來」）──
+     對象：訂單詳情（order-detail.html）品項表裡「組合包」品項的展開。
+     狀況依規格 5.1.5.3.1 §2.3.1（D240、D295、D296、D446、D471）與 §2.3.4 門票資料整理；
+     本頁只試呈現，不改產品規則。主列「已完成 M／N 項」是呈現假設（見頁尾）。 */
+  .lab { max-width: 960px; margin: 0 auto; padding: var(--sp-32) var(--sp-24) var(--sp-96); display: flex; flex-direction: column; gap: var(--sp-32); }
+  .lab__intro h1 { font-size: var(--fs-24); font-weight: var(--fw-semibold); margin: 0 0 var(--sp-8); }
+  .lab__intro p, .lab__intro li { margin: 0; color: var(--muted-foreground); font-size: var(--fs-14); line-height: 1.6; }
+  .lab__intro ul { margin: var(--sp-12) 0 0; padding-left: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-4); }
+  .case { display: flex; flex-direction: column; gap: var(--sp-12); }
+  .case__head h2 { font-size: var(--fs-16); font-weight: var(--fw-medium); margin: 0 0 var(--sp-4); }
+  .case__head p { margin: 0; font-size: var(--fs-13); color: var(--muted-foreground); line-height: 1.6; }
+  .case__void { font-size: var(--fs-12); color: var(--muted-foreground); }
+  .case__void b { font-weight: var(--fw-medium); color: var(--foreground); }
+
+  /* ── 品項表（欄位照 order-detail .od-items：商品｜數量｜單價｜出貨狀態｜小計｜⋯）── */
+  /* 2026-12-17 使用者：「小計的寬度這麼寬有用意嗎？可以多留一點空間給商品名稱」——原本出貨狀態欄吃 1fr、把剩餘寬度分走，
+     小計看起來很寬。改成出貨狀態欄只拿內容需要的寬度（max-content），剩下全部給商品名稱。 */
+  /* 2026-12-17 使用者：「展開以後會位移」——出貨狀態欄改成固定寬（夠放最寬的「核銷場次待設定」徽章），
+     展開或收合時欄寬不跟著內容變，整列不會左右跳；小計欄最少 96，成員列的按鈕只放小計欄（⋯ 那欄留空，2026-12-17 使用者），最寬的「開啟領取場次」放得下、不撐寬 */
+  .bx { display: grid; grid-template-columns: minmax(0,1fr) auto auto calc(var(--sp-32) * 3 + var(--sp-8)) minmax(calc(var(--sp-32) * 3), auto) var(--sp-32); column-gap: var(--sp-24); font-size: var(--fs-13); }
+  .bx__head, .bx__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; padding-left: var(--sp-8); }
+  .bx__head { padding-bottom: var(--sp-8); border-bottom: 1px solid var(--border); font-size: var(--fs-12); color: var(--muted-foreground); }
+  .bx__head > :first-child { padding-left: calc(var(--sp-32) + var(--sp-8)); }   /* 表頭「商品名稱」對齊縮圖，不對齊把手 */
+  .bx__row { padding-block: var(--sp-12); border-bottom: 1px solid var(--border-soft); }
+  .bx__group { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; border-bottom: 1px solid var(--border-soft); }
+  .bx__group > .bx__row { border-bottom: 0; }
+  .bx > :last-child { border-bottom: 0; }   /* 品項之間的分隔線，最後一個品項底下不要（2026-12-17 使用者） */
+  .bx .r { text-align: right; }
+  .bx__menu { justify-self: end; }
+
+  /* 品項格：把手槽（所有列都留，縮圖才排得齊）＋縮圖＋文字 */
+  .bx__item { display: flex; align-items: flex-start; gap: var(--sp-8); min-width: 0; }
+  .bx__lead { flex: none; width: var(--sp-32); height: 52px; display: grid; place-items: center; }
+  .bx__lead .rowdis-x { color: var(--muted-foreground); }
+  .bx__lead .rowdis-x .ztor-icon { transition: transform var(--duration) var(--easing); }
+  .bx__group.is-open .bx__lead .rowdis-x .ztor-icon { transform: rotate(180deg); }
+  .bx__thumb { flex: none; margin-right: var(--sp-4); }
+  .bx__body { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+  .bx__title { color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 名稱只留一行，超過用 …；完整名稱放 title 提示（2026-12-17 使用者） */
+  .bx__meta { font-size: var(--fs-12); color: var(--muted-foreground); }
+  .bx__fulfil { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); font-size: var(--fs-12); }
+
+  /* ── 展開：組合內容面板。從縮圖那一格開始（左邊留出把手槽），欄軌沿用上面的表，
+     成員的數量、出貨狀態跟主列同一欄對齊。 ── */
+  .bx__panel { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin: 0 0 var(--sp-4) calc(var(--sp-8) + var(--sp-32) + var(--sp-8)); }
+  /* 2026-12-17 使用者：「線框」「不需要分隔線」——主列與面板之間的線拿掉；組合成員整塊用線框包起來（活動名稱留在框外當標題）。
+     線框用淡一階的 --border-soft（2026-12-17 使用者：「線框顏色能再淺一點嗎」）。線框也是 subgrid，欄軌照舊，成員的數量、狀態還是跟主列同一欄 */
+  .bx__mbox { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; border: 1px solid var(--border-soft); border-radius: var(--radius-md); margin: 0 var(--sp-12) var(--sp-12) 0; }
+  /* 2026-12-17 使用者：「展開的 layer 可以把整個都包起來嗎」——底色從面板移到整組（主列＋組合內容一起包）；
+     只改底色與圓角，不動欄軌，展開前後每一欄寬度不變 */
+  /* 2026-12-17 使用者：「間距要大一點」「展開後會位移」——原本展開時才加 margin，整列往下推 4px。
+     改成組合列不論開合都留上下 8 的空間，底色畫在 ::before、往內縮 8，跟上下的線拉開距離；展開只換底色，位置不動 */
+  .bx__group { position: relative; isolation: isolate; padding-block: var(--sp-8); }
+  .bx__group::before { content: ''; position: absolute; inset: var(--sp-8) 0; z-index: -1; border-radius: var(--radius-md); background: transparent; transition: background-color var(--duration) var(--easing); }
+  .bx__group.is-open::before { background: var(--ztu-film); }
+  .bx__group.is-open { border-bottom-color: transparent; }
+  .bx__group:not(.is-open) > .bx__panel { display: none; }
+  /* 2026-12-17 使用者：「上下間距加一點」＋「要有一個跳出頁面的 icon」——上下 12；活動名稱後加 external-link，連結另開視窗 */
+  .bx__ext { display: inline-flex; align-items: center; gap: var(--sp-4); border-bottom-color: transparent; transition: border-color var(--duration) var(--easing); }
+  .bx__ext:hover, .bx__ext:focus-visible { border-bottom-color: var(--border); }   /* 底線只在 hover 時出現（2026-12-17 使用者） */
+  .bx__ext .ztor-icon { width: var(--sp-12); height: var(--sp-12); }
+  .bx__phead { grid-column: 1 / -1; padding: var(--sp-12); font-size: var(--fs-12); color: var(--muted-foreground); }
+  .bx__m { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; padding: var(--sp-12); border-top: 1px solid var(--border-soft); }
+  .bx__mbox > .bx__m:first-child { border-top: 0; }
+  .bx__mname { display: flex; gap: var(--sp-8); min-width: 0; }
+  /* 成員自己的領取單位：直接列在成員底下（不再第三層展開），碼對齊成員名稱、徽章對齊出貨狀態欄 */
+  /* 2026-12-17 使用者：「要有不貼邊的分隔線」——每個領取碼上方一條細線，左右各縮 12（跟文字同一條起點），不碰到線框 */
+  .bx__u { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: var(--sp-12); position: relative; }   /* 上下 8 → 12（2026-12-17 使用者） */
+  /* 分隔線只畫到出貨狀態欄（核銷徽章那一欄）的右緣，不畫到按鈕那一側（2026-12-17 使用者：「線不用從頭畫到尾，到核銷標籤就好」）。
+     絕對定位＋grid-column：線的左右端直接取第 1～4 欄的邊界，欄寬怎麼變都跟著走 */
+  .bx__u::before { content: ''; position: absolute; grid-column: 1 / 5; top: 0; left: 0; right: 0; height: 1px; background: var(--border-soft); }
+  .bx__u[hidden] { display: none; }
+  .bx__u:last-child { padding-bottom: var(--sp-12); }
+  .bx__code { padding-left: 0; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--muted-foreground); letter-spacing: .02em; }
+  .bx__codelabel { font-family: var(--font-ui); letter-spacing: 0; }   /* 2026-12-17 使用者：編號看不懂是什麼——前面加「領取碼」 */
+  /* 2026-12-17 使用者：「對齊」——badge--inline 自帶左邊 6px（給句中接在文字後面用），放在欄位開頭時歸零，徽章左緣才跟狀態文字同一條線 */
+  .bx__fulfil > .badge, .bx__ust > .badge { margin-left: 0; }
+  .bx__mact { grid-column: 5; justify-self: end; }
+  .bx__mact .btn { margin-block: calc(var(--sp-4) * -1); }   /* 按鈕不撐高成員列 */
+  .bx-dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-12) var(--sp-24); margin: 0; font-size: var(--fs-14); }
+  .bx-dl dt { color: var(--muted-foreground); }
+  .bx-dl dd { margin: 0; color: var(--foreground); }
+  .bx-dl__mono { font-family: var(--font-mono); }
+  .bx__frac { font-variant-numeric: tabular-nums; }
+  .bx__ust { grid-column: 4; display: flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-12); }
+  .bx__more { grid-column: 1 / -1; padding: var(--sp-4) var(--sp-12) var(--sp-12); }
+  .bx__more .btn { padding-inline: 0; }
+  .bx--voided .bx__title, .bx--voided .bx__mname { color: var(--muted-foreground); }
+  .lab__foot { font-size: var(--fs-13); color: var(--muted-foreground); line-height: 1.6; }
+  .lab__foot h2 { font-size: var(--fs-14); font-weight: var(--fw-medium); color: var(--foreground); margin: 0 0 var(--sp-8); }
+  .lab__foot ul { margin: 0; padding-left: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-4); }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab__intro">
+    <h1>組合包展開改版</h1>
+    <p>對象是訂單詳情的品項表（活動組合包、一般商品組合包，以及直接買的門票）。每一段是一種狀況，預設展開；點列首的箭頭可以收合。</p>
+    <ul>
+      <li>展開按鈕在列首。每一列都留同寬的把手位置，有沒有按鈕，縮圖都排在同一條線上。</li>
+      <li>展開後是一塊「組合內容」面板，從縮圖那一格開始，看得出它屬於上面那一列。</li>
+      <li>每個成員一列：名稱，下一行寫粉絲選到的規格（票種、尺寸）。數量、出貨狀態跟上面的表頭同一欄。</li>
+      <li>現場領取成員的領取碼直接列在成員底下，不再有第二層展開按鈕；超過 3 件先收起，按「再顯示」看全部。</li>
+      <li>活動名稱已經寫在門票、活動組合包的名稱裡，主列不再另列一行活動；展開組合後，面板最上面只寫活動名稱（連到活動）；一般商品組合包沒有這一行。</li>
+      <li>門票只寫「已入場／總張數」（例 1/2），逐張資料留在下方的「門票資料」區，這裡給一個連結過去。</li>
+    </ul>
+  </header>
+  <div id="cases"></div>
+  <section class="lab__foot">
+    <h2>呈現假設（要定案再寫回規格）</h2>
+    <ul>
+      <li>出貨狀態欄只寫「完成數/總數」（例 0/2）：主列是完成了幾個成員、門票是入場幾張、領取是核銷幾件，滑鼠移上去看完整說法：一個成員的門票全部入場、領取單位全部核銷、已出貨或已交付，才算完成。規格目前只定義了現場領取品項的「N 件中已核銷 M 件」，組合包整體的彙總寫法沒有定義。</li>
+      <li>數量欄寫「這張訂單的總數」：一組含 1 張票，買 2 組就寫 2。</li>
+      <li>已出貨的寄送商品，物流商、追蹤碼、出貨時間放在「查看物流」彈窗，不寫在出貨狀態欄；出貨狀態欄固定寬，展開或收合時欄位不位移。</li>
+      <li>領取場次名稱與核銷時間不在這裡顯示（按「開啟領取場次」就看得到）。規格 5.1.5.3.1 §2.3.1 目前寫要顯示「所屬核銷場次」與「最近核銷時間」，套到正式頁時要一起改規格。</li>
+      <li>部分核銷或部分出貨時能不能撤銷，規格還沒定（5.1.5.3.1 §8.27）。這裡照 D446，只要有任何一件已領取、已入場或已出貨，就顯示不能撤銷。</li>
+    </ul>
+  </section>
+</main>
+<script>
+(function () {
+  var b = function (cls, t) { return '<span class="badge badge--inline ' + cls + '">' + t + '</span>'; };
+  var link = function (t) { return '<a class="card__link" href="#">' + t + '</a>'; };
+  var EVT = 'NICKTHEREAL LIVE 2026 — Taoyuan';
+
+  /* 2026-12-17 使用者：「只需顯示 0/2，其他欄位狀態也是以此類推」——出貨狀態欄只寫完成數／總數；
+     完整說法（已入場、已核銷、已完成）放 title 提示與讀屏標籤 */
+  var frac = function (a, b, what) { return '<span class="bx__frac" title="' + b + ' 中' + what + ' ' + a + '" aria-label="' + b + ' 中' + what + ' ' + a + '">' + a + '/' + b + '</span>'; };
+  function memberDone(m) {
+    if (m.type === 'ticket') return m.tickets.every(function (s) { return s === 'in'; });
+    if (m.type === 'pickup') { var u = m.units.filter(function (x) { return x.st !== 'void'; }); return u.length && u.every(function (x) { return x.st === 'done'; }); }
+    if (m.type === 'ship') return m.ship === 'shipped';
+    if (m.type === 'digital') return m.dig === 'done';
+  }
+  function memberCell(m, it) {
+    if (it.state === 'expired') return '<span class="bx__meta">—</span>';
+    if (it.state === 'voided') return b('badge--error', m.type === 'ticket' ? '已撤銷' : '已取消');
+    if (m.type === 'ticket') {
+      var inn = m.tickets.filter(function (s) { return s === 'in'; }).length;
+      return frac(inn, m.tickets.length, '已入場');
+    }
+    if (m.type === 'pickup') {
+      if (m.units.every(function (u) { return u.st === 'unset'; })) return '<span>核銷場次待設定</span>';
+      var done = m.units.filter(function (u) { return u.st === 'done'; }).length;
+      return frac(done, m.units.length, '已核銷');   /* 場次名稱不顯示：按「開啟領取場次」就看得到（2026-12-17 使用者） */
+    }
+    if (m.type === 'ship') return m.ship === 'shipped' ? b('badge--success', '已出貨') : b('badge--warning', '待出貨');
+    if (m.type === 'digital') return m.dig === 'done' ? b('badge--success', '已交付') + '<span class="bx__meta">2026-06-06 交付</span>' : b('badge--warning', '尚未發行');
+  }
+  /* 2026-12-17 使用者：「查看門票 與 開啟領取場次 放在右邊的欄位」——成員的去處按鈕放到小計＋操作那兩欄（右緣對齊），
+     出貨狀態欄只講狀態；場次名稱留在狀態底下當說明。 */
+  function memberAction(m, it) {
+    var a = '';
+    if (it.state !== 'expired') {
+      if (m.type === 'ticket') a = '查看門票';
+      else if (m.type === 'ship' && m.ship === 'shipped') a = '查看物流';   /* 2026-12-17 使用者：物流商與追蹤碼不放狀態欄（會把欄位撐寬、展開時整列位移），改成按鈕開彈窗 */
+      else if (m.type === 'pickup') a = m.units.every(function (u) { return u.st === 'unset'; }) ? '設定領取場次' : (it.state === 'voided' ? '' : '開啟領取場次');
+    }
+    return '<span class="bx__mact">' + (a ? (a === '查看物流' ? '<button class="btn btn--outline btn--sm" type="button" data-track>' + a + '</button>' : '<a class="btn btn--outline btn--sm" href="#">' + a + '</a>') : '') + '</span>';
+  }
+  function unitRows(m, it, gid) {
+    if (m.type !== 'pickup' || it.state === 'expired') return '';
+    var UB = { pending: ['badge--warning', '待核銷'], done: ['badge--success', '已核銷'], unset: ['badge--neutral', '核銷場次待設定'], 'void': ['badge--error', '已取消'] };
+    var html = '', hidden = 0;
+    m.units.forEach(function (u, k) {
+      var st = it.state === 'voided' ? 'void' : u.st;
+      var extra = k >= 3 ? ' data-more="' + gid + '" hidden' : '';
+      if (k >= 3) hidden++;
+      html += '<div class="bx__u"' + extra + '><span class="bx__code"><span class="bx__codelabel">領取碼：</span>' + u.code + '</span>' +
+        '<span class="bx__ust">' + b(UB[st][0], UB[st][1]) + "" + /* 核銷時間不顯示（2026-12-17 使用者：「不需要時間」，領取場次頁看得到） */ '</span></div>';
+    });
+    if (hidden) html += '<div class="bx__more"><button class="btn btn--ghost btn--xs" type="button" data-show-more="' + gid + '">再顯示 ' + hidden + ' 件</button></div>';
+    return html;
+  }
+  function voidLine(it) {
+    if (it.state === 'voided') return '已撤銷，不能再撤銷';
+    if (it.state === 'expired') return '已過期訂單，沒有撤銷';
+    var why = [];
+    it.members.forEach(function (m) {
+      if (m.type === 'ticket' && m.tickets.some(function (s) { return s === 'in'; })) why.push('組合包裡有門票已入場');
+      if (m.type === 'pickup' && m.units.some(function (u) { return u.st === 'done'; })) why.push('組合包裡有商品已領取');
+      if (m.type === 'ship' && m.ship === 'shipped') why.push('組合包裡有商品已出貨');
+      if (m.type === 'digital' && m.dig === 'done') why.push('組合包裡有數位商品已交付');
+    });
+    return why.length ? '不能撤銷：' + why.join('、') : '可以撤銷（⋯ 選單）';
+  }
+  function bundleHtml(it, gid) {
+    var n = it.members.length, done = it.members.filter(memberDone).length;
+    var summary = it.state === 'voided' ? b('badge--error', '已取消')
+      : it.state === 'expired' ? '<span class="bx__meta">—</span>'
+      : frac(done, n, '已完成');
+    /* 2026-12-17 使用者：「門票或活動組合包都會在商品名稱中提及活動名稱，可以在展開的時候再顯示即可」——主列不再列活動，移到組合內容面板的標題 */
+    var meta = '<span class="bx__meta">組合</span>' +
+      (it.state === 'voided' ? '<span class="bx__meta">2026-06-10 由 Admin 撤銷</span>' : '');   /* 「賣出自」不在列上顯示，只在撤銷視窗（2026-12-17 使用者裁示） */
+    var members = it.members.map(function (m, j) {
+      return '<div class="bx__m"><div class="bx__mname">' +
+          '<div class="bx__body"><span class="bx__title">' + m.name + '</span><span class="bx__meta">' + m.meta + '</span></div></div>' +
+        '<span>' + (m.type === 'ticket' ? m.tickets.length : m.type === 'pickup' ? m.units.length : m.count) + '</span><span></span>' +
+        '<div class="bx__fulfil">' + memberCell(m, it) + '</div>' + memberAction(m, it) + '</div>' + unitRows(m, it, gid + '-' + j);
+    }).join('');
+    return '<div class="bx__group' + (it.open === false ? '' : ' is-open') + (it.state === 'voided' ? ' bx--voided' : '') + '" data-g="' + gid + '">' +
+      '<div class="bx__row"><div class="bx__item">' +
+        '<span class="bx__lead"><button class="btn btn--icon btn--xs rowdis-x" type="button" aria-expanded="' + (it.open === false ? 'false' : 'true') + '" aria-label="展開組合內容" data-tg="' + gid + '"><i data-lucide="chevron-down" class="ztor-icon"></i></button></span>' +
+        '<img class="data-list__thumb data-list__thumb--lg bx__thumb" src="' + (it.img || 'images/projects/nick-realive.jpg') + '" alt="">' +
+        '<div class="bx__body"><span class="bx__title">' + it.name + '</span>' + meta + '</div></div>' +
+      '<span>' + it.qty + '</span><span class="r">' + it.unit + '</span><div class="bx__fulfil">' + summary + '</div>' +
+      '<span class="r">' + it.sub + '</span><button class="btn btn--icon btn--xs bx__menu" type="button" aria-label="更多操作"' + (/不能|沒有|已撤銷/.test(voidLine(it)) ? ' title="' + voidLine(it) + '"' : '') + '><i data-lucide="more-vertical" class="ztor-icon"></i></button></div>' +
+      '<div class="bx__panel">' + (it.event === false ? '' : '<div class="bx__phead"><a class="card__link bx__ext" href="event-detail.html?id=nick-live-taoyuan-bky" target="_blank" rel="noopener" aria-label="' + EVT + '（另開視窗）">' + EVT + '<i data-lucide="external-link" class="ztor-icon" aria-hidden="true"></i></a></div>') + '<div class="bx__mbox">' + members + '</div></div></div>';
+  }
+  var productRow = '<div class="bx__row"><div class="bx__item"><span class="bx__lead"></span>' +
+    '<img class="data-list__thumb data-list__thumb--lg bx__thumb" src="images/products/24ce-high-shine-football-jersey-01.jpg" alt="">' +
+    '<div class="bx__body"><span class="bx__title">24CE High Shine Football Jersey</span><span class="bx__meta">服飾 · 規格：M</span></div></div>' +
+    '<span>1</span><span class="r">NT$1,200</span><div class="bx__fulfil">' + '<span class="badge badge--inline badge--warning">待出貨</span>' + '</div><span class="r">NT$1,200</span>' +
+    '<button class="btn btn--icon btn--xs bx__menu" type="button" aria-label="更多操作"><i data-lucide="more-vertical" class="ztor-icon"></i></button></div>';
+
+  /* 直接買的門票（D411）：不展開——逐張資料在下方「門票資料」區；出貨狀態欄跟組合裡的門票成員同一個寫法。
+     撤銷一律到活動詳情（D421），⋯ 選單只說明去哪裡撤。 */
+  var ticketRow = function (o) {
+    var all = o.tickets, inn = all.filter(function (x) { return x === 'in'; }).length, rv = all.filter(function (x) { return x === 'void'; }).length;
+    var cell = rv === all.length ? b('badge--error', '已撤銷')
+      : frac(inn, all.length - rv, '已入場') + (rv ? '<span class="bx__meta">' + rv + ' 張已撤銷</span>' : '');   /* 「查看門票」移進 ⋯ 下拉（2026-12-17 使用者） */
+    return '<div class="bx__row' + (rv === all.length ? ' bx--voided' : '') + '"><div class="bx__item"><span class="bx__lead"></span>' +
+      '<img class="data-list__thumb data-list__thumb--lg bx__thumb" src="images/projects/nick-realive.jpg" alt="">' +
+      '<div class="bx__body"><span class="bx__title" title="' + o.name + '">' + o.name + (o.solo ? ' ' + b('badge--neutral', '獨立票') : '') + '</span>' +
+      '<span class="bx__meta">門票</span>' + (o.src ? '<span class="bx__meta">' + o.src + '</span>' : '') + '</div></div>' +
+      '<span>' + all.length + '</span><span class="r">' + o.unit + '</span><div class="bx__fulfil">' + cell + '</div><span class="r">' + o.sub + '</span>' +
+      '<details class="dropdown bx__menu"><summary class="btn btn--icon btn--xs" aria-label="更多操作"><i data-lucide="more-vertical" class="ztor-icon"></i></summary>' +
+      '<div class="dropdown__menu" role="menu">' +
+      (rv === all.length ? '' : '<a class="dropdown__item" role="menuitem" href="#"><i data-lucide="ticket" class="ztor-icon"></i><span>查看門票</span></a>') +
+      '<div class="dropdown__note">門票請到活動詳情撤銷</div></div></details></div>';
+  };
+  var U = function (code, st, at) { return { code: code, st: st, at: at }; };
+  var T = function (meta, tickets) { return { type: 'ticket', name: 'General admission', meta: meta, tickets: tickets }; };
+  var TEE = function (units, meta, session) { return { type: 'pickup', name: 'REALIVE 白趴 官方 Tee', meta: meta || '規格：M', units: units, session: session }; };
+  /* 電子商店的組合包（不掛活動、美元） */
+  var SP = function (o) { o.event = false; o.img = o.img || 'images/products/coastline-starter-pack.webp'; o.name = o.name || 'Coastline starter pack'; o.unit = '$86.00'; o.sub = '$86.00'; return o; };
+  var TEEs = function (meta, st) { return { type: 'ship', name: 'Coastline tee', meta: meta, count: 1, ship: st }; };
+  var TOTE = function (st) { return { type: 'ship', name: 'Coastline tote bag', meta: '配件', count: 1, ship: st }; };
+  var ZINE = function (st) { return { type: 'ship', name: 'Tour zine vol. 02', meta: '書籍', count: 1, ship: st }; };
+  var base = { name: 'NICKTHEREAL 桃園場 GA ＋ 巡演官方 Tee', qty: 1, unit: 'NT$2,430', sub: 'NT$2,430' };
+  var mk = function (o) { var r = {}; for (var k in base) r[k] = base[k]; for (var j in o) r[j] = o[j]; return r; };
+
+  var CASES = [
+    { t: '0. 跟一般商品放在同一張訂單', d: '有展開按鈕的列和沒有的列，縮圖排在同一條線上。第二列是收合時的樣子。',
+      rows: [productRow, mk({ open: false, members: [T('票種：GA', ['valid']), TEE([U('ZT-PU-7F3K2', 'pending')])] })] },
+    { t: '1. 剛下單：門票＋現場領取商品，都還沒開始', d: '最常見的狀況。',
+      rows: [mk({ members: [T('票種：GA', ['valid']), TEE([U('ZT-PU-7F3K2', 'pending')])] })] },
+    { t: '2. 買 2 組，做了一部分', d: '門票 1 張已入場、Tee 2 件裡核銷了 1 件。',
+      rows: [mk({ qty: 2, sub: 'NT$4,860', members: [T('票種：GA', ['in', 'valid']), TEE([U('ZT-PU-7F3K2', 'done', '2026-07-12 19:42'), U('ZT-PU-9Q1M8', 'pending')])] })] },
+    { t: '3. 全部完成', d: '門票已入場、Tee 已核銷。',
+      rows: [mk({ members: [T('票種：GA', ['in']), TEE([U('ZT-PU-7F3K2', 'done', '2026-07-12 19:42')])] })] },
+    { t: '4. 含寄送商品', d: '同一個組合裡有現場領取、也有寄送的成員，各自顯示自己的狀態。上：還沒出貨。下：已出貨。',
+      rows: [mk({ name: 'NICKTHEREAL 桃園場 VIP ＋ 巡演周邊組', members: [T('票種：VIP', ['valid']), { type: 'ship', name: 'Tour zine vol. 02', meta: '書籍', count: 1, ship: 'pending' }, TEE([U('ZT-PU-7F3K2', 'pending')], '規格：L')] }),
+             mk({ name: 'NICKTHEREAL 桃園場 VIP ＋ 巡演周邊組', members: [T('票種：VIP', ['valid']), { type: 'ship', name: 'Tour zine vol. 02', meta: '書籍', count: 1, ship: 'shipped' }, TEE([U('ZT-PU-7F3K2', 'pending')], '規格：L')] })] },
+    { t: '5. 含數位商品', d: '上：尚未發行。下：已交付。',
+      rows: [mk({ name: 'NICKTHEREAL 桃園場 GA ＋ 現場錄音', members: [T('票種：GA', ['valid']), { type: 'digital', name: 'Live in Taoyuan（音檔）', meta: '數位音樂', count: 1, dig: 'pending' }] }),
+             mk({ name: 'NICKTHEREAL 桃園場 GA ＋ 現場錄音', members: [T('票種：GA', ['valid']), { type: 'digital', name: 'Live in Taoyuan（音檔）', meta: '數位音樂', count: 1, dig: 'done' }] })] },
+    { t: '6. 粉絲自己選的規格與票種', d: '組合只定允許的範圍，粉絲下單時挑。每個成員的第二行寫粉絲選到的那一項。',
+      rows: [mk({ name: 'NICKTHEREAL 桃園場 任選票 ＋ Tee ＋ 帽', members: [{ type: 'ticket', name: 'VIP', meta: '粉絲選的票種（可選 VIP、GA）', tickets: ['valid'] }, TEE([U('ZT-PU-7F3K2', 'pending')], '規格：XL / 黑色'), { type: 'pickup', name: 'REALIVE 棒球帽', meta: '規格：卡其', units: [U('ZT-PU-2H8D4', 'pending')] }] })] },
+    { t: '7. 核銷場次還沒設定', d: '現場領取成員還沒有場次，給一個去設定的連結。',
+      rows: [mk({ members: [T('票種：GA', ['valid']), TEE([U('ZT-PU-7F3K2', 'unset')])] })] },
+    { t: '8. 一次買很多組', d: '買 5 組，Tee 有 5 個領取碼：先列 3 個，其餘按「再顯示」。',
+      rows: [mk({ qty: 5, sub: 'NT$12,150', members: [T('票種：GA', ['in', 'in', 'valid', 'valid', 'valid']), TEE([U('ZT-PU-7F3K2', 'done', '2026-07-12 19:42'), U('ZT-PU-9Q1M8', 'done', '2026-07-12 19:45'), U('ZT-PU-4C6V1', 'pending'), U('ZT-PU-8N2R5', 'pending'), U('ZT-PU-1T7Y9', 'pending')])] })] },
+    { t: '9. bookyay 匯入活動的門票', d: '門票來自 bookyay，入場狀態照 bookyay 同步回來的為準。撤銷時會一起到 bookyay 撤票。',
+      rows: [mk({ members: [T('票種：GA · bookyay 門票', ['valid']), TEE([U('ZT-PU-7F3K2', 'pending')])] })] },
+    { t: '10. 一般商品組合包：全部寄送', d: '電子商店的組合包，成員只有商品、沒有門票，不掛活動。寄送跟著整張訂單一起出貨。上：待出貨。下：已出貨。',
+      rows: [mk(SP({ members: [TEEs('規格：M', 'pending'), TOTE('pending'), ZINE('pending')] })), mk(SP({ members: [TEEs('規格：M', 'shipped'), TOTE('shipped'), ZINE('shipped')] }))] },
+    { t: '11. 一般商品組合包：現場領取＋寄送', d: '粉絲下單時把可以現場領的成員選成現場領取，其他照寄送。各自顯示自己的狀態。',
+      rows: [mk(SP({ members: [{ type: 'pickup', name: 'Coastline tee', meta: '規格：M', units: [U('ZT-PU-3K9P2', 'done', '2026-06-14 15:10')], session: '台北快閃店取貨' }, TOTE('pending'), ZINE('pending')] }))] },
+    { t: '12. 一般商品組合包：含數位商品', d: '數位成員付款後就交付了，所以這個組合已經不能撤銷，即使實體還沒寄。',
+      rows: [mk(SP({ name: 'Coastline 完整版組合', members: [{ type: 'digital', name: 'Coastline EP（音檔）', meta: '數位音樂', count: 1, dig: 'done' }, TEEs('規格：L / 白色', 'pending'), TOTE('pending')] }))] },
+    { t: '13. 單張門票（直接買的，不是組合）', d: '門票品項不展開：逐張的票號、場次、狀態都在下方「門票資料」區，這裡寫「已入場／總張數」（例 1/2），「查看門票」放在 ⋯ 下拉。由上而下：還沒入場、部分入場、獨立票、部分撤銷、全部撤銷。',
+      voidNote: '門票不在這裡撤銷：⋯ 選單寫「請到活動詳情撤銷門票」；整張訂單的撤銷也停用（D421）',
+      rows: [ticketRow({ name: 'NICKTHEREAL 桃園場 General admission', tickets: ['valid', 'valid'], unit: 'NT$1,800', sub: 'NT$3,600' }),
+             ticketRow({ name: 'NICKTHEREAL 桃園場 VIP', tickets: ['in', 'valid'], unit: 'NT$3,200', sub: 'NT$6,400' }),
+             ticketRow({ name: 'NICKTHEREAL 桃園場 After party', solo: true, tickets: ['valid'], unit: 'NT$800', sub: 'NT$800' }),
+             ticketRow({ name: 'NICKTHEREAL 桃園場 General admission', tickets: ['in', 'void', 'valid'], unit: 'NT$1,800', sub: 'NT$5,400', src: 'bookyay 門票' }),
+             ticketRow({ name: 'NICKTHEREAL 桃園場 General admission', tickets: ['void'], unit: 'NT$1,800', sub: 'NT$1,800' })] },
+    { t: '14. 門票、組合包、商品在同一張訂單', d: '三種品項混在一起時，只有組合包有展開按鈕；門票和商品的出貨狀態各寫各的。',
+      voidNote: '組合包可以在這裡撤銷；門票到活動詳情撤銷；整張訂單的撤銷停用（含直接買的門票，D421）',
+      rows: [ticketRow({ name: 'NICKTHEREAL 桃園場 General admission', tickets: ['valid'], unit: 'NT$1,800', sub: 'NT$1,800' }),
+             mk({ members: [T('票種：GA', ['valid']), TEE([U('ZT-PU-7F3K2', 'pending')])] }), productRow] },
+    { t: '15. 已撤銷的組合', d: '主列與每個成員都顯示已取消；門票寫已撤銷（跟門票資料區同一個字），領取碼全部失效。',
+      rows: [mk({ state: 'voided', members: [T('票種：GA', ['valid']), TEE([U('ZT-PU-7F3K2', 'pending')])] })] },
+    { t: '16. 已過期的訂單', d: '沒付款就過期，不計收入、沒有履約，狀態一律寫「—」。',
+      rows: [mk({ state: 'expired', members: [T('票種：GA', ['valid']), TEE([U('ZT-PU-7F3K2', 'pending')])] })] }
+  ];
+
+  var head = '<div class="bx__head"><span>商品名稱</span><span>數量</span><span class="r">單價</span><span>出貨狀態</span><span class="r">小計</span><span></span></div>';
+  document.getElementById('cases').outerHTML = CASES.map(function (c, ci) {
+    var bundles = [];
+    var rows = c.rows.map(function (r, ri) { if (typeof r === 'string') return r; bundles.push(r); return bundleHtml(r, 'g' + ci + '-' + ri); }).join('');
+    var voids = c.voidNote || bundles.map(function (r) { return voidLine(r); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('；');
+    return '<section class="case"><div class="case__head"><h2>' + c.t + '</h2><p>' + c.d + '</p></div>' +
+      '<div class="form-section form-section--outlined"><div class="bx">' + head + rows + '</div></div>' +
+      '<div class="case__void"><b>撤銷：</b>' + voids + '</div></section>';
+  }).join('');
+
+  document.addEventListener('click', function (e) {
+    var tg = e.target.closest('[data-tg]');
+    if (tg) { var g = tg.closest('.bx__group'), open = !g.classList.contains('is-open'); g.classList.toggle('is-open', open); tg.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
+    var dlg = document.getElementById('bx-track');
+    if (e.target.closest('[data-track]')) { dlg.hidden = false; dlg.querySelector('[data-track-close]').focus(); return; }
+    if (e.target.closest('[data-track-close]') || e.target === dlg) { dlg.hidden = true; return; }
+    var more = e.target.closest('[data-show-more]');
+    if (more) { document.querySelectorAll('[data-more="' + more.dataset.showMore + '"]').forEach(function (x) { x.hidden = false; }); more.parentElement.remove(); }
+  });
+})();
+</script>
+<!-- 查看物流彈窗（2026-12-17）：資料示意，正式頁接訂單的出貨紀錄 -->
+<div class="payout-modal" id="bx-track" hidden>
+  <div class="payout-dialog" role="dialog" aria-modal="true" aria-labelledby="bx-track-title">
+    <div class="payout-dialog__head">
+      <h3 class="payout-dialog__title" id="bx-track-title">物流資訊</h3>
+      <button class="btn btn--icon btn--sm" type="button" data-track-close aria-label="關閉"><i data-lucide="x" class="ztor-icon"></i></button>
+    </div>
+    <div class="payout-dialog__body">
+      <dl class="bx-dl">
+        <dt>物流商</dt><dd>黑貓宅急便</dd>
+        <dt>追蹤碼</dt><dd class="bx-dl__mono">9023 4471 0815</dd>
+        <dt>出貨時間</dt><dd>2026-07-10 14:20</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+<script>document.addEventListener('keydown', function (e) { var d = document.getElementById('bx-track'); if (e.key === 'Escape' && !d.hidden) d.hidden = true; });</script>
+<script src="js/icons.js?v=r2.2"></script>
+</body>
+</html>

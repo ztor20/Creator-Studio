@@ -699,7 +699,7 @@
   --ztu-glass-bg:      rgba(255, 255, 255, 0.05);   /* 玻璃卡半透明底 · 2026-08-31 調參器定案（docs/sheet-button-tuner.html），舊值 0.07 */
   --ztu-glass-strong:  rgba(255, 255, 255, 0.12);   /* 玻璃 hover 加強 */
   --ztu-glass-rim:     rgba(255, 255, 255, 0.15);   /* 頂緣內光 */
-  --ztu-film:          rgba(255, 255, 255, 0.085);  /* 2026-08-31 調參器定案（docs/sheet-button-tuner.html），舊值 0.06。與 --nest-line 歸零成對：界線收掉之後，
+  --ztu-film:          rgba(255, 255, 255, 0.035);  /* 2026-12-17 使用者裁示 Q176：8.5% → 3.5%（「展開以後的 layer 顏色也太亮」，lab-order-amounts.html 比較後選 3.5%、全站薄膜一起改）。以下為舊沿革：2026-08-31 調參器定案（docs/sheet-button-tuner.html），舊值 0.06。與 --nest-line 歸零成對：界線收掉之後，
                                                        層次改由這片薄膜自己撐 · 巢狀薄膜（Wave 2a 新增）：卡中卡、控件凹槽、縮圖框、
                                                        中性徽章共用的「疊上去的一層」。比玻璃低一階、
                                                        刻意不帶 backdrop-filter——巢狀層再模糊只會取樣到
@@ -791,6 +791,11 @@
   --card:              #212223;   /* midnight-v2（原 #303131）浮在 content 上的卡，略亮於外殼 */
   --card-foreground:   rgba(255, 255, 255, 0.95);
   --popover:           #212223;   /* midnight-v2（原 #303131）＝卡同層 */
+  /* 2026-12-17 使用者裁示（Q78 再修訂，lab-order-bundle.html A／B／C 比較選 B）：深色模式的浮層改用卡片同一個玻璃配方——
+     白 5%（--ztu-glass-bg）＋強模糊 --ztu-blur-heavy（50px，透過來的字要糊得掉）。舊值：--popover 72%＋24px，看起來像實心灰、不像玻璃。
+     淺色模式不動（白 5% 疊在淺底上看不見，淺色另議）。 */
+  --float-glass:       var(--ztu-glass-bg);
+  --float-blur:        var(--ztu-blur-heavy);
   --popover-foreground:rgba(255, 255, 255, 0.95);
   /* Q66（2026-08-13）角色收斂：--muted 只服務**凹槽與襯底**——控件軌道（segmented）、
      媒體井（圖片未載入時的格子）、進度條底。這一類「往下凹」是對的。
@@ -1034,7 +1039,7 @@ html, body {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: var(--card);
+  background: var(--float-glass); -webkit-backdrop-filter: blur(var(--float-blur)); backdrop-filter: blur(var(--float-blur));   /* 2026-12-17 使用者：「整個 DS 都是用一致的玻璃質感」——浮層與貼頂／貼底的層一律 Q78 玻璃配方 */
   color: var(--foreground);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);

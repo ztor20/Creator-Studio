@@ -19,6 +19,7 @@
 
 | 編號 | 題目 | 裁決日期 | 現行規則位置 | 備註 |
 |---|---|---|---|---|
+| Q176 | 巢狀薄膜（L2）與已選選項卡的濃度 | 2026-12-17 | [ds-pillars/1-foundation.md](ds-pillars/1-foundation.md) `--ztu-film`、[ds-specs/radio-card.md](ds-specs/radio-card.md) | 使用者裁示：`--ztu-film` 8.5% → 3.5%（全站薄膜一起改：.nest、.card--muted、輸入框、分段切換、徽章、chip 等）；已選選項卡 11% → 6%，維持比未選高 2.5 個百分點。比較頁 lab-order-amounts.html |
 | Q137 | disabled 輸入框的值墨色 | 2026-10-27 | [design-system.md](design-system.md) |  |
 | Q136 | 可點卡片 hover 要長什麼樣 | 2026-10-20 | [design-system.md](design-system.md) 5.3 可點卡片 hover |  |
 | Q135 | 淺色模式要不要繼續提供 | 2026-10-15 | [design-system.md](design-system.md) 淺色模式暫時關閉 |  |
@@ -102,7 +103,7 @@
 | Q74 | 可選卡的「已選」表達 | 2026-08-25 | [ds-specs/radio-card.md](ds-specs/radio-card.md)、[ds-specs/check-card.md](ds-specs/check-card.md) |  |
 | Q75 | 分節導覽（section-nav）的視覺語言 | 2026-08-25 | [ds-specs/4.22h0-section-nav.md](ds-specs/4.22h0-section-nav.md)、[ds-specs/4.48-store-settings-page.md](ds-specs/4.48-store-settings-page.md) |  |
 | Q77 | 表面材質的統一語言 | 2026-08-28 | [design-system.md](design-system.md) 表面材質原則 |  |
-| Q78 | 彈出層（dropdown／popover／dialog）要不要也跟著卡片一起玻璃化 | 2026-08-28 | [design-system.md](design-system.md) `--float-glass`／`--float-blur` | 有後續修訂，見封存原文 |
+| Q78 | 彈出層（dropdown／popover／dialog）要不要也跟著卡片一起玻璃化 | 2026-08-28 | [design-system.md](design-system.md) `--float-glass`／`--float-blur` | 有後續修訂，見封存原文；2026-12-17 使用者裁示擴大：所有浮在內容上的層（抽屜、toast、提示泡泡、貼底動作列、貼頂表頭）一律玻璃＋模糊，見 ds-pillars/2-3-role-mode.md；同日再裁示深色配方改成卡片玻璃（白 5%＋50px 模糊，lab-order-bundle.html A／B／C 選 B），hover 一起換成 `--ztu-glass-strong` |
 | Q79 | 玻璃卡的 backdrop-filter 模糊半徑要抓多大 | 2026-08-28 | [design-system.md](design-system.md) 模糊半徑的判準 |  |
 | Q80 | 選中態的視覺語彙 | 2026-08-28 | [design-system.md](design-system.md) 選中態依場景分五種語彙 |  |
 | Q81 | app shell 檯面要不要有裝飾層 | 2026-08-28 | [design-system.md](design-system.md) 星空背景 |  |

@@ -42,6 +42,16 @@
 
 發現上游缺口或實作衝突時記入 [`ASSUMPTIONS.md`](ASSUMPTIONS.md)。不得因畫面已存在就把行為寫回上游。
 
+> **2026-12-17 D574 原型同步（UI-CHANGES 五百八十五；release2.4）**：5.1.5.3 F2、5.1.6.3 §2.7 匯出格式改 Excel → `js/csv-export.js` `xlsx()`、`orders.html` 與 `event-detail.html` 的匯出 `make`；O39。
+
+> **2026-12-17 D573 原型同步（UI-CHANGES 五百八十四；release2.4）**：§7.18 v1.1 入口 → `js/csv-export.js` 匯出視窗的檔案類型（`opts.kinds`）、`event-detail.html` `openTxExport()`／`settleKind()`、`orders.html` 匯出鈕；獨立的 `[data-settle-export]` 退場；S157。
+
+> **2026-12-17 D577 原型同步（UI-CHANGES 五百九十八；release2.4）**：5.1.5.3.1 §2.3.1 單售的現場領取品項 → `order-detail.html` `pickupPanelHtml()`、`bxToggle()`。
+
+> **2026-12-17 D576 原型同步（UI-CHANGES 五百九十七；release2.4）**：5.1.5.3.1 §2.3.1 組合包展開 → `order-detail.html` `bundlePanelHtml()`／`memberCellHtml()`／`memberActionHtml()`／`unitRowsHtml()`、直接買的門票列 `ticketMenuHtml()`；文案 `js/i18n.js` `od.bx.*`；「完成數/總數」呈現假設 UIA-358。
+
+> **2026-12-17 D572 原型同步（UI-CHANGES 五百八十三；release2.4）**：§7.18 結算報表 → `event-detail.html`／`orders.html` 的 `[data-settle-export]`（Admin only）、`js/xlsx-lite.js`、`js/settlement-report.js`；§7.6 信用卡退單準備金與退款服務費 → `admin-platform-fees.html` `#fee-reserve`／`#fee-refund`、`js/platform-fees.js` `DEDUCT`、`js/orders-store.js` `deductOf`、`order-detail.html` 金額拆解、`event-detail.html` 交易與結案淨額；S157 🟣 release2.4。
+
 > **2026-12-17 D571 原型同步（UI-CHANGES 五百八十二；release2.4）**：5.1.6.1 F24 → `create-event.html` 帶入 bookyay 時 `#ce-ship-addr` 不停用；`event-detail.html` `#ed-pub-addr` 只在進入售票中後鎖定；S149。
 
 > **2026-12-17 D570 原型同步（UI-CHANGES 五百八十一；release2.4）**：商品現場 QR 領取「購買時索取粉絲收貨地址」——5.1.5.2 F4 → `create-product.html` `#cp-collect-addr`；5.1.5.1 §2.11 → `product-detail.html` `#pd-collect-addr`（`product.collectAddr`，`js/products-store.js` 預設 true）；5.1.5.3.1 §2.4 → `js/orders-store.js` 示範單 ZT-10484 帶收件資料；S156 🟣 release2.4。

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>訂單金額拆解改版 · 設計探索 · Ztor Creator Studio</title>
+<script src="js/theme.js?v=r2.2"></script>
+<link rel="stylesheet" href="ds-components/_tokens.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/fonts.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/button.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/card.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/segmented.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/nest.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/input.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/badge.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/chip.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/data-list.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/form-section.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/icon.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/dropdown-menu.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/radio-card.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/variant-builder.css?v=r2.2">
+<link rel="stylesheet" href="shared.css?v=r2.2">
+<style>
+  /* ── 探索頁（2026-12-17 使用者：「重新設計這裡的 UI，讓藝人可清楚知道買家實付、自己的淨利；
+     展開以後資料會位移…展開以後的 layer 顏色也太亮…修改一個測試 demo 給我看看」）──
+     數字取自 order-detail ZT-10476（Admin 代管態、美元↔新台幣跨幣別、一個品項已撤銷）。
+     本頁只試呈現：欄位、費用項目與算法一律照現行規格（5.1.5.3 §2.3.2、D539、D572），不改產品規則。 */
+
+  .lab { max-width: 880px; margin: 0 auto; padding: var(--sp-32) var(--sp-24) var(--sp-96); display: flex; flex-direction: column; gap: var(--sp-24); }
+  .lab__intro h1 { font-size: var(--fs-24); font-weight: var(--fw-semibold); margin: 0 0 var(--sp-8); }
+  .lab__intro p { margin: 0; color: var(--muted-foreground); font-size: var(--fs-14); line-height: 1.6; }
+
+  /* 控制列 */
+  .lab-ctl { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-12) var(--sp-16); align-items: center; }
+  .lab-ctl__label { font-size: var(--fs-13); color: var(--muted-foreground); }
+  .lab-ctl .segmented { justify-self: start; }
+
+  .lab-card { padding: var(--sp-24); }
+
+  /* ── 面板濃度：只在這頁用變數切換，對照現況 8.5% ── */
+  .lab { --lab-film: var(--ztu-film); }
+  /* 2026-12-17 Q176 全站已改成 3.5%，--ztu-film 現在就是 3.5%；「舊值 8.5%」改寫死比較值，方便回頭對照 */
+  .lab[data-tone="8.5"] { --lab-film: color-mix(in srgb, var(--foreground) 8.5%, transparent); }
+  .lab[data-tone="5"]   { --lab-film: color-mix(in srgb, var(--foreground) 5%, transparent); }
+  .lab[data-tone="3.5"] { --lab-film: color-mix(in srgb, var(--foreground) 3.5%, transparent); }
+  /* 範圍「全站薄膜」：把 --ztu-film 本身換成選的濃度，這頁所有吃薄膜的元件（輸入框、分段切換、nest、徽章…）一起變。
+     --layer-2-surface 在 :root 就已算好值，要在這裡跟著重宣告才吃得到新的 --ztu-film。 */
+  .lab[data-scope="all"] { --ztu-film: var(--lab-film); --layer-2-surface: var(--lab-film); --chip-surface: var(--lab-film); }
+
+  /* ── 摘要：買家實付 → 你的淨額 ── */
+  /* 2026-12-17 使用者：上方「買家實付 → 你的淨額」摘要與比例條拿掉，改成實際訂單詳情頁的品項清單（樣式照抄 order-detail.html 的 .od-items）*/
+  .od-items { display:grid; grid-template-columns: minmax(0,1.4fr) auto auto minmax(0,1fr) auto var(--sp-32); }
+  /* 2026-12-17 使用者：「金額要垂直對齊」——品項表最後一欄（⋯ 選單鈕）固定 --sp-32（「這個間距可以縮小」由 64 收到 32＝按鈕本身寬），
+     下方金額明細每列右側讓出「操作欄寬＋欄距」，金額右緣就跟「小計」那一欄對齊成一直線。 */
+  .od-items .od-col-r .btn { justify-self: end; }
+  .amt-ledger .amt-row { padding-right: calc(var(--sp-32) + var(--sp-12)); }
+  /* 2026-12-17 使用者：「左邊的間距也和右邊平衡一下」——右側金額為了對齊小計讓出操作欄，離卡緣比左側多一截；
+     左側內容（縮圖、表頭、明細標籤）照同一個量內縮，左右留白對稱。分隔線不跟著縮，維持貼邊。 */
+  .od-items .data-list__row, .od-items__head, .amt-ledger .amt-row { padding-left: var(--sp-16); }   /* 「加太多了」：44 → 16 */   /* 實測：品項列右側另有 12px 內距，欄距 24 − 12 */
+  .amt-row--total .amt-row__hint { font-weight: var(--fw-body, var(--fw-regular)); }   /* 合計列的小字不跟著加粗 */
+  .od-items .data-list__row,
+  .od-items__head { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; gap:var(--sp-12) var(--sp-24); align-items:start; }   /* 2026-12-17 使用者：「欄位左右間距要稍微留多一點」——欄距 12→24，列距不變 */
+  /* L3 遷移（2026-09-04）新增：.rowdis__group／.rowdis__frame 把 .data-list__row 包了一層，
+     這兩層本身也要接力傳遞 subgrid 欄軌，否則群組／框內的列會脫離 .od-items 的欄軌、
+     各自重新算欄寬（正是本次遷移實測踩到的欄位跑版）。 */
+  .od-items .rowdis__group,
+  .od-items .rowdis__frame { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; }
+  /* 手機（2026-10-15，375px 實測）：六欄擠進約 290px，商品與出貨兩欄被壓到 0、欄位文字互相疊字（出貨狀態壓在小計上）。
+     改成跟下方「票券」表同一個做法：欄給下限、表在卡內橫向捲動，頁面本身不溢出。 */
+  @media (max-width: 720px) {
+    .od-items { grid-template-columns: minmax(150px,1.4fr) auto auto minmax(110px,1fr) auto auto; overflow-x:auto; }
+  }
+  .od-items__head { padding-bottom:var(--sp-8); border-bottom:1px solid var(--border); font-size: var(--fs-12); color: var(--muted-foreground); }
+  .od-cell { font-size: var(--fs-13); }
+  .od-col-r { text-align:right; }
+  .od-item-pickup { display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-4); font-size: var(--fs-12); }
+  /* 2026-09-03（D240 一物一碼）：現場 QR 品項與組合品項的彙總列（「N 件中已核銷 M 件」）
+     可展開看每個領取單位／每個成員。展開列＝共用元件 row-disclosure（Q107 裁決後站上的
+     單一答案，見 ds-specs/4.204-row-disclosure.md）；本頁只留「把手與彙總文字並排」這一格的排版。 */
+  .od-item-pickup__head { display:flex; align-items:center; gap:var(--sp-4); }
+  /* [hidden] 的保險線：上面那條 .od-items .data-list__row 自己寫了 display:grid，與
+     元件層的 [hidden] 同權重，誰贏取決於來源順序——收合中的子列藏不藏得住不留給運氣。 */
+  .od-items .data-list__row[hidden] { display:none; }
+
+  /* ── 明細：從買家實付一路扣到淨額 ── */
+  .amt-ledger { margin-top: 0; }
+  /* 2026-12-17 使用者：「加入兩個貼邊的分隔線，創造出一個 layer 有三個等份——品項明細、買家實付金額、藝人淨利」
+     貼邊＝吃掉卡片左右內距（--sp-24）一路畫到卡片邊緣；卡內合計線（買家實付、你的淨額上方）維持內縮，層級低一階。 */
+  .amt-split { height: 1px; background: var(--border); margin: var(--sp-16) calc(var(--sp-24) * -1); }
+  .amt-sec { font-size: var(--fs-12); color: var(--muted-foreground); letter-spacing: .02em; margin: var(--sp-16) 0 var(--sp-4); }
+  .amt-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-16); padding: var(--sp-6) 0; font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
+  .amt-row__l { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .amt-row__hint { font-size: var(--fs-12); color: var(--muted-foreground); }
+  .amt-row__r { display: inline-flex; align-items: center; gap: var(--sp-6); text-align: right; }
+  /* 2026-12-17 使用者：「這兩堆是不是同一個等級的資訊，應該都用一樣的」——扣除項跟買家付款項同一層級，不再降成次要灰；負號已經表達「扣掉」。 */
+  /* 追加：「都改成原本下面的淺色」——兩堆一般列統一用次要淺色，只有合計列（買家實付、你的淨額）用主文字色。 */
+  .amt-ledger .amt-row { color: var(--foreground-muted); }
+  .amt-ledger .amt-row--total { color: var(--foreground); }
+  .amt-row--sub { font-size: var(--fs-13); }
+  .amt-row--total { border-top: 1px solid var(--border); margin-top: var(--sp-6); padding-top: var(--sp-12); font-weight: var(--fw-semibold); }
+  .amt-row--net { font-size: var(--fs-16); }
+  /* 2026-12-17 使用者：「間距沒有整齊」——展開鈕 24px 比一行字高，會把能展開的列撐高 4px；上下各吃回 --sp-4，列高與一般列一致 */
+  .dis__head .dis__toggle { margin-block: calc(var(--sp-4) * -1); }
+  .dis__head .amt-row__r { align-self: flex-start; }   /* 右欄不參與 baseline 對齊：展開鈕的 baseline 會把整列往下推 2–3px */
+  .amt-row--pos .amt-row__r { color: var(--status-success); }
+  /* 撤銷品項兩種呈現（data-void）＋平台費退不退的兩種假設（data-fee，§7.6 待確認第 2 項） */
+  .lab[data-void="reverse"] [data-void-view="exclude"],
+  .lab[data-void="exclude"] [data-void-view="reverse"],
+  .lab[data-fee="keep"] [data-fee="back"],
+  .lab[data-fee="back"] [data-fee="keep"] { display: none; }
+  .amt-row--net .amt-row__r { color: var(--ztu-orange-hi); font-size: var(--fs-18); }
+  .amt-tag { font-size: var(--fs-11); color: var(--muted-foreground); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 0 var(--sp-6); }
+
+  /* ── 展開：兩種做法對照 ──
+     現況（row-disclosure）：展開時群組多出上下外距＋內距（共 40px），母列本身往下跳、下方整片跟著推。
+     不位移：面板改用 ::before 畫在群組後面（負 inset 出血），盒子大小不變；母列原地不動，只有子列長出來，
+     長出來的過程用 grid-template-rows 0fr→1fr 補一段高度動畫，下方內容是「被推開」而不是「跳一下」。 */
+  .dis { position: relative; }
+  .dis__head { cursor: pointer; }
+  .dis__toggle { width: var(--sp-24); height: var(--sp-24); display: inline-grid; place-items: center; border: 0; background: none; color: var(--muted-foreground); border-radius: var(--radius-sm); cursor: pointer; padding: 0; }
+  .dis__toggle svg { width: var(--sp-14); height: var(--sp-14); transition: transform .2s ease; }
+  .dis.is-open .dis__toggle svg { transform: rotate(180deg); }
+  .dis__body { display: grid; grid-template-rows: 0fr; }
+  .dis__body > div { overflow: hidden; }
+  .dis.is-open .dis__body { grid-template-rows: 1fr; }
+  .dis__child { font-size: var(--fs-13); color: var(--foreground-muted); }
+
+  /* 現況模式：照 row-disclosure.css 的展開規則（margin-block 8 ＋ padding-block 12），沒有動畫 */
+  .lab[data-mode="now"] .dis { margin-inline: calc(var(--sp-16) * -1); padding-inline: var(--sp-16); }
+  .lab[data-mode="now"] .dis.is-open { margin-block: var(--sp-8); padding-block: var(--sp-12); border-radius: var(--radius-lg); background: var(--lab-film); box-shadow: inset 0 0 0 1px var(--border-soft); }
+  .lab[data-mode="now"] .dis__body { transition: none; }
+
+  /* 不位移模式 */
+  /* 常駐面板（2026-12-17 使用者：「選擇不位移，還是看到間距不足」）：
+     能展開的列平常就坐在一塊淡面板裡，間距從一開始就留好；展開只是在面板裡往下長出子列。
+     母列永遠不動、上下間距足夠；代價是下方內容仍會被長出來的子列推開（平滑動畫，不是跳一下）。
+     附帶好處：面板本身就在說「這列可以展開」。 */
+  /* 2026-12-17 使用者：「有面板可以開啟的未開啟時的間距和沒有可以開啟的間距也要一致」——
+     能展開的列不再預留外距；改成「所有列」的上下內距都加大到 --sp-10（列與列文字間距 20px），
+     面板邊緣就落在這段列距的正中間（現為 16px：各離 8px），母列不用動、收合時全表節奏一致。 */
+  .lab[data-mode="keep"] .amt-row { padding-block: var(--sp-8); }   /* 2026-12-17 使用者：「整體間距等比縮小一點點」——10→8（列距 20→16，約 0.8 倍） */
+  .lab[data-mode="keep"] .amt-row--total { padding-top: var(--sp-12); }
+  /* 2026-12-17 使用者：刪掉「買家付了多少」「扣除項目」兩個小標；兩段之間只留一段空白，讓「買家實付」與扣除項分開 */
+  .amt-gap { height: var(--sp-12); }
+  .lab[data-mode="keep"] .amt-row--total { margin-top: var(--sp-4); }
+  .lab[data-mode="keep"] .dis { margin: 0 calc(var(--sp-16) * -1); padding: 0 var(--sp-16); border-radius: var(--radius-lg); background: transparent; box-shadow: inset 0 0 0 1px transparent; transition: background-color .15s ease, box-shadow .15s ease; }
+  /* 平常沒有底色也沒有外框，只留好間距（2026-12-17 使用者：「常駐面板還是有底色」）；滑過出現底色＋外框，展開後保留底色 */
+  .lab[data-mode="keep"] .dis:hover,
+  .lab[data-mode="keep"] .dis.is-open { background: var(--lab-film); }
+  /* 外框只在滑過或用鍵盤停在上面時出現（2026-12-17 使用者：「沒有 hover 時不要顯示外框」） */
+  .lab[data-mode="keep"] .dis:hover,
+  .lab[data-mode="keep"] .dis:focus-within { box-shadow: inset 0 0 0 1px var(--border-soft); }
+  .lab[data-mode="keep"] .dis__body { transition: grid-template-rows .22s ease; }
+  .lab[data-mode="keep"] .dis.is-open .dis__body > div { border-top: 1px solid var(--border-soft); }
+
+  /* 浮層：子列開在母列下方的浮動卡片，版面完全不動（0px）。點外面或再點一次關掉。
+     代價：細節蓋住下面幾列，一次只能看一組；長期對照多組明細不方便。 */
+  .lab[data-mode="pop"] .dis__body { position: absolute; top: 100%; right: calc(var(--sp-8) * -1); z-index: 5; width: min(380px, 100%); display: block;
+    background: var(--float-glass); -webkit-backdrop-filter: blur(var(--float-blur)); backdrop-filter: blur(var(--float-blur)); border-radius: var(--radius-lg); box-shadow: var(--ztu-shadow-pop), inset 0 0 0 1px var(--border-soft);   /* Q78：浮層一律半透明玻璃（--float-glass＋--float-blur），不用實色 --popover */
+    padding: var(--sp-8) var(--sp-16); opacity: 0; visibility: hidden; transform: translateY(calc(var(--sp-4) * -1)); transition: opacity .15s ease, transform .15s ease, visibility .15s; }
+  .lab[data-mode="pop"] .dis.is-open .dis__body { opacity: 1; visibility: visible; transform: none; }
+  .lab[data-mode="pop"] .dis.is-open .dis__head { color: var(--foreground); }
+  @media (prefers-reduced-motion: reduce) { .dis, .dis__body, .dis__toggle svg { transition: none !important; } }
+
+  /* 創作者視角（D539）：跨幣別兩列只給 Admin 看 */
+  .lab[data-who="creator"] [data-admin-only] { display: none !important; }
+  .lab[data-who="admin"] [data-creator-only] { display: none !important; }
+
+  .lab-h2 { font-size: var(--fs-15); font-weight: var(--fw-semibold); margin: 0 0 var(--sp-6); }
+  .lab-sub { font-size: var(--fs-13); color: var(--muted-foreground); margin: 0 0 var(--sp-16); line-height: 1.6; }
+  .lab-samples { display: flex; flex-direction: column; }
+  .lab-sample { display: grid; grid-template-columns: 200px 1fr; gap: var(--sp-24); align-items: center; padding: var(--sp-16) 0; border-top: 1px solid var(--border); }
+  .lab-sample__name { display: flex; flex-direction: column; gap: var(--sp-4); font-size: var(--fs-14); }
+  .lab-sample__name span { font-size: var(--fs-12); color: var(--muted-foreground); }
+  .lab-sample__demo { min-width: 0; }
+  .lab-mini { padding: var(--sp-16); font-size: var(--fs-13); }
+  /* 2026-12-17 使用者：「這個層的陰影太重了」「是改淡，不是拿掉」「怎麼底色被你拿掉的樣子」
+     正式頁這張卡是放在「頁面底」上，不是放在另一張卡上，所以範例直接放在本頁頁面底（.lab-standalone），
+     卡片照正式頁的 5% 玻璃底，陰影保留但改淡（約三分之一）。 */
+  .lab-standalone { display: flex; flex-direction: column; gap: var(--sp-12); }
+  .lab-standalone__cap { margin: 0; font-size: var(--fs-13); color: var(--muted-foreground); }
+  .lab-standalone__cap strong { color: var(--foreground); font-weight: var(--fw-medium); }
+  .lab .form-section.form-section--outlined.lab-real {
+    box-shadow: 0 var(--sp-8) var(--sp-24) color-mix(in srgb, var(--background) 60%, transparent), var(--shadow-edge-top);
+  }
+  /* 2026-12-17 使用者：「多選項那個已選的還是很亮」——radio-card 已選底是寫死的冷白 11%（radio-card.css），不吃 --ztu-film，
+     薄膜調淡時它沒跟著降。原本 薄膜 8.5% → 已選 11%（高 2.5 階）；照同一個差距，薄膜 3.5% 時已選降到 6%。 */
+  .lab[data-scope="all"][data-tone="8.5"] .radio-cards .segmented__btn--active,
+  .lab[data-scope="all"][data-tone="8.5"] .radio-cards .segmented__btn--active:hover { background: color-mix(in srgb, var(--ztu-cool-white) 11%, transparent); }   /* 對照舊值時，已選也回到舊的 11% */
+  .lab[data-scope="all"] .radio-cards .segmented__btn--active,
+  .lab[data-scope="all"] .radio-cards .segmented__btn--active:hover { background: color-mix(in srgb, var(--ztu-cool-white) 6%, transparent); }
+  .lab-notes { font-size: var(--fs-13); color: var(--muted-foreground); line-height: 1.7; }
+  .lab-notes h2 { font-size: var(--fs-15); color: var(--foreground); margin: 0 0 var(--sp-8); font-weight: var(--fw-semibold); }
+  .lab-notes ul { margin: 0; padding-left: var(--sp-20); }
+</style>
+</head>
+<body>
+<main class="lab" data-void="reverse" data-fee="back" data-mode="keep" data-tone="3.5" data-scope="all" data-who="admin">
+  <header class="lab__intro">
+    <h1>訂單金額拆解改版（測試 demo）</h1>
+    <p>數字取自訂單 ZT-10476。切換下面三個選項可以對照現況與改版。這頁只試畫面，費用項目和算法照現行規格。</p>
+  </header>
+
+  <section class="card lab-card lab-ctl" aria-label="切換">
+    <span class="lab-ctl__label">撤銷品項</span>
+    <div class="segmented" role="radiogroup" data-ctl="void">
+      <button class="segmented__btn" type="button" role="radio" data-v="reverse">A 先列再沖回</button>
+      <button class="segmented__btn" type="button" role="radio" data-v="exclude">B 直接不列入</button>
+    </div>
+    <span class="lab-ctl__label">費用退不退<br><small>規格待確認</small></span>
+    <div class="segmented" role="radiogroup" data-ctl="fee">
+      <button class="segmented__btn" type="button" role="radio" data-v="keep">平台費照收</button>
+      <button class="segmented__btn" type="button" role="radio" data-v="back">隨撤銷退回</button>
+    </div>
+    <span class="lab-ctl__label">展開方式</span>
+    <div class="segmented" role="radiogroup" data-ctl="mode">
+      <button class="segmented__btn" type="button" role="radio" data-v="now">現況（會位移）</button>
+      <button class="segmented__btn" type="button" role="radio" data-v="keep">常駐面板</button>
+      <button class="segmented__btn" type="button" role="radio" data-v="pop">浮層（完全不動）</button>
+    </div>
+    <span class="lab-ctl__label">展開底色</span>
+    <div class="segmented" role="radiogroup" data-ctl="tone">
+      <button class="segmented__btn" type="button" role="radio" data-v="8.5">舊值 8.5%</button>
+      <button class="segmented__btn" type="button" role="radio" data-v="5">5%</button>
+      <button class="segmented__btn" type="button" role="radio" data-v="3.5">3.5%（已全站套用）</button>
+    </div>
+    <span class="lab-ctl__label">底色範圍</span>
+    <div class="segmented" role="radiogroup" data-ctl="scope">
+      <button class="segmented__btn" type="button" role="radio" data-v="panel">只有展開面板</button>
+      <button class="segmented__btn" type="button" role="radio" data-v="all">全站薄膜一起改</button>
+    </div>
+    <span class="lab-ctl__label">誰在看</span>
+    <div class="segmented" role="radiogroup" data-ctl="who">
+      <button class="segmented__btn" type="button" role="radio" data-v="admin">Admin 代管</button>
+      <button class="segmented__btn" type="button" role="radio" data-v="creator">創作者本人</button>
+    </div>
+  </section>
+
+  <section class="card lab-card" aria-label="金額">
+    <!-- 摘要：兩個數字＋比例條 -->
+    <div class="form-section__head form-section__head--actions">
+      <div class="form-section__head-titles">
+        <h3 class="form-section__title">品項明細</h3>
+        <p class="form-section__sub">數量、出貨狀態與金額拆解。</p>
+      </div>
+      <span class="chip chip--static">2 件品項</span>
+    </div>
+    <div class="data-list od-items">
+      <div class="od-items__head"><span>商品名稱</span><span>數量</span><span class="od-col-r">單價</span><span>出貨狀態</span><span class="od-col-r">小計</span><span></span></div>
+      <div class="data-list__row"><div class="data-list__row-main"><img class="data-list__thumb data-list__thumb--lg" src="images/products/26ms-t-shirt-w-01.jpeg" alt=""><div class="data-list__body"><div class="data-list__title">26MS T-Shirt (白) (M)</div><div class="data-list__meta">服飾</div></div></div><span class="od-cell">1</span><span class="od-cell od-col-r">$32.00</span><div class="od-item-pickup"><span class="badge badge--warning badge--inline">待出貨</span></div><span class="data-list__amount">$32.00</span><span class="od-cell od-col-r"><!-- 2026-12-17 使用者：「改成三個點點的按鈕，點開下拉再出現選項」——同訂單管理列表的列操作（dropdown-menu＋more-vertical） --><details class="dropdown"><summary class="btn btn--icon btn--xs" aria-label="更多操作" title="更多操作"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="ztor-icon" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="ztor-icon" aria-hidden="true"><path d="M5.7 5.7l12.6 12.6" /> <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /></svg><span>撤銷此品項</span></button></div></details></span></div>
+      <div class="data-list__row"><div class="data-list__row-main"><img class="data-list__thumb data-list__thumb--lg" src="images/products/24ce-high-shine-football-jersey-01.jpg" alt=""><div class="data-list__body"><div class="data-list__title">24CE High Shine Football Jersey</div><div class="data-list__meta">服飾</div><div class="data-list__meta">2026-06-10 由 Admin 撤銷 · 已退回單售鎖定</div></div></div><span class="od-cell">1</span><span class="od-cell od-col-r">$24.00</span><div class="od-item-pickup"><span class="badge badge--error badge--inline">已取消</span></div><span class="data-list__amount">$24.00</span><span></span></div>
+    </div>
+
+    <!-- 明細：買家付了多少 → 扣掉哪些 → 你拿到多少 -->
+    <div class="amt-ledger" data-void-view="reverse">
+      <div class="amt-split" aria-hidden="true"></div>
+      <div class="amt-row "><span>商品金額</span><span class="amt-row__r">$56.00</span></div>
+      <div class="amt-row "><span>運費</span><span class="amt-row__r">$5.00</span></div>
+      <div class="dis" data-admin-only>
+        <div class="amt-row dis__head" data-dis>
+          <span>換匯手續費 <span class="amt-tag">歸平台</span></span>
+          <span class="amt-row__r"><button class="dis__toggle" type="button" aria-expanded="false" aria-label="展開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>$1.68</span>
+        </div>
+        <div class="dis__body"><div>
+          <div class="amt-row dis__child"><span class="amt-row__l"><span>美元 → 新台幣</span><span class="amt-row__hint">2026-06-06 18:19 下單時鎖定</span></span><span>1 USD = 31.5 TWD</span></div>
+          <div class="amt-row dis__child"><span class="amt-row__l"><span>換算金額</span><span class="amt-row__hint">商品金額 $56.00</span></span><span>NT$1,764</span></div>
+          <div class="amt-row dis__child"><span>手續費 · 3%</span><span>NT$53 ≈ $1.68</span></div>
+        </div></div>
+      </div>
+      <div class="amt-row amt-row--total" data-admin-only><span class="amt-row__l"><span>買家實付</span><span class="amt-row__hint">以新台幣付款 NT$1,975</span></span><span class="amt-row__r">$62.68</span></div>
+      <div class="amt-row amt-row--total" data-creator-only><span>訂單金額</span><span class="amt-row__r">$61.00</span></div>
+      <div class="amt-split" aria-hidden="true"></div>
+      <!-- 2026-12-17 使用者裁示「照這個改」：第 3 段從訂單金額（商品＋運費）起算，換匯手續費只留在第 2 段、不再扣一次；撤銷排在費用前面。創作者檢視第 2 段合計已是訂單金額，起點列只給 Admin。 -->
+      <div class="amt-row" data-admin-only><span class="amt-row__l"><span>訂單金額</span><span class="amt-row__hint">商品＋運費</span></span><span class="amt-row__r">$61.00</span></div>
+      <div class="dis">
+        <div class="amt-row amt-row--neg dis__head" data-dis>
+          <span>撤銷 · 1 件品項</span>
+          <span class="amt-row__r"><button class="dis__toggle" type="button" aria-expanded="false" aria-label="展開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><span data-fee="keep">−$24.00</span><span data-fee="back">−$19.83</span></span>
+        </div>
+        <div class="dis__body"><div>
+          <div class="amt-row dis__child"><span class="amt-row__l"><span>24CE High Shine Football Jersey</span><span class="amt-row__hint">2026-06-10 由 Admin 撤銷 · 品項實付 $24.00</span></span><span>−$24.00</span></div>
+          <div class="amt-row dis__child" data-fee="back"><span class="amt-row__l"><span>平台費、支付費退回</span><span class="amt-row__hint">撤銷品項那部分的費用</span></span><span>+$4.17</span></div>
+        </div></div>
+      </div>
+      <div class="dis">
+        <div class="amt-row amt-row--neg dis__head" data-dis>
+          <span>平台費 · 15%</span>
+          <span class="amt-row__r"><button class="dis__toggle" type="button" aria-expanded="false" aria-label="展開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>−$8.40</span>
+        </div>
+        <div class="dis__body"><div>
+          <div class="amt-row dis__child"><span class="amt-row__l"><span>服飾 · 15%</span><span class="amt-row__hint">計費基準 $56.00（成交當下）</span></span><span>−$8.40</span></div>
+        </div></div>
+      </div>
+      <div class="amt-row amt-row--neg"><span>支付費 · 2.4%</span><span class="amt-row__r">−$1.34</span></div>
+      <div class="amt-row amt-row--neg"><span>信用卡退單準備金 · 0.5%</span><span class="amt-row__r">−$0.16</span></div>
+      <div class="amt-row amt-row--neg"><span>退款服務費 · 5%</span><span class="amt-row__r">−$1.20</span></div>
+      <div class="amt-row amt-row--total amt-row--net"><span>你的淨額</span><span class="amt-row__r"><span data-fee="keep">$25.90</span><span data-fee="back">$30.07</span></span></div>
+    </div>
+
+    <div class="amt-ledger" data-void-view="exclude">
+      <div class="amt-split" aria-hidden="true"></div>
+      <div class="amt-row "><span class="amt-row__l"><span>商品金額</span><span class="amt-row__hint">已撤銷的 $24.00 不計入</span></span><span class="amt-row__r">$32.00</span></div>
+      <div class="amt-row "><span>運費</span><span class="amt-row__r">$5.00</span></div>
+      <div class="dis" data-admin-only>
+        <div class="amt-row dis__head" data-dis>
+          <span>換匯手續費 <span class="amt-tag">歸平台</span></span>
+          <span class="amt-row__r"><button class="dis__toggle" type="button" aria-expanded="false" aria-label="展開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>$1.68</span>
+        </div>
+        <div class="dis__body"><div>
+          <div class="amt-row dis__child"><span class="amt-row__l"><span>美元 → 新台幣</span><span class="amt-row__hint">2026-06-06 18:19 下單時鎖定</span></span><span>1 USD = 31.5 TWD</span></div>
+          <div class="amt-row dis__child"><span class="amt-row__l"><span>換算金額</span><span class="amt-row__hint">商品金額 $56.00</span></span><span>NT$1,764</span></div>
+          <div class="amt-row dis__child"><span>手續費 · 3%</span><span>NT$53 ≈ $1.68</span></div>
+        </div></div>
+      </div>
+      <div class="amt-row amt-row--total" data-admin-only><span class="amt-row__l"><span>撤銷後實付</span><span class="amt-row__hint">買家原付 $62.68，撤銷退回 $24.00</span></span><span class="amt-row__r">$38.68</span></div>
+      <div class="amt-row amt-row--total" data-creator-only><span class="amt-row__l"><span>訂單金額</span><span class="amt-row__hint">已扣除撤銷品項 $24.00</span></span><span class="amt-row__r">$37.00</span></div>
+      <div class="amt-split" aria-hidden="true"></div>
+      <div class="amt-row" data-admin-only><span class="amt-row__l"><span>訂單金額</span><span class="amt-row__hint">商品＋運費，已撤銷的 $24.00 不計入</span></span><span class="amt-row__r">$37.00</span></div>
+      <div class="dis">
+        <div class="amt-row amt-row--neg dis__head" data-dis>
+          <span>平台費 · 15%</span>
+          <span class="amt-row__r"><button class="dis__toggle" type="button" aria-expanded="false" aria-label="展開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><span data-fee="keep">−$8.40</span><span data-fee="back">−$4.80</span></span>
+        </div>
+        <div class="dis__body"><div>
+          <div class="amt-row dis__child"><span class="amt-row__l"><span>服飾 · 15%</span><span class="amt-row__hint"><span data-fee="keep">依原成交 $56.00 計，撤銷後不退</span><span data-fee="back">計費基準 $32.00</span></span></span><span><span data-fee="keep">−$8.40</span><span data-fee="back">−$4.80</span></span></div>
+        </div></div>
+      </div>
+      <div class="amt-row amt-row--neg"><span>支付費 · 2.4%</span><span class="amt-row__r"><span data-fee="keep">−$1.34</span><span data-fee="back">−$0.77</span></span></div>
+      <div class="amt-row amt-row--neg"><span>信用卡退單準備金 · 0.5%</span><span class="amt-row__r"><span data-fee="keep">−$0.16</span><span data-fee="back">−$0.16</span></span></div>
+      <div class="amt-row amt-row--neg"><span>退款服務費 · 5%</span><span class="amt-row__r">−$1.20</span></div>
+      <div class="amt-row amt-row--total amt-row--net"><span>你的淨額</span><span class="amt-row__r"><span data-fee="keep">$25.90</span><span data-fee="back">$30.07</span></span></div>
+    </div>
+  </section>
+
+  <section class="card lab-card" aria-label="同一層的其他元件">
+    <h2 class="lab-h2">全站其他用到同一種底色的地方</h2>
+    <p class="lab-sub">上方「底色範圍」選「全站薄膜一起改」時，下面這些會跟展開面板一起變淡。可以切換「現況 8.5%」和「3.5%」比較，確認它們在卡片上還看得出來。</p>
+    <div class="lab-samples">
+      <div class="lab-sample">
+        <div class="lab-sample__name">輸入框<span>所有表單欄位</span></div>
+        <div class="lab-sample__demo"><input class="input" type="text" value="NICKTHEREAL LIVE 2026" aria-label="範例輸入框"></div>
+      </div>
+      <div class="lab-sample">
+        <div class="lab-sample__name">分段切換<span>例如本頁上方的切換鈕</span></div>
+        <div class="lab-sample__demo">
+          <div class="segmented" role="radiogroup" aria-label="範例分段切換">
+            <button class="segmented__btn segmented__btn--active" type="button" role="radio" aria-checked="true">全部</button>
+            <button class="segmented__btn" type="button" role="radio" aria-checked="false">已付款</button>
+            <button class="segmented__btn" type="button" role="radio" aria-checked="false">已取消</button>
+          </div>
+        </div>
+      </div>
+      <div class="lab-sample">
+        <div class="lab-sample__name">徽章<span>狀態、分類標記</span></div>
+        <div class="lab-sample__demo"><span class="badge badge--neutral">服飾</span></div>
+      </div>
+      <div class="lab-sample">
+        <div class="lab-sample__name">次要卡片<span>卡片裡的說明或摘要區塊</span></div>
+        <div class="lab-sample__demo"><div class="card card--muted lab-mini">這筆訂單含一件已撤銷的品項。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2026-12-17 使用者：「現在怎麼變成黑的」——前一版墊了一塊實色 --background 當頁面底，但真頁面底有暖光漸層，墊實色反而變黑。
+       改成把這張卡直接放在本頁頁面底上（不包在任何卡裡），跟建立商品頁同一個情境。 -->
+  <div class="lab-standalone">
+    <p class="lab-standalone__cap"><strong>卡片底部的子設定區（Nest）</strong>　切換模式後才長出的一整組設定；實例：建立商品頁，商品選項切到「多選項」。點上面的切換試試</p>
+    <section class="form-section form-section--outlined lab-real">
+            <div class="form-section__head">
+              <h3 class="form-section__title">商品選項</h3>
+              <p class="form-section__sub">同款商品的不同尺寸或顏色——各有自己的價格與庫存。</p>
+            </div>
+            <div class="segmented radio-cards">
+              <button class="segmented__btn" type="button" data-real-var="single">單一選項</button>
+              <button class="segmented__btn segmented__btn--active" type="button" data-real-var="multiple">多選項</button>
+            </div>
+            <div class="variant-builder nest" data-real-nest>
+              <div class="option-set"><div class="option-set__presets"><button class="option-set__preset" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="ztor-icon"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg> <span>尺寸</span></button><button class="option-set__preset" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="ztor-icon"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg> <span>顏色</span><span class="option-set__preset-dots"><span class="opt-dot opt-dot--sm" style="--opt-dot:var(--background)"></span><span class="opt-dot opt-dot--sm" style="--opt-dot:var(--foreground)"></span></span></button></div><button class="option-set__add" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="ztor-icon"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg> <span>新增選項</span></button></div>
+            </div>
+          </section>
+  </div>
+
+  <section class="card lab-card lab-notes">
+    <h2>撤銷品項怎麼算（照規格）</h2>
+    <ul>
+      <li>被撤銷的球衣 $24.00 要從你的收入沖回（§7.6 撤銷的財務口徑第 1 項），舊版淨額 $49.90 漏了這筆。</li>
+      <li>另收退款服務費 $24.00 × 5% ＝ $1.20（D572）；信用卡退單準備金只算還有效的品項，$32.00 × 0.5% ＝ $0.16（UIA-356，與正式頁、交易明細同一口徑）。</li>
+      <li>平台費、支付費、準備金要不要跟著退，規格還沒定（§7.6 待確認第 2 項），上方切換兩種假設：照收淨額 $25.90，退回淨額 $30.07。</li>
+      <li>A 先列再沖回：照實際發生的順序寫，成交時怎麼算、撤銷時沖掉多少都看得到，對得上結算報表。撤銷收成一列「撤銷 · 1 件品項」，展開才看品名、日期與費用退回。</li>
+      <li>金額表分三段、每筆錢只出現一次：品項明細（買了什麼）、買家付了多少（含歸平台的換匯手續費）、你拿到多少（從訂單金額＝商品＋運費起算，換匯手續費不經過你，所以不再扣一次）。</li>
+      <li>B 直接不列入：商品金額只算還有效的品項，數字比較短；代價是「平台費照收」時費用基準是 $56、商品金額是 $32，兩個數對不起來，要靠小字說明。</li>
+    </ul>
+  </section>
+</main>
+<script>
+(function () {
+  document.querySelectorAll('[data-real-var]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var sec = b.closest('section');
+      sec.querySelectorAll('[data-real-var]').forEach(function (x) { x.classList.toggle('segmented__btn--active', x === b); });
+      sec.querySelector('[data-real-nest]').hidden = b.getAttribute('data-real-var') !== 'multiple';
+    });
+  });
+})();
+(function () {
+  var lab = document.querySelector('.lab');
+  document.querySelectorAll('[data-ctl]').forEach(function (g) {
+    var key = g.getAttribute('data-ctl');
+    var sync = function () {
+      g.querySelectorAll('.segmented__btn').forEach(function (b) {
+        var on = b.getAttribute('data-v') === lab.dataset[key];
+        b.classList.toggle('segmented__btn--active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    };
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('.segmented__btn'); if (!b) return;
+      lab.dataset[key] = b.getAttribute('data-v'); sync();
+    });
+    sync();
+  });
+  document.addEventListener('click', function (e) {
+    if (lab.dataset.mode !== 'pop' || e.target.closest('.dis')) return;
+    document.querySelectorAll('.dis.is-open').forEach(function (d) { d.classList.remove('is-open'); d.querySelector('.dis__toggle').setAttribute('aria-expanded', 'false'); });
+  });
+  document.querySelectorAll('[data-dis]').forEach(function (head) {
+    head.addEventListener('click', function () {
+      var d = head.closest('.dis'), open = !d.classList.contains('is-open');
+      d.classList.toggle('is-open', open);
+      head.querySelector('.dis__toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+})();
+</script>
+</body>
+</html>

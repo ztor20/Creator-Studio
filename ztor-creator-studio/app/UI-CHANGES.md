@@ -15,6 +15,186 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-17（五百九十八）· 訂單詳情：單售的現場領取品項展開比照組合包（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者原話：「和組合包一樣」。
+- `order-detail.html`：單售的現場領取品項的把手移到列首，出貨狀態寫「已核銷/件數」（例 0/1）；展開後同一塊面板——上面一列放「開啟領取場次／設定領取場次」（小計欄），下面線框裡逐件列領取碼與狀態，不再顯示場次名稱與核銷時間。
+- 品項表不再使用 row-disclosure：舊的 `labelFromAgg`／`summaryHtml`／`sessionLinkHtml`／`toggleHtml`／`unitChildRow` 與對應 CSS（`.od-item-pickup__head`、`.od-unit-code`、品項表的 `.rowdis__group`／`.rowdis__frame` subgrid 接力）移除；金額拆解照舊用 row-disclosure。`ds-specs/4.204-row-disclosure.md` 的消費頁說明同步。
+- 規格：D577 寫回 5.1.5.3.1 §2.3.1（v2.45），舊文字備份在 `backup_plan.md` Plan642。
+
+## 2026-12-17（五百九十七）· 訂單詳情：組合包展開與門票列套用探索頁定稿（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者原話：看完 `lab-order-bundle.html` 後「Apply it」（套到正式頁）。定稿過程的逐條原話記在該探索頁的註解與頁尾。
+- `order-detail.html` 品項表：
+  - 每一列都留同寬的把手位置，縮圖排在同一條線；出貨狀態欄固定寬、小計欄給下限，剩下全給商品名稱。
+  - 組合包：出貨狀態寫完成了幾個成員（例 1/2）；展開後整組換底色，面板從縮圖那一格開始，活動名稱（另開視窗連活動詳情）＋淡線框裡逐成員一列。成員的去處按鈕（查看門票／開啟領取場次／設定領取場次／查看物流）放小計欄；領取碼直接列在成員底下，超過 3 件先收起。
+  - 展開不再位移：面板收合時高度 0、仍參與排版（全站 `[hidden]` 是 display:none，所以改用 `.is-open` class，不用 row-disclosure 的 hidden）。實測展開前後欄寬、列位置一致。
+  - 直接買的門票：出貨狀態寫已報到張數；⋯ 下拉放「查看門票」與「門票在活動詳情撤銷」說明。
+- 規格：D576（組合包展開不顯示核銷場次名稱與核銷時間）寫回 5.1.5.3.1 §2.3.1；「完成數/總數」記 ASSUMPTIONS UIA-358。
+- 單售的現場領取品項（例 ZT-10482 的 T-shirt）維持原本的展開，未改。
+
+## 2026-12-17（五百九十六）· 全站浮層：深色改成卡片同一個玻璃配方；下拉 hover 跟著換（B 反饋）
+
+- 使用者原話：「顏色又不對了」→「要是玻璃質感」；在 `lab-order-bundle.html` 並排 A（現行深灰 72%）／B（卡片玻璃白 5%＋強模糊）／C（深灰 40%＋強模糊）後選 B，並補一句「hover 的顏色也沒改」。
+- `_tokens.css` 深色區塊：`--float-glass` → `var(--ztu-glass-bg)`、`--float-blur` → `var(--ztu-blur-heavy)`。所有吃這兩支 token 的浮層（下拉、選擇器、combobox、彈窗、抽屜、toast、提示泡泡、貼底動作列、貼頂表頭）一起變；淺色模式不動。
+- `dropdown-menu.css`：面板投影加 `--shadow-edge-top`（頂緣內光，同卡片）；選項 hover 與指路態底色 `--accent` → `--ztu-glass-strong`。`zselect.css`：鍵盤／滑鼠高亮 `--muted` → `--ztu-glass-strong`（combobox 早已是這支）。驗收補抓：頂欄選單 `.app-topbar__dropdown-option`（header.css）與媒體庫規則選單 `.vault-rulemenu__opt`（media-vault.css）的 hover 一起換；`design-system.md` 的「hover 一律 --accent」通則補上浮層例外。
+- 彈窗在新配方下實測可讀：遮罩本身已模糊壓暗，白 5% 疊上去仍分得出層次。
+- 同步：STYLE-DECISIONS Q78、`ds-pillars/1-foundation.md`、`ds-pillars/2-3-role-mode.md`、`design-system-foundation.html`、`design-system-changelog.md`。
+- 組合包 demo 同輪：單張門票的「查看門票」移進 ⋯ 下拉（下拉底下附「門票請到活動詳情撤銷」）。
+
+## 2026-12-17（五百九十五）· 訂單詳情：品項列拿掉「賣出自」；修好出貨與商品快照彈窗打不開（B 反饋＋修正）
+
+**標籤**：release2.4
+
+- 使用者原話：「賣出自：未鎖定，這個訊息我不確定需不需要」→ 裁示「拿掉，只在撤銷視窗顯示」。
+- `order-detail.html`：品項列不再顯示 D465 的「賣出自：…」（大多數品項都是未鎖定，平常沒有資訊量）。撤銷視窗的效果說明照舊寫庫存退回哪一格（單售鎖定、組合包鎖定或未鎖定）；已撤銷品項的撤銷紀錄行照舊寫退回哪一格。規格本來就只在撤銷效果用到這句，不必改規格。
+- 移除不再使用的 `lockFromText()` 與 i18n 鍵 `od.lock.from.single`、`od.lock.from.bundle`、`od.lock.from.free`。
+- 順手修正：「標記出貨」與「商品快照」兩個彈窗的 `open()` 裡誤抄了撤銷視窗的 `stripeEl` 一行（該變數只在撤銷視窗裡宣告），一按就丟 ReferenceError、彈窗打不開。兩處刪掉，撤銷視窗那一行保留。
+- `lab-order-bundle.html`（組合包展開 demo）同步拿掉「賣出自」。
+- 只進 release2.4 與完整版。
+
+## 2026-12-17（五百九十四）· 訂單詳情：組合包的展開按鈕移到列首（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者原話：「組合包的展開按鈕要放在整列的最前面」。
+- `order-detail.html`：組合品項（`mode: bundle`）的展開把手從「出貨狀態」欄移到整列最前面（縮圖前，垂直置中）；出貨欄只留「N 件中已核銷 M 件」彙總文字。展開後的成員列與行為不變。
+- 只動組合品項；一般現場領取品項的把手仍在出貨狀態欄。
+- 只進 release2.4 與完整版。
+
+## 2026-12-17（五百九十三）· 「在收入管理查看」移到卡片下方成為一層入口；展開面板收窄（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者原話：「移到下面變成一個 layer 的按鈕」（截圖圈出卡內右下的按鈕與卡片下方的位置）。
+- `order-detail.html`：收入管理入口從品項明細卡內右下的 `btn--outline btn--sm`，改成卡片下方整寬的一層入口（新元件 Layer link §4.248）：收入管理圖示＋「在收入管理查看」＋說明「這張訂單的入帳與結算」＋右箭頭，離卡 `--sp-16`。已過期訂單入口收起、卡內改顯示「不計收入」說明（D424 決定 1，行為不變）。
+- 新 i18n 鍵 `od.amt.cta.title`、`od.amt.cta.hint`（舊鍵 `od.amt.cta` 保留，其他頁未使用則待巡檢清）。
+- 使用者原話：「展開時兩邊左右間距可以小一點」。金額表的展開面板改成左緣只往外 `--sp-8`、右緣停在金額外 `--sp-24`，標籤與金額離面板邊各 24px（原本左 32、右約 60）；文字位置與金額對齊不變。
+- 元件三件套已建：`ds-components/layer-link.css`、`ds-specs/4.248-layer-link.md`、`design-system-components-cards.html` demo（`ds-head.js`、`ds-toc.js`、`ds-pillars/4-component.md` 總表一列、`design-system-changelog.md`）。
+- 只進 release2.4 與完整版。
+
+## 2026-12-17（五百九十二）· 連結欄位與掃碼器連結格改成薄膜底（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者原話：「怎麼還有這種顏色的 UI」（截圖：訂單詳情的付款編號欄）。
+- 原因：2026-08-28 換裝把控件底從實色 `--input-surface`（暗色 #2A2B2D）改成 `--ztu-film` 薄膜，這兩支元件漏改。
+- `ds-components/link-field.css` `.linkf__row` 與 `ds-components/pickup.css` 掃碼器連結格改吃 `--ztu-film`；連結欄位裡的輸入框沒聚焦時拿掉外圈，不再框中框。
+- 影響頁：order-detail（付款編號）、product-detail、bundle-detail、auction-detail（分享連結）、pickup-detail（掃碼器連結）。
+- 已同步 `ds-specs/4.206-link-field.md`、`design-system-components-forms.html` 規格表、`design-system-changelog.md`。
+- `--input-surface` 剩下的引用只在 token 定義與舊紀錄裡。
+- 只進 release2.4 與完整版（同上一條的決定）。
+
+## 2026-12-17（五百九十一）· 訂單詳情版面補上 demo 的樣式：金額對齊小計欄、常駐面板（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者原話：「怎麼好像沒改」（截圖：正式頁金額貼卡緣、平台費展開仍是舊的外框面板、標籤與金額上下錯位）。上一輪只搬了金額表的結構，版面細節沒有搬。
+- `order-detail.html` 照 `lab-order-amounts.html` 定稿補齊：
+  - 品項表：⋯ 欄固定 `--sp-32`、欄距 12→24、左側內縮 `--sp-16`。
+  - 金額表：每列左內縮 `--sp-16`、右側讓出 ⋯ 欄寬＋欄距，金額右緣對齊「小計」欄（實測兩者都在 877px）。
+  - 可展開的金額列（換匯手續費、撤銷、平台費）左右兩格垂直置中，把手不撐高列。
+- 新變體 `.rowdis__group--quiet`（常駐面板，`ds-components/row-disclosure.css`）：平常無底色無外框；滑過出現薄膜與外框；展開保留薄膜、外框只在滑過或鍵盤停在裡面時出現、母列下一條淡分隔線。已同步 `ds-specs/4.204-row-disclosure.md`、`design-system-components-lists.html` demo 與規格表、`design-system-changelog.md`，重生 `design-components.html`。
+- 追修（使用者：「這個 hover 間距怎麼壞掉了」）：`--quiet` 的「面板內列 hover 不提亮」與基底 H1 提亮同分、基底寫在後面反而蓋回來，展開後滑過母列冒出一塊內縮亮面。選擇器多掛 `.rowdis__group` 提高一階；面板內的列拿掉 `--gutter` 的小圓角，母列下的分隔線不再彎成弧。
+- 只進 release2.4 與完整版（使用者 2026-12-17 決定）。
+
+## 2026-12-17（五百九十）· 訂單管理匯出加「撤銷金額」「費用退回」兩欄（A spec）
+
+**標籤**：release2.4
+
+- 依 D575（使用者原話：「加兩欄」）：`js/orders-store.js` `exportTable()` 在支付費後面加撤銷金額、費用退回兩欄，有撤銷品項才有值；i18n 鍵 `csv.h.voidamt`、`csv.h.feeback`。
+- 每一列成立：買家實付 − 平台費 − 支付費 − 撤銷金額 ＋ 費用退回 − 信用卡退單準備金 − 退款服務費 ＝ 創作者淨額。示範資料 40 筆全部對得上（撤銷的 5 筆：#ZT-10476、10471、10474、10467、10466）。
+- 順手修：逾期未付的訂單（#ZT-10493～10495）買家實付原本寫商品＋運費，改成 0。
+- 訂單管理屬 E-Shop，使用者 2026-12-17 決定只進 release2.4 與完整版，不搬進凍結的 release2.2。
+
+## 2026-12-17（五百八十九）· 訂單詳情金額表改成三段、撤銷沖回收入（A spec ＋ B 反饋）
+
+**標籤**：release2.4
+
+- 使用者原話：「重新思考一下整體金額列表的呈現」「照這個改」「套到正式頁」。定稿在 `lab-order-amounts.html`。
+- `order-detail.html` 金額拆解改成三段，段間用貼邊分隔線 `.od-amt-split`：
+  - 買家付了多少：商品金額、運費、折抵（分級／優惠碼／滿額）、換匯手續費〔歸平台〕（可展開：幣別對與鎖定匯率、換算金額、手續費率），合計買家實付（Admin＋跨幣別），其餘情況合計寫訂單金額。
+  - 你拿到多少：訂單金額（商品＋運費−折抵）→ 撤銷 · N 件品項（可展開，含平台費、支付費退回）→ 平台費 → 支付費 → 信用卡退單準備金 → 退款服務費 → 你的淨額。換匯手續費不再出現第二次。
+- 撤銷照 §7.6 撤銷的財務口徑第 1 項（D513）沖回品項收入：`js/orders-store.js` `deductOf()` 淨額扣掉沖回金額，撤銷那部分的平台費、支付費退回（跟結算報表同口徑），#ZT-10476 淨額由錯的 $49.90 改為 $30.07；訂單管理匯出的淨額欄同步。
+- 視覺：列距 8、字級 14；一般列（含扣除項）同一個次要淺色，合計列主文字色加粗；淨額金額用亮橘。
+- 金額表整段改成可重畫，頁內撤銷後撤銷列、準備金、退款服務費、淨額一起更新。
+- 拿掉換匯手續費下方「已含在粉絲看到的單一價格裡…」說明與買家實付的 hover 浮層（組成已在上面列出）。
+- 新 i18n 鍵：`od.amt.swap.tag`、`od.amt.swap.fee`、`od.amt.fxpaid.in`、`od.amt.order`、`od.amt.order.hint`、`od.amt.void`、`od.amt.void.items`、`od.amt.order.hint.disc`、`od.amt.void.feeback`、`od.amt.void.feeback.hint`；`od.amt.net` 中文改「你的淨額」。
+- 比較頁準備金改照 UIA-356 只算有效品項（$0.16）；比較頁預設改成「隨撤銷退回」，淨額 $30.07，與正式頁一致。
+- 尚未付款的跨幣別訂單不顯示換匯手續費與買家實付。刪掉不再使用的買家實付浮層 CSS 與兩個 i18n 鍵。
+- 假設與待確認記在 ASSUMPTIONS UIA-357。訂單詳情屬 E-Shop，使用者 2026-12-17 決定只進 release2.4 與完整版，不搬進凍結的 release2.2。
+
+## 2026-12-17（五百八十八）· 訂單詳情品項列的撤銷收進 ⋯ 選單（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者原話：「改成三個點點的按鈕，點開下拉再出現選項」「正式訂單詳情頁也改成三個點點」。
+- `order-detail.html` 品項列第六欄：原本的淡紅「撤銷」鈕換成 `dropdown-menu`（`more-vertical` 圖示鈕 `btn--icon btn--xs`），選單裡一項「撤銷此品項」（`dropdown__item--danger`＋`ban` 圖示），做法同訂單管理列表的列操作。
+- 不能撤銷時（已交付、已核銷、已過期、非 Admin）選項保留但停用，原因寫在下方 `.dropdown__note`（D375），不再只靠 title。
+- 點選後選單收起、照舊開撤銷彈窗；已撤銷或改在活動詳情撤銷的品項照舊不放按鈕。
+- 新 i18n 鍵 `od.void.item.menu`（Void this item／撤銷此品項）。頁首「撤銷整張訂單」不動。
+- 訂單詳情屬 E-Shop，使用者 2026-12-17 決定只進 release2.4 與完整版，不搬進凍結的 release2.2。
+
+## 2026-12-17（五百八十七）· 巢狀薄膜 8.5% → 3.5%、已選選項卡 11% → 6%（B 反饋 · Q176）
+
+**標籤**：release2.4
+
+- 使用者原話：「展開以後的 layer 顏色也太亮，不確定是不是色階跳太大，可以降低一點」「3.5% 可以，但可以同步改所有層的顏色嗎」「多選項那個已選的還是很亮」「列入全站調淡」。
+- `_tokens.css` `--ztu-film` 0.085 → 0.035：`--layer-2-surface` 與暗色 `--chip-surface` 指向它，全站所有吃薄膜的地方一起變淡（.nest、.card--muted、輸入框、分段切換、徽章、chip、表頭、展開面板等）。
+- `radio-card.css` 已選底 `--ztu-cool-white` 11% → 6%，照原本「比未選高 2.5 個百分點」的差距跟著降。
+- 卡片本身的 5% 玻璃底（`--ztu-glass-bg`）沒動。
+- 文件：`ds-pillars/1-foundation.md`、`ds-specs/radio-card.md`、`STYLE-DECISIONS.md` Q176、`design-system-changelog.md`。比較頁 `lab-order-amounts.html`。
+- 涉及已凍結的 release2.2／2.3 範圍（全站共用 token），要不要搬過去待問。
+
+## 2026-12-17（五百八十六）· 浮層與貼頂／貼底層全部改成玻璃＋背景模糊（B 反饋 · Q78 擴大）
+
+**標籤**：release2.4
+
+- 使用者原話：「半透明也要有背景模糊，我們整個 DS 都是用一致的玻璃質感才對，請更改，也確認整個 creator studio 與其 DS 都要是這樣」。
+- 全站掃描「定位浮起（fixed／absolute／sticky）又用實色底」的層，14 處改成 `--float-glass`＋`backdrop-filter: blur(var(--float-blur))`：`drawer.css` `.drawer__panel`、`toast.css` `.ztor-toast`、`shared.css` `.tip__bubble`（原反白實色）、`sticky-actions.css`、`store-settings.css` `.ss-actionbar`、`scanner.css` `.scanner-sheet`、`work-card.css` `.work-cards__nav`、`benefit-matrix.css` 彈窗貼頂欄頭、`publish-stage.css` 側欄與兩種貼頂表頭、`_tokens.css` `.theme-toggle`、`order-detail.html` `.od-amt__sub`、`create-campaign.html` `.fc-cc-results`、`earnings-sony.html` `.fin-tip`；驗收補抓：`bundle-editor.css` `.fc-pick__results`，以及淺色主題四個貼頂膠囊（`.list-toolbar`、`.list-dock` 貼頂、`.wizard__top`、`.detail-topbar` 貼頂）原本白底實色，一起改玻璃、保留卡片陰影。
+- 刻意保留實色的（不是層）：票券撕口圓點、影片黑底、粉絲前台鏡像的時間軸節點、首頁點點、掃描閃光。`.payout-dialog` 維持不掛自己的模糊（遮罩已模糊）。
+- 文件：`ds-pillars/2-3-role-mode.md` Q78 段、`ds-pillars/1-foundation.md` 與 `design-system-foundation.html` 的 `--float-glass` 用途、`ds-specs/4.106-sticky-actions.md`、`STYLE-DECISIONS.md` Q78 列、`design-system-changelog.md`。
+- 動到的元件有些也在已凍結的 release2.2／2.3 範圍（toast、抽屜、提示泡泡），要不要搬過去待問。
+
+## 2026-12-17（五百八十五）· 訂單管理與活動交易明細的匯出改成 Excel（A spec · D574）
+
+**標籤**：release2.4
+
+- 依據：D574（5.1.5.3 v1.29 F2、5.1.6.3 v126 §2.7、7.18 v1.2），修訂 D416 的 CSV 格式。
+- `js/csv-export.js`：匯出紀錄的示範檔名改 .xlsx；新增 `ztorCsv.xlsx(headers, rows, sheet)`，用 `js/xlsx-lite.js` 打包成一個工作表、表頭粗體；11 位以內的純數字寫成數字，開頭是 0 的號碼、12 位以上的純數字、編號與日期留文字。
+- `orders.html`、`event-detail.html`：匯出改產 `.xlsx`（工作表 Orders／Transactions），欄位、篩選、收件資料選項與匯出紀錄不變；選項卡名稱改「交易明細（Excel）」。
+- 核銷紀錄、粉絲分析的匯出不在範圍，照舊 CSV。
+
+## 2026-12-17（五百八十四）· 結算報表不另設按鈕，併進匯出視窗選檔案類型（A spec · D573）
+
+**標籤**：release2.4
+
+- 依據：D573（§7.18 v1.1、5.1.6.3 §2.7、5.1.5.3 F2），修訂五百八十三的兩個入口。
+- `js/csv-export.js`：匯出視窗加檔案類型選項（`opts.kinds`，沿用 `.segmented.radio-cards`），每種檔案各自帶筆數、篩選條件、收件資料選項、補充說明與匯出動作；只有一種時不出現選項，原呼叫方式不變。
+- `event-detail.html`、`orders.html`：拿掉獨立的「匯出結算報表」鈕（墓碑），Admin 開匯出視窗時多「結算報表（Excel）」選項，預設仍是「交易明細（CSV）」；創作者本人的視窗不變。
+- `orders.html` 補連 `segmented.css`、`radio-card.css`；周邊報表檔名補創作者名稱（§7.18）。
+- 動機：兩顆名稱相近的匯出鈕並排，使用者分不出差別；放進視窗才有空間寫清楚各自用途。
+
+## 2026-12-17（五百八十三）· Admin 匯出結算報表（Excel），新增信用卡退單準備金與退款服務費兩項扣費（A spec · D572）
+
+**標籤**：release2.4
+
+- 依據：D572（§7.18 結算報表、§7.6 信用卡退單準備金與退款服務費、5.1.6.3 §2.7、5.1.5.3 F2、5.1.0.3 F2）。
+- 結算報表：
+  - `event-detail.html` 交易明細工作列加「匯出結算報表」（`[data-settle-export]`），範圍＝這場活動＋目前的訂單日期區間。
+  - `orders.html` 工具列加同一顆鈕，範圍＝訂單日期區間，只收商品與純商品組合包（含門票的組合包在門票報表）。
+  - 兩顆都只有 Admin 看得到；沿用匯出中提示與匯出紀錄（`ztorCsv.run`）。
+  - 新檔 `js/xlsx-lite.js`（零依賴 .xlsx 寫入器）與 `js/settlement-report.js`（照財務範本的 Settlement 與 Transaction details 兩個工作表）。
+- 兩項新扣費：
+  - `admin-platform-fees.html` 加「信用卡退單準備金與退款服務費」區塊（0.5%；退款服務費率待定，示範 5%）。
+  - `js/platform-fees.js` 加 `DEDUCT`；`js/orders-store.js` 加 `deductOf`，CSV 匯出多兩欄。
+  - `order-detail.html` 金額拆解多兩列；`event-detail.html` 交易淨額、結案與收支淨額扣準備金與退款服務費。
+- 動機：財務與藝人結算需要固定格式的 Excel；兩項新扣費要跟平台費一樣從創作者收入扣。
+
 ## 2026-12-17（五百八十二）· bookyay 帶入的活動也能勾「購買時索取粉絲收貨地址」（A spec · D571）
 
 **標籤**：release2.4

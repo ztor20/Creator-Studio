@@ -857,6 +857,12 @@
     'fees.source.inherit':  { en: 'Inherited', zh: '繼承' },
     'fees.source.override': { en: 'Override', zh: '覆寫' },
     'fees.payment.title':   { en: 'Payment fee', zh: '支付手續費' },
+    'fees.deduct.title':    { en: 'Chargeback reserve and refund service fee', zh: '信用卡退單準備金與退款服務費' },
+    'fees.deduct.sub':      { en: 'Both are deducted from the creator\u2019s income, like the platform fee.', zh: '兩筆都跟平台費一樣，從創作者收入扣。' },
+    'fees.deduct.reserve':  { en: 'Chargeback reserve', zh: '信用卡退單準備金' },
+    'fees.deduct.reserve.hint': { en: 'Withheld from every sale', zh: '每筆成交預扣' },
+    'fees.deduct.refund':   { en: 'Refund service fee', zh: '退款服務費' },
+    'fees.deduct.refund.hint': { en: 'Charged on the revoked amount', zh: '撤銷時依撤銷金額收取' },
     /* D316（2026-09-23）：每筆固定額改以平台基準幣別記錄，套用到創作者時依當時匯率換算。 */
     'fees.payment.fixed.base': { en: 'The fixed amount is recorded in the platform base currency and converted at the prevailing rate when it applies to a creator.', zh: '每筆固定額以平台基準幣別記錄，套用到創作者時依當時匯率換算。' },
     'fees.payment.sub':     { en: 'Each payment provider has its own rate — a percentage plus a fixed amount per transaction, applied to every transaction (OTT excluded; its rate is already all-in).', zh: '每個金流商各自的費率——百分比＋每筆固定金額，套用所有交易（OTT 線上影音除外，其費率已含金流）。' },
@@ -3803,9 +3809,6 @@
     'ce.tier.err.lock-over-bd':     { en: "Can't exceed {n} — the quantity minus {b} locked by bundles.", zh: '不得超過 {n}：張數扣掉組合包已鎖定的 {b} 張。' },
     'bd.lock.under-hold':           { en: 'Can’t go below the {n} sets reserved — those orders are awaiting payment', zh: '不得低於保留中的 {n} 套，那些訂單還在等付款' },
     'bd.lock.held':                 { en: '{a}/{n} sets sellable, {h} reserved', zh: '可賣 {a}/{n} 套，保留中 {h} 套' },
-    'od.lock.from.single':          { en: 'Sold from: single-sale lock', zh: '賣出自：單售鎖定' },
-    'od.lock.from.bundle':          { en: 'Sold from: bundle lock{name}', zh: '賣出自：組合包鎖定{name}' },
-    'od.lock.from.free':            { en: 'Sold from: unlocked stock', zh: '賣出自：未鎖定' },
     'od.lock.back.single':          { en: 'Returned to the single-sale lock', zh: '已退回單售鎖定' },
     'od.lock.back.bundle':          { en: 'Returned to the bundle lock{name}', zh: '已退回組合包鎖定{name}' },
     'od.lock.back.free':            { en: 'Returned to unlocked stock', zh: '已退回未鎖定' },
@@ -8093,6 +8096,18 @@
     'csv.h.platform': { en: 'Platform fee', zh: '平台費' },
     'csv.h.payfee': { en: 'Payment fee', zh: '支付費' },
     'csv.h.net': { en: 'Net to creator', zh: '創作者淨額' },
+    'csv.h.reserve': { en: 'Chargeback reserve', zh: '信用卡退單準備金' },
+    'csv.h.voidamt': { en: 'Voided amount', zh: '撤銷金額' },
+    'csv.h.feeback': { en: 'Fees returned', zh: '費用退回' },
+    'csv.h.refundfee': { en: 'Refund service fee', zh: '退款服務費' },
+    'csv.kind': { en: 'Transaction details (Excel)', zh: '交易明細（Excel）' },   // D574：原為 CSV
+    'csv.kind.sub': { en: 'One row per order, for day-to-day checks', zh: '一張訂單一列，日常查帳用' },
+    'settle.kind': { en: 'Settlement report (Excel)', zh: '結算報表（Excel）' },
+    'settle.kind.sub': { en: 'For finance and artist settlement', zh: '給財務對帳與藝人結算' },
+    'settle.note': { en: 'Only the order date range applies. Paid and cancelled orders are both included.', zh: '只套用訂單日期區間，已付款與已取消的訂單都會列入。' },
+    'settle.note.merch': { en: 'Only the order date range applies. Paid and cancelled orders are both included; items that include tickets are in each event\u2019s report.', zh: '只套用訂單日期區間，已付款與已取消的訂單都會列入；含門票的品項在各活動的報表裡。' },
+    'settle.file.ticket': { en: 'Settlement_Tickets', zh: '結算報表_門票' },
+    'settle.file.merch': { en: 'Settlement_Merch', zh: '結算報表_周邊' },
     'csv.h.paidat': { en: 'Paid at', zh: '付款時間' },
     'csv.h.provider': { en: 'Payment provider', zh: '金流商' },
     'csv.h.method': { en: 'Payment method', zh: '付款方式' },
@@ -8171,6 +8186,16 @@
        （規格 5.1.5.3.1 §2.3.1）。 */
     'od.units.summary.void': { en: '{done} of {total} redeemed · {voided} cancelled', zh: '{total} 件中已核銷 {done} 件・{voided} 件已取消' },
     'od.units.unset':       { en: 'Redemption session not set', zh: '核銷場次待設定' },
+    /* 2026-12-17 組合包展開改版（lab-order-bundle.html 定稿，套到訂單詳情）：出貨狀態欄只寫完成數/總數，完整說法放滑鼠提示 */
+    'od.bx.frac.members':   { en: '{done} of {total} items complete', zh: '{total} 項中已完成 {done} 項' },
+    'od.bx.frac.in':        { en: '{done} of {total} checked in', zh: '{total} 張中已報到 {done} 張' },
+    'od.bx.tickets':        { en: 'View tickets', zh: '查看門票' },
+    'od.bx.session.open':   { en: 'Open session', zh: '開啟領取場次' },
+    'od.bx.session.set':    { en: 'Set session', zh: '設定領取場次' },
+    'od.bx.track':          { en: 'Track shipment', zh: '查看物流' },
+    'od.bx.code':           { en: 'Pickup code:', zh: '領取碼：' },
+    'od.bx.more':           { en: 'Show {n} more', zh: '再顯示 {n} 件' },
+    'od.bx.tk.voided':      { en: '{n} voided', zh: '{n} 張已撤銷' },
     /* 2026-09-08 建、2026-09-09 隨 D253 收斂：領取單位與品項層彙總的終態統一叫
        「已取消（Cancelled）」。唯一觸發源是 Admin 撤銷——D242 原本的第二觸發源
        「退款成立」隨平台不再提供退款動作而退場，狀態名不再跟著觸發源走。 */
@@ -8286,6 +8311,7 @@
     'od.void.irreversible': { en: "There's no undo — a voided item can't be reinstated.", zh: '撤銷不可逆，已撤銷的品項無法還原。' },
     'od.void.cancel':       { en: 'Cancel',                  zh: '取消' },
     'od.void.confirm':      { en: 'Void this item',          zh: '確認撤銷' },
+    'od.void.item.menu':    { en: 'Void this item',          zh: '撤銷此品項' },
     'od.void.toast':        { en: 'Voided {item}.', zh: '已撤銷 {item}' },
     /* 撤銷原因與紀錄（D271，2026-09-15）：原因選填、預設理由 p1–p7 為呈現參考；record 顯示在已取消品項列 */
     'od.void.reason.label':  { en: 'Reason',                   zh: '撤銷原因' },   /* 2026-11-09 Q148 */
@@ -8331,7 +8357,9 @@
     'od.amt.tier':          { en: 'Tier discount',              zh: '分級折抵' },
     'od.amt.code':          { en: 'Coupon discount',            zh: '優惠碼折抵' },
     'od.amt.threshold':     { en: 'Platform threshold discount', zh: '平台滿額折抵' },
-    'od.amt.net':           { en: 'Net to you',              zh: '淨額' },
+    'od.amt.net':           { en: 'Net to you',              zh: '你的淨額' },
+    'od.amt.reserve':       { en: 'Chargeback reserve',      zh: '信用卡退單準備金' },
+    'od.amt.refundfee':     { en: 'Refund service fee',      zh: '退款服務費' },
     'od.amt.fxpaid':        { en: 'Buyer paid',              zh: '買家實付' },
     /* D514、D517：換匯手續費列與展開。匯率與時點是這筆訂單結帳時鎖定的值。 */
     'od.amt.swap':          { en: 'Currency swap fee',       zh: '換匯手續費' },
@@ -8340,9 +8368,19 @@
     'od.amt.swap.rate':     { en: 'Exchange rate',           zh: '匯率' },
     'od.amt.swap.locked':   { en: 'Locked {at}',             zh: '{at} 鎖定' },
     'od.amt.swap.after':    { en: 'After conversion',        zh: '換算後金額' },
-    'od.amt.fxpaid.sum':    { en: 'Items and shipping {sum} + swap fee {fee}', zh: '品項與運費 {sum} ＋ 換匯手續費 {fee}' },
-    'od.amt.fxpaid.base':   { en: 'Creator currency {amt}',  zh: '創作者幣別 {amt}' },
+    'od.amt.swap.tag':      { en: 'To platform',             zh: '歸平台' },
+    'od.amt.swap.fee':      { en: 'Swap fee',                zh: '手續費' },
+    'od.amt.fxpaid.in':     { en: 'Paid in {cur}: {amt}',    zh: '以{cur}付款 {amt}' },
+    'od.amt.order':         { en: 'Order amount',            zh: '訂單金額' },
+    'od.amt.order.hint':    { en: 'Goods + shipping',        zh: '商品＋運費' },
+    'od.amt.order.hint.disc': { en: 'Goods + shipping − discounts', zh: '商品＋運費−折抵' },
+    'od.amt.void.feeback':  { en: 'Platform and payment fees returned', zh: '平台費、支付費退回' },
+    'od.amt.void.feeback.hint': { en: 'The fees on the voided part', zh: '撤銷那部分的費用' },
+    'od.amt.void':          { en: 'Voided',                  zh: '撤銷' },
+    'od.amt.void.items':    { en: 'item(s)',                 zh: '件品項' },
     'od.amt.cta':           { en: 'View in Earnings →',      zh: '在收入管理查看 →' },
+    'od.amt.cta.title':     { en: 'View in Earnings',        zh: '在收入管理查看' },
+    'od.amt.cta.hint':      { en: 'Where this order\u2019s revenue is recorded and settled', zh: '這張訂單的入帳與結算' },
     /* 右欄「訂單資訊」（2026-08-07）：只放規格 §2.2 已有的下單時間一列。
        標籤寫「下單時間」而不是「建立於」——日期擺在這個標籤底下本來就是那個意思。 */
     'od.info.title':        { en: 'Order info',              zh: '訂單資訊' },
@@ -11066,7 +11104,7 @@
     'event-detail.wrap.noshow': { en: 'Not scanned', zh: '未掃描' },
     'event-detail.wrap.noshow-meta': { en: 'Sold but never scanned', zh: '買了票但沒有掃過' },
     'event-detail.wrap.net': { en: 'Net to you', zh: '淨收入' },
-    'event-detail.wrap.net-meta': { en: 'After platform and payment fees', zh: '扣掉平台費與支付費之後' },   // D418
+    'event-detail.wrap.net-meta': { en: 'After fees and the chargeback reserve', zh: '扣掉各項費用與信用卡退單準備金之後' },   // D418；D572
     'event-detail.wrap.settle': { en: 'Settlement', zh: '結算' },
     'event-detail.wrap.settle-meta': { en: 'Settled revenue only', zh: '只計已結算收入' },
     'event-detail.wrap.settle.done': { en: 'Settled', zh: '已結算' },
