@@ -927,6 +927,12 @@
               <div class="kv"><span class="kv__k" data-i18n="cp.delivery.session.manage">Redemption & points</span><span class="kv__v"><a class="card__link" href="pickup-detail.html" data-cp-si-link data-i18n="cp.delivery.session.view">View session</a></span></div>
             </div>
           </div>
+        <!-- 2026-12-17（D570，5.1.5.2 F4；S156 🟣 release2.4）：現場 QR 領取的「購買時索取粉絲收貨地址」，預設勾。
+             比照活動電子門票的 #ce-ship-addr（D550，那邊預設不勾）。在 data-cp-qr-body 裡，跟著現場 QR 領取的勾選出現。 -->
+        <div class="field mt-16" data-feat="S156">
+          <label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="cp-collect-addr" checked><span class="zcheck__box"></span></span><span class="zcheck__label" data-i18n="cp.delivery.addr">Ask for the fan's shipping address at checkout</span></label>
+          <p class="field__hint" data-i18n="cp.delivery.addr.hint">Fans who pick up on site must enter an address, so anything not collected can be shipped instead.</p>
+        </div>
         </div>
       </div>
       <p class="field__error" data-cp-delivery-err hidden data-i18n="cp.delivery.err">Tick at least one.</p>
@@ -1697,7 +1703,9 @@
       /* D470：取貨方式勾選集合；D471：核銷場次單值（僅實體；欄位名同 products-store） */
       ...(state.type === 'physical' ? {
         delivery: ['ship', 'qr'].filter(k => state[k]),
-        pickupSession: state.qr ? (((document.getElementById('cp-pickup-session') || {}).value) || null) : null
+        pickupSession: state.qr ? (((document.getElementById('cp-pickup-session') || {}).value) || null) : null,
+        /* D570：只在勾了現場 QR 領取、S156 在版本內時才算數 */
+        collectAddr: state.qr && (!window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S156')) && !!(document.getElementById('cp-collect-addr') || {}).checked
       } : {}),
       pool: { total: poolTotal, locks: { single: null, bundles: {} } }
     };

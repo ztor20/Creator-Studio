@@ -1038,6 +1038,12 @@
                 <div class="kv"><span class="kv__k" data-i18n="cp.delivery.session.manage">Redemption & points</span><span class="kv__v"><a class="card__link" href="pickup-detail.html" data-pd-si-link data-i18n="cp.delivery.session.view">View session</a></span></div>
               </div>
             </div>
+            <!-- 2026-12-17（D570，5.1.5.1 §2.11；S156 🟣 release2.4）：購買時索取粉絲收貨地址，預設勾；隨時可改、只影響之後的新訂單。
+                 掛 data-pd-dl：不進一般快照，改由 pdDelivery.get／set 帶（checkbox 的快照要記 checked，不是 value）。 -->
+            <div class="field mt-16" data-feat="S156">
+              <label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="pd-collect-addr" data-pd-dl checked><span class="zcheck__box"></span></span><span class="zcheck__label" data-i18n="cp.delivery.addr">Ask for the fan's shipping address at checkout</span></label>
+              <p class="field__hint" data-i18n="pd.delivery.addr.hint">Fans who pick up on site must enter an address, so anything not collected can be shipped instead. Changes apply to new orders only.</p>
+            </div>
           </div>
         </div>
         <p class="field__error" data-pd-delivery-err hidden data-i18n="cp.delivery.err">Tick at least one.</p>
@@ -1813,7 +1819,7 @@
     if (!document.getElementById('pd-limit-toggle') && !document.getElementById('pd-delivery')) return;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const T = (k, fb) => (window.i18nT ? window.i18nT(k) : null) || fb;
-    const state = { cat: 'physical', edition: 'unlimited', ship: true, qr: false, limitOn: false, var: 'single' };   /* D470：取貨方式改勾選（ship／qr） */
+    const state = { cat: 'physical', edition: 'unlimited', ship: true, qr: false, addr: true, limitOn: false, var: 'single' };   /* D470：取貨方式改勾選（ship／qr） */
     /* 限購（D398；D427 起一欄）：先畫好框（與建立商品同一支 fieldsHTML），seed 與編輯快照才抓得到輸入框 */
     const PLm = window.ztorPurchaseLimits;
     const limitHost = document.querySelector('[data-pd-limit-host]');
@@ -2113,7 +2119,7 @@
       /* D470：取貨方式勾選集合與核銷場次由商品資料決定（舊的單值資料已由 products-store 原樣轉入）；沒有資料＝物流配送 */
       (function () {
         const d = window.ztorDelivery ? window.ztorDelivery.of(p) : { ship: true, qr: false, session: null };
-        state.ship = d.ship; state.qr = d.qr;
+        state.ship = d.ship; state.qr = d.qr; state.addr = d.addr !== false;   /* D570 */
       }());
       /* 交付分頁的 section 標題與上方頁籤標籤＝取貨方式本身（實體＝物流配送／現場 QR 領取；數位＝交付與存取）。
          同時設 data-i18n（語言切換仍正確）與文字（即時生效，不依賴 i18n 執行順序）。 */
@@ -2217,6 +2223,7 @@
     function paintDelivery() {
       [['pd-dl-ship', 'ship'], ['pd-dl-qr', 'qr']].forEach(function (x) { var cb = document.getElementById(x[0]); if (cb) cb.checked = !!state[x[1]]; });
       var body = document.querySelector('[data-pd-qr-body]'); if (body) body.hidden = !state.qr;
+      var ad = document.getElementById('pd-collect-addr'); if (ad) ad.checked = !!state.addr;   /* D570 */
       var req = document.querySelector('[data-pd-weight-req]'); if (req) req.hidden = !state.ship;
       syncDeliveryErr(false);
     }
@@ -2229,7 +2236,12 @@
     function writeDelivery() {
       if (!product) return;
       product.delivery = ['ship', 'qr'].filter(function (k) { return state[k]; });
+      product.collectAddr = !!state.addr;   /* D570 */
     }
+    (function () {
+      var ad = document.getElementById('pd-collect-addr'); if (!ad) return;
+      ad.addEventListener('change', function () { state.addr = ad.checked; writeDelivery(); });
+    })();
     [['pd-dl-ship', 'ship'], ['pd-dl-qr', 'qr']].forEach(function (x) {
       var cb = document.getElementById(x[0]); if (!cb) return;
       cb.addEventListener('change', function () {
@@ -2239,9 +2251,9 @@
       });
     });
     window.pdDelivery = {
-      get: function () { var sel = document.getElementById('pd-pickup-session'); return { ship: state.ship, qr: state.qr, session: sel ? sel.value : '' }; },
+      get: function () { var sel = document.getElementById('pd-pickup-session'); return { ship: state.ship, qr: state.qr, addr: state.addr, session: sel ? sel.value : '' }; },
       set: function (v) {
-        state.ship = !!v.ship; state.qr = !!v.qr; writeDelivery(); paintDelivery();
+        state.ship = !!v.ship; state.qr = !!v.qr; state.addr = v.addr !== false; writeDelivery(); paintDelivery();
         var sel = document.getElementById('pd-pickup-session');
         /* pdSessionQuiet：快照還原（取消編輯）不是換綁，不跳 D472 確認 */
         if (sel && sel.value !== (v.session || '')) { sel.value = v.session || ''; window.pdSessionQuiet = true; sel.dispatchEvent(new Event('change', { bubbles: true })); window.pdSessionQuiet = false; }
