@@ -766,6 +766,8 @@
       : (d === 'qr' ? ['qr'] : ['ship']);
     p.delivery = DELIVERY_KEYS.filter(function (k) { return list.indexOf(k) >= 0; });   /* 固定順序：物流在前 */
     if (p.pickupSession === undefined) p.pickupSession = null;
+    /* D570：現場 QR 領取的「購買時索取粉絲收貨地址」，新建預設勾；舊資料沒寫就照預設 true */
+    if (p.collectAddr === undefined) p.collectAddr = true;
     return p;
   }
   [P_DEFAULT, P_NICK].forEach(function (set) { Object.keys(set).forEach(function (id) { normDelivery(set[id]); }); });
@@ -775,7 +777,7 @@
     of: function (p) {
       normDelivery(p);
       var d = (p && Array.isArray(p.delivery)) ? p.delivery : [];
-      return { ship: d.indexOf('ship') >= 0, qr: d.indexOf('qr') >= 0, session: (p && p.pickupSession) || null };
+      return { ship: d.indexOf('ship') >= 0, qr: d.indexOf('qr') >= 0, session: (p && p.pickupSession) || null, addr: !(p && p.collectAddr === false) };
     },
     label: function (p, T) {
       T = T || function (k, fb) { return fb; };
