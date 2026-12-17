@@ -316,8 +316,7 @@
             </div>
 
             <p class="text-sub" id="fd-pts-empty" style="font-size: var(--fs-13);margin:16px 0 0" data-i18n="fan-detail.pts.empty" hidden>No entries in this category yet.</p>
-            <!-- D568（2026-12-16）：明細下方說明句——明細加總對不上頁首總數是衰減造成的。release2.4 沒有衰減（總數＝明細加總），所以掛 S118 只在最終版（UIA-354）。 -->
-            <p class="text-sub" style="font-size: var(--fs-12);margin:12px 0 0" data-i18n="fan-detail.pts.note" data-feat="S118" data-fd-pts-note>Each row shows the points it earned when it happened. The total above fades over time, so it will not equal the sum of this list.</p>
+            <!-- D568 的明細說明句（「總數會隨時間衰減，不等於清單加總」）D569（2026-12-17）拿掉：P0 點數不衰減，忠誠點數＝明細加總（最終版的 S118／S153 示範列也算進總數，js/fans-roster.js）。 -->
           </section>
 
         </div>
@@ -720,7 +719,7 @@
      名冊每一列連到 fan-detail.html?fan=<名冊列序>；沒帶參數＝第 1 位（Wei Yu-han，本頁原本的示範對象）。
      忠誠點數、分級、狀態、下一級進度讀 js/fans-roster.js（與名冊同一份）。
      2026-11-02 #460：點數明細、近 N 天入帳、最近活躍也改讀這位粉絲自己的資料（名冊生成的粉絲 ?fan=g10… 同樣適用）；
-     忠誠點數＝明細淨額加總（release2.4 沒有衰減；最終版另含衰減與 S118 示範列，總數不等於加總，ASSUMPTIONS UIA-332）。
+     忠誠點數＝目前版本看得到的明細淨額加總（D569：P0 不衰減；最終版的 S118／S153 示範列也算進去，ASSUMPTIONS UIA-332）。
      消費、參與等分頁（S118，最終版）仍是第 1 位的示範內容（ASSUMPTIONS UIA-324）。 */
   const T = (k, fb) => (window.i18nT && window.i18nT(k)) || fb || k;
   const FANS = window.ztorFans;
@@ -759,7 +758,7 @@
       const badges = document.querySelectorAll('.fan-hero__title > .badge');
       if (badges[0]) { badges[0].setAttribute('data-fd-tier', ''); setBadge(badges[0], TIER_BADGE[fan.tier]); }
       if (badges[1]) { badges[1].setAttribute('data-fd-status', ''); setBadge(badges[1], STATUS_BADGE[FANS.status(fan)]); }
-      /* D567：分級徽章旁的小標籤（§7.5「衰減、重算與沉睡」）。沉睡＝連續沒有行為達平台設定的天數（預設 90）；
+      /* D567：分級徽章旁的小標籤（§7.5「重算與沉睡」）。沉睡＝連續沒有行為達平台設定的天數（預設 90）；
          降級倒數要有「掉到門檻以下的那一天」，原型沒有逐日分級紀錄，只用示範參數 ?fdemo=grace 呈現（UIA-354）。 */
       const tag = document.querySelector('[data-fd-tier-tag]');
       if (tag) {
