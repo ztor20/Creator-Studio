@@ -1277,7 +1277,7 @@
               <span data-i18n="ed.pub.bky-locked">Ticket delivery comes from bookyay. Change it there.</span>
             </div>
             <!-- 2026-11-26（D550，5.1.6.2 F14；S149 🟣 release2.4）：電子門票唯一的附屬設定「購買時索取收貨地址」（publish.collectAddr，預設不勾）。
-                 鎖法同取票方式（syncPubLock 的 L.pickup：進入售票中後、bookyay 帶入者不能改）；值由 renderPublish 寫、change 事件寫進草稿。 -->
+                 進入售票中後不能改（syncPubLock 用 L.shipSpot）；bookyay 帶入者可以改（D571，2026-12-17）；值由 renderPublish 寫、change 事件寫進草稿。 -->
             <div class="field" data-pub-when="eticket" data-feat="S149" style="margin-bottom:0" hidden>
               <label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="ed-pub-addr"><span class="zcheck__box"></span></span><span class="zcheck__label" data-i18n="ed.pub.addr">Ask fans for a shipping address at checkout</span></label>
               <p class="field__hint" data-i18n="ed.pub.addr.hint">Fans enter an address when they buy, so you can mail anything they don't collect at the event.</p>
@@ -7232,7 +7232,7 @@
     ro(['sale-to-d', 'sale-to-t'], !editing || L.saleTo);
     ro(['ship-fee'], !editing || L.shipFee);
     ro(['ship-spot'], !editing || L.shipSpot);
-    { const a = document.getElementById('ed-pub-addr'); if (a) a.disabled = !editing || L.pickup; }   // D550：同取票方式的鎖
+    { const a = document.getElementById('ed-pub-addr'); if (a) a.disabled = !editing || L.shipSpot; }   // D550 只在進入售票中後鎖；D571 bookyay 帶入者不鎖（L.shipSpot＝!pre，不含 bky）
     const lockSw = (el, lock) => {
       if (!el) return;
       el.classList.toggle('switch--locked', lock);
