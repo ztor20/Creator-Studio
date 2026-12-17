@@ -61,15 +61,16 @@
       icon: "shopping-bag",
       label: { en: "Bought", zh: "購買過" },
       opts: [
-        /* 2026-12-14（B1）：delisted＝商品已下架——進庫方法裡用到它時提醒「之後不會再有新的人符合」（D557；人數照 cap 實算、不歸 0）（售罄照舊成立、不提醒）。示範資料（UIA-350）。 */
-        { id: "acetate", cap: 21,  delisted: true, w: [1.0, 0.45, 0.12, 0.03], label: { en: "Kowloon After Dark vinyl · numbered 1/50", zh: "九龍夜行 原聲黑膠 1/50" } },
-        { id: "album",   rate: [0.86, 0.58, 0.24, 0.07],       label: { en: "Kowloon After Dark OST — digital download",   zh: "九龍夜行 原聲帶 數位下載" } },
-        { id: "hoodie",  rate: [0.54, 0.29, 0.09, 0.02],       label: { en: "Kowloon After Dark hoodie",                  zh: "九龍夜行 連帽外套" } },
-        { id: "movie",   rate: [0.71, 0.38, 0.14, 0.04],       label: { en: "Pirate Queen — Behind the Scenes",                  zh: "巡迴紀錄片" } },
+        /* D569（2026-12-17）：created＝商品建立日期（示範值），新增條件選單依它由新到舊排（需求 Q&A 10；media-vault.js 排序，這裡不改陣列順序，免得示範人數漂移）。
+           2026-12-14（B1）：delisted＝商品已下架——進庫方法裡用到它時提醒「之後不會再有新的人符合」（D557；人數照 cap 實算、不歸 0）（售罄照舊成立、不提醒）。示範資料（UIA-350）。 */
+        { id: "acetate", created: "2026-03-18", cap: 21,  delisted: true, w: [1.0, 0.45, 0.12, 0.03], label: { en: "Kowloon After Dark vinyl · numbered 1/50", zh: "九龍夜行 原聲黑膠 1/50" } },
+        { id: "album",   created: "2026-05-02", rate: [0.86, 0.58, 0.24, 0.07],       label: { en: "Kowloon After Dark OST — digital download",   zh: "九龍夜行 原聲帶 數位下載" } },
+        { id: "hoodie",  created: "2026-08-21", rate: [0.54, 0.29, 0.09, 0.02],       label: { en: "Kowloon After Dark hoodie",                  zh: "九龍夜行 連帽外套" } },
+        { id: "movie",   created: "2026-10-21", rate: [0.71, 0.38, 0.14, 0.04],       label: { en: "Pirate Queen — Behind the Scenes",                  zh: "巡迴紀錄片" } },
         /* 2026-11-02（D497）：「購買過」＝藝人電商既有商品與票券。票券的 cap＝events-store 該場的售出張數。
            ticket:true 的選項不進商城消費任務的「指定商品」（那裡只收商品）。 */
-        { id: "t-signing-taipei", ticket: true, cap: 118, w: [0.9, 0.55, 0.14, 0.03], label: { en: "Ticket · Album signing — Taipei", zh: "票券 · 專輯簽名會 · 台北" } },
-        { id: "t-lrh-watchback",  ticket: true, cap: 38,  w: [0.8, 0.5, 0.2, 0.05],  label: { en: "Ticket · LOVE·RAGE·HOPE Taichung watch-back party", zh: "票券 · LOVE·RAGE·HOPE 台中回顧 Watch Party" } }
+        { id: "t-signing-taipei", created: "2026-09-05", ticket: true, cap: 118, w: [0.9, 0.55, 0.14, 0.03], label: { en: "Ticket · Album signing — Taipei", zh: "票券 · 專輯簽名會 · 台北" } },
+        { id: "t-lrh-watchback",  created: "2026-10-08", ticket: true, cap: 38,  w: [0.8, 0.5, 0.2, 0.05],  label: { en: "Ticket · LOVE·RAGE·HOPE Taichung watch-back party", zh: "票券 · LOVE·RAGE·HOPE 台中回顧 Watch Party" } }
       ]
     },
     backed: {
@@ -97,10 +98,11 @@
       icon: "award",
       label: { en: "Earned", zh: "達成過" },
       opts: [
-        /* 2026-11-02（D497）：達成過固定三項——曾進核心圈、Ztor Score 800 以上、連續 12 個月支持；拿掉「名人堂」。
+        /* 2026-11-02（D497）：達成過固定三項——曾進核心圈、忠誠點數 800 點以上（D569 前叫 Ztor Score）、連續 12 個月都有獲得積分；拿掉「名人堂」。
            曾進核心圈：目前的核心圈一定算（rate 1.0），另有少數曾經進過、之後掉級的人。 */
         { id: "innerEver", rate: [1.0, 0.12, 0.02, 0.00],    label: { en: "Was in Inner Circle",         zh: "曾進核心圈" } },
-        { id: "score800", rate: [0.74, 0.26, 0.04, 0.00],      label: { en: "Ztor Score 800+",             zh: "Ztor Score 800 以上" } },
+        /* D569（2026-12-17）：「Ztor Score ≥ 800」就是這位藝人排行榜上的忠誠點數（需求第 103 行），改名跟全站一致。舊值「Ztor Score 800 以上」。 */
+        { id: "score800", rate: [0.74, 0.26, 0.04, 0.00],      label: { en: "800+ loyalty points",          zh: "忠誠點數 800 點以上" } },
         /* 2026-12-14（Loyalty P0 採納清單 B1）：改名，定義不變（連續 12 個月、每月至少 1 筆有效動作）；避免跟「支持過」混淆。舊值「連續 12 個月支持」。 */
         { id: "streak12", rate: [0.58, 0.34, 0.13, 0.02],      label: { en: "Earned points every month for 12 months",  zh: "連續 12 個月都有獲得積分" } }
       ]
@@ -699,6 +701,8 @@
       id: "demos", icon: "disc-3", status: "listed",
       name: { en: "Unreleased demos & stems", zh: "未發行 Demo 與分軌" },
       note: { en: "Rough mixes and separated stems. Not licensed for redistribution.", zh: "粗混與分軌檔。未授權再散布。" },
+      /* D569（2026-12-17）：示範庫房補副標題（sub）；描述沿用 note。創作者改過就以 f.subtitle／f.desc 為準（media-vault.js vaultSub／vaultDesc）。 */
+      sub: { en: "From the 2026 recording sessions", zh: "2026 錄音期的粗混" },
       rules: [{ items: [{ t: "tier", v: "super" }] }, { items: [{ t: "bought", v: "acetate" }] }],
       /* 送出去當禮物的單次鑰匙：uses 1、已被領走。 */
       keys: [
@@ -721,6 +725,7 @@
       id: "backstage", icon: "camera", status: "listed", unlistAt: rel(20, 23, 59),
       name: { en: "East-coast tour · backstage", zh: "東岸巡迴 · 幕後" },
       note: { en: "Everything that did not make the documentary.", zh: "沒有進紀錄片的那些。" },
+      sub: { en: "Photos and clips from the road", zh: "巡迴路上的照片與短片" },
       rules: [{ items: [{ t: "tier", v: "devoted" }] }],
       /* NFC 鑰匙圈的量產批次（500 支）＋ 一把外流後被撤銷的連結。
          撤銷那把刻意留在資料裡：撤銷不是把紀錄刪掉，創作者要看得到
@@ -754,6 +759,7 @@
         ? { en: "On set · Too Handsome to Stay (MV)", zh: "《帥到分手》MV 拍攝現場" }
         : { en: "On set · Moonlight Over Sham Shui Po", zh: "《深水埗的月光》片場" },
       note: { en: "Set photography and dailies for the backers of this film.", zh: "本片支持者專屬的片場照與毛片。" },
+      sub: { en: "For the backers of this film", zh: "給本片支持者" },
       rules: [{ items: [{ t: "backed", v: "artist" }] }, { items: [{ t: "tier", v: "inner" }] }],
       /* 草稿階段先發好的一批 NFC 鑰匙（F4，D477）：庫房還沒上架，粉絲領取只會得到「尚未開放」，
          所以一次都還沒被領走。 */
@@ -778,6 +784,7 @@
       paused: { listAt: null, unlistAt: rel(-3, 23, 59) },
       name: { en: "Signing session · Taipei", zh: "簽名會現場 · 台北" },
       note: { en: "The photographer's full set — including the frames we never posted.", zh: "攝影師完整檔——包含沒有貼出來的那些。" },
+      sub: { en: "The full set from the day", zh: "當天的完整攝影集" },
       rules: [{ items: [{ t: "attended", v: "album-signing-taipei" }] }],
       items: [
         { id: "g1", kind: "image", name: { en: "Queue, 10:40am", zh: "排隊 10:40" }, img: "images/products/nick-single.jpg", size: "3.3 MB", added: "2026/07/14",
@@ -793,6 +800,7 @@
       id: "voicenotes", icon: "mic", status: "listed",
       name: { en: "Inner Circle voice notes", zh: "核心圈語音信" },
       note: { en: "One a month, recorded for this room only. No transcript.", zh: "每月一封，只錄給這個房間。沒有逐字稿。" },
+      sub: { en: "A monthly message, voice only", zh: "每月一封語音信" },
       rules: [{ items: [{ t: "tier", v: "inner" }] }, { items: [{ t: "earned", v: "innerEver" }] }],
       items: [
         { id: "v1", kind: "audio", name: { en: "July — on finishing the EP", zh: "七月 · 關於把 EP 做完" }, dur: "8:24", size: "16.2 MB", added: "2026/07/28",
@@ -805,6 +813,7 @@
       id: "open", icon: "globe", status: "listed",
       name: { en: "Open reel", zh: "公開花絮" },
       note: { en: "No gate on this one — every fan can open it.", zh: "這一個沒有門檻——所有粉絲都打得開。" },
+      sub: { en: "Open to every fan", zh: "所有粉絲都看得到" },
       /* 2026-11-02（D497）：示範「無條件」——一種進庫方法都沒設＝全員可解（原本寫成「分級 ≥ 一般粉絲」繞一圈表達同一件事）。 */
       rules: [],
       items: [

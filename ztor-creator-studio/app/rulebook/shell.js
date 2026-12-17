@@ -65,7 +65,7 @@
       {t:'IP Bank Reporting', pages:[{h:'admin-ipbank-report.html', t:'IP Bank Reporting'}]},
       {t:'平台費率設定', pages:[{h:'admin-fees.html', t:'平台費率設定'}]},
       {t:'平台優惠設定', pages:[{h:'admin-promotions.html', t:'平台優惠設定'}]},
-      {t:'平台忠誠點數設定', pages:[{h:'admin-loyalty.html', t:'平台忠誠點數設定'},{h:'admin-loyalty-other.html', t:'全站活動、賽季與衰減設定'}]},
+      {t:'平台忠誠點數設定', pages:[{h:'admin-loyalty.html', t:'平台忠誠點數設定'},{h:'admin-loyalty-other.html', t:'全站活動、賽季與等級保留設定'}]},
       {t:'影片上架審核', pages:[{h:'admin-video-review.html', t:'影片上架審核'}]},
       {t:'Admin 專屬操作', pages:[{h:'admin-actions.html', t:'Admin 專屬操作總表'}]}
     ]}
