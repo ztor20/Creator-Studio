@@ -115,6 +115,54 @@
   border-radius: var(--radius-md);
 }
 
+/* --quiet（常駐面板，2026-12-17 使用者於 lab-order-amounts.html「常駐面板」定案，訂單詳情金額表首用）：
+   給一列一列往下讀的金額明細用。跟基本款差在三件事：
+     1. 平常沒有底色也沒有外框，只留好間距（使用者：「常駐面板還是有底色」）；滑過才出現薄膜底色＋外框。
+     2. 展開後保留薄膜底色，但外框只在滑過或鍵盤停在裡面時出現（使用者：「沒有 hover 時不要顯示外框」）；
+        展開不加上下外距與內距，下面的列不被推開太多。
+     3. 母列與子列之間一條淡分隔線；面板內的列 hover 不再提亮（整塊面板已經亮了）。
+   特異性：選擇器多掛一個 .rowdis__group，比基底的展開規則與面板內列 hover（下方 H1）各高一階，
+   不靠前後順序取勝（2026-12-17 實測：同分時下方 H1 的提亮蓋回來，母列 hover 冒出一塊內縮亮面）。 */
+.rowdis__group--quiet {
+  border-radius: var(--radius-lg);
+  transition: background-color var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+}
+.rowdis__group--quiet:hover,
+.rowdis__group.rowdis__group--quiet:is(
+  .rowdis__group--static,
+  :has(> .rowdis__head:not([hidden]):not(.hidden) .rowdis__toggle[aria-expanded="true"])
+) {
+  margin-block: 0;
+  padding-block: 0;
+  background: var(--ztu-film);
+  box-shadow: none;
+}
+.rowdis__group--quiet:hover,
+.rowdis__group.rowdis__group--quiet:is(
+  .rowdis__group--static,
+  :has(> .rowdis__head:not([hidden]):not(.hidden) .rowdis__toggle[aria-expanded="true"])
+):hover,
+.rowdis__group.rowdis__group--quiet:is(
+  .rowdis__group--static,
+  :has(> .rowdis__head:not([hidden]):not(.hidden) .rowdis__toggle[aria-expanded="true"])
+):focus-within {
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+}
+.rowdis__group.rowdis__group--quiet:is(
+  .rowdis__group--static,
+  :has(> .rowdis__head:not([hidden]):not(.hidden) .rowdis__toggle[aria-expanded="true"])
+) > .rowdis__head + .rowdis__child {
+  border-top: 1px solid var(--border-soft);
+}
+.rowdis__group.rowdis__group--quiet:is(
+  .rowdis__group--static,
+  :has(> .rowdis__head:not([hidden]):not(.hidden) .rowdis__toggle[aria-expanded="true"])
+) :is(.rowdis__head, .rowdis__child):hover {
+  background: none;
+}
+/* 面板內的列不要 --gutter 給的小圓角：母列下的分隔線畫在子列上緣，帶圓角會彎成一道弧 */
+.rowdis__group.rowdis__group--quiet :is(.rowdis__head, .rowdis__child) { border-radius: 0; }   /* 多掛 .rowdis__group：比 --gutter 的圓角規則高一階，不靠前後順序 */
+
 /* --static：唯讀的群組（scanner 的 F3 名單）。名單不可展開、單位一律攤開，
    但「這幾件屬於這位買家」要跟可展開的清單一樣清楚，所以面板恆亮。 */
 

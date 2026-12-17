@@ -203,7 +203,7 @@ table.map td:nth-child(2){width:22%}
   <thead><tr><th style="width:22%">摘要</th><th>內容</th></tr></thead>
   <tbody>
     <tr><td>毛額</td><td>篩選結果的票款與組合包金額合計</td></tr>
-    <tr><td>淨額</td><td>毛額扣平台費與支付費後的金額，結算到收入管理（Earnings）<br>跟電子商店的訂單詳情、訂單列表的匯出、收入管理同一個算法</td></tr>
+    <tr><td>淨額</td><td>毛額扣平台費、支付費與信用卡退單準備金後的金額，結算到收入管理（Earnings）<br>跟電子商店的訂單詳情、訂單列表的匯出、收入管理同一個算法</td></tr>
     <tr><td>已取消筆數</td><td>篩選結果裡已取消的訂單數</td></tr>
   </tbody>
 </table></div>
@@ -211,7 +211,7 @@ table.map td:nth-child(2){width:22%}
   <li>平台費看每一列的平台費欄</li>
   <li>支付費看匯出的檔案或訂單詳情</li>
   <li>平台費由創作者負擔，自收入內扣，粉絲付的就是票價（跨幣別時換匯手續費併進售價，歸平台）</li>
-  <li>平台費與支付費的規則，見<a href="order-detail.html#fee-rule">平台費與支付費</a></li>
+  <li>平台費與支付費的規則，見<a href="order-detail.html#fee-rule">平台費與支付費</a>；信用卡退單準備金見財務術語的<a href="common-finance.html#reserve-fees">信用卡退單準備金與退款服務費</a></li>
   <li>摘要的毛額、淨額、已取消筆數與篩選的筆數，都含組合包訂單</li>
 </ul>
 <p>金額為 0 的免費門票訂單也是訂單，照常列出，付款方式與付款時間顯示「—」。</p>
@@ -224,7 +224,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>數量</td><td>門票訂單是張數<br>組合包訂單是組數</td></tr>
     <tr><td>毛額</td><td>門票訂單是票款總額<br>組合包訂單是該組合包品項的實付金額，整組計入，含組合包裡的商品</td></tr>
     <tr><td>平台費</td><td>該筆交易成交當時套用的平台費<br>費率由 Admin 在<a href="admin-fees.html">平台費率設定</a>設定，一經發版不回溯，這裡不重算</td></tr>
-    <tr><td>淨額</td><td>毛額扣平台費與支付費後的金額</td></tr>
+    <tr><td>淨額</td><td>毛額扣平台費、支付費與信用卡退單準備金後的金額</td></tr>
     <tr><td>支付方式</td><td>付款方式，例如信用卡、Apple Pay、LINE Pay</td></tr>
     <tr><td>付款時間</td><td>付款完成的時間</td></tr>
     <tr><td>狀態</td><td>已付款或已取消</td></tr>
@@ -256,6 +256,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>訂單日期（起）、訂單日期（訖）</td><td>選填<br>可以只填一邊</td><td>依訂單日期篩選<br>跟上面的子集篩選同時成立，取交集</td></tr>
     <tr><td>匯出交易明細</td><td>—</td><td>匯出這場活動的交易明細，照目前的篩選結果匯出<br>檔案內容見<a href="#sales-tx-export">交易明細匯出的檔案內容</a><br>按下後出現「匯出中」提示，完成時變成匯出完成並開始下載，同電子商店訂單列表的<a href="orders.html#orders-filter">匯出</a></td></tr>
     <tr><td>匯出紀錄</td><td>—</td><td>每次匯出留一筆紀錄：誰匯出、何時、篩選條件、筆數<br>創作者看得到</td></tr>
+    <tr><td><span class="tag adm">Admin</span> 結算報表（Settlement report）</td><td>不另設按鈕：匯出視窗裡的第二種檔案類型，只在 Admin 代管創作者時出現；預設仍是交易明細（Excel）</td><td>匯出這場活動的門票結算報表（Excel），範圍是這場活動加上目前的訂單日期區間，其他篩選不影響<br>含門票的組合包也在這份<br>檔案內容見財務術語的<a href="common-finance.html#settlement">結算報表</a><br>匯出中提示與匯出紀錄同上方的匯出交易明細</td></tr>
     <tr><td>打開訂單詳情</td><td>每一列都有</td><td>開啟電子商店的<a href="order-detail.html">訂單詳情</a>，看<a href="order-detail.html#fields-payment">付款資訊</a>與<a href="order-detail.html#fields-tickets">門票資料</a><br>直接買門票的訂單與電子商店共用同一個訂單詳情頁<br>組合包訂單的撤銷也在訂單詳情做，這裡的組合包訂單列不提供逐張撤銷，見<a href="order-detail.html#void-where">門票與組合包在哪裡撤銷</a></td></tr>
   </tbody>
 </table></div>
@@ -265,9 +266,9 @@ table.map td:nth-child(2){width:22%}
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
-    <tr><td>檔案格式</td><td>—</td><td>CSV（用逗號分欄的純文字檔）<br>編碼是 UTF-8 加 BOM（位元組順序標記）</td></tr>
+    <tr><td>檔案格式</td><td>—</td><td>Excel（.xlsx），一個工作表、第一列是表頭</td></tr>
     <tr><td>匯出範圍</td><td>—</td><td>照目前的篩選結果：訂單日期區間，加上已付款或已取消的子集</td></tr>
-    <tr><td>檔名</td><td>—</td><td>「交易明細_活動名稱_起訖日期.csv」</td></tr>
+    <tr><td>檔名</td><td>—</td><td>「交易明細_活動名稱_起訖日期.xlsx」</td></tr>
   </tbody>
 </table></div>
 <p>欄位沿用電子商店訂單匯出的訂單基本、金額、付款三組，各組的欄位見電子商店<a href="orders.html#orders-export">訂單列表的匯出</a>，再加上下列活動專屬欄。</p>
@@ -298,7 +299,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>門票收入</td><td>直接買門票的訂單<br>組合包裡門票的部分：組合售價 × 門票原價 ÷ 成員原價合計<br>門票有多張可選時，取允許清單的第一張</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.6.3 §2.3、§2.7、§2.11；D407、D408、D409、D411、D414、D416、D418、D423、D424、D425。</p>
+<p class="note">依據：5.1.6.3 §2.3、§2.7、§2.11；主規格 §7.6、§7.18；D407、D408、D409、D411、D414、D416、D418、D423、D424、D425、D572。</p>
 
 <h3 id="sales-roster">活動名單</h3>
 <p>活動名單回答「誰買了票、拿到哪一張票券」；報到只是名單上多出來的一欄，活動當天才會有資料；各狀態顯示什麼，見<a href="#sales-state">各子區塊在各狀態的顯示</a>。每一列有哪些欄位見下表；篩選、匯出、開啟掃描器與更正報到的操作見<a href="#sales-roster-ops">名單的操作</a>。</p>
@@ -495,8 +496,8 @@ table.map td:nth-child(2){width:22%}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.6.3-活動詳情.md</code>（v116）§2.3、§2.7、§2.8、§2.9.2、§2.10、§2.10.1、§2.11、§3、§4；<code>5.1.6.2-編輯活動.md</code>（v3.95）F17；<code>5.1.5.3-訂單管理.md</code>（v1.23）F2 匯出、F3 範圍</li>
-    <li>決策：D253、D282、D361、D375、D392、D399、D407、D408、D409、D410、D411、D413、D414、D416、D418、D423、D424、D425、D431、D434、D435、D446、D453、D455、D457、D510、D513、D514、D517、D521、D548</li>
+    <li>規格：<code>5.1.6.3-活動詳情.md</code>（v124）§2.3、§2.7、§2.8、§2.9.2、§2.10、§2.10.1、§2.11、§3、§4；<code>5.1.6.2-編輯活動.md</code>（v3.95）F17；<code>5.1.5.3-訂單管理.md</code>（v1.27）F2 匯出、F3 範圍</li>
+    <li>決策：D253、D282、D361、D375、D392、D399、D407、D408、D409、D410、D411、D413、D414、D416、D418、D423、D424、D425、D431、D434、D435、D446、D453、D455、D457、D510、D513、D514、D517、D521、D548、D572</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
@@ -513,7 +514,7 @@ table.map td:nth-child(2){width:22%}
     <li>售票紀錄篩選後查不到訂單時，摘要三格與清單的樣子，規格沒寫</li>
     <li>活動變更通知寄出之後，寄送紀錄怎麼顯示，規格沒寫</li>
   </ul>
-  <p class="k">最近同步：2026-11-24（D548 bookyay 匯入活動直接購買的門票改在 ztor 撤銷、同步給 bookyay；對照主規格 v5.61、5.1.6.3 v121）；2026-11-16（D538 場次用詞改名；對照主規格 v5.53）；2026-11-09（D521 活動詳情的掃描器入口從已排程起顯示；對照 5.1.6.3 v116、主規格 v5.49）</p>
+  <p class="k">最近同步：2026-12-17（D574 交易明細匯出改成 Excel；D573 結算報表改成匯出視窗裡的檔案類型；D572 淨額另扣信用卡退單準備金；對照 5.1.6.3 v126）</p>
 </details>
 </div>
 </body>

@@ -68,8 +68,18 @@
     return { pct: generalPct(leafKey), source: "general" };
   }
 
+  /* D572：兩筆從創作者收入扣的費用，不隨維度分葉、沒有逐創作者覆寫（5.1.0.3 F2）。
+     與 admin-platform-fees.html 的 #fee-reserve／#fee-refund 是同一份示意值，兩邊要一起改。
+     reserve＝信用卡退單準備金（原沖銷準備金），每筆成交預扣，基準＝品項實付；
+     refund＝退款服務費，撤銷時收，基準＝被沖銷的品項實付；值待確認，5 是示意。 */
+  var DEDUCT = { reserve: 0.5, refund: 5 };
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function reserveOf(base) { return round2((Number(base) || 0) * DEDUCT.reserve / 100); }
+  function refundFeeOf(base) { return round2((Number(base) || 0) * DEDUCT.refund / 100); }
+
   window.ztorFees = {
     LEAVES: LEAVES, GENERAL: GENERAL, CREATOR: CREATOR,
-    pathText: pathText, general: generalPct, creator: creatorPct, resolve: resolve
+    pathText: pathText, general: generalPct, creator: creatorPct, resolve: resolve,
+    DEDUCT: DEDUCT, reserve: reserveOf, refundFee: refundFeeOf
   };
 })();

@@ -858,6 +858,37 @@
   <p class="field-text"><code>ds-components/sparkline.css</code></p>
 </section>
 
+<section class="sub" id="layer-link">
+  <div class="sub__head"><h3 class="sub__title">4.248 Layer link</h3><span class="layer layer--molecule">🟡 molecule</span></div>
+  <p class="field-label" data-en>Purpose</p><p class="field-label" data-zh>用途</p>
+  <p class="sub__desc" data-en>An exit to another page that is its own card layer, full column width, placed right under the card it belongs to. Use it where "after reading this card, you usually go to another page next". A small button inside the card competes with the card's content; a separate layer reads as "this is the way out". 2026-12-17, order detail's "View in Earnings".</p>
+  <p class="sub__desc" data-zh>跳到別頁的入口，自己是一層卡面、寬度跟所在欄一樣滿，放在所屬卡片的正下方。用在「看完這張卡，下一步常要去另一頁」的位置。卡內的小按鈕會跟卡內內容搶層級；獨立一層讀得出「這是離開這裡的出口」。2026-12-17 訂單詳情「在收入管理查看」首用。</p>
+  <p class="field-label" data-en>Rendered preview</p><p class="field-label" data-zh>視覺展示</p>
+  <div class="demo">
+    <div style="width:100%;max-width:560px">
+      <section class="form-section form-section--outlined"><p class="sub__desc" data-en>Order breakdown card …</p><p class="sub__desc" data-zh>訂單金額卡……</p></section>
+      <a class="layer-link" href="#layer-link">
+        <span class="layer-link__icon"><i data-lucide="banknote" class="ztor-icon"></i></span>
+        <span class="layer-link__body"><span class="layer-link__title"><span data-en>View in Earnings</span><span data-zh>在收入管理查看</span></span><span class="layer-link__hint"><span data-en>Where this order's revenue is recorded and settled</span><span data-zh>這張訂單的入帳與結算</span></span></span>
+        <span class="layer-link__arrow"><i data-lucide="arrow-right" class="ztor-icon"></i></span>
+      </a>
+    </div>
+  </div>
+  <p class="field-label" data-en>Do / Don't</p><p class="field-label" data-zh>該做與別做</p>
+  <ul class="field-list">
+    <li><span data-en>Do: one per card, directly under it; the icon matches the destination's sidebar icon.</span><span data-zh>該做：一張卡最多一個，緊貼在卡片下方；圖示跟目的地在側欄用的同一個。</span></li>
+    <li><span data-en>Don't: use it for actions that change data (void, ship) — those stay buttons in the action bar.</span><span data-zh>別做：拿來放會改資料的動作（撤銷、出貨）——那些留在動作列當按鈕。</span></li>
+  </ul>
+  <p class="field-label" data-en>Anatomy</p><p class="field-label" data-zh>結構</p>
+  <ul class="field-list">
+    <li><code>a.layer-link</code> — <span data-en>the whole card is the link. L1 glass, 1px <code>--border</code>, <code>--radius-xl</code>, card shadow.</span><span data-zh>整張卡就是連結。L1 玻璃、1px <code>--border</code>、<code>--radius-xl</code>、卡片陰影。</span></li>
+    <li><code>__icon</code> · <code>__body</code>（<code>__title</code>, <code>__hint</code>）· <code>__arrow</code> — <span data-en>icon and hint optional.</span><span data-zh>圖示與說明選配。</span></li>
+    <li><span data-en>States: hover lifts the fill one step (<code>--ztu-glass-strong</code>) and nudges the arrow <code>--sp-2</code>; focus ring; <code>[hidden]</code> removes it.</span><span data-zh>狀態：hover 底色提亮一階（<code>--ztu-glass-strong</code>）、箭頭往右挪 <code>--sp-2</code>；鍵盤焦點環；<code>[hidden]</code> 整張收起。</span></li>
+    <li><span data-en>Spacing: right after an outlined card it sits <code>--sp-16</code> below it (one step closer than card-to-card <code>--sp-24</code>).</span><span data-zh>間距：緊接在 outlined 卡片後面時離卡 <code>--sp-16</code>（比卡與卡之間的 <code>--sp-24</code> 近一階）。</span></li>
+  </ul>
+  <p class="field-note"><span data-en>Consumers</span><span data-zh>採用頁</span>: <a href="order-detail.html">order-detail.html</a> · <span data-en>Spec</span><span data-zh>規格</span> <code>ds-specs/4.248-layer-link.md</code></p>
+</section>
+
 
 <section class="sub" id="split-bar">
   <div class="sub__head"><h3 class="sub__title">4.199 Split bar</h3><span class="layer layer--molecule">🟡 molecule</span></div>
@@ -1265,7 +1296,7 @@
   </div>
   <p class="field-label" data-en>Anatomy</p><p class="field-label" data-zh>結構</p>
   <ul class="field-list">
-    <li><code>.earnings-feed__item</code> — <span data-en><strong>a nested surface, so it takes the film, not the glass.</strong> Q77: <code>--ztu-film</code> (8.5% white) plus a 1px <code>--nest-line</code>, and deliberately <em>no</em> <code>backdrop-filter</code> &mdash; the parent card is already glass, and blurring a child of it only samples the parent. The face is never tinted: a positive or negative amount changes the <em>text</em> colour only. Five tinted boxes stacked in one column stop reading as five things and start reading as one block of colour.</span><span data-zh><strong>它是巢狀層，所以用薄膜、不用玻璃。</strong>照 Q77：<code>--ztu-film</code>（8.5% 白）⊕ 1px <code>--nest-line</code>，且刻意<em>不上</em> <code>backdrop-filter</code>——母卡已經是玻璃，子層再模糊只會取樣到母卡自己。面永遠不染色：金額正負只換<em>文字</em>色。一欄疊五個染底的框，讀起來不再是五件事，而是一塊色塊。</span></li>
+    <li><code>.earnings-feed__item</code> — <span data-en><strong>a nested surface, so it takes the film, not the glass.</strong> Q77: <code>--ztu-film</code> (3.5% white since 2026-12-17, Q176) plus a 1px <code>--nest-line</code>, and deliberately <em>no</em> <code>backdrop-filter</code> &mdash; the parent card is already glass, and blurring a child of it only samples the parent. The face is never tinted: a positive or negative amount changes the <em>text</em> colour only. Five tinted boxes stacked in one column stop reading as five things and start reading as one block of colour.</span><span data-zh><strong>它是巢狀層，所以用薄膜、不用玻璃。</strong>照 Q77：<code>--ztu-film</code>（3.5% 白，2026-12-17 Q176 起）⊕ 1px <code>--nest-line</code>，且刻意<em>不上</em> <code>backdrop-filter</code>——母卡已經是玻璃，子層再模糊只會取樣到母卡自己。面永遠不染色：金額正負只換<em>文字</em>色。一欄疊五個染底的框，讀起來不再是五件事，而是一塊色塊。</span></li>
     <li><strong data-en>Three lines, in this order</strong><strong data-zh>三行，順序固定</strong> &mdash; <code>__name</code> / <code>__amount</code> / <code>__meta</code>. <span data-en>The amount carries its weight through type (<code>--fs-18</code>, <code>--font-numeric</code>, tabular figures) and does not need the first line as well. Putting the name first means a whole column reads &ldquo;what this was / what this was / &hellip;&rdquo; from top to bottom, which is what scanning wants. Lead with the amount instead and five numbers fuse into a stripe while every name drops to a footnote.</span><span data-zh>金額靠字面（<code>--fs-18</code>、<code>--font-numeric</code>、等寬數字）承擔權重，不必連第一行也一併拿走。名稱放最上面，一整欄由上而下就是「這是什麼／這是什麼／…」，正是掃視想要的。反過來把金額擺第一行，五個數字黏成一條帶，每個名稱都變成註腳。</span></li>
     <li><code>.earnings-feed__meta</code> — <span data-en>source and time share one line, justified apart rather than joined by a &ldquo;&middot;&rdquo;: joined, English overflows (Story world licensing &middot; Nov 20), justified, the gap absorbs the difference between the two languages. The time never truncates (<code>flex: none</code> + <code>nowrap</code>) &mdash; it is one or two words, and clipping it leaves nothing. Name and source may ellipsize; at 1280 the longer English sources do.</span><span data-zh>來源與時間同一行兩端對齊，不用「·」串接：串接在英文會爆行（Story world licensing · Nov 20），兩端對齊時中間的空白自己吸收兩個語言的長度差。時間永遠不截斷（<code>flex: none</code> ⊕ <code>nowrap</code>）——它只有一兩個詞，截掉就什麼也不剩。名稱與來源可以 ellipsis；1280 下較長的英文來源確實會截。</span></li>
     <li><strong data-en>Every line is single-line</strong><strong data-zh>三行全部單行截斷</strong> &mdash; <span data-en>wrapping would leave the boxes at different heights, and this column swaps its contents every ten seconds; a height that jumps makes the whole column twitch.</span><span data-zh>折行會讓框高低不一，而這一欄每 10 秒換一次內容；高度一跳，整欄就在抖。</span></li>

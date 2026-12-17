@@ -134,6 +134,7 @@ document.write(String.raw`  <aside class="toc">
     <a class="toc__link toc__link--sub" href="design-system-components-cards.html#card-group">Card group</a>
     <a class="toc__link toc__link--sub" href="design-system-components-cards.html#kpi">KPI</a>
     <a class="toc__link toc__link--sub" href="design-system-components-cards.html#sparkline">Sparkline</a>
+    <a class="toc__link toc__link--sub" href="design-system-components-cards.html#layer-link">Layer link</a>
     <a class="toc__link toc__link--sub" href="design-system-components-cards.html#issue-panel">Issue panel</a>
     <a class="toc__link toc__link--sub" href="design-system-components-cards.html#work-card">Work card</a>
     <a class="toc__link toc__link--sub" href="design-system-components-cards.html#earnings-feed">Earnings feed</a>

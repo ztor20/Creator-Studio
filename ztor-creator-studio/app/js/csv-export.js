@@ -46,7 +46,8 @@
   }
 
   function download(name, text) {
-    var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    /* D572：結算報表傳進來的是已經打包好的 .xlsx Blob，直接下載；其餘照舊是 CSV 文字 */
+    var blob = (typeof Blob !== 'undefined' && text instanceof Blob) ? text : new Blob([text], { type: 'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url; a.download = name; a.style.display = 'none';
@@ -80,6 +81,8 @@
           '<button class="btn btn--icon btn--sm" type="button" data-csv-close aria-label="Close"><i data-lucide="x" class="ztor-icon"></i></button>' +
         '</div>' +
         '<div class="payout-dialog__body">' +
+          /* D573：檔案類型（只有呼叫端給 opts.kinds 時出現——目前是 Admin 的交易明細／結算報表；沿用 .segmented.radio-cards） */
+          '<div class="segmented radio-cards mb-16" role="radiogroup" data-csv-kinds hidden></div>' +
           '<div class="export-summary">' +
             '<div class="export-summary__count"><span class="export-summary__num" data-csv-num></span><span class="export-summary__unit" data-csv-unit></span></div>' +
             '<p class="export-summary__filters" data-csv-filters></p>' +
@@ -111,9 +114,10 @@
     modal.querySelector('[data-csv-hist-more]').addEventListener('click', function () { if (cur) { cur.histAll = !cur.histAll; renderHist(); } });
     modal.querySelector('[data-csv-go]').addEventListener('click', function () {
       if (!cur) return;
-      var fn = cur.onExport, ship = !!(cur.withShip && modal.querySelector('[data-csv-ship]').checked);
+      var k = cur.kind || {};
+      var fn = k.onExport || cur.onExport, ship = !!(k.withShip && modal.querySelector('[data-csv-ship]').checked);
       close();
-      if (fn) fn(ship);
+      if (fn) fn(ship, k.key || '');
     });
     return modal;
   }
@@ -125,36 +129,66 @@
     cur = null;
   }
 
-  function confirm(opts) {
-    var m = ensure();
-    cur = opts;
-    var n = opts.count || 0;
-    m.querySelector('[data-csv-title]').textContent = opts.title;
-    /* 這次匯出什麼：大字筆數＋單位；下一行寫「照目前的篩選結果」＋篩選條件（同紀錄列的寫法，上下讀法一致） */
+  /* 視窗內容跟著「這次要匯出哪一種」走：筆數、單位、篩選條件、收件資料選項、補充說明、匯出鈕。
+     沒有 opts.kinds 時只有一種＝opts 本身（原本的呼叫方式不變）。 */
+  function applyKind(k) {
+    var m = modal, n = k.count || 0;
+    cur.kind = k;
     m.querySelector('[data-csv-num]').textContent = n.toLocaleString('en-US');
-    /* opts.unit（選填，2026-11-09）：匯出的不是訂單時，由呼叫端給單位字（例：筆核銷紀錄、件內容） */
-    m.querySelector('[data-csv-unit]').textContent = opts.unit || T('csv.unit', 'orders');
+    /* k.unit（選填，2026-11-09）：匯出的不是訂單時，由呼叫端給單位字（例：筆核銷紀錄、件內容） */
+    m.querySelector('[data-csv-unit]').textContent = k.unit || T('csv.unit', 'orders');
+    /* 這次匯出什麼：大字筆數＋單位；下一行寫「照目前的篩選結果」＋篩選條件（同紀錄列的寫法，上下讀法一致） */
     m.querySelector('[data-csv-filters]').textContent = n
-      ? T('csv.scope', 'Following your current filters — {filters}').replace('{filters}', filterText(opts.filters))
+      ? T('csv.scope', 'Following your current filters — {filters}').replace('{filters}', filterText(k.filters))
       : T('csv.none', 'No orders match your current filters, so there is nothing to export.');
     var shipWrap = m.querySelector('[data-csv-ship-wrap]');
-    shipWrap.hidden = !opts.withShip;
+    shipWrap.hidden = !k.withShip;
     m.querySelector('[data-csv-ship]').checked = false;     /* 預設不勾：個資預設不外流（D416） */
-    m.querySelector('[data-csv-ship-label]').textContent = T('csv.ship', 'Include shipping details (name, phone, address)');
-    m.querySelector('[data-csv-ship-hint]').textContent = T('csv.ship.hint', 'By default only the buyer name and email are exported.');
     var note = m.querySelector('[data-csv-note]');
-    note.hidden = !opts.note;
-    note.textContent = opts.note || '';
-    m.querySelector('[data-csv-cancel]').textContent = T('csv.cancel', 'Cancel');
-    cur.histAll = false;
-    renderHist();
+    note.hidden = !k.note;
+    note.textContent = k.note || '';
     var go = m.querySelector('[data-csv-go]');
     go.textContent = n ? T('csv.go.n', 'Export {n}').replace('{n}', n.toLocaleString('en-US')) : T('csv.go', 'Export');
     go.disabled = !n;
+    m.querySelectorAll('[data-csv-kind]').forEach(function (b) {
+      var on = b.getAttribute('data-csv-kind') === k.key;
+      b.classList.toggle('segmented__btn--active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+
+  function confirm(opts) {
+    var m = ensure();
+    cur = opts;
+    m.querySelector('[data-csv-title]').textContent = opts.title;
+    m.querySelector('[data-csv-ship-label]').textContent = T('csv.ship', 'Include shipping details (name, phone, address)');
+    m.querySelector('[data-csv-ship-hint]').textContent = T('csv.ship.hint', 'By default only the buyer name and email are exported.');
+    /* D573：opts.kinds＝這個入口能匯出的檔案類型（第一個是預設）。每一種可各自帶 count／unit／filters／withShip／note／onExport，
+       沒帶的沿用 opts 本身；只有一種或沒給時不出現選項。 */
+    var kinds = (opts.kinds || []).map(function (k) {
+      var o = {}; ['count', 'unit', 'filters', 'withShip', 'note', 'onExport'].forEach(function (f) { o[f] = opts[f]; });
+      for (var f in k) o[f] = k[f];
+      return o;
+    });
+    var picker = m.querySelector('[data-csv-kinds]');
+    picker.hidden = kinds.length < 2;
+    picker.innerHTML = kinds.length < 2 ? '' : kinds.map(function (k) {
+      return '<button type="button" class="segmented__btn" role="radio" aria-checked="false" data-csv-kind="' + escH(k.key) + '">' +
+        '<span class="radio-card__text"><span class="radio-card__title">' + escH(k.title) + '</span>' +
+        (k.sub ? '<span class="radio-card__sub">' + escH(k.sub) + '</span>' : '') + '</span></button>';
+    }).join('');
+    picker.querySelectorAll('[data-csv-kind]').forEach(function (b, i) {
+      b.addEventListener('click', function () { applyKind(kinds[i]); });
+    });
+    m.querySelector('[data-csv-cancel]').textContent = T('csv.cancel', 'Cancel');
+    applyKind(kinds[0] || opts);
+    cur.histAll = false;
+    renderHist();
     m.querySelector('[data-csv-close][aria-label]').setAttribute('aria-label', T('csv.close', 'Close'));
     m.hidden = false;
     document.body.classList.add('is-modal-open');
-    (n ? go : m.querySelector('[data-csv-cancel]')).focus();
+    var go = m.querySelector('[data-csv-go]');
+    (!go.disabled ? go : m.querySelector('[data-csv-cancel]')).focus();
   }
 
   /* 匯出視窗下半部：這個範圍的匯出紀錄（D424 決定 4；版本閘 O42 關閉時整塊不出現）。
@@ -168,7 +202,7 @@
     var m = modal, sec = m.querySelector('[data-csv-hist]');
     sec.hidden = !(cur && cur.scope && featOn('O42'));
     if (sec.hidden) return;
-    var rows = log(cur.scope), mine = filterKey(cur.filters);
+    var rows = log(cur.scope), mine = filterKey((cur.kind && cur.kind.filters) || cur.filters);
     var shown = cur.histAll ? rows : rows.slice(0, HIST_PEEK);
     m.querySelector('[data-csv-hist-title]').textContent = T('csv.log.title', 'Export history');
     m.querySelector('[data-csv-hist-sub]').textContent = T('csv.log.sub', 'Who exported, when, with which filters, how many orders and the file name — newest first.');
@@ -194,14 +228,14 @@
      「誰」的名稱跟目前 persona 走（顯示時才補，同 whoNow）；檔名照實際匯出的英文命名規則。內容是原型自擬的示範，不是真實紀錄。 */
   var LOG_SEED = [
     { scope: 'tx:nick-live-taoyuan-bky', at: '2026-10-15 18:40', who: { role: 'admin' }, filters: [{ k: 'csv.log.f.status', v: 'paid', vk: 'event-detail.tx.f.paid' }],
-      count: 120, file: 'Transactions_NICKTHEREAL LIVE 2026 — Taoyuan_all.csv' },
+      count: 120, file: 'Transactions_NICKTHEREAL LIVE 2026 — Taoyuan_all.xlsx' },
     { scope: 'tx:nick-live-taoyuan-bky', at: '2026-10-12 11:05', who: { role: 'creator' }, filters: [],
-      count: 128, file: 'Transactions_NICKTHEREAL LIVE 2026 — Taoyuan_all.csv' },
+      count: 128, file: 'Transactions_NICKTHEREAL LIVE 2026 — Taoyuan_all.xlsx' },
     { scope: 'orders', at: '2026-10-14 16:20', who: { role: 'admin' }, filters: [{ k: 'orders.filter.type', v: 'ticket', vk: 'orders.type.ticket' }],
-      count: 14, file: 'Orders_all.csv' },
+      count: 14, file: 'Orders_all.xlsx' },
     { scope: 'orders', at: '2026-06-12 09:30', who: { role: 'creator' },
       filters: [{ k: 'csv.log.f.status', v: 'paid', vk: 'orders.status.paid' }, { k: 'orders.filter.date', v: '2026-06-01 – 2026-06-11' }, { k: 'csv.log.f.ship', v: 'yes', vk: 'csv.log.f.ship.yes' }],
-      count: 21, file: 'Orders_2026-06-01_to_2026-06-11.csv' }
+      count: 21, file: 'Orders_2026-06-01_to_2026-06-11.xlsx' }
   ];
   function seedLog() {
     var name = whoNow().name;
@@ -315,6 +349,19 @@
   /* 墓碑 2026-11-09：openLog()（匯出紀錄獨立視窗）退場——2026-10-28 起紀錄改列在匯出視窗下半部，全庫已無呼叫者（彈窗普查 #51）。 */
 
 
-  window.ztorCsv = { build: build, download: download, confirm: confirm, fileRange: fileRange, safeName: safeName, cell: cell,
+  /* D574：交易明細改成 Excel——同一組表頭與列，交給 js/xlsx-lite.js 打包成一個工作表（表頭粗體）。
+     看起來是數字的格子寫成數字（金額、數量可直接加總）；開頭是 0 的號碼、12 位以上的純數字、編號、日期一律留文字，Excel 不會吃掉 0 或改格式。 */
+  function xlsx(headers, rows, sheet) {
+    var num = function (v) {
+      if (typeof v === 'number') return v;
+      var s = v == null ? '' : String(v);
+      return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(s) && s.length < 12 ? Number(s) : s;   /* 12 位以上的純數字（追蹤碼、編號）留文字，免得 Excel 顯示成科學記號 */
+    };
+    var bold = (headers || []).map(function (h) { return { v: h, b: true }; });
+    var body = (rows || []).map(function (r) { return r.map(num); });
+    return window.ztorXlsx.build([{ name: sheet || 'Sheet1', cols: (headers || []).map(function (h) { return Math.max(12, String(h).length + 2); }), rows: [bold].concat(body) }]);
+  }
+
+  window.ztorCsv = { build: build, xlsx: xlsx, download: download, confirm: confirm, fileRange: fileRange, safeName: safeName, cell: cell,
                      run: run, log: log };
 })();

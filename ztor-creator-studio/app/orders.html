@@ -30,6 +30,8 @@
 <link rel="stylesheet" href="ds-components/checkbox.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/export-dialog.css?v=r2.2"><!-- 2026-10-28：匯出視窗（筆數摘要＋匯出紀錄） -->
 <link rel="stylesheet" href="ds-components/data-list.css?v=r2.2"><!-- D424：匯出視窗下半部的匯出紀錄列（js/csv-export.js；獨立的 openLog 視窗已於 2026-11-09 退場） -->
+<link rel="stylesheet" href="ds-components/segmented.css?v=r2.2"><!-- D573：匯出視窗的檔案類型（.segmented.radio-cards，js/csv-export.js 動態建立） -->
+<link rel="stylesheet" href="ds-components/radio-card.css?v=r2.2">
 <link rel="stylesheet" href="shared.css?v=r2.2">
 <style>
   /* F2 工作列版型（對齊電子商店 F3 兩排式）：上排＝匯出＋收合搜尋靠右，下排＝狀態 filter-tabs 獨佔整列。
@@ -104,6 +106,7 @@
             </label>
           </div>
           <button class="btn btn--outline" type="button" data-orders-export data-i18n="orders.btn.export">Export</button>
+          <!-- 墓碑 2026-12-17（D573）：獨立的「匯出結算報表」鈕（[data-settle-export]，D572）退場——結算報表改成匯出視窗裡的第二種檔案類型（只有 Admin 看得到） -->
           <!-- 墓碑 2026-10-28：「匯出紀錄」鈕（[data-orders-export-log]，D424 決定 4）退場——使用者：「匯出紀錄可以在這（匯出視窗）查看，這裡就不用放」；紀錄改列在匯出視窗下半部（js/csv-export.js confirm） -->
           </div>
         </div>
@@ -186,6 +189,9 @@
 <script src="js/events-store.js?v=r2.2"></script><!-- D411：門票訂單的資料來源（活動交易明細） -->
 <script src="js/orders-store.js?v=r2.2"></script>
 <script src="js/csv-export.js?v=r2.2"></script><!-- D416：匯出確認視窗＋CSV 產生 -->
+<script src="js/platform-fees.js?v=r2.2"></script><!-- D572：信用卡退單準備金與退款服務費率 -->
+<script src="js/xlsx-lite.js?v=r2.2"></script><!-- D572：結算報表的 .xlsx 寫入器 -->
+<script src="js/settlement-report.js?v=r2.2"></script><!-- D572：周邊結算報表（§7.18） -->
 <script>
   /* F2/F3 對齊電子商店：filter-tabs--brand（每項數量）＋收合搜尋＋product-list 過濾＋list-footer 計數。
      每列 data-order-status 為空白分隔的合格篩選 token（一筆訂單可符合多個 tab，如 paid + toship）。
@@ -364,7 +370,27 @@
         if (window.ztorToast) window.ztorToast.show(T('orders.export.toast', 'Exporting {n} orders that match your filters').replace('{n}', ids.length));
         return;
       }
+      /* D572／D573：周邊結算報表——匯出視窗的第二種檔案類型，只有 Admin（含代管態）看得到；範圍只看訂單日期區間（不看其他篩選），
+         已付款與已取消都列，只收商品與純商品組合包 */
+      const settleOn = window.ztorOrders.isAdminView() && window.ztorSettlement && window.ztorXlsx && !(dev && dev.featOn && !dev.featOn('S157'));
+      const sf = dFrom && dFrom.value, st = dTo && dTo.value;
+      const sRange = (sf || st) ? (sf || '…') + ' – ' + (st || '…') : '';
+      const sFilters = sRange ? [{ k: 'orders.filter.date', v: sRange }] : [];
+      const sWb = settleOn ? window.ztorSettlement.merchWorkbook(window.ztorOrders.list().filter(o => (!sf || o.date >= sf) && (!st || o.date <= st)), sRange) : null;
+      /* 筆數＝報表裡有幾張訂單（同一張單的多個品項只算一次），與匯出中提示「N 筆訂單」同一個單位 */
+      const sCount = sWb ? new Set(sWb.sheets[1].rows.slice(1).map(r => r[0])).size : 0;
+      const settle = settleOn ? {
+        key: 'settle', title: T('settle.kind', 'Settlement report (Excel)'), sub: T('settle.kind.sub', 'For finance and artist settlement'),
+        count: sCount, withShip: false, filters: sFilters,
+        note: T('settle.note.merch', 'Only the order date range applies. Paid and cancelled orders are both included; items that include tickets are in each event\u2019s report.'),
+        onExport: () => {
+          const who = (window.ztorCreator && window.ztorCreator.get && window.ztorCreator.get()) || {};
+          const name = window.ztorCsv.safeName(T('settle.file.merch', 'Settlement_Merch')) + '_' + (who.name ? window.ztorCsv.safeName(who.name) + '_' : '') + window.ztorCsv.fileRange(sf, st) + '.xlsx';
+          window.ztorCsv.run({ scope: 'orders', name: name, count: sCount, filters: sFilters, make: () => window.ztorXlsx.build(sWb.sheets) });
+        }
+      } : null;
       window.ztorCsv.confirm({
+        kinds: settle ? [{ key: 'csv', title: T('csv.kind', 'Transaction details (Excel)'), sub: T('csv.kind.sub', 'One row per order, for day-to-day checks') }, settle] : null,
         title: T('csv.orders.title', 'Export orders'),
         count: ids.length,
         withShip: true,
@@ -373,10 +399,10 @@
         onExport: ship => {
           const list = ids.map(id => window.ztorOrders.get(id)).filter(Boolean);
           const name = window.ztorCsv.safeName(T('csv.file.orders', 'Orders')) + '_' +
-            window.ztorCsv.fileRange(dFrom && dFrom.value, dTo && dTo.value) + '.csv';
+            window.ztorCsv.fileRange(dFrom && dFrom.value, dTo && dTo.value) + '.xlsx';   /* D574：改 Excel */
           window.ztorCsv.run({
             scope: 'orders', name: name, count: list.length, filters: filterSummary(ship),
-            make: () => { const t = window.ztorOrders.exportTable(list, { ship: ship }); return window.ztorCsv.build(t.headers, t.rows); }
+            make: () => { const t = window.ztorOrders.exportTable(list, { ship: ship }); return window.ztorCsv.xlsx(t.headers, t.rows, 'Orders'); }
           });
         }
       });

@@ -133,6 +133,7 @@ document.write(String.raw`<script src="js/theme.js?v=r2.2"></script>
 <link rel="stylesheet" href="ds-components/meter-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/next-step.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/detail-rail.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/layer-link.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/stock-history.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/state-check.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/lock-sets.css?v=r2.2">
