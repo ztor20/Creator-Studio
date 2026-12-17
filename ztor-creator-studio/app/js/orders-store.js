@@ -343,8 +343,10 @@
       text: 'zt-10484 sora 九龍夜行 原聲黑膠 編號 現場領取 kowloon after dark vinyl pickup',
       buyer: {
         name: 'Sora M.',
-        shipTo: '',                        /* 現場領取無寄送地址：明細頁整列收起 */
-        country: '', city: '',
+        /* D570（2026-12-17）：黑膠（acetate）勾了「購買時索取粉絲收貨地址」，粉絲選現場領取也填了地址；
+           原本「現場領取無寄送地址、整列收起」改成顯示粉絲填的收件資料 */
+        shipTo: '12F, No. 7, Sec. 5, Xinyi Rd, Taipei 110, TW',
+        country: 'TW', city: 'Taipei',
         contact: 'sora.m@example.com'
       },
       items: [

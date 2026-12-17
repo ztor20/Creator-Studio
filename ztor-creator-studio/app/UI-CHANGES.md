@@ -15,6 +15,17 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-17（五百八十一）· 商品的現場 QR 領取加「購買時索取粉絲收貨地址」勾選框，預設勾（A spec · D570）
+
+**標籤**：release2.4
+
+- 依據：D570（5.1.5.2 F4、5.1.5.1 §2.11、5.1.5.3.1 §2.4）；比照活動電子門票的同一個勾選框（D550、S149）。
+- `create-product.html` 第 2 步取貨方式：勾了現場 QR 領取，核銷場次底下出現 `#cp-collect-addr`，預設勾；送出的商品資料多 `collectAddr`（只有勾了現場 QR 領取、S156 在版本內才算數）。
+- `product-detail.html` 取貨方式：同一個勾選框 `#pd-collect-addr`，編輯態可改、取消編輯會還原（走 `pdDelivery.get／set`），寫回 `product.collectAddr`。
+- `js/products-store.js`：`collectAddr` 舊資料沒寫就照預設 true；`ztorDelivery.of()` 多回 `addr`。
+- `js/orders-store.js` 示範單 ZT-10484（黑膠現場領取）補上粉絲填的收件地址，訂單詳情的收件三列因此顯示。
+- 新登記 S156 🟣 release2.4（`feature-scope-map.md`、`js/devtools.js`）；`js/i18n.js` 補三個字串。
+
 ## 2026-12-17（五百八十）· release2.4 的計分設定只留 P0 兩種購買品項（B 反饋）
 
 **標籤**：release2.4
