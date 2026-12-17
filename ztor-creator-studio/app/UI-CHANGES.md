@@ -15,6 +15,14 @@
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
 
+## 2026-12-17（五百八十二）· bookyay 帶入的活動也能勾「購買時索取粉絲收貨地址」（A spec · D571）
+
+**標籤**：release2.4
+
+- 依據：D571（5.1.6.1 F24），修訂 D550 的〔推導〕。
+- `create-event.html`：帶入 bookyay 活動時，`#ce-ship-addr` 不再停用，預設不勾。
+- `event-detail.html`：`#ed-pub-addr` 改成只在進入售票中後鎖定（`L.shipSpot`），bookyay 帶入者也能在編輯模式改。
+
 ## 2026-12-17（五百八十一）· 商品的現場 QR 領取加「購買時索取粉絲收貨地址」勾選框，預設勾（A spec · D570）
 
 **標籤**：release2.4

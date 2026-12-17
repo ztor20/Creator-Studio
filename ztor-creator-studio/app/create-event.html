@@ -1012,7 +1012,7 @@
              持票人移轉＋次數／期限）整組刪除——電子門票＝ztor 發票、一票一碼的靜態 QR，底下沒有第二層設定
              （5.1.6.1 F24）。原本的附屬設定堆疊、三組開關的 apply 函式與 bookyay 預填段一併退場。 -->
         <!-- 2026-11-26（D550，5.1.6.1 F24；S149 🟣 release2.4）：電子門票唯一的附屬設定「購買時索取收貨地址」，預設不勾。
-             只在選電子門票時出現（applyShipMode 依 data-ship-when 開關）；bookyay 帶入時跟著取票方式鎖定、不勾（lockShipAddr）。
+             只在選電子門票時出現（applyShipMode 依 data-ship-when 開關）；bookyay 帶入時預設不勾、可以勾（D571，2026-12-17 起不再跟著取票方式鎖）。
              不掛 data-ce：applyShipMode 會把 data-ce 欄位標成必填，這一格是選填勾選。 -->
         <div class="field" data-ship-when="eticket" data-feat="S149">
           <label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="ce-ship-addr"><span class="zcheck__box"></span></span><span class="zcheck__label" data-di="d.ship.addr">購買時索取粉絲收貨地址</span></label>
@@ -6477,8 +6477,8 @@
     syncImgRatioNote();
     /* 取票方式本身鎖住（D308 決定一經 D327 修訂：只剩取票方式本身，含順豐寄送的運費）。 */
     lockSeg("ship", rec.ship);
-    /* D550〔推導〕：bookyay 帶入的活動，「購買時索取收貨地址」跟著取票方式鎖定、不勾 */
-    { const a = document.getElementById("ce-ship-addr"); if (a) { a.checked = false; a.disabled = true; } }
+    /* D571（2026-12-17，修訂 D550 的〔推導〕）：bookyay 帶入的活動也能勾「購買時索取收貨地址」，預設不勾；不跟著取票方式鎖 */
+    { const a = document.getElementById("ce-ship-addr"); if (a) { a.checked = false; a.disabled = false; } }
     applyShipMode();
     /* 墓碑 2026-09-30（D340）：「活動形式鎖在定點」隨活動形式刪除——一律只做定點，沒有這個欄位可鎖。 */
     const m = bkyMap(rec);
