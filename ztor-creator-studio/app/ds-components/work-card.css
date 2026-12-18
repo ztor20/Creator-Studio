@@ -110,8 +110,8 @@
      舊值：無底、無框、無內距，只有圓角。 */
   padding: var(--sp-8);
   background: var(--layer-1-surface);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
   border-radius: var(--radius-lg);
@@ -132,6 +132,25 @@
    留著等於用動作騙一次點擊。它本來就不在 Tab 鍵序上（div 沒有 href）。 */
 .work-card--static { cursor: default; }
 .work-card--static:hover { transform: none; background: var(--layer-1-surface); }
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：詳情頁以彈窗開啟時（detail-sheet 的 iframe，
+   html[data-embed]）或坐在浮層裡，玻璃容器退回無模糊、無投影的薄膜；玻璃只留給全頁模式。
+   配方同 card.css／kpi.css 的浮層規則，圓角照原樣不動。
+   hover 底色要跟著寫一次，否則本條權重較高會把 hover 蓋掉 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .work-card,
+html[data-embed] .work-card {
+  background: var(--ztu-film);
+  --glass-underlay: none;
+  isolation: auto;
+  border: 1px solid var(--nest-line);
+  box-shadow: none;
+}
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .work-card:hover,
+html[data-embed] .work-card:hover { background: var(--clickable-card-hover-bg); }
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .work-card--static:hover,
+html[data-embed] .work-card--static:hover { background: var(--ztu-film); }
 .work-card--static:hover .work-card__name { color: var(--foreground-muted); }
 
 /* 2:3 直式（2026-08-28 使用者裁示改直的）。

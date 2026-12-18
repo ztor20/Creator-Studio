@@ -91,11 +91,19 @@
   position: relative;
   z-index: 1;
   background: var(--ztu-glass-bg);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lift-flat), var(--shadow-edge-top);
   transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：彈窗裡 hover 浮起只留底色，不帶模糊與投影。 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .product-list__row:is(.product-list__row--link, [href]):hover,
+html[data-embed] .product-list__row:is(.product-list__row--link, [href]):hover {
+  --glass-underlay: none;
+  isolation: auto;
+  box-shadow: none;
 }
 .product-list__row:is(.product-list__row--link, [href]):hover::after,
 .product-list__row.is-dragging::after,
@@ -270,6 +278,16 @@
 .product-list__actions {
   display: flex;
   justify-content: flex-end;
+}
+
+/* 靠右對齊的欄（數字、年份、進度）——2026-12-18 使用者反饋（UI-CHANGES 六百）：
+   ① 靠右的欄後面緊接靠左的欄時，兩段字之間只剩一個欄距（14–20px），「升級進度」與「狀態」讀起來黏在一起；
+   ② 靠右的欄是最後一欄時，字貼著列的右緣，hover 浮起的圓角框一出現就頂到邊（名人堂「達成年份」）。
+   右側自帶一段內距一次解決兩件事。表頭那一格（.table-head__end）與資料格同掛這個類，
+   內距一起算，欄名仍對齊數字。 */
+.product-list__end {
+  text-align: right;
+  padding-inline-end: var(--sp-16);
 }
 
 .product-list__edit {
@@ -511,8 +529,8 @@
   position: relative;
   z-index: 3;
   background: var(--ztu-glass-strong);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lift-flat), var(--shadow-edge-top);
   cursor: grabbing;

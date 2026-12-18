@@ -601,6 +601,7 @@
         <div class="empty-card">
           <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
           <h3 class="empty-card__title" data-i18n="pk.roster.noresult">No matching people</h3>
+          <button class="btn btn--outline empty-card__cta" type="button" data-pk-roster-clear data-i18n="pk.empty.noresult.clear">Clear filters</button>
         </div>
       </section>
 
@@ -678,6 +679,7 @@
           <div class="empty-card">
             <span class="empty-card__icon"><i data-lucide="history" class="ztor-icon"></i></span>
             <h3 class="empty-card__title" data-pk-lp-log-emptytitle data-i18n="pk.lp.log.empty">No claims yet</h3>
+            <button class="btn btn--outline empty-card__cta" type="button" data-pk-lp-log-clear hidden data-i18n="pk.empty.noresult.clear">Clear filters</button>
           </div>
         </section>
         <div class="list-footer list-footer--center"><span class="list-footer__count" data-pk-lp-logcount></span></div>
@@ -1139,6 +1141,8 @@
       var wrap = document.querySelector('[data-pk-lp-logwrap]'); if (wrap) wrap.hidden = rows.length === 0;
       var et = document.querySelector('[data-pk-lp-log-emptytitle]');
       if (et) { var ek = (lq && all.length) ? 'pk.lp.log.noresult' : 'pk.lp.log.empty'; et.setAttribute('data-i18n', ek); et.textContent = lpT(ek, et.textContent); }
+      /* 2026-12-18 B 反饋：搜尋查無時給「清除篩選」；還沒有任何領取紀錄時不給 */
+      var lclr = document.querySelector('[data-pk-lp-log-clear]'); if (lclr) lclr.hidden = !(lq && all.length);
       var emp = document.querySelector('[data-pk-lp-log-empty]'); if (emp) emp.hidden = rows.length > 0;
       var total = ses.qrs.reduce(function (n, q) { return n + (lpLogFilter === 'all' || lpLogFilter === q.id ? +q.claimed : 0); }, 0);
       var cnt = document.querySelector('[data-pk-lp-logcount]');
@@ -1461,6 +1465,7 @@
         function shut() { w.classList.remove('is-open'); tg.setAttribute('aria-expanded', 'false'); inp.value = ''; redraw(); }
         tg.addEventListener('click', function () { w.classList.add('is-open'); tg.setAttribute('aria-expanded', 'true'); inp.focus(); });
         if (cl) cl.addEventListener('click', shut);
+        var lclr = document.querySelector('[data-pk-lp-log-clear]'); if (lclr) lclr.addEventListener('click', shut);
         inp.addEventListener('input', redraw);
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && w.classList.contains('is-open')) shut(); });
       })();
@@ -1732,6 +1737,13 @@
       });
     }
     if (rSearch) rSearch.addEventListener('input', rApply);
+    /* 2026-12-18 B 反饋：無結果卡的「清除篩選」＝清搜尋字、狀態回到「全部」。 */
+    var rClear = document.querySelector('[data-pk-roster-clear]');
+    if (rClear) rClear.addEventListener('click', function () {
+      if (rSearch) rSearch.value = '';
+      var allBtn = rNav && rNav.querySelector('.filter-tabs__item[data-status-val="all"]');
+      if (allBtn) allBtn.click(); else { rStatus = 'all'; rApply(); }
+    });
     /* 展開／收合歸 row-disclosure 元件（整列可點、把手、鍵盤都在那裡）；本頁只在切換後
        重算一次可見性——這份名單的子列可見 ＝ 展開 且 通過搜尋與狀態篩選。 */
     if (rCard) window.rowDisclosure.init(rCard, { onToggle: rApply });

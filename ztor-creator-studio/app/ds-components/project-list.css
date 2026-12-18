@@ -75,12 +75,20 @@
   position: relative;
   z-index: 1;
   background: var(--ztu-glass-bg);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border-radius: var(--radius-lg);
   border-bottom-color: transparent;
   box-shadow: var(--shadow-lift-flat), var(--shadow-edge-top);
   transition: box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：彈窗裡 hover 浮起只留底色，不帶模糊與投影。 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .project-list__row:hover,
+html[data-embed] .project-list__row:hover {
+  --glass-underlay: none;
+  isolation: auto;
+  box-shadow: none;
 }
 .project-list__row:has(+ .project-list__row:hover) {
   border-bottom-color: transparent;

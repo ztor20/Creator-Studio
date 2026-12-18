@@ -31,6 +31,15 @@
      · [data-sheet-ignore]        單點退出，仍走原本的整頁導航
    關閉：✕、Esc、點背板、瀏覽器上一頁。開啟時 pushState 一個 ?sheet= 參數，
    所以上一頁＝關覆蓋層，而不是離開清單頁；重新整理也還原得回來。
+
+   ── 麵包屑搬到浮層頂列（2026-12-18 使用者回饋，UI-CHANGES #611）──────
+   浮層頂列原本寫名稱（「林詩涵」），iframe 裡的詳情頁又自己畫一條麵包屑
+   （「粉絲 / 林詩涵」）——同一個名字上下各出現一次。改成：頂列直接讀 iframe 裡的
+   .page-crumb 重建一份（返回鈕不搬，浮層已有 ✕），iframe 裡那條由 shared.css 的
+   html[data-embed] 規則收掉。頂列的父層連結照 iframe 內連結的同一套規則走
+   （goFromSheet）：細節頁 → 浮層內換內容；底下已開著的那一頁 → 只關浮層；
+   其他頁 → 關浮層、整頁導航。麵包屑由 MutationObserver 跟著 iframe 同步——
+   詳情頁的商品名、語言切換都是載入後才寫進去的。沒有 .page-crumb 的頁沿用 h1 當標題。
    ============================================================ */
 (function () {
   'use strict';
@@ -38,8 +47,8 @@
   var DETAIL_RE = /(^|\/)([a-z-]+-detail|project-detail)\.html(\?|#|$)/i;
   var PARAM = 'sheet';
 
-  var sheet = null, frame = null, titleEl = null, openBtn = null;
-  var lastFocus = null, currentUrl = null, pushed = false;
+  var sheet = null, frame = null, titleEl = null, crumbEl = null, openBtn = null;
+  var lastFocus = null, currentUrl = null, pushed = false, crumbObs = null;
 
   function T(key, fallback) {
     var s = window.i18nT ? window.i18nT(key) : null;
@@ -79,6 +88,8 @@
             '<i data-lucide="external-link" class="ztor-icon"></i>' +
           '</button>' +
           '<h2 class="detail-sheet__title" data-sheet-title></h2>' +
+          /* 麵包屑（2026-12-18）：有就取代上面的標題，見 syncCrumb()。 */
+          '<nav class="page-crumb detail-sheet__crumb" data-sheet-crumb hidden></nav>' +
           '<div class="detail-sheet__actions">' +
             '<button class="detail-sheet__btn" type="button" data-sheet-close ' +
               'aria-label="' + T('sheet.close', 'Close') + '" title="' + T('sheet.close', 'Close') + '">' +
@@ -90,11 +101,17 @@
     document.body.appendChild(sheet);
     frame = sheet.querySelector('[data-sheet-frame]');
     titleEl = sheet.querySelector('[data-sheet-title]');
+    crumbEl = sheet.querySelector('[data-sheet-crumb]');
     openBtn = sheet.querySelector('[data-sheet-openfull]');
 
     sheet.addEventListener('click', function (e) {
       if (e.target === sheet) close();                                   /* 點背板 */
       if (e.target.closest('[data-sheet-close]')) close();
+      var ca = e.target.closest('[data-sheet-crumb] a[href]');
+      if (ca && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) {
+        e.preventDefault();
+        goFromSheet(ca.getAttribute('href'));
+      }
       if (e.target.closest('[data-sheet-openfull]') && currentUrl) {
         /* 真的想離開清單時的出口：整頁打開這一頁（去掉 embed 參數）。 */
         location.href = stripEmbed(currentUrl);
@@ -129,6 +146,84 @@
     return url.replace(/([?&])embed=1&?/, '$1').replace(/([?&])theme=[^&#]*&?/, '$1').replace(/[?&]$/, '');
   }
 
+  /* 從浮層裡「去別的地方」的唯一規則（頂列麵包屑與 iframe 內連結共用）：
+       細節頁 → 浮層內換內容；底下已開著的那一頁 → 只關浮層；其他 → 關浮層、整頁導航。 */
+  function relOf(u) { return u.pathname.split('/').pop() + u.search + u.hash; }
+  function goFromSheet(href) {
+    var base = location.href;
+    try { base = frame.contentWindow.location.href; } catch (_) {}
+    var abs;
+    try { abs = new URL(stripEmbed(href), base); } catch (_) { return; }
+    if (DETAIL_RE.test(abs.pathname)) {
+      currentUrl = relOf(abs);
+      frame.setAttribute('data-loading', '');
+      frame.setAttribute('src', withEmbed(currentUrl));
+      return;
+    }
+    var here = new URL(location.href);
+    here.searchParams.delete(PARAM);
+    var samePage = abs.pathname === here.pathname && (!abs.search || abs.search === here.search);
+    close();
+    if (!samePage) setTimeout(function () { window.location.href = abs.href; }, 170);
+  }
+
+  /* 讀 iframe 的 .page-crumb，在頂列重建一份（不含返回鈕）。沒有麵包屑 → 回到 h1 標題。 */
+  function syncCrumb() {
+    if (!crumbEl) return;
+    var src = null;
+    try { src = frame.contentDocument && frame.contentDocument.querySelector('.page-crumb'); } catch (_) {}
+    crumbEl.textContent = '';
+    if (!src) { crumbEl.hidden = true; titleEl.hidden = false; return; }
+    Array.prototype.forEach.call(src.childNodes, function (n) {
+      if (n.nodeType === 8) return;                                         /* 註解 */
+      if (n.nodeType === 1 && n.classList.contains('page-crumb__back')) return;
+      /* #614 使用者：「/」前後間距縮小——原始碼換行留下的空白文字節點不搬，分隔號改用 class 控間距（不帶頁面 inline margin）。 */
+      if (n.nodeType === 3 && !n.nodeValue.trim()) return;
+      var c = n.cloneNode(true);
+      if (c.nodeType === 1 && c.textContent.trim() === '/') { c.removeAttribute('style'); c.className = 'detail-sheet__crumb-sep'; }
+      if (c.nodeType === 1) {
+        /* 頂列這份只是鏡像：拿掉 id 與 data-*，免得跟底下清單頁的選擇器或 i18n 撞在一起。 */
+        [c].concat(Array.prototype.slice.call(c.querySelectorAll('*'))).forEach(function (el) {
+          el.removeAttribute('id');
+          Array.prototype.slice.call(el.attributes).forEach(function (at) {
+            if (at.name.indexOf('data-') === 0) el.removeAttribute(at.name);
+          });
+        });
+      }
+      crumbEl.appendChild(c);
+    });
+    /* 返回鈕前後的空白文字節點會在開頭留一格空白，清掉。 */
+    while (crumbEl.firstChild && crumbEl.firstChild.nodeType === 3 && !crumbEl.firstChild.nodeValue.trim()) {
+      crumbEl.removeChild(crumbEl.firstChild);
+    }
+    crumbEl.setAttribute('aria-label', T('sheet.crumb', 'Breadcrumb'));
+    crumbEl.hidden = false;
+    titleEl.hidden = true;
+    titleEl.textContent = crumbEl.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function watchCrumb() {
+    if (crumbObs) { crumbObs.disconnect(); crumbObs = null; }
+    var src = null;
+    try { src = frame.contentDocument && frame.contentDocument.querySelector('.page-crumb'); } catch (_) {}
+    if (!src || !window.MutationObserver) return;
+    crumbObs = new MutationObserver(syncCrumb);
+    crumbObs.observe(src, { subtree: true, childList: true, characterData: true });
+  }
+
+  /* 外層換語言時 iframe 收不到（各自的 document），代它套一次；iframe 的麵包屑一變，
+     上面的 observer 就把頂列跟著改掉。語言相同就不動，避免 applyI18n 互相觸發。 */
+  document.addEventListener('i18n:applied', function () {
+    if (!sheet || sheet.hidden || !frame) return;
+    try {
+      var w = frame.contentWindow, d = frame.contentDocument;
+      var lang = document.documentElement.lang;
+      if (d && w && w.applyI18n && d.documentElement.lang !== lang) {
+        d.documentElement.lang = lang;
+        w.applyI18n();
+      }
+    } catch (_) {}
+  });
+
   function open(url, label, trigger) {
     build();
     currentUrl = url;
@@ -143,6 +238,9 @@
     }
 
     titleEl.textContent = label || '';
+    titleEl.hidden = false;
+    crumbEl.hidden = true;
+    crumbEl.textContent = '';
     /* 墓碑：原本這裡寫「返回<清單名>」（i18n key sheet.back 保留未用）；
        2026-08-13 第二輪改成純圖示鈕，連文字節點都不需要了。 */
     frame.setAttribute('data-loading', '');
@@ -174,6 +272,22 @@
       var doc = frame.contentDocument;
       var h1 = doc && (doc.querySelector('.pd-hero__title, .page-intro__title, h1'));
       if (h1 && h1.textContent.trim()) titleEl.textContent = h1.textContent.trim();
+      /* 麵包屑取代標題（2026-12-18）；在浮層內換了一頁也會走到這裡，頂列跟著換。 */
+      syncCrumb();
+      watchCrumb();
+      /* 目前 iframe 實際顯示的那一頁才是「整頁開啟」與重新整理該還原的那一頁。 */
+      var loc = frame.contentWindow.location;
+      if (loc && loc.pathname) {
+        var now = relOf(new URL(stripEmbed(loc.href)));
+        if (DETAIL_RE.test(now)) {
+          currentUrl = now;
+          var u = new URL(location.href);
+          if (pushed && u.searchParams.get(PARAM) !== now) {
+            u.searchParams.set(PARAM, now);
+            history.replaceState({ ztorSheet: now }, '', u);
+          }
+        }
+      }
       /* 覆蓋層裡按 Esc 也要能關：事件在 iframe 文件上，外層收不到。 */
       doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
@@ -191,9 +305,7 @@
         if (!href || href.charAt(0) === '#' || a.target || /^(https?:|mailto:|tel:)/i.test(href)) return;
         if (DETAIL_RE.test(href)) return;                      /* 細節 → 細節，留在覆蓋層 */
         e.preventDefault();
-        var dest = stripEmbed(href);
-        close();
-        setTimeout(function () { window.location.href = dest; }, 170);
+        goFromSheet(href);                                     /* 底下那頁本人 → 只關浮層 */
       });
     } catch (_) {}
   }
@@ -205,6 +317,7 @@
       sheet.classList.remove('is-closing');
       sheet.hidden = true;
       frame.removeEventListener('load', onFrameLoad);
+      if (crumbObs) { crumbObs.disconnect(); crumbObs = null; }
       frame.removeAttribute('src');          /* 卸載，下次開是乾淨的一份 */
       document.body.classList.remove('has-detail-sheet');
       currentUrl = null;

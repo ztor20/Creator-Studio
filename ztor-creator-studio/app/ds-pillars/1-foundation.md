@@ -83,7 +83,13 @@ Ztor Creator Studio · R 2.2 runs on a **clean white canvas with neutral light-g
 **表面材質原則（2026-08-28，STYLE-DECISIONS Q77）**：表面一律中性玻璃，顏色只出現在光與文字，不出現在面。
 
 - 卡片家族（`.card`、`.kpi`、`.alert--bar`、`.readiness`、`.preview-card`、`.form-section--outlined`、`.list-toolbar`、`.app-topbar` 等）統一用 `--ztu-glass-bg`＋`backdrop-filter: blur(var(--ztu-blur-glass))`＋1px `--border`＋`--shadow-card`／`--shadow-edge-top`。
+- **模糊由 `::before` 墊層做，容器本體不帶 `backdrop-filter`（2026-12-18 使用者裁示「改卡片玻璃做法」）**：帶 `backdrop-filter` 的元素會變成「背景根」，裡面的浮層（說明泡泡、⋮ 選單、下拉）再模糊也只取樣得到這張卡自己，伸出卡外就糊不到底下的字。所以容器在自己的規則寫 `--glass-underlay: blur(var(--ztu-blur-glass))`＋`isolation: isolate`，由 `_tokens.css` 檔末「容器玻璃墊層」的共用規則畫一層 `::before`（絕對定位、`inset: 1px 0 0` 讓出頂緣內光、`border-radius: inherit`、`z-index: -1`）帶模糊；底色、邊框、投影、hover 都留在本體，外觀不變。要關掉模糊的情境寫 `--glass-underlay: none`＋`isolation: auto`。
+  - 適用：卡片家族與頂欄、側欄、清單外框、可點列的 hover 浮起（共用規則裡的清單就是適用範圍，新容器要加進清單）。
+  - 不適用：浮層本身（泡泡、下拉、popover、toast、抽屜、貼頂表頭、貼底動作列）照舊把模糊掛在本體；自己會捲的容器（`.preview-col--tall` 的高卡）也掛回本體，墊層會跟著內容捲走。
+  - 容器與它的祖先都不能帶會造成背景根的屬性：`filter`、`opacity<1`、`mask`、`clip-path`、`backdrop-filter`、`mix-blend-mode`、指到這些的 `will-change`（進場動畫 `.reveal.is-in` 因此在進場後把 `will-change` 收回 `auto`）。
+  - 淺色主題暫維持舊做法（模糊掛本體）：淺色的容器底接近不透明，墊層會把圓角外的深色糊進卡緣；淺色整站重做時再把底色一起搬到墊層。
 - 巢狀層（卡中卡、控件凹槽、縮圖框、中性徽章）統一用 `--ztu-film`，不上模糊。
+- **彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）**：在彈窗裡——詳情頁以 detail-sheet 的 iframe 開啟（`html[data-embed]`），或容器坐在浮層祖先（`.payout-dialog`、`.payout-modal`、`.detail-sheet`、`.preview-panel__sheet`、`.overlay-surface` 等）裡——所有玻璃容器退回巢狀薄膜：`--ztu-film` 底、`--glass-underlay: none`＋`isolation: auto`（無模糊）、`--nest-line` 邊（本體原本無外框的用 `inset 0 0 0 1px` 內陰影）、無投影，圓角不變。玻璃只留給全頁模式。規則寫在各容器自己的 CSS（配方同 `.card`／`.kpi`），新容器加進 `_tokens.css` 玻璃墊層清單時，同一輪補上這條。浮在頁面上的東西（下拉、zselect 面板、說明泡泡、貼頂的清單 dock、拖曳中的列）不在此列。
 - 具名例外寫在各元件規格，例如 `.kpi--hero` 的實色橘（Q83）。
 
 **Foundation · Glass 三階**

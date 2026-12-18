@@ -878,8 +878,12 @@
           </table>
         </section>
 
-        <!-- 沒有任何一列符合篩選時的訊息（篩選器現在是真的會篩的，見頁尾腳本）。 -->
-        <p class="text-sub mt-16" data-tx-none hidden style="font-size: var(--fs-12)" data-i18n="tx.none">No transactions match these filters.</p>
+        <!-- 沒有任何一列符合篩選時的空狀態（篩選器現在是真的會篩的，見頁尾腳本）。2026-12-18 B 反饋：只留「查無 xxx」＋清除篩選，原本是一句說明。 -->
+        <div class="empty-card mt-16" data-tx-none hidden>
+          <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
+          <h3 class="empty-card__title" data-i18n="tx.none">No matching transactions</h3>
+          <button class="btn btn--outline empty-card__cta" type="button" data-tx-clear data-i18n="tx.none.clear">Clear filters</button>
+        </div>
 
         <p class="text-sub mt-16" data-tx-foot style="font-size: var(--fs-12)">
           <span data-tx-showing data-i18n="tx.showing">Showing 14 of 214 transactions</span>
@@ -1220,7 +1224,7 @@
             <button class="chip" data-filter="all" data-i18n="tax.year.all">All years</button>
           </div>
           <div class="filter-row__actions">
-            <select class="select" style="max-width:160px"><option data-i18n="tax.quarter.all">All quarters</option><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select>
+            <select class="select select--outline" style="max-width:160px"><option data-i18n="tax.quarter.all">All quarters</option><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select>
           </div>
         </div>
 
@@ -1707,6 +1711,16 @@
       const f = chip.dataset.flag;
       if (picked.has(f)) { picked.delete(f); chip.classList.remove('chip--active'); }
       else { picked.add(f); chip.classList.add('chip--active'); }
+      apply();
+    });
+
+    /* 清除篩選：三個面向一起回到預設（全部／全部／不勾） */
+    const clearBtn = document.querySelector('[data-tx-clear]');
+    if (clearBtn) clearBtn.addEventListener('click', () => {
+      const famAll = famBar && famBar.querySelector('[data-fam="all"]'); if (famAll) famAll.click();
+      const catAll = catBar && catBar.querySelector('[data-cat="all"]'); if (catAll) catAll.click();
+      picked.clear();
+      if (flagBar) flagBar.querySelectorAll('.chip--active').forEach(c => c.classList.remove('chip--active'));
       apply();
     });
 

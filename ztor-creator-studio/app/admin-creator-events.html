@@ -163,7 +163,12 @@
             <tbody id="ace-rows"></tbody>
           </table>
         </div>
-        <p class="text-sub mt-16" id="ace-nomatch" hidden data-i18n="ace.nomatch">No event matches this filter.</p>
+        <!-- 2026-12-18 B 反饋：篩選／搜尋無結果只留「查無 xxx」＋清除篩選（原本是一句說明） -->
+        <div class="empty-card mt-16" id="ace-nomatch" hidden>
+          <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
+          <h3 class="empty-card__title" data-i18n="ace.nomatch">No matching events</h3>
+          <button class="btn btn--outline empty-card__cta" type="button" id="ace-nomatch-clear" data-i18n="ace.nomatch.clear">Clear filters</button>
+        </div>
         <!-- D361 決定六（D372 決定三沿用）：繼續設定之後，第一次儲存前創作者端看不到這場（不顯示、不計數），
              儲存後才以草稿出現。清單裡有待設定的場次時才顯示。 -->
         <p class="text-sub mt-16" id="ace-firstsave" hidden data-i18n="ace.firstsave">Creators can’t see an imported event until its first save — it then shows up in their Drafts.</p>
@@ -626,6 +631,13 @@
     renderRows();
   });
   searchEl.addEventListener('input', renderRows);
+  /* 清除篩選：搜尋清空、分頁回到「全部」 */
+  var nmClear = document.getElementById('ace-nomatch-clear');
+  if (nmClear) nmClear.addEventListener('click', function () {
+    searchEl.value = '';
+    var all = tabsEl.querySelector('.tabs__item[data-tab="all"]');
+    if (all) all.click(); else { tab = 'all'; renderRows(); }
+  });
   wireRecheck();
   rowsEl.addEventListener('click', function (e) {
     var m = e.target.closest('[data-map]');

@@ -295,8 +295,8 @@ html[data-nav-mode="sidebar"] .hero--fullbleed {
   display: flex; flex-direction: column; gap: var(--sp-4);
   padding: var(--sp-20) var(--sp-14);
   background: color-mix(in srgb, #ffffff 4%, transparent);
-  backdrop-filter: blur(26px) saturate(1.12);
-  -webkit-backdrop-filter: blur(26px) saturate(1.12);
+  --glass-underlay: blur(26px) saturate(1.12);   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border-radius: var(--radius-shell);
   box-shadow: inset 0 1px 0 var(--ztu-glass-rim);
   border-right: 0;
@@ -2416,8 +2416,8 @@ html:not([data-embed]) .detail-topbar.is-stuck.has-tabs { min-height: calc(64px 
   /* Q165（2026-11-09）：邊界補齊 Q3 玻璃四件套（玻璃底＋模糊＋1px --border＋陰影），圓角跟 .card 同一階。
      舊值：border-radius: var(--radius-md)；無邊框、無模糊；box-shadow 只有 --shadow-card。 */
   background: var(--layer-1-surface)   /* ztorUI 換裝補漏 2026-09-11（稽核 A 表）：舊值 var(--card) */;
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card), var(--shadow-edge-top); overflow: hidden;
@@ -2495,6 +2495,7 @@ html.reveal-on .reveal {
 html.reveal-on .reveal.is-in {
   opacity: 1;
   transform: none;
+  will-change: auto;   /* 2026-12-18：進場後收掉提示。will-change: opacity 會讓元素變成「背景根」，卡裡的浮層又會糊不到卡外（見 _tokens.css「容器玻璃墊層」） */
 }
 /* Audience-slide layers and hero copy children: pre-hidden here, then driven
    in by JS Web Animations API in hero.js (runHeroIntro). CSS animations and
@@ -2699,6 +2700,20 @@ html[data-embed] .app-sidebar,
 html[data-embed] .app-footer,
 html[data-embed] .sticky-actions,
 html[data-embed] .page-crumb__back { display: none !important; }
+
+/* 麵包屑本身也收掉（2026-12-18 使用者回饋，UI-CHANGES #611）：它已經搬到浮層頂列
+   （js/detail-sheet.js 讀這一條重建），iframe 裡再畫一次就是同一條路徑出現兩次。
+   元素留在 DOM 裡——頂列要從它讀內容、detail-topbar.js 也還抓得到它。 */
+html[data-embed] .page-crumb { display: none !important; }
+/* 頂列裡剩下的動作群靠右：少了左邊的麵包屑，space-between 只剩一個子項時會被推到左邊。 */
+html[data-embed] :is(.detail-topbar, .pd-detail__topbar):not(.is-stuck) { justify-content: flex-end; }
+/* 頂列只剩麵包屑、沒有任何動作的頁（粉絲詳情）：靜止態收成 0 高，不留一條空列。
+   不能 display:none——捲過頁首後它要切成黏住的精簡列（js/detail-topbar.js）；
+   0 高時 spacer 量到的也是 0，捲動位置不跳。 */
+html[data-embed] :is(.detail-topbar, .pd-detail__topbar):not(.is-stuck):not(:has(:is(.page-intro__actions, .pd-hero__actions) > :not([hidden]):not([data-dock-actions]:empty))) {
+  padding-block: 0;
+  margin-bottom: 0;
+}
 
 html[data-embed],
 html[data-embed] body { height: auto; }
