@@ -256,7 +256,7 @@
 - Loyalty settings ｜ 平台忠誠點數設定的已儲存值模組，作為原型的單一資料來源 ｜ 規格 `ds-specs/loyalty-settings.md`
 - Fans roster ｜ 粉絲示範母體：純資料模組 `js/fans-roster.js`，無自帶 CSS ｜ 規格 `ds-specs/fans-roster.md`
 
-## Pillar 1 速查 · Tokens（_tokens.css，亮色，共 303 條）
+## Pillar 1 速查 · Tokens（_tokens.css，亮色，共 304 條）
 
 ### --accent-*
 - `--accent`: #F3F3F3
@@ -370,6 +370,9 @@
 - `--fw-medium`: 500
 - `--fw-bold`: 700
 - `--fw-semibold`: var(--fw-bold)
+
+### --glass-*
+- `--glass-underlay`: none
 
 ### --gradient-*
 - `--gradient-brand`: linear-gradient(90deg, #ffd9a0 0%, #ffa33f 55%, #ff7a4d 100%)

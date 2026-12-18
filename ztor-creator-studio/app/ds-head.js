@@ -364,7 +364,7 @@ html[data-lang="zh"] [data-en] { display: none !important; }
   overflow: hidden;
 }
 .ds-preview .app-topbar {
-  position: static;
+  position: relative;   /* 2026-12-18：static → relative（仍然不貼頂）。頂欄的模糊改由 ::before 墊層做，墊層要有定位祖先（_tokens.css「容器玻璃墊層」） */
   height: 56px;
   padding: 0 18px;
   gap: 14px;

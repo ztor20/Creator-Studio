@@ -64,7 +64,6 @@
   .creators-row__actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
   /* empty-card sets its own display → [hidden] alone won't hide it (DS gotcha). */
   #creator-empty[hidden] { display: none; }
-  .creators-nomatch { margin: 4px 0 0; color: var(--muted-foreground); font-size: var(--fs-13); }
   /* F2 建立 creator — single-panel onboard form inside the payout dialog:
      owner-lookup live typeahead (same control as Admin IP Bank Entry「權利人」);
      once an account is picked the onboard form appears below, one field per row.
@@ -134,7 +133,12 @@
             <div id="creator-roster"></div>
           </div>
         </div>
-        <p class="creators-nomatch" id="creator-nomatch" hidden data-i18n="creators.empty-filter">No creators match your search.</p>
+        <!-- 2026-12-18 B 反饋：篩選／搜尋無結果只留「查無 xxx」＋清除篩選（原本是一句說明） -->
+        <div class="empty-card mt-16" id="creator-nomatch" hidden>
+          <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
+          <h3 class="empty-card__title" data-i18n="creators.empty-filter">No matching creators</h3>
+          <button class="btn btn--outline empty-card__cta" type="button" id="creator-nomatch-clear" data-i18n="creators.empty-filter.clear">Clear filters</button>
+        </div>
 
         <!-- F3 頁尾計數（對齊 orders/pickup 共用 list-footer；此頁無分批載入，只留 end-cap 計數）-->
         <div class="list-footer list-footer--center" id="creator-footer" hidden>
@@ -611,6 +615,13 @@
 
   /* Search (view only) */
   search.addEventListener('input', render);
+  /* 清除篩選：搜尋清空、狀態回到「全部」 */
+  var nmClear = document.getElementById('creator-nomatch-clear');
+  if (nmClear) nmClear.addEventListener('click', function () {
+    search.value = '';
+    var all = statusNav.querySelector('.filter-tabs__item[data-status-val="all"]');
+    if (all) all.click(); else render();
+  });
 
   render();
 })();

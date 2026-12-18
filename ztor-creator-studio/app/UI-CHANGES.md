@@ -14,6 +14,185 @@
 >
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
+## 2026-12-18（六百二十二）· 粉絲詳情 ⓘ 資訊按鈕移到右上、傳訊息左邊（B 反饋）
+**標籤**：release2.4
+
+- 使用者：ⓘ「移到這並放在按鈕裡」（指向傳訊息左邊）。
+- fan-detail.html：ⓘ 從名字旁搬進 `.fan-hero__actions`，排在傳訊息左邊；樣式改成跟傳訊息同款外框圖示按鈕 `btn--outline btn--icon`（舊值 `btn--ghost btn--icon btn--sm`）。浮卡改靠右緣往左開（`right: 0`），避免超出彈窗右緣。
+
+## 2026-12-18（六百二十）· 粉絲詳情聯絡資訊收進名字旁的資訊浮卡（B 反饋，取代 619 的右欄）
+**標籤**：release2.4
+
+- 使用者：右欄那一堆「要再換一個地方放」→ 選「收進資料小彈窗」。
+- fan-detail.html：名字右邊加一顆 ⓘ 圖示按鈕（`btn--ghost btn--icon btn--sm`），滑過或鍵盤聚焦浮出資訊卡，點一下可固定開著、點外面或 Esc 收起；卡內直排 Email、所在地、加入時間、帳號幣別。沿用 tooltip 的 `.tip--card.tip--anchored`（ds-specs/tooltip.md 用在清單補一筆）。
+- 右欄撤掉，頁首格線回到 `auto minmax(0,1fr) auto`，右上只剩傳訊息。
+- i18n 新增 `fan-detail.hero.info`（聯絡資訊／Contact details）當按鈕名稱。
+
+## 2026-12-18（六百一十九）· 粉絲詳情頁首改左右兩欄（B 反饋，取代 618 的排法）
+**標籤**：release2.4
+
+- 使用者：「重新排版這一塊」→ 看了探索頁 `lab-fan-hero.html` 四種排法，選 B。
+- fan-detail.html：左欄＝頭像／名字／分級與狀態徽章一列／標籤一列／備註；右欄 `.fan-hero__side`（280px、左側 `--nest-line` 分隔線）＝傳訊息＋聯絡資訊直排（Email、所在地、加入時間、帳號幣別）。窄於 720px 時右欄落到下方、拿掉分隔線。
+- 探索頁 `lab-fan-hero.html` 保留 A–D 四種供比對。
+
+## 2026-12-18（六百一十八）· 粉絲詳情頁首：聯絡資訊移到名字右邊、分級與狀態徽章移到標籤列最前面（B 反饋）
+**標籤**：release2.4
+
+- 使用者框出兩區：「紅色放到名字右邊，藍色放在標籤那列前面」。
+- fan-detail.html：`.fan-hero__facts`（Email、所在地、加入時間、帳號幣別）搬進 `.fan-hero__title`，跟名字同一列；分級／狀態／降級倒數徽章包成 `.fan-hero__badges`，跟 `.fan-hero__tags` 一起放進新的 `.fan-hero__chips` 列，徽章在前、標籤在後。JS 抓徽章的選擇器跟著改。
+
+## 2026-12-18（六百一十七）· 粉絲詳情點數明細：點數欄左右加寬（B 反饋）
+**標籤**：release2.4
+
+- 使用者：「點數的寬度左右要寬一點」。fan-detail.html 點數欄寬 88px → 120px（左側多出空間），欄內右距 `--sp-16` → `--sp-32`（跟右邊的分類拉開）。
+
+## 2026-12-18（六百一十六）· 粉絲詳情三張表：第一欄表頭對齊名稱文字（B 反饋）
+**標籤**：release2.4
+
+- 使用者框「點數名稱」表頭與列裡的名稱：「對齊」。fan-detail.html 點數明細、消費明細、參與紀錄三張表的第一欄表頭加左內距 `calc(--sp-48 + --sp-4 + --sp-14)`（圖示 52px＋名稱格間距 14px），表頭改對齊名稱文字、不對齊圖示（同 table.css `.ztor-table__media-head` 的既有做法）。
+
+## 2026-12-18（六百一十五）· 粉絲詳情點數明細：拿掉「狀態」欄，標籤改掛在點數名稱旁（A 規格，D579）
+**標籤**：release2.4
+
+- 使用者：「狀態的標籤只有已達上限和已人工修改，把這兩個標籤放在點數名稱中，去掉這一欄」。
+- fan-detail.html：表頭與三處建列（renderLedger、addLedgerRow、修改點數後補標）拿掉 `.fd-cell--tag` 格；標籤改放 `.fd-title-row > .fd-tags`（點數名稱同一行右側，名稱過長先截名稱、標籤不縮）。欄寬改 `minmax(200px,1fr) 88px 96px 64px 136px 32px`，grid order 跟著少一格重排。
+- 規格 5.1.7.7 §2.3／§2.4、7.5、規則手冊 fans-roster-detail 同步（D579，Plan644）。
+
+## 2026-12-18（六百一十四）· 詳情彈窗頂列麵包屑：上層字級跟當前層一樣、「/」間距縮小（B 反饋）
+**標籤**：release2.4
+
+- 使用者：「粉絲」不要變小、和後面一樣大；「/」前後間距縮小。
+- detail-sheet.css：頂列麵包屑裡的連結 `font-size: inherit`（原吃 `.card__link` 的 12px，現同為 14px）；新增 `.detail-sheet__crumb-sep`，左右 `--sp-4`。detail-sheet.js 搬麵包屑時不帶換行空白、分隔號拿掉頁面的 inline `margin:0 6px` 改掛這個 class（原本每側約 6px＋一格空白）。
+
+## 2026-12-18（六百一十三）· 篩選下拉右緣改回對齊工作列動作鈕（B 反饋，撤回 605 的對齊方式）
+**標籤**：release2.4
+
+- 使用者：「按鈕還是對齊吧」。`.list-status-row` 補回右內距 `calc(var(--sp-20) + 1px)`（＝工作列右內距＋外框），下拉右緣對齊工作列裡最右邊的按鈕；圓角維持 605 的膠囊形。全站 `.list-status-row` 一起生效。
+
+## 2026-12-18（六百一十二）· 彈窗層的容器一律薄膜、玻璃只留給全頁模式（B 反饋）
+**標籤**：release2.4
+
+- 使用者：KPI 與卡片在彈窗模式與全頁模式樣式不同「我覺得不錯」，點數工作列也跟著改，「在popup這一層上，都改成單純沒有玻璃質感的層」。新裁決 STYLE-DECISIONS Q179。
+- 做法：照 `.card`／`.kpi` 既有的浮層規則（`:is(.payout-dialog, … .detail-sheet, .overlay-surface) .X, html[data-embed] .X`），在各容器自己的 CSS 補同一套薄膜：`--ztu-film` 底、`--glass-underlay: none`＋`isolation: auto`、`--nest-line` 邊、無投影，圓角不動；本體原本無外框的（`.tabs--card`、`.fg-demo`、`.funding-panel--card`、`.selection-card`、`.ss-fan__card`）改用內陰影一圈，免得尺寸多 2px。
+- 補上的容器：`.list-toolbar`（粉絲詳情點數工作列）、`.form-section--outlined`（巢狀層照舊去外框）、`.alert--banner`、`.info-banner`、`.admin-table-wrap`、`.notif-matrix`、`.tabs--card`、`.brand-card`、`.event-preview-card`、`.fg-demo`、`.funding-panel--card`、`.layer-link`、`.readiness`、`.selection-card`、`.ss-fan__card`、`.vault-keys`、媒體庫六張卡、`.work-card`；可點列的 hover 浮起（`.product-list__row`、`.project-list__row`、`.issue-card`）在彈窗裡只拿掉模糊與投影。會被蓋掉的 hover 底色（`.layer-link`、`.work-card`、`.vault-ovcard`）同條補回。
+- 原本就有的：`.card`、`.kpi`、`.alert--bar`、`.alert--glass`、`.preview-card`、`.post-composer`。刻意不動：頂欄與側欄（彈窗裡本來就隱藏）、貼頂的 `.list-dock__bars` 與拖曳中的列（浮在內容上，要能蓋住捲動內容）、首頁的 `.canvas-start__card`（只在首頁，不會出現在彈窗）、`.project-card`（規則在 shared.css，本輪不動）。
+- 文件：`ds-pillars/1-foundation.md`、`design-system-foundation.html`、各容器的 `ds-specs/` 規格檔。全頁模式完全不變。
+
+## 2026-12-18（六百一十一）· 詳情浮層：麵包屑搬到浮層頂列、iframe 裡不再顯示（B 反饋）
+**標籤**：release2.4
+
+- 使用者：彈窗頂列的名稱改成麵包屑（例「粉絲 / 林詩涵」），iframe 裡那條麵包屑不要了；所有會用彈窗開的詳情頁都這樣改。
+- `js/detail-sheet.js`：新增 `syncCrumb()`（從 iframe 的 `.page-crumb` 複製到頂列的 `nav.page-crumb.detail-sheet__crumb`，不含返回鈕）、MutationObserver 同步（商品名、語言切換都在載入後寫入）、外層換語言時代 iframe 跑 `applyI18n`。上層連結與 iframe 內連結共用 `goFromSheet()`：詳情頁就地換內容、底下已開著的那一頁只關浮層、其他頁關浮層後換頁。浮層內換頁後同步更新 `?sheet=` 與「整頁開啟」的目標（原本會停在第一頁）。沒有麵包屑的頁照舊顯示 h1。
+- `ds-components/detail-sheet.css`：新增 `.detail-sheet__crumb`（沿用 `.page-crumb` 顏色、`--fs-14`、單行截斷）。
+- `shared.css` 內嵌模式：`.page-crumb` 隱藏；詳情頂列靜止態動作群靠右；頂列沒有可見動作時（粉絲、商品詳情）靜止態收成 0 高，捲過頁首後的黏住列照常。
+- 影響頁：商品、組合包、拍賣、活動、系列、項目、粉絲、IP、訂單、取貨詳情（另含 creator／品牌活動詳情，只在浮層內被連到時）。整頁開啟不變。
+- i18n 新增 `sheet.crumb`（浮層麵包屑的無障礙名稱）。同步 ds-specs/4.97-detail-sheet.md、design-system-components-flow.html、requirements-map.md。
+
+## 2026-12-18（六百一十）· 粉絲詳情：「傳訊息」改回頁首右側、改次要外框按鈕（B 反饋，撤回 606）
+**標籤**：release2.4
+
+- 使用者：改回原本位置，用次要的外框按鈕樣式。
+- fan-detail.html：傳訊息回頁首右側動作欄（grid 恢復三欄），`.btn--primary` → `.btn--outline`（一般尺寸）；退訂時的停用版本同樣改外框。工作列只剩「調整點數」。
+
+## 2026-12-18（六百零九）· 粉絲詳情：點數明細欄序改「點數名稱、點數、狀態、分類、金額、日期與時間」（B 反饋）
+**標籤**：release2.4
+
+- 使用者指定欄序。fan-detail.html 用 grid `order` 重排畫面欄序（DOM 順序不動，避免動到多段依格子順序取值的 JS），欄寬跟著換位；點數欄後面緊接靠左的狀態，右側多留 `--sp-16`。
+- 舊欄序：行為／分類／日期與時間／金額／狀態／點數。
+
+## 2026-12-18（六百零八）· 篩選下拉大一階（B 反饋）
+**標籤**：release2.4
+
+- 使用者：「全部時間」尺寸要大一階。
+- `ds-components/input.css` `.select--outline`：高 32→36px（`--control-h-xs`→`--control-h-sm`，同 `.btn` 預設）、字 12→13px、左內距 12→14px；全站清單篩選下拉一起。
+- 同步 ds-specs/4.8-input.md、design-system-components-basic.html、STYLE-DECISIONS Q178。
+
+## 2026-12-18（六百零七）· 粉絲詳情：點數明細第一欄改「點數名稱」、拿掉「點數明細」標題（B 反饋）
+**標籤**：release2.4
+
+- 第一欄欄名「行為」→「點數名稱」（英文 Action → Points item，`fan-detail.col.action` 只有這裡用）。
+- 清單上方的「點數明細」標題拿掉；表格的無障礙名稱仍是「點數明細」。
+
+## 2026-12-18（六百零六）· 粉絲詳情：「傳訊息」搬進忠誠點數工作列（B 反饋）
+**標籤**：release2.4
+
+- 使用者：頁首右側的「傳訊息」移到工作列、「調整點數」左邊。
+- fan-detail.html：主要按鈕改 `.btn--primary.btn--sm`（同工作列高度），放進 `.list-toolbar__actions` 第一顆；退訂時的停用版本跟著改 `--sm`。頁首撤掉右側動作欄（grid 三欄→兩欄）。
+- 注意：工作列只在「忠誠點數」分頁，其他分頁目前看不到「傳訊息」。
+
+## 2026-12-18（六百零五）· 篩選下拉改大圓角、右緣對齊工作列外緣（B 反饋，修訂 603）
+**標籤**：release2.4
+
+- 使用者：「全部時間」不要對齊上面的按鈕，改成跟 header（工作列）一樣的大圓角，右緣跟工作列對齊即可。
+- `ds-components/input.css` `.select--outline` 圓角 `--radius-md` → `--radius-pill`（全站清單篩選下拉一起）。
+- `ds-components/list-toolbar.css` 撤回 603 給 `.list-status-row` 加的右內距，右緣回到跟工作列外緣同一條線。
+- 同步 ds-specs/4.8-input.md。
+
+## 2026-12-18（六百零四）· 粉絲詳情：工作列下方的清單拿掉卡片底（B 反饋）
+**標籤**：release2.4
+
+- 使用者：點數明細要跟外面那層一樣，沒有卡片這一層。
+- fan-detail.html：「忠誠點數」分頁的點數明細、「消費紀錄」分頁的消費明細，原本包在 `.card` 裡，改成直接坐在頁面上（同粉絲總覽清單）；標題保留。依 card.css 墓碑，不復活 `.card--bare`，直接不用 `.card`。
+- 「參與紀錄」上方沒有工作列，維持卡片。
+
+## 2026-12-18（六百零三）· 次層篩選列右緣對齊上方工作列的動作鈕（B 反饋）
+**標籤**：release2.4
+
+- 使用者：粉絲詳情「全部時間」下拉要跟上方工作列「調整點數」右緣對齊。
+- 從元件層改：`ds-components/list-toolbar.css` 的 `.list-status-row` 補 `padding-inline-end: calc(var(--sp-20) + 1px)`（工作列右內距＋外框），全站次層篩選列靠右的控制項一起對齊。
+- 實測 1280 寬：fan-detail、fans-crm、projects 的下拉右緣都與動作鈕同為 1271px（改前 1292px）。
+
+## 2026-12-18（六百零二）· 清單篩選列的下拉一律外框、放篩選列右側；粉絲詳情時間篩選搬到工作列下一行（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者在 `fan-detail.html` 點數時間篩選：「要放在右下方新的一行右側，且要用線匡的……整個網站類似的 pattern 都要一致」。記 `STYLE-DECISIONS.md` Q178（新裁決；Q33 封存條目補後續修訂）。
+- 元件：`ds-components/input.css` 新增 `.select--outline`（疊在 `.select` 上；同 `.btn--outline.btn--sm`：`--control-h-xs` 32px、1px `--border`、`--control-raise` 填色、`--radius-md`、`--fs-12`，hover 換 `--control-raise-hover`＋`--ztu-glass-rim`）；附 `.select--outline.select--with-prefix`。規格 `ds-specs/4.8-input.md`、展示頁 `design-system-components-basic.html`（矩陣新增 `--outline` 一列、Class API 一列）、`design-system-components-lists.html`（訂單篩選示範）、`ds-pillars/5-pattern.md` 5.1.3 同步；`design-components.html` 重生。
+- `fan-detail.html`：`#fd-pts-range` 從 `.fd-points-bar` 的 `.list-toolbar__actions` 搬到工作列下方 `.list-status-row.list-status-row--end`（`data-feat="S158"` 掛在這一行），改 `.select--outline`；篩選行為不變。
+- `demand-board.html`：分類／次分類／商品三個下拉從工作列動作群搬到工作列下方 `.list-status-row--end`（原本英文 1000px 寬時把分頁擠成 0 寬、蓋在分頁上），改 `.select--outline`；`.demand-board__bar` 的下距改由新的一行給。
+- 原位改外框（`.select--bare`／`.select` → `.select--outline`）：`fans-crm.html` 標籤、`projects.html` 內容類別、`ip-market.html` 權利金與地區、`orders.html` 訂單類型、`earnings.html`／`earnings-ztor.html` 稅務季度。
+- 刻意不改：`login.html` 語言選擇器、`project-detail.html` 發文區公開對象（`.post-composer` 內，非清單篩選）、各頁卡片標題列與頁首的年度下拉、表單欄位、`admin-platform-loyalty.html` 卡片標題列的分類下拉。`orders.html` 旁邊的 `.date-range--bare` 日期區間不是下拉，這次沒動（與外框下拉並排，是否一起改外框待使用者決定）。
+- ⚠ `orders.html` 的訂單類型屬 O35 🔵 release2.3（已凍結）：要不要搬進 release2.3 待問使用者，本條暫只標 release2.4。
+
+
+## 2026-12-18（六百零一）· 粉絲詳情：點數明細時間篩選與底線分類、標籤原地新增與修改、修改點數改填增減並另記一筆、拿掉調整紀錄（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者在 `fan-detail.html` 忠誠點數分頁標註 6 點；規格同輪裁決記 D578（5.1.7.7、§7.5、主規格），規則手冊已同步。
+- 時間篩選（第 0 點，新功能 S158 🟣）：點數工作列右側 `#fd-pts-range`（`.select--bare`＋zselect）：全部時間／近 7／30／90 天；明細與各分類筆數只算這段期間；沒有紀錄時只留「查無點數紀錄」＋清除篩選（`.empty-card`），清除後分類與時間都回到全部。
+- 分類改底線分頁（第 1 點）：`.filter-tabs` → `.tabs tabs--underline-short tabs--underline-label tabs--count-plain`（同 fans-crm、e-shop、events），保留 `.list-toolbar` 殼與筆數；`STYLE-DECISIONS.md` Q154 補記使用者裁決（清單內分類／類型切換用底線分頁）與原文跟站上不一致。消費紀錄的來源篩選這次不動。
+- 標籤原地新增（第 2、3 點）：拿掉「標籤」彈窗（tag-input、已有的標籤建議列、localStorage 標籤池）；「新增標籤」原地變輸入框，✓／Enter 存、✕／Esc 捨棄，高 30px 同一般 chip；點已存的標籤露出筆（原地改名）與 ×（移除）；空白不能存、重複（不分大小寫）不能存。新元件變體 `chip.css` `.chip--editable`／`.chip--editing`（規格 `ds-specs/4.5-chip.md`、展示 `design-system-components-basic.html#chip`、5.1.17 第 6 類補原地版）。
+- 修改點數（第 4 點）：彈窗說明這是哪一筆與原本的點數，填增減量（不為 0 的整數），算式即時算出修改後點數（`calc-list--framed --form`），小於 0 擋下、原因必填；存下後原列照原值顯示並標「已人工修改」，明細頂端另多一筆「修改『原行為』」的調整列；總點數加上增減量。調整列不再有 ⋮。順手修正：頁首「近 7 天入帳」改成每列只算自己的點數，避免被修改的原列與調整列重複計算。
+- 拿掉調整紀錄（第 5 點）：`[data-fd-log-open]` 按鈕與 `#fd-log-modal` 彈窗、對應 JS 與 i18n（`fan-detail.log.*`、`fan-detail.adjust.log*`、`fan-detail.tags.*` 的彈窗用字）一併拿掉；原因與操作者改寫在調整列的副標（只有 Admin 代管態）。S110 不退場（調整點數鈕仍掛），功能表說明改寫。
+
+
+## 2026-12-18（六百）· 粉絲名冊欄距、插入變數按鈕寫名稱、全站篩選無結果只留「查無」＋清除篩選、名人堂示範「尚未升級過」（B 反饋）
+
+**標籤**：release2.4
+
+- 使用者在 `fans-crm.html` 標註五點；第 2、3 點使用者要求全站一起改，記成 `STYLE-DECISIONS.md` Q177。
+- 欄距（第 1、4 點）：`ds-components/product-list.css` 新增 `.product-list__end`（靠右對齊＋右內距 `--sp-16`），表頭與資料格同掛。名冊「升級進度」與「狀態」兩段字的距離 14px → 30px；名人堂「達成年份」離列右緣 10px → 26px。掛在 `fans-crm.html`（點數、消費、升級進度、達成年份，含 JS 產生的列）與 `fan-detail.html`（`.fd-cell--num` 18 處，金額與標籤原本也只隔 16px）。orders、e-shop、events、pickup、pickup-detail、my-ip 用同一支清單，量過沒有同樣問題，沒動。規格 `ds-specs/4.27-product-list.md`、`design-system-components-lists.html`。
+- 插入個人化變數（第 2 點）：按鈕寫「名字／分級／最近活躍」（First name／Tier／Last active，`msg.token.*`），點了插入內文的仍是 `{{first_name}}` 等代碼，代碼放 `data-token` 與 `title`；字體由等寬改介面字。範圍：粉絲群發彈窗（`fans-crm.html`）、建立商品後發文彈窗（`partials/product-post-modal.js`）。全站只有這兩處。規格 `ds-specs/4.22o-token-chip.md`、`design-system-components-flow.html`、`message-modal.css`。
+- 篩選／搜尋無結果（第 3 點，全站）：只留圖示、標題「查無符合的○○」與「清除篩選」，說明句拿掉；「完全沒有資料」的空狀態不動。
+  - 拿掉說明句：`fans-crm`、`orders`、`pickup`、`e-shop`、`projects`、`my-ip`、`ip-market`、`events`、`admin-video-review`（9 處，i18n 刪 9 把說明鍵；標題改「查無…」5 把）。
+  - 原本是一句話、沒有按鈕的，改成標題＋清除篩選：`earnings`／`earnings-ztor` 交易明細（`tx.none`）、`admin-creator-events`（`ace.nomatch`）、`creators`（`creators.empty-filter`）、`event-detail` 參加者名單（表身一列＋小按鈕）、`pickup-detail` 核銷名單與領取紀錄（原本只有標題，補清除篩選）。
+  - `events.html` 的按鈕原本是「清除搜尋」、只清搜尋字，改成「清除篩選」，連狀態篩選一起回到「全部」（時段分頁是主軸導覽，不動）。
+  - 規則寫進 `ds-specs/4.22h-empty-card.md`、`ds-pillars/5-pattern.md` 5.1.4／5.1.15／5.2、`design-system-pattern.html`、`design-system-components-lists.html`（新增示範）。
+- 名人堂示範（第 5 點）：多一位從沒升過級的粉絲（第 9 位，目前一般粉絲），最高分級寫「尚未升級過」、年份欄「—」（D566 決定 4；`js/fans-roster.js` 的 `peak()` 對這位本來就回 null，粉絲詳情同樣寫法）。名冊其他數字不受影響。
+- 改到已凍結版本的範圍：`e-shop`／`orders`／`pickup`／`pickup-detail`（🟢 release2.2）、`events`／`event-detail`（🔵 release2.3）的空狀態，要不要搬進凍結分支待使用者決定，先只標 release2.4。
+
+
+## 2026-12-18（五百九十九）· 卡片玻璃改由墊層模糊，卡裡的泡泡與選單真的糊得到卡外（B 反饋 · D infra）
+
+- 使用者回報：粉絲 CRM 摘要卡的 (i) 說明泡泡、流失風險小字泡泡沒有背景模糊，底下的字和泡泡的字疊在一起。原因：卡片本體帶 `backdrop-filter`，就成了「背景根」，裡面的浮層再模糊也只取樣得到這張卡自己。使用者裁示：「改卡片玻璃做法」。
+- 共用規則：`ds-components/_tokens.css` 檔末新增「容器玻璃墊層」——清單內的容器由 `::before` 墊層（絕對定位、`inset: 1px 0 0` 讓出頂緣內光、`border-radius: inherit`、`z-index: -1`）帶模糊，模糊值讀容器宣告的 `--glass-underlay`；容器本體不再帶 `backdrop-filter`，改寫 `isolation: isolate` 保留原本的堆疊脈絡（浮層層級與改前一樣）。關模糊的情境改寫 `--glass-underlay: none`＋`isolation: auto`。
+- 改成墊層的容器（28 支元件檔＋`shared.css`）：`.card`、`.kpi`、`.form-section--outlined`、`.alert--banner／--bar／--glass`、`.info-banner`、`.list-toolbar`、`.list-dock__bars`、`.admin-table-wrap`、`.notif-matrix`、`.tabs--card`、`.brand-card`、`.canvas-start__card`、`.event-preview-card`、`.fg-demo`、`.funding-panel--card`、`.layer-link`、`.post-composer`、`.preview-card`、`.readiness`、`.selection-card`、`.ss-fan__card`、`.vault-keys`、`.work-card`、媒體庫六種卡（`.vault-reach／-door／-gridwrap／-tracks／-gate__panel／-ovcard`）、清單列 hover 浮起（`.product-list__row`、`.project-list__row`、`.issue-card`）、`.project-card`、`.app-topbar`、`.app-sidebar`。
+- 不動：浮層本身（泡泡、下拉、popover、toast、抽屜、貼頂表頭、貼底動作列）、小控件（按鈕、chip、開關、選中分頁）、粉絲端鏡像（fan-shop／fan-store）。
+- 例外：`.preview-col--tall` 的高卡自己會捲，墊層會跟著內容捲走，模糊掛回本體（捲動卡會裁掉浮層，不受背景根影響）；`.readiness__pop .readiness` 是浮層，照舊。
+- 連帶：`form-section.css` 2026-10-28「浮層開著時拿掉卡的 backdrop-filter」退場，只留抬層級；`header.css` 的 `backdrop-filter` 過渡移除；`shared.css` `.reveal.is-in` 進場後 `will-change` 收回 `auto`（`will-change: opacity` 也會造成背景根）；`ds-head.js` 的 DS 頂欄預覽 `position: static` → `relative`。
+- 淺色主題暫維持舊做法（模糊掛本體）：淺色的容器底接近不透明，墊層會把圓角外的深色糊進卡緣。淺色整站關閉中（Q135）。
+- 文件：`ds-pillars/1-foundation.md` 表面材質原則、`ds-pillars/2-3-role-mode.md`、`design-system-foundation.html`、`_tokens.css` 的 `--ztu-film`／`--float-glass` 註記、26 份元件規格、`STYLE-DECISIONS.md` Q78 列、`BUILD-SPEC.md`。
 
 ## 2026-12-17（五百九十八）· 訂單詳情：單售的現場領取品項展開比照組合包（B 反饋）
 

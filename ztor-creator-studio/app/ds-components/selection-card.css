@@ -41,8 +41,8 @@
   gap: var(--sp-6);
   padding: var(--sp-14) var(--sp-16);
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border: 0;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
@@ -66,11 +66,23 @@
   /* ztorUI 換裝補漏（2026-09-01，同一輪）：內容表面改玻璃，配方與 `.card` 同源。
      舊值：background: var(--card)。 */
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
   outline: 1px solid var(--primary);
   outline-offset: -1px;
+}
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：詳情頁以彈窗開啟時（detail-sheet 的 iframe，
+   html[data-embed]）或坐在浮層裡，玻璃容器退回無模糊、無投影的薄膜；玻璃只留給全頁模式。
+   配方同 card.css／kpi.css 的浮層規則，圓角照原樣不動。
+   已選的品牌橘 outline 與 hover 底色（:not(--active):hover，權重較高）照舊 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .selection-card,
+html[data-embed] .selection-card {
+  background: var(--ztu-film);
+  --glass-underlay: none;
+  isolation: auto;
+  box-shadow: inset 0 0 0 1px var(--nest-line);   /* 本體原本無外框（border:0），邊界改用內陰影一圈，不讓尺寸多 2px */
 }
 /* 例外：含 swatch 的卡（Settings 主題挑選器）維持淡橘底＋2px 外框（維持原樣，不用線框）。 */
 .selection-card--active:has(.selection-card__swatch) {

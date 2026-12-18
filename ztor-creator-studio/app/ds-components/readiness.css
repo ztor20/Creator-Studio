@@ -19,8 +19,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   overflow: hidden;
   /* 2026-07-28（使用者裁示「每張卡都要有細微陰影」）：本元件原本只有底色＋圓角、
      沒有任何 box-shadow，在深色畫布上與背景幾乎貼平、讀不出「這是一張浮起的卡」。
@@ -28,11 +28,23 @@
      是那圈 rim 而不是黑色陰影，這也是為什麼不能只加純黑 drop。 */
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
 }
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：詳情頁以彈窗開啟時（detail-sheet 的 iframe，
+   html[data-embed]）或坐在浮層裡，玻璃容器退回無模糊、無投影的薄膜；玻璃只留給全頁模式。
+   配方同 card.css／kpi.css 的浮層規則，圓角照原樣不動。 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .readiness,
+html[data-embed] .readiness {
+  background: var(--ztu-film);
+  --glass-underlay: none;
+  isolation: auto;
+  border: 1px solid var(--nest-line);
+  box-shadow: none;
+}
 /* 坐在另一張玻璃卡／區塊裡時退成巢狀薄膜（skin §3.1c）。 */
 :is(.card, .form-section--outlined) .readiness {
   background: var(--ztu-film);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  --glass-underlay: none;
+  isolation: auto;
   border: 1px solid var(--nest-line);
   border-radius: var(--radius-lg);
   box-shadow: none;
@@ -106,6 +118,8 @@
    再透一次就會看穿兩層。這是真規則、不是為了贏過上面那條而寫的補丁。
    舊值：只補一個 box-shadow: var(--shadow-float)，表面沿用 .readiness 的卡面。 */
 .readiness__pop .readiness {
+  --glass-underlay: none;   /* 2026-12-18：這裡是浮層本身（會捲動），模糊直接掛在本體上，不用卡片的 ::before 墊層 */
+  isolation: auto;
   background: var(--float-glass);
   backdrop-filter: blur(var(--float-blur));
   -webkit-backdrop-filter: blur(var(--float-blur));

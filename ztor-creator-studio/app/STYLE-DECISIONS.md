@@ -80,7 +80,7 @@
 | Q30 | IP 卡／IP hero 封面 | 2026-07-25 | [ds-specs/ip-market-card-cover.md](ds-specs/ip-market-card-cover.md) |  |
 | Q31 | IP 詳情 hero | 2026-07-25 | [ds-specs/rent-block.md](ds-specs/rent-block.md)、[ds-specs/ip-hero.md](ds-specs/ip-hero.md) |  |
 | Q32 | 卡片邊界更上層問題（Q23 留待裁決） | 2026-07-26 | [design-system.md](design-system.md) 卡片邊界、[ds-specs/4.12-kpi.md](ds-specs/4.12-kpi.md) |  |
-| Q33 | 控制項邊框是否該看「有沒有卡片／section 包著」決定，而非 Q4 的一律真 border | 2026-07-26 | [ds-specs/4.8-input.md](ds-specs/4.8-input.md) |  |
+| Q33 | 控制項邊框是否該看「有沒有卡片／section 包著」決定，而非 Q4 的一律真 border | 2026-07-26 | [ds-specs/4.8-input.md](ds-specs/4.8-input.md) || 2026-12-18 Q178：清單篩選列的下拉改外框 `.select--outline`，`--bare` 不再用於篩選 |
 | Q34 | 清單列 hover | 2026-07-26 | [design-system.md](design-system.md) Q5 hover 浮起規則、[ds-specs/4.27-product-list.md](ds-specs/4.27-product-list.md) |  |
 | Q38 | 頁面分節 tabs | 2026-07-31 | [ds-specs/4.214-section-tabs.md](ds-specs/4.214-section-tabs.md)、[ds-specs/4.102-media-vault.md](ds-specs/4.102-media-vault.md) | 執行未完成，見封存原文 |
 | Q39 | 圖片上傳槽比例 | 2026-07-31 | [ds-specs/4.7b-upload-tile.md](ds-specs/4.7b-upload-tile.md) | 有後續修訂，見封存原文 |
@@ -103,7 +103,7 @@
 | Q74 | 可選卡的「已選」表達 | 2026-08-25 | [ds-specs/radio-card.md](ds-specs/radio-card.md)、[ds-specs/check-card.md](ds-specs/check-card.md) |  |
 | Q75 | 分節導覽（section-nav）的視覺語言 | 2026-08-25 | [ds-specs/4.22h0-section-nav.md](ds-specs/4.22h0-section-nav.md)、[ds-specs/4.48-store-settings-page.md](ds-specs/4.48-store-settings-page.md) |  |
 | Q77 | 表面材質的統一語言 | 2026-08-28 | [design-system.md](design-system.md) 表面材質原則 |  |
-| Q78 | 彈出層（dropdown／popover／dialog）要不要也跟著卡片一起玻璃化 | 2026-08-28 | [design-system.md](design-system.md) `--float-glass`／`--float-blur` | 有後續修訂，見封存原文；2026-12-17 使用者裁示擴大：所有浮在內容上的層（抽屜、toast、提示泡泡、貼底動作列、貼頂表頭）一律玻璃＋模糊，見 ds-pillars/2-3-role-mode.md；同日再裁示深色配方改成卡片玻璃（白 5%＋50px 模糊，lab-order-bundle.html A／B／C 選 B），hover 一起換成 `--ztu-glass-strong` |
+| Q78 | 彈出層（dropdown／popover／dialog）要不要也跟著卡片一起玻璃化 | 2026-08-28 | [design-system.md](design-system.md) `--float-glass`／`--float-blur` | 有後續修訂，見封存原文；2026-12-17 使用者裁示擴大：所有浮在內容上的層（抽屜、toast、提示泡泡、貼底動作列、貼頂表頭）一律玻璃＋模糊，見 ds-pillars/2-3-role-mode.md；同日再裁示深色配方改成卡片玻璃（白 5%＋50px 模糊，lab-order-bundle.html A／B／C 選 B），hover 一起換成 `--ztu-glass-strong`；2026-12-18 使用者裁示「改卡片玻璃做法」：卡片等容器的模糊改由 `::before` 墊層做、本體不帶 backdrop-filter，卡裡的浮層才模糊得到卡外（`_tokens.css`「容器玻璃墊層」） |
 | Q79 | 玻璃卡的 backdrop-filter 模糊半徑要抓多大 | 2026-08-28 | [design-system.md](design-system.md) 模糊半徑的判準 |  |
 | Q80 | 選中態的視覺語彙 | 2026-08-28 | [design-system.md](design-system.md) 選中態依場景分五種語彙 |  |
 | Q81 | app shell 檯面要不要有裝飾層 | 2026-08-28 | [design-system.md](design-system.md) 星空背景 |  |
@@ -130,6 +130,9 @@
 
 | 編號 | 角色/題目 | 裁決 | 日期 | 理由 | 執行狀態 |
 |---|---|---|---|---|---|
+| Q179 | 彈窗裡的容器要不要玻璃 | 彈窗層（詳情頁以彈窗開啟的 `html[data-embed]`，或坐在浮層祖先裡）的所有容器一律用無玻璃的薄膜：`--ztu-film` 底、無模糊、`--nest-line` 邊、無投影，圓角照原樣；玻璃只留給全頁模式。浮在頁面上的下拉、泡泡、貼頂 dock 不在此列 | 2026-12-18 | 使用者看過 KPI 與卡片在彈窗／全頁兩種模式的差別：「這些在彈窗模式下和全頁模式下的樣式不同，我覺得不錯。這條也跟著同樣的規則改……在popup這一層上，都改成單純沒有玻璃質感的層」 | ✅ 各容器 CSS、[ds-pillars/1-foundation.md](ds-pillars/1-foundation.md)；產品頁 UI-CHANGES |
+| Q178 | 清單篩選列上的篩選下拉長什麼樣、放哪裡 | 清單篩選列／工作列上的篩選下拉（標籤、時間、排序、狀態、類型…）一律外框 `.select.select--outline`：跟同列外框按鈕 `.btn--outline.btn--sm` 同一種外框（36px（同日 #608 大一階，原 32px）、1px `--border`、`--control-raise` 填色、`--radius-pill` 大圓角（同日後續：使用者改成跟工作列同一種大圓角，#605）、13px 字，右緣對齊工作列裡的動作鈕（#605 曾改對齊外緣，#613 使用者改回）、hover 同外框按鈕），放在篩選列右側。工作列已有分頁時不擠進工作列，改放下方新的一行 `.list-status-row--end` 靠右（同粉絲總覽排行榜第二排右側的標籤下拉）。取代 Q33 在這個情境的 `.select--bare`；表單欄位、卡片標題列、發文區公開對象、登入頁語言選擇器不屬本條 | 2026-12-18 | 使用者在粉絲詳情點數時間篩選：「這個要放在右下方新的一行右側，且要用線匡的，所以截圖中的頁面也要改線匡的，整個網站類似的pattern都要一致」 | ✅ [ds-specs/4.8-input.md](ds-specs/4.8-input.md)、5.1.3；`input.css` 新增 `.select--outline`；產品頁 fan-detail、fans-crm、projects、ip-market、demand-board、orders、earnings、earnings-ztor（#602） |
+| Q177 | 篩選／搜尋無結果的空狀態；插入個人化變數的按鈕文字 | 篩選或搜尋後沒結果只放標題「查無符合的○○」＋「清除篩選」按鈕，不寫說明句（「完全沒有資料」的空狀態照舊寫說明、引導下一步）；插入變數的按鈕寫名稱（名字／分級／最近活躍），點了插入內文的仍是代碼 | 2026-12-18 | 使用者在 fans-crm：「“沒有粉絲符合目前的搜尋或篩選。換個關鍵字或清除篩選。”這句可以移除，在整個CS中，篩選無結果都要一起改成只有查無xxx資料和清除篩選按鈕」「按鈕直接改成直觀一點的名詞，用戶看不懂代碼」 | ✅ [ds-specs/4.22h-empty-card.md](ds-specs/4.22h-empty-card.md)、[ds-specs/4.22o-token-chip.md](ds-specs/4.22o-token-chip.md)、5.1.15；產品頁 #600 |
 | Q175 | 後綴單位蓋在輸入框上、長單位壓到數字；表格裡的輸入文字置中 | 後綴改排在輸入框右邊（flex，單位照字寬），框與 focus 環在外層；唯讀表格裡的輸入文字靠左，對齊唯讀值 | 2026-11-16 | 使用者：「檢查這些輸入框，前面都有一個大空格，有的單位和數值還黏在一起，請確認設計系統中的元件是否統一修改」 | ✅ amount-field.css、benefit-matrix.css；產品頁 #538 |
 | Q174 | 設定卡裡能改與不能改的值用不同灰階 | 值一律 `--foreground`（白色）；能不能改由編輯後有沒有輸入框表達。欄名與表示「沒有」的「—」維持次要色 | 2026-11-16 | 使用者：「不管能修改或不能修改的都用一樣的白色就好」；平台忠誠點數「上限」「入帳方式」等不能改的值原本是 `.text-sub` 灰 | ✅ benefit-matrix.css、§4.93；產品頁 #533 |
 | Q173 | 唯讀／編輯兩面切換時欄位長高 | 放兩面的容器一律保留控制項高度（`--control-h-sm`），唯讀面先占位；不把輸入框做成文字高度、也不改成唯讀時顯示停用輸入框 | 2026-11-16 | 使用者：「點擊編輯時，可修改的欄位都會因為換樣式而長高……整個設計系統一起調整」；全站普查只有放在表格以外的兩面會跳（平台忠誠點數大數字 3 處、粉絲名單單值列 1 處），兩段式面板已由 Q128 解掉 | ✅ benefit-matrix.css、§4.93；產品頁 #532 |
@@ -141,7 +144,7 @@
 | Q151 | 開關用在要按儲存的地方 | 可以：開關只表達「有／沒有」，什麼時候生效跟著所在頁（頁面儲存或立即）；改 switch 規格，不改頁面 | 2026-11-09 | 規格寫「要儲存不用開關」，但全站約 60 處開關都跟著儲存（`docs/五類元件類型草案-2026-11-09.md`） | ✅ 5.1.18＋switch 規格（#521）；頁面本來就照做，不用改 |
 | Q152 | 「有沒有」這類二選一題目用什麼 | 一律開關（選擇控件 T1），不用兩張卡、單選或單顆勾選 | 2026-11-09 | 限量、收不收費、人數上限等題目四種控件混用（`docs/五類元件類型草案-2026-11-09.md`） | 部分：5.1.18；產品頁已收斂 #519；register-ip「要上架出租嗎」兩張卡與詳情頁上架總開關照舊，見 5.1.18 刻意不收 |
 | Q153 | 開賣時機、上架時機 | 建立頁與詳情頁一律 `.radio-cards`（選擇控件 T2） | 2026-11-09 | 「開賣時機」三種、「上架時機」四種長相（`docs/五類元件類型草案-2026-11-09.md`） | ✅ 5.1.18；產品頁已收斂 #519 |
-| Q154 | 篩選、檢視切換、分頁導覽的分工 | 切換檢視（月季年、列表卡片）一律 `.segmented`；篩選清單單選用 `.filter-tabs`、複選用 `.chip-group`；底線 `.tabs` 只做分頁導覽；篩選外觀不拿來存表單值 | 2026-11-09 | 同一件事四種外觀（`docs/五類元件類型草案-2026-11-09.md`） | 部分：5.1.18；產品頁已收斂 #519，2026-11-10 補 earnings-ztor 交易類別；收入兩頁稅務年度篩選仍是 chip，見 5.1.18 待收斂 |
+| Q154 | 篩選、檢視切換、分頁導覽的分工 | 切換檢視（月季年、列表卡片）一律 `.segmented`；篩選清單單選用 `.filter-tabs`、複選用 `.chip-group`；底線 `.tabs` 只做分頁導覽；篩選外觀不拿來存表單值。**2026-12-18 使用者補裁決**：清單內的分類／類型切換用底線 `.tabs`（`tabs--underline-short tabs--underline-label tabs--count-plain`，坐在 `.list-toolbar` 殼裡，筆數照留）——粉絲總覽排行榜／名人堂（`fans-crm.html:281`）、電子商店類型（`e-shop.html:201`）、活動（`events.html:136`）、粉絲詳情點數分類（`fan-detail.html`，本次由 `.filter-tabs` 改回）。原文「底線 `.tabs` 只做分頁導覽」與站上實況衝突：上述三頁在 Q154 定案時就是底線分頁、沒有被收斂，使用者指出後以實況為準；`.filter-tabs` 仍留給清單底下第二排的狀態篩選（如電子商店的狀態列）。其他頁這次不改，消費紀錄的來源篩選等是否跟著改另議 | 2026-11-09 | 同一件事四種外觀（`docs/五類元件類型草案-2026-11-09.md`） | 部分：5.1.18；產品頁已收斂 #519，2026-11-10 補 earnings-ztor 交易類別；收入兩頁稅務年度篩選仍是 chip，見 5.1.18 待收斂 |
 | Q155 | 已加入的使用者自填標籤 | 用中性 chip；橘色已選樣式只給「從固定選項裡選中」 | 2026-11-09 | chip 規格的禁止事項被全站違反（`docs/五類元件類型草案-2026-11-09.md`） | ✅ 5.1.18；產品頁已收斂 #519 |
 | Q156 | 狀態徽章顏色 | 共用一張表：灰＝沒在跑但正常（草稿、已下架、已結束）、藍＝排了還沒開始或平台處理中、你不用動（未開始、即將開賣、待結算、驗證中、已申請撥款）、綠＝正在跑（販售中、進行中、已上線、啟用）、黃＝要你處理（待補件、流失風險、低庫存）、紅＝賣完或異常（售罄、退回、失敗） | 2026-11-09 | 同一狀態不同色：已下架黃／灰、售罄四種、Live 三種顏色（`docs/五類元件類型草案-2026-11-09.md`） | ✅ 5.1.19；產品頁已收斂 #516，2026-11-10 補活動類型徽章改中性（第 4 類） |
 | Q157 | 橘色能不能當狀態色 | 不能：橘色只留給強調（主按鈕、已選），狀態徽章一律用 Q156 五色（原本橘色的待結算、驗證中、已申請撥款改藍） | 2026-11-09 | 橘色在狀態上有 8 種意思（`docs/五類元件類型草案-2026-11-09.md`） | ✅ 5.1.19；產品頁已收斂 #516 |

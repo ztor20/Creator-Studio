@@ -324,7 +324,7 @@ html[data-lang="zh"] [data-en] { display: none !important; }
   overflow: hidden;
 }
 .ds-preview .app-topbar {
-  position: static;
+  position: relative;   /* 2026-12-18：static → relative（仍然不貼頂）。頂欄的模糊改由 ::before 墊層做，墊層要有定位祖先（_tokens.css「容器玻璃墊層」） */
   height: 56px;
   padding: 0 18px;
   gap: 14px;
@@ -888,7 +888,7 @@ code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--
     </tbody></table>
   </div>
 </div>
-<details class="dg-more dsd-fold"><summary>更多示範（6）</summary><div class="dg-card__render">
+<details class="dg-more dsd-fold"><summary>更多示範（7）</summary><div class="dg-card__render">
 <div class="matrix-block"><div class="matrix-block__head"><span class="gallery__name">.chip--static</span><span class="gallery__when" data-en>Read-only / informational chip — no hover affordance, not a filter (e.g. supported-regions list).</span><span class="gallery__when" data-zh>唯讀／資訊性 chip — 無 hover 反應、非篩選（如支援地區清單）。</span></div>
     <table class="matrix"><thead><tr><th></th><th>default</th><th>:hover <span class="field-note">(no change)</span></th></tr></thead><tbody>
       <tr><th>static</th>
@@ -932,6 +932,18 @@ code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--
       </tr>
     </tbody></table>
   </div>
+<div class="matrix-block"><div class="matrix-block__head"><span class="gallery__name">.chip--editable ／ .chip--editing</span><span class="gallery__when" data-en>2026-12-18 (first consumer: fan detail header tags): add and edit a short row of free tags in place, no dialog. Click “Add tag” and it turns into an input of the same size (30px, pill), with ✓ save and ✕ discard on the right (Enter / Esc do the same). Click a saved tag to reveal a pencil (rename, same inline input) and × (remove). Empty can’t be saved (✓ disabled); a duplicate turns the ring red and the page writes the error under the row.</span><span class="gallery__when" data-zh>2026-12-18（首用：粉絲詳情頁首的標籤）：一排短的自由標籤原地加、原地改，不開彈窗。點「新增標籤」原地變成同尺寸的輸入框（高 30px、膠囊），右側 ✓ 儲存、✕ 捨棄（Enter／Esc 同義）；點已存的標籤露出筆（改名，進同一個行內輸入）與 ×（移除）。空白不能存（✓ 停用）；重複時外圈變紅、錯誤字由頁面寫在標籤列下方。</span></div>
+    <table class="matrix"><thead><tr><th></th><th><span data-en>saved</span><span data-zh>已存</span></th><th>.chip--open</th><th>.chip--editing</th><th>[aria-invalid]</th></tr></thead><tbody>
+      <tr><th><span data-en>tag</span><span data-zh>標籤</span></th>
+        <td><span class="chip chip--value chip--editable"><button class="chip__label" type="button">VIP</button><span class="chip__tools"><button class="chip__tool" type="button" aria-label="Edit tag"><i data-lucide="pencil" class="ztor-icon"></i></button><button class="chip__tool" type="button" aria-label="Remove tag"><i data-lucide="x" class="ztor-icon"></i></button></span></span></td>
+        <td><span class="chip chip--value chip--editable chip--open"><button class="chip__label" type="button" aria-expanded="true">VIP</button><span class="chip__tools"><button class="chip__tool" type="button" aria-label="Edit tag"><i data-lucide="pencil" class="ztor-icon"></i></button><button class="chip__tool" type="button" aria-label="Remove tag"><i data-lucide="x" class="ztor-icon"></i></button></span></span></td>
+        <td><span class="chip chip--editing"><input class="chip__input" type="text" value="Early backer" aria-label="Tag name" style="width:13ch"><button class="chip__tool chip__tool--ok" type="button" aria-label="Save tag"><i data-lucide="check" class="ztor-icon"></i></button><button class="chip__tool" type="button" aria-label="Discard"><i data-lucide="x" class="ztor-icon"></i></button></span></td>
+        <td><span class="chip chip--editing" aria-invalid="true"><input class="chip__input" type="text" value="VIP" aria-label="Tag name" style="width:5ch"><button class="chip__tool chip__tool--ok" type="button" aria-label="Save tag"><i data-lucide="check" class="ztor-icon"></i></button><button class="chip__tool" type="button" aria-label="Discard"><i data-lucide="x" class="ztor-icon"></i></button></span></td>
+      </tr>
+    </tbody></table>
+    <p class="field-note" data-en>Structure: <code>.chip.chip--value.chip--editable</code> › <code>.chip__label</code> (button, carries the padding) + <code>.chip__tools</code> › <code>.chip__tool</code> ×2. Editing: <code>.chip.chip--editing</code> › <code>.chip__input</code> + <code>.chip__tool.chip__tool--ok</code> + <code>.chip__tool</code>. The input width follows the text (page sets <code>ch</code>); in a form with a suggestion row use Tag input instead.</p>
+    <p class="field-note" data-zh>結構：<code>.chip.chip--value.chip--editable</code> › <code>.chip__label</code>（按鈕，承擔內距）＋ <code>.chip__tools</code> › 兩顆 <code>.chip__tool</code>。編輯中：<code>.chip.chip--editing</code> › <code>.chip__input</code> ＋ <code>.chip__tool.chip__tool--ok</code> ＋ <code>.chip__tool</code>。輸入框寬度跟著字長（頁面用 <code>ch</code> 設）；表單裡要建議列時改用 Tag input。</p>
+  </div>
 <div class="demo">
     <div class="filter-row">
       <div class="chip-group" role="group">
@@ -973,6 +985,7 @@ code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--
   </div>
   <p class="field-label" data-en>Rendered preview</p>
   <p class="field-label" data-zh>視覺展示</p>
+  
   
   
   
@@ -1313,6 +1326,7 @@ code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--
     <tr><th>textarea</th><td><textarea class="textarea" rows="2" placeholder="Notes…"></textarea></td><td><textarea class="textarea" rows="2" placeholder="Notes…"></textarea></td><td><textarea class="textarea" rows="2" placeholder="Notes…" style="outline:0;box-shadow:0 0 0 1px var(--ring),0 0 0 4px color-mix(in srgb, var(--ring) 15%, transparent)"></textarea></td><td><textarea class="textarea" rows="2" placeholder="Notes…" disabled></textarea></td></tr>
     <tr><th>select</th><td><select class="select"><option>Choose one</option><option>Option A</option><option>Option B</option></select></td><td><select class="select"><option>Choose one</option></select></td><td><select class="select" style="outline:0;box-shadow:0 0 0 1px var(--ring),0 0 0 4px color-mix(in srgb, var(--ring) 15%, transparent)"><option>Choose one</option></select></td><td><select class="select" disabled><option>Choose one</option></select></td></tr>
     <tr><th>select<br><code>--bare</code></th><td><select class="select select--bare"><option>All categories</option><option>Option A</option></select></td><td colspan="3"><span data-en>No card/section ancestor → no border, no fill; hover only. See <code>projects.html</code> toolbar.</span><span data-zh>不在卡片／section 內 → 無邊框無填色，只有 hover。見 <code>projects.html</code> 工具列。</span></td></tr>
+    <tr><th>select<br><code>--outline</code></th><td><select class="select select--outline" style="width:auto"><option>All time</option><option>Last 7 days</option></select></td><td colspan="3"><span data-en>2026-12-18 (Q178): every filter dropdown on a list filter row — outlined like <code>.btn--outline.btn--sm</code> (36px, 1px border, pill corners, raised fill), placed on the right of the filter row. See <code>fan-detail.html</code> points, <code>fans-crm.html</code> tags.</span><span data-zh>2026-12-18（Q178）：清單篩選列上的篩選下拉一律用這個——跟外框按鈕 <code>.btn--outline.btn--sm</code> 同一種外框（36px、1px 邊框、膠囊圓角、亮一階的填色），放在篩選列右側。見 <code>fan-detail.html</code> 點數時間、<code>fans-crm.html</code> 標籤。</span></td></tr>
   </tbody></table>
   </div>
 </div>
@@ -1360,6 +1374,7 @@ code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--
       <tr><td><code>.input--with-prefix</code></td><td><span data-en>Extra left padding for a leading glyph</span><span data-zh>加大左內距容納前置符號</span></td></tr><tr><td><code>.select--with-prefix</code></td><td><span data-en>Same, for selects (2026-08-01)</span><span data-zh>同上，select 版（2026-08-01）</span></td></tr><tr><td><code>.select--bare.select--with-prefix</code></td><td><span data-en>Restores the left padding when both modifiers are combined (2026-08-24, first used by the login language picker). <code>.select--bare</code> sets <code>padding</code> shorthand and comes later in the file, so at equal specificity it wipes out the prefix padding and the glyph lands on top of the label.</span><span data-zh>兩個 modifier 併用時補回左內距（2026-08-24，登入頁語言選擇器是第一個消費者）。<code>.select--bare</code> 用 <code>padding</code> 簡寫、又排在後面，同權重下會蓋掉前置圖示的左內距，圖示就疊到文字上。</span></td></tr><tr><td><code>.control-prefix</code> · <code>__icon</code></td><td><span data-en>Positioning shell for the leading glyph — promoted from an inline-styled one-off on this page (2026-08-01). Don’t wrap a select in your own bordered box to fit an icon: that stacks a second frame around the control’s own border and focus ring.</span><span data-zh>前置圖示的定位殼——2026-08-01 從本頁一次性的 inline style 收成元件。不要為了放圖示自己在 select 外面包一層有邊框的方框：那會在控件自己的邊框與聚焦環外再疊一層（媒體庫檢視器踩過）。</span></td></tr>
       <tr><td><code>.textarea</code></td><td><span data-en>Multi-line field, vertical resize, min-height 100px</span><span data-zh>多行欄位，垂直拉伸，最小高度 100px</span></td></tr>
       <tr><td><code>.select</code> + <code>.select-wrap</code></td><td><span data-en>Native select with registered Tabler chevron</span><span data-zh>原生 select，搭配註冊的 Tabler chevron</span></td></tr>
+      <tr><td><code>.select--outline</code></td><td><span data-en>2026-12-18 (Q178): stack on <code>.select</code> — list-filter-row dropdown: 36px, 1px <code>--border</code>, <code>--control-raise</code> fill, <code>--radius-pill</code>, 13px; hover like <code>.btn--outline</code></span><span data-zh>2026-12-18（Q178）：疊加在 <code>.select</code> 上——清單篩選列的下拉：36px、1px <code>--border</code>、<code>--control-raise</code> 填色、<code>--radius-pill</code>、13px 字；hover 同外框按鈕</span></td></tr>
       <tr><td><code>.select--bare</code></td><td><span data-en>2026-07-26: stack on <code>.select</code> — no border/fill, pill radius, hover-only <code>--muted</code> reveal; for a select with no card/section ancestor</span><span data-zh>2026-07-26：疊加在 <code>.select</code> 上 — 無邊框無填色、pill 圓角、只有 hover 才浮出 <code>--muted</code>；給沒有卡片／section 祖先的 select</span></td></tr>
     </tbody></table>
     <p class="field-label" data-en>Token usage <span class="field-note">(→ Pillar 2 Role)</span></p>
@@ -5479,6 +5494,11 @@ Letterpress cover, uncoated stock.</textarea></div>
   <p class="dg-card__one">卡片內的空狀態（已載入但沒資料；規格 5.1.1 §F2–F8「其他狀態 · 無資料」）：淡化 icon + 短標題 + 一行引導 + 選配 CTA。</p>
 <div class="dg-card__render">
 <div class="demo" style="max-width:360px">
+    <div class="empty-card" style="margin-bottom: var(--sp-16)">
+      <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
+      <h3 class="empty-card__title"><span data-en>No matching fans</span><span data-zh>查無符合的粉絲</span></h3>
+      <button class="btn btn--outline empty-card__cta" type="button"><span data-en>Clear filters</span><span data-zh>清除篩選</span></button>
+    </div>
     <section class="card"><div class="empty-card">
       <span class="empty-card__icon"><i data-lucide="tag" class="ztor-icon"></i></span>
       <h3 class="empty-card__title">No earnings yet</h3>
@@ -5511,6 +5531,8 @@ Letterpress cover, uncoated stock.</textarea></div>
   <p class="sub__desc" data-zh>卡片內的空狀態（已載入但沒資料；規格 5.1.1 §F2–F8「其他狀態 · 無資料」）：淡化 icon + 短標題 + 一行引導 + 選配 CTA。與 <code>empty-stub</code>（整頁「路由未建置」）不同。儀表板透過 <code>&lt;html data-data-state="empty"&gt;</code>（Cheat Codes）以 <code>.dash-empty-only</code> / <code>.dash-data-only</code> 與資料視圖互切。</p>
   <p class="sub__desc" data-en><strong>The empty state never sits on a card fill.</strong> A card's background says "there is a set of things here" — with nothing inside, that fill draws a solid block around the emptiness, making the loudest cell on the page the one with no content. The rule lives in the component layer, so call sites need no change: a card whose only children are empty states (and optionally an <code>.info-banner</code> explaining why it is empty) loses its background, border and padding. A card that also carries a heading or real content keeps its fill — there the background frames that section, not the empty state.</p>
   <p class="sub__desc" data-zh><strong>空狀態不吃卡片底色。</strong>卡片的底色是在說「這裡有一組東西」；裡面沒有東西時，那塊底色反而替「什麼都沒有」畫出一個實心方塊，讓版面上最顯眼的一格內容是零。規則寫在元件層、呼叫點不必改：一張卡的子元素只有空狀態（外加選配的 <code>.info-banner</code> 說明為什麼是空的）時，底色、外框與內距一併取消。卡片同時有標題列或真的內容時維持底色——那時候底色框的是那個區塊，不是空狀態。</p>
+  <p class="sub__desc" data-en><strong>Filter or search found nothing: title + Clear filters only</strong> (2026-12-18, Q177). Use the <code>search-x</code> icon, the title “No matching …” (the page’s own noun) and a Clear filters button that resets the search and every filter. No <code>__text</code> sentence — the user just set those conditions. The sentence and next step are for the “no data at all” case. A report table without a card writes “No matching …” in one body row followed by a <code>btn--ghost btn--xs</code> Clear filters.</p>
+  <p class="sub__desc" data-zh><strong>篩選或搜尋後沒結果：只留標題＋清除篩選</strong>（2026-12-18，Q177）。圖示用 <code>search-x</code>、標題寫「查無符合的○○」（沿用該頁的對象名詞）、一顆「清除篩選」把搜尋字與所有篩選回到預設。不放 <code>__text</code> 說明句——條件是使用者自己剛下的。說明句與下一步只給「完全沒有資料」。沒有卡片的報表型表格，表身一列寫「查無符合的○○」，後面接一顆 <code>btn--ghost btn--xs</code>「清除篩選」。</p>
   
   <details class="code-fold"><summary><i data-lucide="file-text" class="ztor-icon"></i><span data-en>For developers — classes · code</span><span data-zh>給工程師 — class · 程式碼</span></summary>
   <div class="code-fold__body">
@@ -5664,7 +5686,7 @@ Letterpress cover, uncoated stock.</textarea></div>
         <span class="date-range__sep">–</span>
         <span class="date-range__field"><input class="input" type="date" data-ph="訂單結束日" aria-label="Order end date"></span>
       </div>
-      <select class="select select--bare" style="width:auto" aria-label="Order type"><option>全部類型</option><option>商品</option></select>
+      <select class="select select--outline" style="width:auto" aria-label="Order type"><option>全部類型</option><option>商品</option></select>
     </div></div>
   </div>
 </div></details>
@@ -9160,15 +9182,15 @@ Letterpress cover, uncoated stock.</textarea></div>
   </details>
   </details>
 </article>
-<article class="dg-card" id="msg-token" data-search="4.65 token chip 點擊即插入的個人化變數 chip（{{first_name}} / {{tier}} / {{last_active}}）——在內文游標處插入該字面 token。">
+<article class="dg-card" id="msg-token" data-search="4.65 token chip 點擊即插入的個人化變數 chip。">
   <div class="dg-card__head"><span class="dg-card__num">4.65</span><h2 class="dg-card__title">Token chip</h2><span class="layer layer--molecule">🟡 molecule</span><a class="dg-card__link" href="design-system-components-flow.html#msg-token">Spec →</a></div>
-  <p class="dg-card__one">點擊即插入的個人化變數 chip（{{first_name}} / {{tier}} / {{last_active}}）——在內文游標處插入該字面 token。</p>
+  <p class="dg-card__one">點擊即插入的個人化變數 chip。</p>
 <div class="dg-card__render">
 <div class="demo">
     <div class="msg-tokens">
-      <button class="msg-token" type="button"><i data-lucide="plus" class="ztor-icon"></i>{{first_name}}</button>
-      <button class="msg-token" type="button"><i data-lucide="plus" class="ztor-icon"></i>{{tier}}</button>
-      <button class="msg-token" type="button"><i data-lucide="plus" class="ztor-icon"></i>{{last_active}}</button>
+      <button class="msg-token" type="button" title="{{first_name}}"><i data-lucide="plus" class="ztor-icon"></i><span data-en>First name</span><span data-zh>名字</span></button>
+      <button class="msg-token" type="button" title="{{tier}}"><i data-lucide="plus" class="ztor-icon"></i><span data-en>Tier</span><span data-zh>分級</span></button>
+      <button class="msg-token" type="button" title="{{last_active}}"><i data-lucide="plus" class="ztor-icon"></i><span data-en>Last active</span><span data-zh>最近活躍</span></button>
     </div>
   </div>
 </div>
@@ -9179,8 +9201,8 @@ Letterpress cover, uncoated stock.</textarea></div>
     <span class="layer layer--molecule">🟡 molecule</span>
   </div>
   <p class="sub__desc"><span data-en>Pattern: part of the broadcast-message instance of Modal types → </span><span data-zh>Pattern：5.1.8 彈窗類型「群發訊息」實例裡的零件 → </span><a href="#pattern-modal">5.1.8 彈窗類型</a></p>
-  <p class="sub__desc" data-en>Click-to-insert personalization chip ({{first_name}} / {{tier}} / {{last_active}}) — drops the literal token at the cursor in the message body.</p>
-  <p class="sub__desc" data-zh>點擊即插入的個人化變數 chip（{{first_name}} / {{tier}} / {{last_active}}）——在內文游標處插入該字面 token。</p>
+  <p class="sub__desc" data-en>Click-to-insert personalization chip. The chip shows a plain name (First name / Tier / Last active); clicking drops the literal token ({{first_name}} / {{tier}} / {{last_active}}) at the cursor in the message body. Hover shows the token.</p>
+  <p class="sub__desc" data-zh>點擊即插入的個人化變數 chip。chip 上寫名稱（名字／分級／最近活躍），點了在內文游標處插入代碼（{{first_name}} / {{tier}} / {{last_active}}）；滑鼠停留會顯示代碼。2026-12-18 使用者裁示（Q177）：用戶看不懂代碼，按鈕寫名稱，內文顯示代碼沒關係。</p>
   
   <details class="code-fold"><summary><i data-lucide="file-text" class="ztor-icon"></i><span data-en>For developers — classes · code</span><span data-zh>給工程師 — class · 程式碼</span></summary>
   <div class="code-fold__body">
@@ -11235,6 +11257,8 @@ Letterpress cover, uncoated stock.</textarea></div>
   <p class="sub__desc" data-en>Borderless inventory table for E-Shop: product identity (image / thumb + title + meta) + category + price + status + stock + visibility switch + edit action, on row-divider layout. The E-Shop page swaps column layouts per panel via page-level modifiers — <code>--eshop</code> (Products: image / category / price / status / stock / visibility), <code>--bundles</code> (Bundles: image / members / bundle price / stock), <code>--auctions</code> (Auctions: image / category / bid / activity) — all layered on the same base grid. Below 760px the header hides and rows restack. <strong>2026-07-31 user: <code>.product-list__image</code> turned portrait</strong> (76×94, width unchanged, height from <code>--img-portrait</code>) — real product photos now render uncropped instead of a square crop of the portrait original. Exceptions: <strong>2026-08-05 (D176 / Q52)</strong>: ratio value changed to <code>2 / 3</code> (76×114, row 154) and the events square exception was dropped &mdash; <code>.product-list--events .product-list__image</code> no longer overrides, so <strong>all eight list thumbnails now share one ratio with no exception</strong>. the pickup page's <code>.product-list__thumb</code> QR icon-chip is a different class and is unaffected. <strong>2026-08-04 pinned section (<code>.product-list__divider</code> + <code>.product-list__pin-mark</code>, spec 5.1.5 F4 / D172)</strong> — rows pinned to the front of the fan-facing shop sit above a labelled divider carrying a <code>n/10</code> count; membership is position, so dragging a row across the divider is what pins or unpins it. No fan-facing "featured" badge: the creator-side cue is the section plus a small pin glyph before the name, which is the only cue left whenever the divider is hidden. <strong>2026-08-05:</strong> the divider now holds in every filter and search state (it used to collapse the moment either was active). Filtering only hides non-matching rows, so what stays on screen is still "pinned above, rest below" &mdash; the visibility test is therefore "can this view see any pinned row", not "is a filter active". None visible &rarr; the whole divider collapses, since a rule reading "pinned above" with nothing above it would lie. The count keeps reporting the panel-wide <code>n/10</code> quota. The <code>--empty</code> invitation box, by contrast, shows in <em>every</em> filter state (pinning belongs to the list, not to the "All products" view, and "filter to live, then pick a few to feature" is a normal path) &mdash; with nothing pinned there are no two sections to divide, so nothing can be misread. Only its action link collapses when the current view holds no pinnable row (a draft-only filter), since it would otherwise be a button that does nothing. With nothing pinned yet the divider stays visible, switches to its <code>--empty</code> variant (a rounded 1px box instead of a single rule — with nothing above it, it invites rather than divides) and swaps to a prompt — "Pin items to the top." with the right-hand slot swapped from the <code>n/10</code> count to a borderless <code>.btn--ghost</code> action (<code>__divider-cta</code>) — sitting exactly where the pinned section will appear. The link guides rather than acts: it scrolls the first pinnable row into the upper third, opens that row's action menu and rings the Pin entry with <code>.dropdown__item.is-hinted</code> (§4.26); choosing what to pin stays with the creator. <strong>2026-10-07 (D361):</strong> the events list (<code>--events</code>) joins the stacked status rule of <code>--eshop</code> / <code>--bundles</code> / <code>--auctions</code> — an unlisted event shows an “Unlisted” badge under its stage badge, since listing is a separate dimension from the stage.</p>
   <p class="sub__desc" data-zh><strong><span class="ds-hist">2026-09-04（使用者裁示「這個間距不需要這麼大就縮短」）</span></strong><span class="ds-hist">：</span>清單縮圖 <code>__image</code> 由 76×114 收成 <strong>60×90</strong>（寬度改 60，高度仍由 <code>--img-portrait</code> 2:3 推導），列高隨之由 154 變 <strong>130</strong>。上下留白維持 <code>--sp-20</code>——真正撐高列的是直式海報而不是留白。縮圖欄的欄寬跟著收：原本 84px 的（<code>--eshop</code>／<code>--bundles</code>／<code>--auctions</code>）收成 68、原本 76px 的（<code>--ip</code>／<code>--rented</code>／活動清單）收成 60，各自維持原來的 gutter。<code>--pickup</code> 維持 76——那一欄放的是 <code>__thumb</code>（76px 方形 QR 圖示晶片），不是會縮的 <code>__image</code>。</p>
   <p class="sub__desc" data-zh>E-Shop 的無框庫存表：商品識別（圖／縮圖＋標題＋meta）＋分類＋價格＋狀態＋庫存＋可見度開關＋編輯動作，列分隔線版式。E-Shop 頁以頁面層修飾子按分頁切換欄位版型——<code>--eshop</code>（商品：圖／分類／價格／狀態／庫存／可見度）、<code>--bundles</code>（套組：圖／成員／套組價／庫存）、<code>--auctions</code>（競標：圖／分類／出價／動態）——都疊在同一 base grid 上。760px 以下表頭隱藏、列重新堆疊。<strong>2026-07-31 使用者：<code>.product-list__image</code> 改直式</strong>（76×94，寬度不變、高度由 <code>--img-portrait</code> 推導）——真實商品照不再被裁成方形。例外：<strong>2026-08-05（D176／Q52）</strong>：比例值改 <code>2 / 3</code>（76×114、列高 154），同時撤除活動的方形例外&mdash;&mdash;<code>.product-list--events .product-list__image</code> 的覆寫已刪除，<strong>八支清單縮圖現在沒有例外、全部同一個比例</strong>；取貨頁的 <code>.product-list__thumb</code> QR icon chip 是不同 class，不受影響。<strong>2026-10-07（D361）：</strong>活動清單（<code>--events</code>）的狀態欄加入 <code>--eshop</code>／<code>--bundles</code>／<code>--auctions</code> 那條直排規則——已下架的活動在階段徽章下面多一顆「已下架」，因為上架是階段以外的另一個維度。</p>
+  <p class="sub__desc" data-en><strong><span class="ds-hist">2026-12-18 · </span><code>.product-list__end</code></strong> (user: “Next tier and Status sit too close”, “Year reached needs space on its right”): right-aligned columns (numbers, years, progress) carry this class on both the header cell (<code>.table-head__end</code>) and the data cells — right-aligned text plus <code>--sp-16</code> of right padding. A right-aligned column followed by a left-aligned one no longer reads as one phrase (≈30px instead of 14px), and a right-aligned last column no longer touches the row edge. Used on fans-crm (leaderboard, Hall of fame) and fan-detail.</p>
+  <p class="sub__desc" data-zh><strong><span class="ds-hist">2026-12-18 · </span><code>.product-list__end</code></strong>（使用者：「升級進度和狀態的欄位貼太近了」「達成年份欄位右邊要有間距」）：靠右對齊的欄（數字、年份、進度）表頭那格（<code>.table-head__end</code>）與資料格同掛這個類——文字靠右＋右內距 <code>--sp-16</code>。靠右的欄後面接靠左的欄時不再黏成一句（約 30px，原本 14px）；靠右的欄是最後一欄時不再貼著列的右緣。用在 fans-crm（名冊、名人堂）與 fan-detail。</p>
   <p class="sub__desc" data-en><strong><span class="ds-hist">2026-11-02 · </span><code>.product-list--inset</code></strong> (user: “a list sitting under a toolbar with no section around it needs padding on both sides”): when the list follows a <code>.list-toolbar</code> without a card, the header and every row get <code>padding-inline: var(--sp-24)</code> (<code>--sp-16</code> on rows ≤760px), so the first column lines up with the first tab's label, and the last (numeric) column aligns right. Lists inside a card don't need it. Used by the claim log on <code>pickup-detail.html</code>.</p>
   <p class="sub__desc" data-zh><strong><span class="ds-hist">2026-11-02 · </span><code>.product-list--inset</code></strong>（使用者：「topbar 這種下面的東西沒有 section，就要左右都有 padding」）：清單直接接在 <code>.list-toolbar</code> 下、外面沒有卡片時加這個修飾子，表頭與每一列左右各退 <code>--sp-24</code>（≤760px 列改 <code>--sp-16</code>），第一欄對齊第一個分頁的文字、最後一欄（數字）靠右。包在卡片裡的清單不用加。使用處：<code>pickup-detail.html</code> 掃碼領點的領取紀錄。</p>
   <p class="field-label" data-en>Relationships</p><p class="field-label" data-zh>元件關係</p>
@@ -14588,8 +14612,8 @@ Letterpress cover, uncoated stock.</textarea></div>
         <textarea class="textarea" rows="3" placeholder="Write your message…"></textarea>
         <div class="msg-tokens">
           <span class="msg-tokens__hint">Insert personalization</span>
-          <button class="msg-token" type="button"><i data-lucide="plus" class="ztor-icon"></i>{{first_name}}</button>
-          <button class="msg-token" type="button"><i data-lucide="plus" class="ztor-icon"></i>{{tier}}</button>
+          <button class="msg-token" type="button" title="{{first_name}}"><i data-lucide="plus" class="ztor-icon"></i><span data-en>First name</span><span data-zh>名字</span></button>
+          <button class="msg-token" type="button" title="{{tier}}"><i data-lucide="plus" class="ztor-icon"></i><span data-en>Tier</span><span data-zh>分級</span></button>
         </div>
       </div>
       <div class="msg-schedule">
@@ -15285,8 +15309,10 @@ Letterpress cover, uncoated stock.</textarea></div>
       <div class="detail-sheet__panel" style="width:100%;">
         <div class="detail-sheet__head">
           <!-- 2026-08-13：左邊由「返回清單」改成「整頁開啟」；關閉只留右上角的 ✕ -->
-          <button class="detail-sheet__back" type="button"><i class="ztor-icon" data-lucide="external-link"></i>Open as full page</button>
-          <h2 class="detail-sheet__title">Summer Tour Hoodie</h2>
+          <button class="detail-sheet__back" type="button" aria-label="Open as full page" title="Open as full page"><i class="ztor-icon" data-lucide="external-link"></i></button>
+          <!-- 2026-12-18（#611）：標題改成詳情頁的麵包屑，由 js/detail-sheet.js 從 iframe 讀出重建；沒有麵包屑的頁才用 h2 標題 -->
+          <h2 class="detail-sheet__title" hidden>Summer Tour Hoodie</h2>
+          <nav class="page-crumb detail-sheet__crumb" aria-label="Breadcrumb"><a href="#detail-sheet">E-Shop</a><span class="detail-sheet__crumb-sep">/</span><a href="#detail-sheet">Physical merch</a><span class="detail-sheet__crumb-sep">/</span><span>Summer Tour Hoodie</span></nav>
           <div class="detail-sheet__actions">
             <button class="detail-sheet__btn" type="button"><i class="ztor-icon" data-lucide="x"></i></button>
           </div>
@@ -15305,7 +15331,9 @@ Letterpress cover, uncoated stock.</textarea></div>
   
   <p class="field-text">z-index 90，高於 <a href="#zselect">zselect</a> 面板（60）與 <code>embed-modal</code>（80）。消費頁（10 頁，全站清單頁共用覆蓋層）：<code>pickup.html</code>、<code>earnings-sony.html</code>、<code>index.html</code>、<code>projects.html</code>、<code>ip-market.html</code>、<code>earnings.html</code>、<code>orders.html</code>、<code>events.html</code>、<code>fans-crm.html</code>、<code>e-shop.html</code>。</p>
   <p class="field-text"><strong>殼層換裝（2026-08-31，Q97）</strong>：浮層外框改吃 ztorUI 的殼層材質，與側欄／精靈頂列同一套語言——面板 <code>--ztu-glass-bg</code> 玻璃底加 <code>--ztu-blur-heavy</code>（50px，2026-08-31 由 40px 調升，Q98）模糊加四角 <code>--radius-shell</code> 加頂緣 <code>--ztu-glass-rim</code> 內光加 <code>--ztu-shadow-card</code>（原本是不透明 <code>--surface-shell</code>、只圓上面兩角）、留白改 <code>--ztu-shell-gutter</code> 四邊等寬（原本貼著視窗底邊）、頭列由 <code>--surface-page</code> 改透明讓面板玻璃透上來、分隔線改 <code>--border-soft</code>、兩顆控件的 hover 底由 <code>--accent</code> 改 <code>--ztu-film</code>。<strong>模糊只做在面板這一層</strong>：背板改成純暗紗（濃度旋鈕 <code>--sheet-veil</code>，現值 <code>--ztu-canvas</code> 0%（2026-08-31 由 60% 調降，Q98），不加 <code>backdrop-filter</code>），整個視窗都糊掉的話面板就沒有東西可以透過去，玻璃感會消失。<strong>紅線：背板這一層不可以動 <code>opacity</code></strong>——帶 opacity 的祖先會成為 backdrop root，底下那一頁被排除在後代的 backdrop 之外，面板的 <code>backdrop-filter</code> 就變成「有宣告、computed 讀得到、但什麼都沒糊」（2026-08-31 踩過，入場淡入已改成動 <code>background-color</code>，面板的位移動畫也拿掉了 <code>opacity</code>）。配套在 <code>shared.css</code> 的內嵌模式：<code>html[data-embed] .main</code> 的不透明底改透明，並關掉 <code>&lt;body&gt;</code> 的檯面色、暖光與四層星空，讓 iframe 整片透明——否則浮層裡的詳情頁會把檯面再畫一次，讀起來像「換了一張新背景」而不是「一塊毛玻璃蓋在原本那頁上」。暗紗濃度是實測值：太透，詳情頁自己的半透明卡片裡會浮出底下那頁的鬼影；太不透，就沒有玻璃。詳情頁內容一行未改。</p>
+  <p class="field-text"><strong>頂列改放麵包屑（2026-12-18 使用者回饋，#611）</strong>：頂列中間原本寫名稱，iframe 裡的詳情頁又自己畫一條麵包屑，同一個名字上下各出現一次。現在頂列直接顯示詳情頁的麵包屑（例：「粉絲 / 林詩涵」），iframe 裡那條收掉。顏色沿用 <code>.page-crumb</code>（上層暗、當前層亮），字級拉到 <code>--fs-14</code>，太長就截斷。點上層連結：連到另一個詳情頁就在浮層裡換內容；連到底下已開著的那一頁就只關浮層；其他頁則關浮層、整頁換過去。沒有麵包屑的頁照舊顯示 h1 標題。</p>
   <p class="field-note">樣式來源：<code>ds-components/detail-sheet.css</code>。</p>
+  <p class="field-note">結構：<code>.detail-sheet__crumb</code> 是 <code>nav.page-crumb</code>，由 <code>js/detail-sheet.js</code> 的 <code>syncCrumb()</code> 從 iframe 的第一個 <code>.page-crumb</code> 複製（不含 <code>.page-crumb__back</code>，拿掉 id 與 data-*），MutationObserver 跟著 iframe 同步（商品名、語言切換都在載入後才寫入）；外層換語言時代 iframe 跑一次 <code>applyI18n</code>。iframe 內隱藏規則在 <code>shared.css</code> 的 <code>html[data-embed]</code> 區塊：<code>.page-crumb</code> 隱藏；詳情頂列靜止態動作群靠右；頂列沒有任何可見動作時（粉絲詳情、商品詳情）靜止態收成 0 高，黏住態照常。</p>
   </details>
 </article>
 <article class="dg-card" id="source-upload-modal" data-search="4.127 source upload modal 📄 上傳從外部平台後台匯出的資料檔，補上 api 拿不到的那一段（規格 5.1.7.8 f1）。">

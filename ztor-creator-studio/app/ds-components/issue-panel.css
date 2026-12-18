@@ -397,8 +397,8 @@
   margin: 0 calc(var(--sp-12) * -1);
   border-radius: var(--radius-lg);
   background: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  --glass-underlay: none;
+  isolation: auto;
   border: 0;
 }
 /* hover 才浮出玻璃（2026-08-31 使用者裁示「hover 時玻璃背景不見了」）：閒置時
@@ -411,8 +411,16 @@
    而不是唯一的依靠——遮罩那件事（見 canvas-home.css）修好之後兩者都在。 */
 .issue-panel--compact .issue-card:hover {
   background: color-mix(in srgb, var(--on-media) 10%, transparent);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
+}
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：彈窗裡 hover 浮起只留底色，不帶模糊與投影。 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .issue-panel--compact .issue-card:hover,
+html[data-embed] .issue-panel--compact .issue-card:hover {
+  --glass-underlay: none;
+  isolation: auto;
+  box-shadow: none;
 }
 /* 列距 8 → 16 → 12 → 8 → 0（2026-08-31 五調，最後一次是使用者裁示「直接去掉間距」）：
    卡面退場時拉到 16，因為那時列與列之間只剩這段距離在說「這是兩件事」；hover 的

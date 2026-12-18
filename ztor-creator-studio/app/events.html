@@ -2027,9 +2027,8 @@
       <section class="card hidden" id="ev-empty">
         <div class="empty-card">
           <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
-          <h3 class="empty-card__title" data-i18n="events.empty.noresult.title">No events match</h3>
-          <p class="empty-card__text" data-i18n="events.empty.noresult.sub">Try a different time tab, status, or search term.</p>
-          <button class="btn btn--outline empty-card__cta" id="ev-empty-clear" type="button" data-i18n="events.empty.noresult.clear">Clear search</button>
+          <h3 class="empty-card__title" data-i18n="events.empty.noresult.title">No matching events</h3>
+          <button class="btn btn--outline empty-card__cta" id="ev-empty-clear" type="button" data-i18n="events.empty.noresult.clear">Clear filters</button>
         </div>
       </section>
 
@@ -2424,7 +2423,12 @@
     if (searchEl.value.trim()) return;   // 有字保持展開
     collapseSearch(false);
   });
-  if (emptyClr) emptyClr.addEventListener('click', clearSearch);
+  /* 2026-12-18 B 反饋：無結果卡的按鈕是「清除篩選」——清搜尋字，狀態篩選回到「全部」（時段分頁是主軸導覽，不動）。 */
+  if (emptyClr) emptyClr.addEventListener('click', () => {
+    clearSearch();
+    const allCat = catBtns.find(b => b.dataset.cat === 'all');
+    if (allCat && cat !== 'all') allCat.click();
+  });
 
   /* kebab dropdown（⋯）：點外部關閉；點選項後關閉（比照電子商店列操作）*/
   document.addEventListener('click', e => {

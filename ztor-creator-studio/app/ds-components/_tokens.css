@@ -703,7 +703,9 @@
                                                        層次改由這片薄膜自己撐 · 巢狀薄膜（Wave 2a 新增）：卡中卡、控件凹槽、縮圖框、
                                                        中性徽章共用的「疊上去的一層」。比玻璃低一階、
                                                        刻意不帶 backdrop-filter——巢狀層再模糊只會取樣到
-                                                       自己的母卡，讀不出層次還多耗 GPU。 */
+                                                       自己的母卡，讀不出層次還多耗 GPU。
+                                                       （2026-12-18 起卡片的模糊改由 ::before 墊層做、卡本體不再是背景根，
+                                                       見本檔末「容器玻璃墊層」；薄膜仍不帶模糊，理由改成「疊在卡上不需要」。） */
   --ztu-canvas:        #0a0a09;                     /* app shell 檯面：比任何面板都深，圓角面板浮其上 */
   --ztu-blur-shell:    14px;
   --ztu-shell-gutter:  14px;                        /* 玻璃外殼與視窗邊之間的留白，四邊等寬 */
@@ -714,7 +716,10 @@
      底＝--popover 的 72%（與 .payout-dialog 2026-09-01 的配方同值）＋背景模糊 --ztu-blur-glass。模糊是關鍵：沒有它，
      半透明浮層會讓底下的字原樣浮上來（Q78 當初擔心的「看穿兩層玻璃」）；有它，透過來的只是糊掉的色塊。
      用法：background: var(--float-glass); backdrop-filter: blur(var(--float-blur));（Safari 要再寫 -webkit- 前綴）。
-     彈窗 .payout-dialog 例外：它的遮罩 .payout-modal 已經帶模糊、本身是背景根，裡面再掛 backdrop-filter 取不到東西，所以只吃 --float-glass。 */
+     彈窗 .payout-dialog 例外：它的遮罩 .payout-modal 已經帶模糊、本身是背景根，裡面再掛 backdrop-filter 取不到東西，所以只吃 --float-glass。
+     背景根的限制（2026-12-18 補）：浮層要糊得到底下的字，它的祖先都不能帶 backdrop-filter（以及 filter、opacity<1、mask、clip-path、
+     mix-blend-mode、指到這些的 will-change）。卡片、區塊、頂欄、側欄這類「裡面會放浮層」的容器因此改由 ::before 墊層做模糊，
+     本體不帶 backdrop-filter——見本檔末「容器玻璃墊層」。彈窗遮罩仍是背景根，彈窗裡的下拉只取樣得到彈窗本身（維持現況）。 */
   --float-glass:       color-mix(in srgb, var(--popover) 72%, transparent);
   --float-blur:        var(--ztu-blur-glass);
   --ztu-blur-heavy:    50px;   /* 2026-08-31 調參器定案（docs/sheet-button-tuner.html），舊值 40px */
@@ -1077,3 +1082,76 @@ html, body {
    .overlay-surface 這個掛牌 class 目前全站零消費（已 grep 過 html/js/partials），
    規則移除後沒有孤兒。
    ============================================================ */
+
+/* ============================================================
+   Foundation · 容器玻璃墊層（Glass underlay，2026-12-18 使用者裁示「改卡片玻璃做法」）
+   ------------------------------------------------------------
+   問題：帶 backdrop-filter 的元素會變成「背景根」——它裡面任何一層再掛 backdrop-filter，
+   都只取樣得到這個元素自己畫出來的東西，取不到元素外面。卡片本體原本帶著模糊，
+   卡裡的說明泡泡、⋮ 選單、下拉選單一伸出卡外就糊不到底下的字（粉絲 CRM 摘要卡的 (i) 泡泡：
+   白 5% 的面直接疊在頁首文字上，兩層字打架）。
+   做法：容器的模糊改由背後墊的一層 ::before 來做，容器本體不再帶 backdrop-filter。
+     - 容器在自己的規則裡宣告 `--glass-underlay: blur(...)`（原本 backdrop-filter 的值照搬）
+       ＋ `isolation: isolate`（保留原本 backdrop-filter 造成的堆疊脈絡：浮層層級與改前一樣，
+       墊層的 z-index:-1 也才會留在卡內、不掉到卡後面）。要關掉模糊的情境寫 `--glass-underlay: none`
+       ＋ `isolation: auto`（取代原本的 backdrop-filter: none）。
+     - 底色、邊框、投影、hover 全部留在容器本體，外觀不變。
+     - 例外：自己會捲動的容器（overflow:auto，例：preview-column 的高卡）把模糊掛回本體——墊層會跟著內容捲走；
+       捲動容器會裁掉超出的浮層，背景根的問題本來就不存在。
+     - 墊層從上緣往下讓 1px（inset: 1px 0 0）：卡片的頂緣內光（--shadow-edge-top，inset 0 1px 0）
+       畫在本體上、比墊層先畫，墊層若蓋到那 1px 會把內光一起糊掉。
+     - isolation 不會讓元素變成背景根（會的是 filter、opacity<1、mask、clip-path、backdrop-filter、
+       mix-blend-mode，以及 will-change 指到這些）——容器與它的祖先都不能帶這些，否則問題原地重演。
+   新增容器時：把 class 加進下面兩條的清單、在元件規則寫 --glass-underlay＋isolation；
+   容器若自己已用掉 ::before，先把那個效果改到 ::after。
+   浮層（泡泡、下拉、popover、toast、抽屜、貼頂表頭、貼底動作列）維持本體帶 backdrop-filter，不走這裡。
+   ============================================================ */
+:where(.card, .kpi, .form-section--outlined, .alert--banner, .alert--bar, .alert--glass, .info-banner,
+       .list-toolbar, .list-dock__bars, .admin-table-wrap, .notif-matrix, .tabs--card,
+       .brand-card, .canvas-start__card, .event-preview-card, .fg-demo, .funding-panel--card, .layer-link,
+       .post-composer, .preview-card, .readiness, .selection-card, .ss-fan__card, .vault-keys, .work-card,
+       .vault-reach, .vault-door, .vault-gridwrap, .vault-tracks, .vault-gate__panel, .vault-ovcard,
+       .product-list__row, .project-list__row, .issue-card, .project-card,
+       .app-topbar, .app-sidebar) {
+  --glass-underlay: none;   /* 權重 0：只負責擋住從外層容器繼承下來的值，元件自己的宣告一律勝出 */
+  position: relative;       /* 墊層要有定位祖先；原本的 backdrop-filter 本來就讓它成為絕對定位子層的包含塊。元件自己寫了 sticky／fixed 會蓋過這條 */
+}
+:where(.card, .kpi, .form-section--outlined, .alert--banner, .alert--bar, .alert--glass, .info-banner,
+       .list-toolbar, .list-dock__bars, .admin-table-wrap, .notif-matrix, .tabs--card,
+       .brand-card, .canvas-start__card, .event-preview-card, .fg-demo, .funding-panel--card, .layer-link,
+       .post-composer, .preview-card, .readiness, .selection-card, .ss-fan__card, .vault-keys, .work-card,
+       .vault-reach, .vault-door, .vault-gridwrap, .vault-tracks, .vault-gate__panel, .vault-ovcard,
+       .product-list__row, .project-list__row, .issue-card, .project-card,
+       .app-topbar, .app-sidebar)::before {
+  content: "";
+  position: absolute;
+  inset: 1px 0 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: var(--glass-underlay);
+  backdrop-filter: var(--glass-underlay);
+}
+/* 淺色主題暫維持舊做法（模糊掛在容器本體）：淺色的容器底接近不透明，墊層在本體底色之後才模糊，
+   會把圓角外的深色糊進卡緣（膠囊通知條兩端發灰，實測）。深色的底只有白 5%，兩種做法看起來一樣。
+   淺色目前整站關閉（STYLE-DECISIONS Q135），重新開放、整站重做淺色時再把墊層的底色一起搬過去。 */
+html[data-theme="light"] :where(.card, .kpi, .form-section--outlined, .alert--banner, .alert--bar, .alert--glass, .info-banner,
+       .list-toolbar, .list-dock__bars, .admin-table-wrap, .notif-matrix, .tabs--card,
+       .brand-card, .canvas-start__card, .event-preview-card, .fg-demo, .funding-panel--card, .layer-link,
+       .post-composer, .preview-card, .readiness, .selection-card, .ss-fan__card, .vault-keys, .work-card,
+       .vault-reach, .vault-door, .vault-gridwrap, .vault-tracks, .vault-gate__panel, .vault-ovcard,
+       .product-list__row, .project-list__row, .issue-card, .project-card,
+       .app-topbar, .app-sidebar) {
+  -webkit-backdrop-filter: var(--glass-underlay);
+  backdrop-filter: var(--glass-underlay);
+}
+html[data-theme="light"] :where(.card, .kpi, .form-section--outlined, .alert--banner, .alert--bar, .alert--glass, .info-banner,
+       .list-toolbar, .list-dock__bars, .admin-table-wrap, .notif-matrix, .tabs--card,
+       .brand-card, .canvas-start__card, .event-preview-card, .fg-demo, .funding-panel--card, .layer-link,
+       .post-composer, .preview-card, .readiness, .selection-card, .ss-fan__card, .vault-keys, .work-card,
+       .vault-reach, .vault-door, .vault-gridwrap, .vault-tracks, .vault-gate__panel, .vault-ovcard,
+       .product-list__row, .project-list__row, .issue-card, .project-card,
+       .app-topbar, .app-sidebar)::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

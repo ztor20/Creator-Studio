@@ -355,8 +355,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
 }
 /* 2026-09-01 撤除（墓碑）：`.vault-reach.is-stuck::before/::after`——吸住時上下補縫用的
@@ -378,8 +378,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
 }
 .vault-door__col { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-10); }
@@ -627,8 +627,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
 }
 .vault-gridbar {
@@ -735,8 +735,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
   overflow: hidden;
 }
@@ -1090,8 +1090,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--layer-1-surface);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
 }
 .vault-gate__head { display: flex; align-items: center; gap: var(--sp-12); }
@@ -1284,8 +1284,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
   overflow: hidden;
   text-align: left;
@@ -1294,6 +1294,22 @@
 }
 /* 2026-10-20 使用者指示（可點卡片 hover 全站統一）：上浮＋底色換按鈕 hover 階，不再換邊框色（原：邊框染橘 40%）。 */
 .vault-ovcard:hover { transform: translateY(var(--clickable-card-lift)); background: var(--clickable-card-hover-bg); }
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：詳情頁以彈窗開啟時（detail-sheet 的 iframe，
+   html[data-embed]）或坐在浮層裡，玻璃容器退回無模糊、無投影的薄膜；玻璃只留給全頁模式。
+   配方同 card.css／kpi.css 的浮層規則，圓角照原樣不動。
+   媒體庫六張卡一起寫；.vault-ovcard 的 hover 底色要跟著寫一次，否則本條權重較高會把 hover 蓋掉 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) :is(.vault-reach, .vault-door, .vault-gridwrap, .vault-tracks, .vault-gate__panel, .vault-ovcard),
+html[data-embed] :is(.vault-reach, .vault-door, .vault-gridwrap, .vault-tracks, .vault-gate__panel, .vault-ovcard) {
+  background: var(--ztu-film);
+  --glass-underlay: none;
+  isolation: auto;
+  border: 1px solid var(--nest-line);
+  box-shadow: none;
+}
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .vault-ovcard:hover,
+html[data-embed] .vault-ovcard:hover { background: var(--clickable-card-hover-bg); }
 @media (prefers-reduced-motion: reduce) { .vault-ovcard:hover { transform: none; } }
 .vault-ovcard:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .vault-ovcard__cover {

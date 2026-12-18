@@ -73,8 +73,8 @@ window.ZTOR_PARTIALS.productPostModal = String.raw`
           <textarea class="textarea" data-npp-body maxlength="2000" rows="5" placeholder="Tell your fans what makes it special…" data-i18n-placeholder="npp.body.ph"></textarea>
           <div class="msg-tokens">
             <span class="msg-tokens__hint" data-i18n="msg.tokens.hint">Insert personalization — replaced per recipient on send</span>
-            <button class="msg-token" type="button" data-npp-token="{{first_name}}"><i data-lucide="plus" class="ztor-icon"></i>{{first_name}}</button>
-            <button class="msg-token" type="button" data-npp-token="{{tier}}"><i data-lucide="plus" class="ztor-icon"></i>{{tier}}</button>
+            <button class="msg-token" type="button" data-npp-token="{{first_name}}" title="{{first_name}}"><i data-lucide="plus" class="ztor-icon"></i><span data-i18n="msg.token.first_name">First name</span></button>
+            <button class="msg-token" type="button" data-npp-token="{{tier}}" title="{{tier}}"><i data-lucide="plus" class="ztor-icon"></i><span data-i18n="msg.token.tier">Tier</span></button>
           </div>
         </div>
 

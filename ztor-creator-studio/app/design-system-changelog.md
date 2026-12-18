@@ -4,6 +4,8 @@
 
 ## Changelog
 
+- **2026-12-18** — §4.5 Chip 新增 `.chip--editable`（已存標籤，點了露出筆／× 的 `.chip__tools`）與 `.chip--editing`（原地輸入框 `.chip__input`＋✓ `.chip__tool--ok`／✕，高度同一般 chip 30px，`[aria-invalid]` 外圈改 `--status-error`）。首用粉絲詳情頁首的粉絲標籤（取代「標籤」彈窗，UI-CHANGES 六百零一）；5.1.17 第 6 類補「原地版」。同一輪 Q154 補裁決：清單內的分類／類型切換用底線 `.tabs`（5.1.18 補一條、§4.15 補消費頁、filter-tabs 規格註記粉絲詳情點數分類改回）；§4.217 Calc list 補消費頁（粉絲詳情修改點數彈窗）。
+
 - **2026-12-17** — Q78 再修訂（使用者：「顏色又不對了」「要是玻璃質感」，`lab-order-bundle.html` 並排 A／B／C 選 B）：深色模式 `--float-glass` 由 `color-mix(--popover 72%)` 改為 `var(--ztu-glass-bg)`（白 5%，同 L1 卡片），`--float-blur` 由 24px 改為 `var(--ztu-blur-heavy)`（50px）；吃這兩支 token 的下拉、選擇器、彈窗、抽屜、toast、提示泡泡、貼底／貼頂層一起變。`.dropdown__menu` 投影加 `--shadow-edge-top`；`.dropdown__item:hover`／`.is-hinted` 由 `--accent`、`.zselect__option--active` 由 `--muted` 改為 `--ztu-glass-strong`。淺色模式不動。
 
 - **2026-12-17** — 新元件 Layer link（§4.248，`layer-link.css`）：卡片下方整寬、自己是一層 L1 卡面的跳轉入口（圖示＋目的地＋說明＋箭頭）。首用 `order-detail.html`「在收入管理查看」（原卡內右下 `btn--outline btn--sm`）。demo 在 `design-system-components-cards.html#layer-link`。

@@ -2636,12 +2636,16 @@
       body.appendChild(tr);
     });
     /* Q170（2026-11-09）：名單是空的（還沒有人買票，或篩到 0 人）時，表頭保留、表身一列說明 */
+    /* 2026-12-18 B 反饋：篩到 0 人只寫「查無 xxx」＋清除篩選（回到「全部」）；完全沒有人買票才寫說明。 */
     if (!list.length) {
       const tr = document.createElement('tr');
       tr.innerHTML = '<td colspan="4" class="text-sub">' + (roster.length
-        ? T('event-detail.live.empty', 'No attendees match this filter.')
+        ? T('event-detail.live.empty', 'No matching attendees') +
+          ' <button type="button" class="btn btn--ghost btn--xs" data-view-safe data-att-clear>' + T('event-detail.live.empty.clear', 'Clear filters') + '</button>'
         : T('event-detail.live.empty-all', 'No attendees yet — they show up here once tickets are sold.')) + '</td>';
       body.appendChild(tr);
+      const clr = tr.querySelector('[data-att-clear]');
+      if (clr) clr.addEventListener('click', () => { const all = document.querySelector('[data-att-filter="all"]'); if (all) all.click(); });
     }
     document.querySelector('[data-att-count="all"]').textContent = roster.length;
     document.querySelector('[data-att-count="arrived"]').textContent = nd ? '—' : roster.filter(r => r.arrived).length;

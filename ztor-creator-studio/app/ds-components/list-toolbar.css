@@ -35,8 +35,8 @@
         的 .app 之後已經消失，貼頂態的 .list-dock__bars 也帶著 blur 在跑、實測圓角沒破。
      舊值：background: var(--surface-shell)（實色，無 border／box-shadow／backdrop-filter）。 */
   background: var(--ztu-glass-bg);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
   border-radius: var(--radius-xl);
@@ -46,8 +46,21 @@
 /* 淺色主題：--surface-shell 與頁面底色差在白天不夠讀，改玻璃底（2026-12-17 起，原白底）＋卡片陰影撐出層次
    （比照低庫存通知條，2026-07-21 使用者反饋）。深色維持色差、不加陰影。 */
 html[data-theme="light"] .list-toolbar {
-  background: var(--float-glass); -webkit-backdrop-filter: blur(var(--float-blur)); backdrop-filter: blur(var(--float-blur));   /* 2026-12-17 Q78 擴大：淺色也吃玻璃，陰影照留撐層次 */
+  background: var(--float-glass); --glass-underlay: blur(var(--float-blur)); isolation: isolate;   /* 2026-12-17 Q78 擴大：淺色也吃玻璃，陰影照留撐層次 */
   box-shadow: var(--shadow-card);
+}
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：詳情頁以彈窗開啟時（detail-sheet 的 iframe，
+   html[data-embed]）或坐在浮層裡，玻璃容器退回無模糊、無投影的薄膜；玻璃只留給全頁模式。
+   配方同 card.css／kpi.css 的浮層規則，圓角照原樣不動。
+   貼頂態（.list-dock.is-snapped .list-toolbar，權重較高）照舊透明，由 dock 接手 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .list-toolbar,
+html[data-embed] .list-toolbar {
+  background: var(--ztu-film);
+  --glass-underlay: none;
+  isolation: auto;
+  border: 1px solid var(--nest-line);
+  box-shadow: none;
 }
 
 /* tabs 照內容寬（2026-07-29 由 1 1 auto 改 0 1 auto，L 裁示「篩選鈕移到 tab 旁邊」）：
@@ -154,6 +167,9 @@ html[data-theme="light"] .list-toolbar {
   flex-wrap: wrap;
   margin-top: var(--sp-16);
   margin-bottom: var(--sp-40);
+  /* 2026-12-18 #603 補右內距對齊工作列動作鈕 → #605 撤回改對齊外緣 → #613 使用者再改回：下拉右緣對齊工作列裡的動作鈕。
+     工作列右內距 --sp-20 ＋ 1px 外框，這裡補同樣的量。 */
+  padding-inline-end: calc(var(--sp-20) + 1px);
 }
 /* 第一個 nav 吸收剩餘寬度，讓右側的 select 留在第一行：pill 多起來時（projects 的
    狀態列從 4 顆長到 7 顆）原本會整個 nav 換行、把 select 擠到第二行。改由 nav 自己
@@ -320,8 +336,8 @@ html[data-theme="light"] .list-toolbar {
        在 Wave 1 之後不再成立（overflow:hidden ＋ 圓角已搬到最外層的 .app，實測貼頂後四角仍是 30px）。
        舊值：background: var(--surface-shell)（實色，無 backdrop-filter）。 */
     background: var(--ztu-glass-bg);
-    backdrop-filter: blur(var(--ztu-blur-glass));
-    -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+    --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+    isolation: isolate;
     /* 上緣切平（2026-07-28 使用者裁示：「拿掉貼頂態的上圓角，讓它看起來是頁首外框的延伸」）。
        貼頂之後這一條的上緣正好切齊頁面外框的內側——留著 16px 圓角就會在兩個角各露出一小塊
        底色，讀起來像一張「浮在框裡的卡」；切平之後它是那個外框往下長出來的一段。
@@ -342,7 +358,7 @@ html[data-theme="light"] .list-toolbar {
     box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.65);
   }
   html[data-theme="light"] .list-dock.is-snapped .list-dock__bars {
-    background: var(--float-glass); -webkit-backdrop-filter: blur(var(--float-blur)); backdrop-filter: blur(var(--float-blur));
+    background: var(--float-glass); --glass-underlay: blur(var(--float-blur)); isolation: isolate;
     box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.34);
   }
 
@@ -368,8 +384,8 @@ html[data-theme="light"] .list-toolbar {
     margin-bottom: 0;
     padding-inline: 0;
     background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    --glass-underlay: none;
+    isolation: auto;
     border: 0;
     border-radius: 0;
     box-shadow: none;

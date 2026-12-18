@@ -18,8 +18,8 @@
   width: 100%;
   padding: var(--sp-16) var(--sp-24);
   background: var(--layer-1-surface);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
@@ -31,6 +31,22 @@
 }
 .layer-link[hidden] { display: none; }
 .layer-link:hover { background: var(--ztu-glass-strong); }
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：詳情頁以彈窗開啟時（detail-sheet 的 iframe，
+   html[data-embed]）或坐在浮層裡，玻璃容器退回無模糊、無投影的薄膜；玻璃只留給全頁模式。
+   配方同 card.css／kpi.css 的浮層規則，圓角照原樣不動。
+   hover 底色要跟著寫一次，否則本條權重較高會把 hover 蓋掉 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .layer-link,
+html[data-embed] .layer-link {
+  background: var(--ztu-film);
+  --glass-underlay: none;
+  isolation: auto;
+  border: 1px solid var(--nest-line);
+  box-shadow: none;
+}
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .layer-link:hover,
+html[data-embed] .layer-link:hover { background: var(--ztu-glass-strong); }
 .layer-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .layer-link__icon { flex: none; display: inline-grid; place-items: center; color: var(--muted-foreground); }
 .layer-link__icon .ztor-icon { width: var(--sp-18); height: var(--sp-18); }
