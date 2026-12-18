@@ -56,6 +56,8 @@
 <link rel="stylesheet" href="ds-components/vault-share.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/vault-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/upload-tile.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/kpi.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/product-list.css?v=r2.2"><!-- #653 列表檢視用商品清單元件 --><!-- #646 成效三格用 KPI 元件 -->
 <link rel="stylesheet" href="ds-components/vault-stage.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/vault-open.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/dropdown-menu.css?v=r2.2">
@@ -107,7 +109,26 @@
           </div>
         </div>
         <!-- D507（2026-11-02 使用者裁決）：「認識粉絲系統」入口只留在粉絲名冊（fans-crm.html），本頁不設。 -->
-        <div class="page-intro__actions">
+      </div>
+
+      <!-- 分級名稱的唯一出處是 tier-settings.tier.*；這裡放一份被 i18n 翻好的
+           隱藏節點，讓 vault-store / media-vault 讀 DOM 拿名字，而不是各自再
+           寫一份對照表（同 benefit-matrix.js 讀欄頭 badge 的理由）。 -->
+      <div hidden data-tier-names>
+        <span data-tier-name="inner"   data-i18n="tier-settings.tier.inner">Inner Circle</span>
+        <span data-tier-name="super"   data-i18n="tier-settings.tier.superfan">Super Fans</span>
+        <span data-tier-name="devoted" data-i18n="tier-settings.tier.devoted">Ranked Fans</span>
+        <span data-tier-name="fan"     data-i18n="tier-settings.tier.fan">Fan</span>
+      </div>
+
+      <!-- 版型（2026-11-02 改版，note/媒體庫UX重新規劃.md）：左欄庫房列表｜右側主欄。
+           主欄由上而下：庫房標頭 → 成效三格 → 檢視身分提示／上鎖卡 → 內容（灰底容器＋三欄直式卡片）→ 開啟方式（條件開啟｜鑰匙開啟）。
+           原本的三分頁（總覽／內容與任務／存取權限）取消，網址 #overview 等 hash 不再有作用。
+           樣式：ds-components/vault-list.css、vault-stage.css、vault-open.css。 -->
+      <div class="vault-shell">
+
+        <aside class="vault-list" data-vault-rail aria-label="Vaults">
+          <!-- #644（2026-12-18）使用者「改到左側欄上面」：檢視身分從頁首右側搬到庫房清單最上面（舊位置：.page-intro__actions）。 -->
           <!-- 檢視器：選一個分級，整座庫房換成那一級粉絲看到的樣子——清單把打不開的
                庫房壓暗、打不開的那座蓋上遮罩、總覽補一行這一級的人數、每件內容換成
                該分級的結果。 -->
@@ -133,30 +154,8 @@
                      data-i18n-placeholder="vault.person.ph" data-i18n-aria-label="vault.person.aria">
               <div class="owner-lookup__results" id="vault-person-results" role="listbox" hidden></div>
             </div>
-            <button class="btn btn--ghost btn--sm" type="button" data-vault-lens-reset hidden>
-              <i data-lucide="rotate-ccw" class="ztor-icon"></i><span data-i18n="vault.lens.reset">Back to my view</span>
-            </button>
+          <!-- #645 使用者框選「回到我的視角」：「移除」——改回自己的視角就從下拉選「你（全部庫房）」 -->
           </div>
-        </div>
-      </div>
-
-      <!-- 分級名稱的唯一出處是 tier-settings.tier.*；這裡放一份被 i18n 翻好的
-           隱藏節點，讓 vault-store / media-vault 讀 DOM 拿名字，而不是各自再
-           寫一份對照表（同 benefit-matrix.js 讀欄頭 badge 的理由）。 -->
-      <div hidden data-tier-names>
-        <span data-tier-name="inner"   data-i18n="tier-settings.tier.inner">Inner Circle</span>
-        <span data-tier-name="super"   data-i18n="tier-settings.tier.superfan">Super Fans</span>
-        <span data-tier-name="devoted" data-i18n="tier-settings.tier.devoted">Ranked Fans</span>
-        <span data-tier-name="fan"     data-i18n="tier-settings.tier.fan">Fan</span>
-      </div>
-
-      <!-- 版型（2026-11-02 改版，note/媒體庫UX重新規劃.md）：左欄庫房列表｜右側主欄。
-           主欄由上而下：庫房標頭 → 成效三格 → 檢視身分提示／上鎖卡 → 內容（灰底容器＋三欄直式卡片）→ 開啟方式（條件開啟｜鑰匙開啟）。
-           原本的三分頁（總覽／內容與任務／存取權限）取消，網址 #overview 等 hash 不再有作用。
-           樣式：ds-components/vault-list.css、vault-stage.css、vault-open.css。 -->
-      <div class="vault-shell">
-
-        <aside class="vault-list" data-vault-rail aria-label="Vaults">
           <div class="vault-list__head">
             <span class="vault-list__label" data-i18n="vault.rail.label">Vaults</span>
             <span class="vault-list__count" data-vault-count></span>
@@ -238,7 +237,6 @@
 
       <!-- 原型聲明：整頁的免責，不屬於任何一座庫房，所以收到頁尾當小字，不再用
            info-banner 壓在媒體清單下面（2026-07-31 使用者裁決）。 -->
-      <p class="page-note" data-i18n="vault.note.demo">Vault contents and fan counts are prototype sample data. Fan totals match the Fans overview (1,283) and every limited-run figure is capped at what actually sold.</p>
 
     </div>
   </main>

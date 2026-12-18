@@ -14,11 +14,158 @@
 >
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
+## 2026-12-18（六百五十五）· 媒體庫列表：類型獨立成欄、任務文字換行（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選任務欄被截斷的文字：「寬度不夠就換行」；框選名稱下的「音檔 · 4:12」：「類型獨立成一個欄位」。
+- `js/media-vault.js`：型別圖示＋型別（影音接時長）從名稱下的灰字移到新的「類型」欄（`.vault-row__kind`，i18n `vault.col.kind`）；名稱下只剩封面那件的「封面」徽章。`ds-components/vault-stage.css`：欄寬改 16px／60px／1fr／6.5rem／16rem／5rem；列表的任務文字與名稱都改成寬度不夠就換行、不截斷（格狀卡片不變）。`ds-specs/4.246-vault-stage.md` 同步。
+
+## 2026-12-18（六百五十四）· 媒體庫列表拖曳改成跟電子商店商品清單一樣（B 反饋）
+**標籤**：release2.4
+
+- 使用者：「拖曳過一個東西，就會出現黃色線條，拖曳的效果要做得和電子商店的商品清單的拖曳一樣」。
+- `js/media-vault.js`：列表檢視不再用原生拖放（拖過每列亮主色線），改用 `e-shop.html` 同一套 Pointer Events 拖曳：只從最前面把手起拖、被拖的列套 `.product-list__row.is-dragging` 抬起並黏在游標上、其他列即時讓位，放手照畫面順序存回；拖完不會誤開設定。格狀檢視仍用原生拖放。`ds-components/vault-stage.css` 移除列表的主色線與半透明規則；`ds-specs/4.246-vault-stage.md` 同步。
+
+## 2026-12-18（六百五十三）· 媒體庫列表檢視改用電子商店商品清單的樣式（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選列表各列：「這一條條的樣式改成電子商店的商品清單的樣式」。
+- `js/media-vault.js`：列表檢視不再畫成一張張卡片橫列，改用 product-list 元件（同 `e-shop.html` 商品清單）：無框列＋分隔線、hover 浮起、最前面 `product-list__drag` 把手、60px 直式縮圖、名稱＋灰字說明（型別、時長、封面徽章），欄位名稱改用 `product-list__head`。點開、拖曳排序照舊（拖曳與鍵盤選擇器改認 `[data-item]`）。
+- `media-vault.html` 加載 `product-list.css`；`ds-components/vault-stage.css` 移除 #647／#649／#651／#652 的卡片橫列、把手、欄位名稱列規則，換成 `.product-list--vault` 欄寬與 `.vault-row*`。`ds-specs/4.246-vault-stage.md`、`ds-specs/4.27-product-list.md` 同步。
+
+## 2026-12-18（六百五十二）· 媒體庫列表檢視加欄位名稱（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選列表第一列上方：「上面要有欄位名稱」。`js/media-vault.js` 列表時多一列 `.vault-pool__cols`：內容／任務／查看人數（檢視身分開著時最後一欄是「狀態」）；任務欄跟著 S86 版本閘，release2.4 不顯示。`ds-components/vault-stage.css` 任務欄與最後一欄改固定寬度，每列與欄位名稱對齊。新 i18n 鍵 `vault.col.*`；`ds-specs/4.246-vault-stage.md` 同步。
+
+## 2026-12-18（六百五十一）· 媒體庫列表縮圖改成跟格狀一樣的直式比例（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選列表縮圖：「圖片比例不對」。`ds-components/vault-stage.css` 列表縮圖由 1:1 方形改成 `--img-portrait`（2:3，同格狀卡），寬 3.5rem → 3rem（高 4.5rem）。`ds-specs/4.246-vault-stage.md` 同步。
+
+## 2026-12-18（六百五十）· 媒體庫列表拖曳把手左邊加空間（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選把手：「icon 前面要有空格」。`ds-components/vault-stage.css` 列表列的左內距 sp-4 → sp-12，把手不再貼著列的左緣。
+
+## 2026-12-18（六百四十九）· 媒體庫列表檢視每列加拖曳把手（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選列表每列最左側：「前面要有可以拖曳的 icon」。`js/media-vault.js` 每張內容卡最前面加 `.vault-card__grip`（`grip-vertical`），`ds-components/vault-stage.css` 只在列表檢視顯示（格狀不顯示），列變成「把手｜縮圖｜文字」三欄。拖曳行為不變（整列可拖）。`ds-specs/4.246-vault-stage.md` 同步。
+
+## 2026-12-18（六百四十八）· 媒體庫內容區加標題「內容物」（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選內容區說明句：「要有標題『內容物』」。`js/media-vault.js`：說明句上面加 `h3.vault-pool__title`（新 i18n 鍵 `vault.pool.title`，英文 Contents），字級同「條件開啟」。`ds-components/vault-stage.css`、demo、`ds-specs/4.246-vault-stage.md` 同步。
+
+## 2026-12-18（六百四十七）· 媒體庫內容新增列表檢視、右上切換格狀／列表（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選內容區右上空白處：「新增列表視角，並且右上角可以切換列表或 grid」。
+- `js/media-vault.js`：內容區標題列右側加 `.segmented.vault-pool__view`（圖示版，格狀 `layout-grid`／列表 `list`，`data-vault-viewmode`），切換存在頁面狀態（重新整理回到格狀）；列表時內容容器加 `.vault-pool__grid--list`。同一張卡片換排法，點開設定、拖曳排序照舊。列表一列一件：小方形縮圖｜名稱＋媒體型別與時長（封面那件多一個「封面」徽章，`.vault-card__listmeta`）｜任務與查看數；「添加」縮成一列。建立流程裡的內容也跟著同一個檢視。彈窗版 `media-vault-popup.html` 沒有列表樣式，不畫切換。
+- `ds-components/vault-stage.css` 新增列表規則；新 i18n 鍵 `vault.view.*`；功能表補登 `S159`（🟣 release2.4，`devtools.js` 後備同步）。demo 與 `ds-specs/4.246-vault-stage.md` 同步。
+
+## 2026-12-18（六百四十六）· 媒體庫成效三格改用粉絲管理頁的 KPI 樣式（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選三格：「樣式要和粉絲管理頁的 bento 一樣，灰色標題小字在上面」。
+- `js/media-vault.js`：三格改用 KPI 元件（`.kpi`，同 `fans-crm.html`），灰色小標題在上、數字在下；可點開查看／播放的第一格用 `.kpi--tappable`＋右上 chevron。`media-vault.html` 加載 `kpi.css`；`ds-components/vault-stage.css` 移除自訂卡面與 `__v`／`__l`／`__s`／`__go`、`__tile--open` 的 hover 規則（改由 KPI 元件負責）。demo 與 `ds-specs/4.246-vault-stage.md` 同步。
+
+## 2026-12-18（六百四十五）· 媒體庫拿掉「回到我的視角」（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選檢視身分下方的「回到我的視角」：「移除」。`media-vault.html` 拿掉這顆；改回自己的視角從下拉選「你（全部庫房）」。`js/media-vault.js` 對這顆按鈕改成有才綁（彈窗版 `media-vault-popup.html` 仍保留）。
+
+## 2026-12-18（六百四十四）· 媒體庫「檢視身分」搬到庫房清單上方（B 反饋）
+**標籤**：release2.4
+
+- 使用者畫箭頭把頁首右側的「檢視身分」指到左欄「庫房」上方：「改到左側欄上面」。
+- `media-vault.html`：檢視器（`.vault-lens`，含指定粉絲搜尋框與「回到我的視角」）從 `.page-intro__actions` 搬到 `.vault-list` 最上面；`ds-components/media-vault.css` 加左欄內直排、撐滿寬度的規則。彈窗版 `media-vault-popup.html` 本來就放在彈窗標題列，不動。
+
+## 2026-12-18（六百四十三）· 媒體庫總覽三格拿掉小字（A spec · D590）
+**標籤**：release2.4
+
+- 使用者框選三格數字下的「佔全部 1,283 位的 10%」「只增不減」「至少一件」：「小字都不要」。
+- `js/media-vault.js`：`tile()` 不再畫 `.vault-bento__s`，三格只留數字與標題。規格 5.1.7.3 F3 與規則手冊 `fans-vault.html` 同步（D590 一併追認 #639 拿掉的件數說明）。`.vault-bento__s` 樣式已無消費者，留給巡檢。
+
+## 2026-12-18（六百四十二）· 媒體庫的分享、下架收進 ⋯ 選單（B 反饋）
+**標籤**：release2.4
+
+- 使用者：「分享和下架放到點點下拉裡」。`js/media-vault.js`：頁首 ⋯ 選單依序是分享、下架（排程中是取消排程）、刪除；頁首只剩預覽封面、草稿的「上架」或已下架的「重新上架」（這兩顆是主要行動，留在外面）、⋯。`ds-specs/4.246-vault-stage.md` 與 demo 同步。
+
+## 2026-12-18（六百四十一）· 媒體庫副標題與描述就地編輯（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選 ⋯ 裡的「編輯副標題與描述」畫箭頭指到副標題與描述：「直接在這裡可以改」。
+- `js/media-vault.js`：點副標題或描述就地變成輸入框（同名稱改名），Enter 存、Shift＋Enter 換行、Esc 取消、點外面存；沒填時顯示淡字「加副標題」「加描述」當入口（新 i18n 鍵 `vault.det.sub.add`、`vault.det.desc.add`）。⋯ 裡的「編輯副標題與描述」拿掉，原彈窗（`[data-det-*]`）沒有入口了、留著待巡檢。`ds-components/vault-stage.css` 新增 `.vault-bar__editable(--empty)`、`.vault-bar__subinput`、`.vault-bar__descinput`；`ds-specs/4.246-vault-stage.md` 與 demo 同步。
+
+## 2026-12-18（六百四十）· 媒體庫「預覽封面」搬到頁首動作列（B 反饋）
+**標籤**：release2.4
+
+- 使用者畫箭頭把內容區右上的「預覽封面」指到「分享」左邊：「放到這」。
+- `js/media-vault.js`：按鈕從內容區說明列移到頁首動作列第一顆，改 `btn--outline`（同分享、下架）；庫房還沒有內容時不畫。內容區那一行只留拖曳說明。
+
+## 2026-12-18（六百三十九）· 媒體庫拿掉庫房數、列表人數與總覽下的任務說明（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選「6 座」、列表的「129 人」、總覽三格下的「另有 2 件的任務還沒有逐人資料，沒有算進來。」：「移除」。
+- `js/media-vault.js`：庫房清單標題右側不再寫庫房數（檢視身分切到某一級或某位粉絲時仍寫對象）；每列第二行只留狀態，鎖住／只靠鑰匙等非人數的字照舊；總覽三格下的 D565 件數句拿掉（刪除確認裡同一句保留）。
+
+## 2026-12-18（六百三十八）· 媒體庫拿掉頁尾的示範資料說明（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選頁尾「庫房內容與粉絲人數為原型示範資料…」：「移除」。`media-vault.html`、`media-vault-popup.html` 的 `.page-note`（`vault.note.demo`）拿掉；i18n 鍵保留未用。
+
+## 2026-12-18（六百三十七）· 鑰匙清單狀態徽章同寬（B 反饋）
+
+- 使用者框選「已撤銷」「有效」：「標籤好像還是沒對齊寬度」。`ds-components/vault-open.css`：`.vault-key > .badge` 改撐滿狀態欄、文字置中，各狀態徽章同寬。`ds-specs/4.247-vault-open.md` 同步。
+
+## 2026-12-18（六百三十六）· 鑰匙列的更多選單改直立三點（B 反饋）
+
+- 使用者：「直立的點點」。`js/media-vault.js` 觸發圖示 `more-horizontal` 改 `more-vertical`；demo 與 `ds-specs/4.247-vault-open.md`、`4.26-dropdown-menu.md` 同步。
+
+## 2026-12-18（六百三十五）· 媒體庫鑰匙的撤銷收進「⋯」選單（B 反饋）
+
+- 使用者框選列尾紅框「撤銷」：「改成三個點點的 icon，下拉才看到撤銷」。
+- `js/media-vault.js`：列尾改 `more-horizontal` 圖示鈕（`details.dropdown.vault-key__more`，沿用 dropdown-menu 元件），點開才有紅字「撤銷」（`.dropdown__item--danger`），按下照舊先跳確認；點選單外面收起。已撤銷的那列沒有這顆。`design-system-components-forms.html` demo、`ds-specs/4.247-vault-open.md`、`ds-specs/4.26-dropdown-menu.md` 同步。鑰匙（S123）只在完整版。
+
+## 2026-12-18（六百三十四）· 媒體庫條件開啟說明句改「N 人可使用任一方式開啟」（A spec · D589）
+**標籤**：release2.4
+
+- 使用者框選說明句「達成任一種方法就進得來」：「xxx人可使用任一方式開啟」，並畫掉右側「128 人符合任一種」：「移除」。
+- `js/media-vault.js`：有條件時說明句帶人數（新鍵 `vault.open.cond.desc.n`），右側 `.vault-way__n` 不再畫；只有空方法時仍寫原句。`design-system-components-forms.html` demo 同步；規則手冊 `rulebook/fans-vault-rules.html` 同步。
+
+## 2026-12-18（六百三十三）· 媒體庫鑰匙清單欄位對齊、撤銷改紅框按鈕（B 反饋）
+
+- 使用者框選鑰匙清單右半：「欄位要對齊，並且撤銷要用紅色的按鈕」。
+- `ds-components/vault-open.css`：欄由 `.vault-way__keys` 統一決定，`.vault-key` 用 `subgrid` 跟著同一組欄（舊做法每列各自 auto 欄，已撤銷那列少了複製與撤銷就錯開）；已領次數靠右、狀態徽章靠左。
+- `js/media-vault.js`：撤銷鈕 `btn--ghost` 改 `btn--destructive`（紅框，同全站移除按鈕的裁示）。`design-system-components-forms.html` demo 與 `ds-specs/4.247-vault-open.md` 同步。鑰匙（S123）只在完整版。
+
+## 2026-12-18（六百三十二）· 媒體庫拿掉「管理鑰匙」與抽屜裡重複的鑰匙清單（B 反饋）
+
+- 使用者框選「發一把鑰匙」與「管理鑰匙」：「這兩個打開是不是一樣的東西？」→ 是同一個抽屜，只停的位置不同 →「拿掉管理鑰匙」。
+- `js/media-vault.js`：存取權限分頁鑰匙清單底下的「管理鑰匙」拿掉；分享抽屜的「已發出的鑰匙」段落也拿掉（跟頁面清單重複，規格 5.1.7.3 F4 要求的代碼、用途、已領／可用次數、狀態都在頁面清單），抽屜只留發鑰匙。`openShare` 的 `keys` 停留邏輯一併刪除。
+- `ds-specs/4.247-vault-open.md`、`ds-components/vault-open.css` 註解、`design-system-components-forms.html` demo 同步；`.vault-way__manage`、`.vshare__keys`、`.vkey*` 已無消費者，留給巡檢。鑰匙（S123）只在完整版，release2.4 不受影響。
+
+## 2026-12-18（六百三十一）· 媒體庫「商品已下架」提醒移進該條條件（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選方法卡底部的「商品已下架，之後不會再有新的人符合。」：「這句加在選定的商品標籤中」。
+- `js/media-vault.js` 提醒改畫在那一條「購買過」條件的內容格裡，商品名下面一行警示小字；方法卡底部那一行拿掉。`js/vault-store.js` 新增 `ruleDelisted()`。
+- 使用者追加：「用無彩色比較淡的字」→ 提醒小字用 `--muted-foreground`，不用警示黃。
+- `ds-components/vault-open.css` 新增 `.vault-cond__val--warn`、`.vault-cond__name`、`.vault-cond__warn`；`.vault-way__hint--warn` 已無消費者（保留待巡檢）。`design-system-components-forms.html` demo 與 `ds-specs/4.247-vault-open.md` 同步。
+
+## 2026-12-18（六百三十）· 媒體庫方法卡拿掉「這些要一起達成」（B 反饋）
+**標籤**：release2.4
+
+- 使用者框選方法卡右欄頂端「這些要一起達成」：「這句話不用」。`js/media-vault.js` 不再畫這一行（`vault.ac.all` 鍵保留未用）；`design-system-components-forms.html` demo 與 `ds-specs/4.247-vault-open.md` 同步。同一種方法的條件要全部達成的規則不變（規格 5.1.7.3 F2；這句在規格只是用語建議）。
+
 ## 2026-12-18（六百二十九）· release2.4 媒體庫拿掉每件內容的任務（A spec · D588）
 **標籤**：release2.4
 
 - 使用者：「任務是不是在2.4沒有」→ 查到 P0 需求寫「內容與任務」分頁沒有逐件任務，與 2026-10-23 的範圍裁決衝突 →「拿掉任務」。
 - `feature-scope-map.md` S86 🟣 改 ⚪；`js/devtools.js` FEAT_TIER 後備 `S86: 'tbd'`。release2.4 看不到內容抽屜的任務區、卡片上的任務列與每件標籤；完整版照舊。
+- 提到任務的說明句換成不提任務的版本（S86 關閉時）：頁首說明 `vault.sub.nt`、建立流程第 2 步 `vault.wiz.sub2.nt`、第 3 步 `vault.wiz.sub3.nk.nt`（`js/media-vault.js`、`js/i18n.js`）。
 - `js/vault-store.js` `taskOf()`：S86 不在版本內時一律回「不設任務」，每件「目前看得到」＝進得了庫的人數，總覽與上鎖卡的數字跟著一致（不改資料，切回完整版任務都還在，同 UIA-300）。
 
 ## 2026-12-18（六百二十八）· 媒體庫：進庫方法可以整個移除（B 反饋）

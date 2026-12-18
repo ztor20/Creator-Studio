@@ -566,6 +566,15 @@
     'fan-detail.tl.invite-rev': { en: 'Invite points reversed', zh: '邀請點數扣回' },
     'fan-detail.tl.invite-rev-sub': { en: 'Lin Pei-shan unfollowed within 14 days', zh: '林佩珊追蹤未滿 14 天就取消' },
     'vault.cover.badge': { en: 'Cover', zh: '封面' },
+    'vault.pool.title': { en: 'Contents', zh: '內容物' },   // #648
+    'vault.col.item': { en: 'Item', zh: '內容' },   // #652 列表欄位名稱
+    'vault.col.kind': { en: 'Type', zh: '類型' },   // #655
+    'vault.col.task': { en: 'Task', zh: '任務' },
+    'vault.col.viewers': { en: 'Viewers', zh: '查看人數' },
+    'vault.col.status': { en: 'Status', zh: '狀態' },
+    'vault.view.aria': { en: 'Content view', zh: '內容檢視方式' },   // #647
+    'vault.view.grid': { en: 'Grid', zh: '格狀' },
+    'vault.view.list': { en: 'List', zh: '列表' },
     'vault.cover.hint': { en: 'Drag to reorder. The first photo or video is the cover.', zh: '拖曳調整順序；第一張照片或影片就是封面。' },
     'vault.cover.hint.audio': { en: 'Drag to reorder. With audio only, the cover is a music note.', zh: '拖曳調整順序；只有音檔時，封面是音符圖示。' },
     'vault.cover.preview': { en: 'Preview cover', zh: '預覽封面' },
@@ -578,6 +587,8 @@
     'vault.det.desc.ph': { en: 'What’s inside and why it’s worth unlocking', zh: '裡面有什麼、為什麼值得解開' },
     'vault.det.save': { en: 'Save', zh: '儲存' },
     'vault.det.saved': { en: 'Subtitle and description saved', zh: '副標題與描述已儲存' },
+    'vault.det.sub.add': { en: 'Add a subtitle', zh: '加副標題' },   // #641 就地編輯的空白入口
+    'vault.det.desc.add': { en: 'Add a description', zh: '加描述' },
     'ploy.ev.nocap': { en: 'No cap', zh: '無上限' },
     'ploy.ev.within': { en: 'within', zh: '在' },
     'ploy.ev.cap-max': { en: 'Cap', zh: '上限' },
@@ -12049,6 +12060,7 @@
     'vault.crumb.fans': { en: 'Fans', zh: '粉絲' },
     'vault.crumb.self': { en: 'Media Vault', zh: '媒體庫' },
     'vault.h1':         { en: 'Media Vault', zh: '媒體庫' },
+    'vault.sub.nt':     { en: 'Gated vaults that live behind your fan tiers. Make a vault, decide who gets in, then fill it. Every vault shows how many fans can open it right now.', zh: '一組擋在粉絲分級後面的媒體庫房。開一座庫房、決定誰進得來，再把東西放進去。每座庫房都會顯示現在有幾位粉絲打得開。' },   // 2026-12-18 D588：release2.4 沒有逐件任務（S86 關閉）時的頁首說明
     'vault.sub':        { en: 'Gated vaults that live behind your fan tiers. Make a vault, decide who gets in, then fill it — and give any item its own task. Every vault shows how many fans can open it right now.', zh: '一組擋在粉絲分級後面的媒體庫房。開一座庫房、決定誰進得來，再把東西放進去，每件內容還能各自設一個任務。每座庫房都會顯示現在有幾位粉絲打得開。' },
     'vault.btn.new':    { en: 'New vault', zh: '新增庫房' },
     'vault.rail.label': { en: 'Vaults', zh: '庫房' },
@@ -12321,7 +12333,8 @@
     'vault.open.cond': { en: 'By condition', zh: '條件開啟' },
     'vault.open.key': { en: 'By key', zh: '鑰匙開啟' },
     'vault.open.cond.desc': { en: 'Meet any one way to get in', zh: '達成任一種方法就進得來' },   // 2026-11-02 D497 存取權限固定文案
-    'vault.open.cond.n': { en: '{n} fans meet any one', zh: '{n} 人符合任一種' },
+    'vault.open.cond.n': { en: '{n} fans meet any one', zh: '{n} 人符合任一種' },   // #634 起不再使用（人數併進說明句）
+    'vault.open.cond.desc.n': { en: '{n} fans can open it with any one way', zh: '{n} 人可使用任一方式開啟' },   // 2026-12-18 D589：說明句帶人數，右側人數拿掉
     'vault.open.cond.add': { en: 'Add condition', zh: '加條件' },
     'vault.open.key.desc': { en: 'Holding a key opens it, no conditions checked', zh: '拿到鑰匙就能開，不看條件' },
     'vault.open.key.n': { en: '{n} fans claimed', zh: '已領 {n} 人' },
@@ -12341,9 +12354,11 @@
     'vault.wiz.sub1': { en: 'Fans see this name. You can change it later.', zh: '粉絲會看到這個名字，之後可以改。' },
     'vault.wiz.h2': { en: 'Add what fans will get', zh: '放進要給粉絲的內容' },
     'vault.wiz.sub2': { en: 'You can give each item a task now or later.', zh: '每件可以順手設任務，也可以之後再設。' },
+    'vault.wiz.sub2.nt': { en: 'Add photos, clips or audio. You can add more later.', zh: '放進照片、影片或音檔，之後也能再加。' },   // 2026-12-18 D588：release2.4 沒有逐件任務（S86 關閉）時的版本
     'vault.wiz.h3': { en: 'Who can open this vault', zh: '誰開得了這座庫房' },
     'vault.wiz.sub3': { en: 'Fans who meet any one way in, or hold a key, can open it. Once they’re in, each item’s task still applies.', zh: '符合任一種進庫方法、或拿到鑰匙，就能打開。打開之後，每件內容的任務照常。' },
     'vault.wiz.sub3.nk': { en: 'Fans who meet any one way in can open it. Once they’re in, each item’s task still applies.', zh: '符合任一種進庫方法，就能打開。打開之後，每件內容的任務照常。' },
+    'vault.wiz.sub3.nk.nt': { en: 'Fans who meet any one way in can open it and see everything inside.', zh: '符合任一種進庫方法，就能打開，看得到庫裡每一件。' },   // 2026-12-18 D588：沒有鑰匙也沒有逐件任務（release2.4）
     'vault.wiz.name': { en: 'Name', zh: '名稱' },
     'vault.wiz.name.ph': { en: 'e.g. Unreleased demos and stems', zh: '例如：未發行 Demo 與分軌' },
     'vault.wiz.name.req': { en: 'Give it a name first', zh: '先取個名字' },
