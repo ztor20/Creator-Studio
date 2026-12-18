@@ -240,7 +240,7 @@ a { color: inherit; text-decoration: none; }
  * attribute in <head> so the row layout is correct before paint.
  * ════════════════════════════════════════════════════════════ */
 /* ztorUI 換裝（2026-08-28 熔接自 demo/ztorui-skin，遷移計劃見專案根 r2.3-遷移計劃.md）：
-   檯面（body）壓到 --ztu-canvas，是全站最深的一階，星空與暖光都鋪在它身上；
+   檯面（body）壓到 --ztu-canvas，是全站最深的一階，光暈與顆粒都鋪在它身上（星空 2026-12-18 撤除）；
    外殼（.app）與內容面板（.main）不再各自上底色，改成見底。
    ⚠ background-size 明寫 auto：暖光是「一團」不是「一片圖樣」，不歸零的話會被別條
      規則的格距（例如精靈頁的 22px 點陣）繼承、把暖光切成方格。
@@ -248,13 +248,17 @@ a { color: inherit; text-decoration: none; }
    舊值：body 與 .app 皆 background: var(--surface-shell)。 */
 html[data-nav-mode="sidebar"] body {
   background-color: var(--layer-0-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
+  /* 2026-12-18 檯面改版（使用者在 lab-canvas-bg.html 選定「橘・琥珀霧」）：
+     品牌橘大片暖霧從上緣灑下、琥珀金一團在右上；固定在視窗上，捲動時光不跟著跑。
+     舊值：橘 15% 64%×48% at 26% 14%＋--ztu-bloom-1 10% 46%×40% at 88% 76%。 */
   background-image:
-    radial-gradient(64% 48% at 26% 14%,
-      color-mix(in srgb, var(--primary) 15%, transparent), transparent 70%),
-    radial-gradient(46% 40% at 88% 76%,
-      color-mix(in srgb, var(--ztu-bloom-1) 10%, transparent), transparent 72%);
+    radial-gradient(100% 60% at 30% -5%,
+      color-mix(in srgb, var(--primary) 18%, transparent), transparent 72%),
+    radial-gradient(70% 50% at 85% 20%,
+      color-mix(in srgb, var(--ztu-bloom-amber) 12%, transparent), transparent 72%);
   background-size: auto, auto;
   background-repeat: no-repeat, no-repeat;
+  background-attachment: fixed, fixed;
 }
 /* 留白只給「真的有外殼」的頁面。用 :has(> .app) 而不是只看 data-nav-mode——
    create-product 也帶 data-nav-mode="sidebar"，但它走 wizard 版型、body 底下沒有 .app，
@@ -2854,119 +2858,23 @@ body,
 
 
 /* ============================================================================
-   ztorUI 換裝（2026-08-28 熔接自 demo/ztorui-skin，遷移計劃見專案根
-   r2.3-遷移計劃.md）· 星空背景
+   檯面顆粒（2026-12-18，取代 2026-08-28 熔接的四層星空）
    ----------------------------------------------------------------------------
-   熔接自 skin §6（原檔 874–1235 行），選擇器一律去掉沙盒的 html 屬性閘前綴。
-   檯面的兩團暖光已就地併進上方 `html[data-nav-mode="sidebar"] body` 的原定義，
-   不重複寫在這裡。所有數值（漸層層數、alpha、磚距、位置、動畫週期與負延遲、
-   reduced-motion 凍結值）一律照抄沙盒，不重新設計。
+   使用者在 lab-canvas-bg.html 選定：純黑底＋橘・琥珀霧光暈＋顆粒（中等粗細、85%）。
+   顆粒是一張 220px 的 SVG 雜訊磚（feTurbulence，去飽和），用 overlay 疊在檯面上，
+   只有光暈那一區看得出顆粒，純黑處幾乎不顯。不動畫。
+   撤除的東西：四層星空 PNG（images/starfield-a..d.png 與其閃爍動畫）、清單頁的星空漸消 mask、
+   精靈頁的 22px 靜態點陣。星空原始碼仍在 assets/starfield/，要找回從 git 歷史取。
    ============================================================================ */
-
-/* ============================================================================
-   §6 · 背景底紋（星空）
-   ----------------------------------------------------------------------------
-   檯面＝兩團暖光；星點＝四個滿版偽元素，各自呼吸。
-   四層的理由：animation 作用在整個圖層上，一層裡的星星只能同時明同時暗；
-   拆成四層、四個互質週期（7／9／11／13 秒）再各給不同負延遲錯開相位，
-   相鄰的星星分屬不同層、各閃各的。四層是 CSS-only 的上限（html 與 body 各兩個偽元素）。
-   位置不規則：620／680／740／810px 四種大磚，磚內位置由固定種子的亂數產生、寫死在 CSS。
-   密度全螢幕約 750 顆；大小 1／1.3／1.6px；亮度 9–17% 白，最亮那階對齊舊點陣的白度。
-   成本只有 opacity：合成器動畫，不重排也不重繪。
-   ============================================================================ */
-
-/* 精靈頁沒有星點層（不走 app shell 版型），維持原本的靜態點陣。
-   body 已從這條移出——留在這裡的話，這條的 background-size:22px 會被 body 的
-   兩團暖光繼承，把暖光切成 22px 的方格。 */
-.wizard,
-.wizard__sheet--sectioned {
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--border) 55%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 22px 22px;
-}
-
-/* 清單頁的星點由上往下漸消（其他頁面保持整頁）。用 mask 把四層一起淡掉，
-   比疊一層不透明漸層乾淨——不必假設檯面色，暖光也不會被蓋住。區間 36%→90%。
-   Wave 3 C-2（2026-08-28 使用者裁決）：觸發條件從單一 `.list-dock` 擴到含
-   `.admin-table-wrap` 的 admin 表格密集頁——同一條 mask 規則加 selector，
-   不複製第二份。受影響：admin-ip-bank／admin-platform-fees／admin-video-review／
-   ip-bank-reporting／store-settings（後者巢狀在同一支表格元件，一併漸消，
-   實測合理，未另開分支）。 */
-html[data-nav-mode="sidebar"]:has(.list-dock, .admin-table-wrap)::before,
-html[data-nav-mode="sidebar"]:has(.list-dock, .admin-table-wrap)::after,
-html[data-nav-mode="sidebar"] body:has(.list-dock, .admin-table-wrap)::before,
-html[data-nav-mode="sidebar"] body:has(.list-dock, .admin-table-wrap)::after {
-  mask: linear-gradient(to bottom, #000 36%, transparent 90%);
-  -webkit-mask: linear-gradient(to bottom, #000 36%, transparent 90%);
-}
-
-/* 四層星點共用的骨架 */
-html[data-nav-mode="sidebar"]::before,
-html[data-nav-mode="sidebar"]::after,
-html[data-nav-mode="sidebar"] body::before,
-html[data-nav-mode="sidebar"] body::after {
+html[data-nav-mode="sidebar"]::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-
-/* 星空四層改吃烘好的 PNG（Wave 3，2026-08-28）
-   ------------------------------------------------------------------
-   原本每層是幾十個 radial-gradient 疊出來的（四層共 260 個圓點）。
-   瀏覽器每次換頁都要重新光柵化這 260 個漸層，實測讓首次繪製（FCP）
-   從 r2.2 的 216ms 惡化到 800-980ms；把星空拿掉就掉回 92-156ms。
-   改成平鋪 PNG 之後，光柵化變成一次解碼四張小圖，目標回到 150ms 級。
-
-   PNG 是 2 倍解析度（1240 / 1360 / 1480 / 1620 px 見方），
-   background-size 仍寫原本的 tile px，retina 螢幕上星點才不糊。
-
-   可調整的原始碼（四段原本的 radial-gradient 規則，逐字保留）與烘圖腳本在
-   assets/starfield/：改 starfield-gradients.css 後跑 bake.py 重烘即可。
-   要切回純 CSS 版，把 starfield-gradients.css 的四段內容貼回這裡。
-   ------------------------------------------------------------------ */
-html[data-nav-mode="sidebar"]::before {
-  background-image: url("images/starfield-a.png");
-  background-size: 620px 620px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
   background-repeat: repeat;
-  animation: ztu-star-a 7s ease-in-out 0s infinite;
-}
-html[data-nav-mode="sidebar"]::after {
-  background-image: url("images/starfield-b.png");
-  background-size: 680px 680px;
-  background-repeat: repeat;
-  animation: ztu-star-b 11s ease-in-out -3s infinite;
-}
-html[data-nav-mode="sidebar"] body::before {
-  background-image: url("images/starfield-c.png");
-  background-size: 740px 740px;
-  background-repeat: repeat;
-  animation: ztu-star-c 9s ease-in-out -5s infinite;
-}
-html[data-nav-mode="sidebar"] body::after {
-  background-image: url("images/starfield-d.png");
-  background-size: 810px 810px;
-  background-repeat: repeat;
-  animation: ztu-star-d 13s ease-in-out -8s infinite;
-}
-
-/* 四條曲線的明暗幅度與形狀各不相同：最暗壓到 0.12–0.22，星星才真的看得出在閃；
-   曲線做成「大部分時間偏暗、短暫衝到最亮」，平均亮度不會因為振幅大而變吵。 */
-@keyframes ztu-star-a { 0%, 100% { opacity: 0.18; } 45% { opacity: 1; } 60% { opacity: 0.55; } }
-@keyframes ztu-star-b { 0% { opacity: 1; } 30% { opacity: 0.15; } 65% { opacity: 0.85; } 100% { opacity: 1; } }
-@keyframes ztu-star-c { 0%, 100% { opacity: 0.22; } 35% { opacity: 1; } 55% { opacity: 0.3; } 80% { opacity: 0.7; } }
-@keyframes ztu-star-d { 0%, 100% { opacity: 0.75; } 25% { opacity: 0.12; } 70% { opacity: 1; } }
-
-/* 系統關閉動態效果時，星點停在中間亮度、不閃。 */
-@media (prefers-reduced-motion: reduce) {
-  html[data-nav-mode="sidebar"]::before,
-  html[data-nav-mode="sidebar"]::after,
-  html[data-nav-mode="sidebar"] body::before,
-  html[data-nav-mode="sidebar"] body::after {
-    animation: none;
-    opacity: 0.85;
-  }
+  opacity: 0.85;
+  mix-blend-mode: overlay;
 }

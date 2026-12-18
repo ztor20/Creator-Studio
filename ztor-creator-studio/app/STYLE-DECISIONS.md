@@ -106,7 +106,7 @@
 | Q78 | 彈出層（dropdown／popover／dialog）要不要也跟著卡片一起玻璃化 | 2026-08-28 | [design-system.md](design-system.md) `--float-glass`／`--float-blur` | 有後續修訂，見封存原文；2026-12-17 使用者裁示擴大：所有浮在內容上的層（抽屜、toast、提示泡泡、貼底動作列、貼頂表頭）一律玻璃＋模糊，見 ds-pillars/2-3-role-mode.md；同日再裁示深色配方改成卡片玻璃（白 5%＋50px 模糊，lab-order-bundle.html A／B／C 選 B），hover 一起換成 `--ztu-glass-strong`；2026-12-18 使用者裁示「改卡片玻璃做法」：卡片等容器的模糊改由 `::before` 墊層做、本體不帶 backdrop-filter，卡裡的浮層才模糊得到卡外（`_tokens.css`「容器玻璃墊層」） |
 | Q79 | 玻璃卡的 backdrop-filter 模糊半徑要抓多大 | 2026-08-28 | [design-system.md](design-system.md) 模糊半徑的判準 |  |
 | Q80 | 選中態的視覺語彙 | 2026-08-28 | [design-system.md](design-system.md) 選中態依場景分五種語彙 |  |
-| Q81 | app shell 檯面要不要有裝飾層 | 2026-08-28 | [design-system.md](design-system.md) 星空背景 |  |
+| Q81 | app shell 檯面要不要有裝飾層 | 2026-08-28 | [ds-pillars/1-foundation.md](ds-pillars/1-foundation.md) App shell 檯面 | 2026-12-18 使用者裁示改版：撤星空，改純黑＋橘・琥珀霧光暈＋顆粒（lab-canvas-bg.html 選定）；Q85 漸消隨星空一併失效 |
 | Q82 | KPI 數字要不要換成規格書 §1.9 定義的 --font-dot（Doto 點陣字面） | 2026-08-28 | [ds-specs/4.12-kpi.md](ds-specs/4.12-kpi.md) |  |
 | Q83 | .kpi--hero 實色橘卡與 Q77「表面中性玻璃、顏色只在光與文字」字面衝突，要不要玻璃化 | 2026-08-28 | [ds-specs/4.12-kpi.md](ds-specs/4.12-kpi.md) |  |
 | Q84 | .info-banner 實色 --accent 面與 Q77 衝突，且是 Wave 2 熔接漏… | 2026-08-28 | [ds-specs/4.7-info-banner.md](ds-specs/4.7-info-banner.md) |  |

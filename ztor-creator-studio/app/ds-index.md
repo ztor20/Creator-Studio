@@ -256,7 +256,7 @@
 - Loyalty settings ｜ 平台忠誠點數設定的已儲存值模組，作為原型的單一資料來源 ｜ 規格 `ds-specs/loyalty-settings.md`
 - Fans roster ｜ 粉絲示範母體：純資料模組 `js/fans-roster.js`，無自帶 CSS ｜ 規格 `ds-specs/fans-roster.md`
 
-## Pillar 1 速查 · Tokens（_tokens.css，亮色，共 304 條）
+## Pillar 1 速查 · Tokens（_tokens.css，亮色，共 305 條）
 
 ### --accent-*
 - `--accent`: #F3F3F3
@@ -637,7 +637,7 @@
 - `--ztu-glass-strong`: rgba(255, 255, 255, 0.12)
 - `--ztu-glass-rim`: rgba(255, 255, 255, 0.15)
 - `--ztu-film`: rgba(255, 255, 255, 0.035)
-- `--ztu-canvas`: #0a0a09
+- `--ztu-canvas`: #000000
 - `--ztu-blur-shell`: 14px
 - `--ztu-shell-gutter`: 14px
 - `--ztu-shell-solid`: #1c1c1b
@@ -653,6 +653,7 @@
 - `--ztu-bloom-2`: #e8894f
 - `--ztu-bloom-3`: #f0a85e
 - `--ztu-bloom-4`: #f5cd80
+- `--ztu-bloom-amber`: #fbbf24
 - `--ztu-accent-surface`: linear-gradient(150deg, color-mix(in srgb, #ffc178 78%, transparent),…
 - `--ztu-accent-blur`: blur(16px) saturate(1.25)
 - `--ztu-accent-glow`: 0 4px 18px color-mix(in srgb, #ffa33f 30%, transparent), inset 0 1px …

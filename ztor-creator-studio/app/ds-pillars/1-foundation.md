@@ -109,12 +109,12 @@ Ztor Creator Studio · R 2.2 runs on a **clean white canvas with neutral light-g
 
 | Token | Value | 用途 | 消費者 |
 |---|---|---|---|
-| `--ztu-canvas` | `#0a0a09` | app shell 檯面色——比任何面板都深，圓角玻璃面板浮在其上 | `body` 的 `background-color`（sidebar 模式） |
+| `--ztu-canvas` | `#000000` | app shell 檯面色——比任何面板都深，圓角玻璃面板浮在其上 | `body` 的 `background-color`（sidebar 模式） |
 | `--ztu-shell-gutter` | `14px` | 玻璃外殼與視窗邊之間的留白，四邊等寬 | `.app` 的 `gap`／`height`（扣兩倍留白）／`padding` |
 | `--ztu-shell-solid` | `#1c1c1b` | 外殼玻璃疊在檯面上換算出的實色等價——給「必須是實色但要跟外殼同一階」的填色用（background-image 吃不到 backdrop-filter） | `.list-dock.is-snapped .list-dock__bars` 兩塊向外凹角的徑向漸層填色 |
 | `--ztu-blur-shell` | `14px` | **待採用**——與 `--ztu-blur-glass`／`--ztu-blur-heavy` 同段定義，全站目前無 `var()` 引用 | — |
 
-**Foundation · 星空背景**（STYLE-DECISIONS Q81）— 四層星空以 CSS 偽元素（`html::before`／`::after` 等）與 `radial-gradient` 疊圖繪製，不是 token 化的顏色值（磚位與 alpha 一字不差照抄沙盒），詳見下方「App shell 與星空背景」一節；`--ztu-bloom-*` 是與星空同色系但用途不同的霧光色票，見下表。
+**Foundation · 檯面光暈與顆粒**（STYLE-DECISIONS Q81，2026-12-18 改版）— 檯面由 `--ztu-canvas`（純黑）＋兩團徑向光暈（`--primary`、`--ztu-bloom-amber`）＋一層 SVG 雜訊顆粒組成，詳見下方「App shell 檯面」一節；舊的四層星空已撤除。`--ztu-bloom-*` 是霧光色票，見下表。
 
 **Foundation · 模糊、陰影與發光**
 
@@ -132,6 +132,7 @@ Ztor Creator Studio · R 2.2 runs on a **clean white canvas with neutral light-g
 | `--ztu-bloom-2` | `#e8894f` | 霧光色票 2 | **待採用**——只在 `--bloom-surface` 的字面漸層值裡以 hex 出現，全站無 `var(--ztu-bloom-2)` 引用 |
 | `--ztu-bloom-3` | `#f0a85e` | 霧光色票 3 | **待採用**（同上） |
 | `--ztu-bloom-4` | `#f5cd80` | 霧光色票 4（暖黃端） | **待採用**（同上） |
+| `--ztu-bloom-amber` | `#fbbf24` | 檯面第二團光（琥珀金），2026-12-18 檯面改版新增 | `body` 光暈（`shared.css`，sidebar 模式） |
 
 **模糊半徑的判準（2026-08-28，STYLE-DECISIONS Q79）**：模糊半徑必須遠小於該層的高度，太大會糊到看不出材質。
 
@@ -420,15 +421,17 @@ Durations sit in the `150–300ms` range with ease-out curves; `transition: all`
 - Dashboard leads with a full-bleed hero band; other pages open with a page-intro
 - Footer 80px padding · pure black
 
-**App shell 檯面與星空背景（ztorUI 換裝，2026-08-28 熔接，Wave 1）** — sidebar 導覽模式下，`body` 底色改為 `--ztu-canvas`（`#0a0a09`，全站最深的檯面），玻璃化的 `.app` 外殼（見 §1.1b）以 `--ztu-shell-gutter`（14px）留白浮在檯面正中央，不再貼齊視窗邊。檯面疊三層裝飾，一律 CSS 繪製、不吃任何圖片素材：
+**App shell 檯面（2026-12-18 改版，取代 2026-08-28 Wave 1 的星空）** — sidebar 導覽模式下，`body` 底色是 `--ztu-canvas`（`#000000`，全站最深的檯面），玻璃化的 `.app` 外殼（見 §1.1b）以 `--ztu-shell-gutter`（14px）留白浮在檯面正中央。檯面疊兩層裝飾，一律 CSS 繪製、不吃圖片素材。使用者在探索頁 `lab-canvas-bg.html` 比較後選定「純黑＋橘・琥珀霧＋顆粒」：
 
-- **兩團暖光**：檯面上兩個大範圍、低飽和的徑向漸層暈染（`--ztu-bloom-1` 系），只在 sidebar 模式生效，與外殼留白同一條規則寫在 `body` 上。
-- **四層星空**：四組 `radial-gradient` 疊圖磚（620／680／740／810px 四種尺寸，各自的位置與 alpha 值），各自掛一組 `@keyframes ztu-star-a` ~ `-d`（7／11／9／13 秒，負延遲 0／−3／−5／−8 秒錯開），只動 `opacity`（合成器動畫、不佔用主執行緒），`position: fixed` 鋪滿全螢幕、`z-index: -1` 墊在最底。`prefers-reduced-motion: reduce` 時凍結在 `opacity: 0.85`，不播放呼吸動畫。
-- **精靈頁靜態點陣**：`.wizard`／`.wizard__sheet--sectioned` 用固定 22px 格距的點陣背景（非動態），與四層星空是不同機制、不疊在一起。
+- **兩團光暈**（寫在 `html[data-nav-mode="sidebar"] body`，`background-attachment: fixed`，捲動時不跟著跑）：
+  - 品牌橘 `--primary` 18%，`100%×60%` 橢圓、圓心在 `30% -5%`（從上緣灑下的大片暖霧）。
+  - 琥珀金 `--ztu-bloom-amber` 12%，`70%×50%` 橢圓、圓心在 `85% 20%`（右上一團）。
+  - 兩團都在 72% 處淡到透明。
+- **顆粒**（`html[data-nav-mode="sidebar"]::before`）：220px 的 SVG 雜訊磚（`feTurbulence` fractalNoise、`baseFrequency 0.55`、去飽和）平鋪，`opacity: 0.85`、`mix-blend-mode: overlay`，`position: fixed`／`z-index: -1`。overlay 疊在純黑上幾乎不顯，只有光暈那區看得出顆粒。不動畫。
+- **撤除的東西**：四層星空 PNG 與閃爍動畫、清單頁的星空漸消 mask（Q85）、精靈頁 `.wizard` 的 22px 靜態點陣。
+- **不畫檯面的地方**：詳情浮層內嵌頁（`html[data-embed]`）與設計系統文件頁（`ds-doc.css`）把光暈與顆粒都關掉。
 
-**列表頁漸消**：帶 `.list-dock` 或 `.admin-table-wrap` 的頁面（列表型頁面與 Admin 密集表格頁，2026-08-28 STYLE-DECISIONS Q85 納入；兩者共用 `shared.css` 同一條 mask 規則，不各寫一份），四層星空一起套 `mask`，由 36% 高度處開始往下線性淡出到 90% 完全透明——星空只在頁面上段可見，避免與下方密集的表格內容互相干擾閱讀。
-
-**與換裝前的差異**：換裝前 app shell 檯面／sidebar 模式外殼是實色面板（`--surface-shell`／`--surface-page` 語義 token 的純色），沒有星空或暖光裝飾層；玻璃化與星空背景都是本波新增的視覺語彙，只在 `html[data-nav-mode="sidebar"]` 下生效，`topbar` 導覽模式的外殼另有獨立處理（見 §3.2）。
+**與換裝前的差異**：換裝前 app shell 檯面／sidebar 模式外殼是實色面板（`--surface-shell`／`--surface-page` 語義 token 的純色），沒有任何裝飾層；只在 `html[data-nav-mode="sidebar"]` 下生效，`topbar` 導覽模式的外殼另有獨立處理（見 §3.2）。
 
 ### 1.10 Imagery
 
