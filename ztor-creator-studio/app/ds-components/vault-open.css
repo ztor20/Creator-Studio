@@ -6,7 +6,7 @@
      條件開啟  一句說明＋「N 人符合任一種」；每種進庫方法一組（方法 N、符合人數、條件標籤、再加一個），
               方法之間用「或是」線；「再加一種方法」。還沒有條件時只有一顆「加條件」。
      鑰匙開啟  一句說明＋「已領 N 人」；已發鑰匙一把一列（代碼・用途、已領／總次數、複製連結、撤銷）；
-              清單下面同一排：送給一位粉絲、做成 NFC 商品，最右「管理鑰匙」。還沒發過時只有兩顆入口按鈕。
+              清單下面同一排：送給一位粉絲、做成 NFC 商品（「管理鑰匙」#632 拿掉）。還沒發過時只有兩顆入口按鈕。
    條件一個一行，用 .vault-way__card／.vault-cond（本檔下方）；舊的條件標籤、「或是」線、「再加一個」不再用於這裡。
    ============================================================ */
 
@@ -29,7 +29,7 @@
 .vault-way__list { display: grid; gap: var(--sp-10); }
 .vault-way__empty { display: flex; flex-wrap: wrap; gap: var(--sp-8); padding: var(--sp-4) 0; }
 .vault-way__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
-.vault-way__manage { margin-left: auto; }
+.vault-way__manage { margin-left: auto; }   /* #632 起無消費者（「管理鑰匙」拿掉），待巡檢退場 */
 .vault-way__note { margin: 0; font-size: var(--fs-12); color: var(--muted-foreground); }
 
 /* 一種方法一張橫卡（2026-11-05，UI-CHANGES 四百七十五，比較頁 lab-vault-methods 方案 1）：
@@ -67,6 +67,10 @@
 .vault-cond__type .ztor-icon { width: 14px; height: 14px; flex: none; }
 .vault-cond__type--solo { grid-column: 1 / 3; color: var(--foreground); }
 .vault-cond__val { min-width: 0; font-size: var(--fs-13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* #631 已下架商品：內容格上下兩行——商品名＋警示小字（--status-warning-ink），列高跟著長 */
+.vault-cond__val--warn { display: grid; gap: var(--sp-2); padding-block: var(--sp-8); white-space: normal; }
+.vault-cond__name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vault-cond__warn { display: flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-11); color: var(--muted-foreground); }   /* 使用者：用無彩色比較淡的字（舊值 --status-warning-ink） */
 .vault-cond--add {
   display: flex;
   align-items: center;
@@ -113,12 +117,19 @@
 @media (prefers-reduced-motion: reduce) { .vault-cond--add, .vault-way__add { transition: none; } }
 
 /* 鑰匙開啟（2026-11-05，UI-CHANGES 四百七十六）：跟條件開啟同一套——已發鑰匙放進一張外框卡，一把一行，行與行只用細隔線分開（不再一把一個底色框）；
-   「發一把鑰匙」是一個滿版方塊（.vault-way__add，同「再加一種方法」），點開抽屜再選送給一位粉絲或做成 NFC 商品；「管理鑰匙」留在最下面靠右。 */
-.vault-way__keys { display: grid; padding: var(--sp-4) var(--sp-12); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.vault-key {
+   「發一把鑰匙」是一個滿版方塊（.vault-way__add，同「再加一種方法」），點開抽屜再選送給一位粉絲或做成 NFC 商品；「管理鑰匙」#632 拿掉。 */
+.vault-way__keys {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto auto;   /* 代碼・用途｜已領／總次數｜狀態徽章｜複製｜撤銷（D560 加狀態欄） */
-  gap: var(--sp-10);
+  column-gap: var(--sp-10);
+  padding: var(--sp-4) var(--sp-12); border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+/* #633（2026-12-18）使用者「欄位要對齊」：欄寬由外框卡統一決定，每一列用 subgrid 跟著同一組欄（舊值：每列自己一組 auto 欄，徽章與按鈕長短不同就錯開）。 */
+.vault-key {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: var(--sp-10);
   align-items: center;
   min-height: 3rem;
   padding: var(--sp-8) 0;
@@ -128,4 +139,6 @@
 .vault-key__main { display: grid; min-width: 0; }
 .vault-key__code { font-family: var(--font-mono); font-size: var(--fs-13); }
 .vault-key__label { font-size: var(--fs-12); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vault-key__uses { font-size: var(--fs-12); color: var(--muted-foreground); white-space: nowrap; }
+.vault-key__uses { justify-self: end; font-size: var(--fs-12); color: var(--muted-foreground); white-space: nowrap; }
+.vault-key > .badge { justify-self: stretch; justify-content: center; }   /* #637 徽章撐滿欄寬、文字置中，「有效」「已撤銷」「已用完」一樣寬（舊值：justify-self: start，寬度跟著字數） */
+.vault-key__more { justify-self: end; }   /* #635 列尾「⋯」更多選單（dropdown-menu），撤銷收在裡面 */
