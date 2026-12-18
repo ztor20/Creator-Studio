@@ -98,8 +98,8 @@
 
   position: relative;
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: var(--card-pad);
@@ -136,8 +136,8 @@
    舊值：background: var(--nest-surface)（4% 薄膜），無 backdrop-filter／border-radius／box-shadow 覆寫。 */
 .card--muted {
   background: var(--layer-2-surface);   /* 2026-09-15（Q61 A）：層級 token，＝--ztu-film 的別名，零視覺變動 */
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  --glass-underlay: none;
+  isolation: auto;
   border: 1px solid var(--layer-2-line);   /* 2026-09-15（Q61 A）：＝--nest-line 的別名 */
   border-radius: var(--radius-lg);
   box-shadow: none;
@@ -165,8 +165,8 @@
     .preview-panel__sheet, .detail-sheet, .overlay-surface) .card,
 html[data-embed] .card {
   background: var(--ztu-film);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  --glass-underlay: none;
+  isolation: auto;
   border: 1px solid var(--nest-line);
   box-shadow: none;
 }

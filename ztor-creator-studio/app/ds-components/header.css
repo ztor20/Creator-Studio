@@ -22,8 +22,8 @@
   z-index: 50;
   height: 64px;
   background: var(--ztu-glass-bg);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-edge-top);
   display: flex;
@@ -31,8 +31,7 @@
   gap: var(--sp-24);
   padding: 0 var(--sp-32);
   transition: background-color var(--duration) var(--easing),
-              border-color var(--duration) var(--easing),
-              backdrop-filter var(--duration) var(--easing);
+              border-color var(--duration) var(--easing);   /* 2026-12-18：模糊改由 ::before 墊層做（_tokens.css「容器玻璃墊層」），原本的 backdrop-filter 過渡一併移除 */
 }
 
 /* 捲動態：玻璃加厚一階。ztorUI 換裝（2026-08-28 Wave 2a 熔接自 skin §3.5）——底色升到
@@ -43,8 +42,8 @@
          var(--background) 62%, transparent); backdrop-filter: var(--overlay-blur); }。 */
 .app-topbar.is-scrolled {
   background: var(--ztu-glass-strong);
-  backdrop-filter: blur(var(--ztu-blur-heavy));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-heavy));
+  --glass-underlay: blur(var(--ztu-blur-heavy));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border-bottom-color: var(--border);
   box-shadow: var(--shadow-float), var(--shadow-edge-top);
 }

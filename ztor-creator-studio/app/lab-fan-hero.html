@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>粉絲詳情頁首排版 · 設計探索 · Ztor Creator Studio</title>
+<script src="js/theme.js?v=r2.2"></script>
+<link rel="stylesheet" href="ds-components/_tokens.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/fonts.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/button.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/badge.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/chip.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/icon.css?v=r2.2">
+<link rel="stylesheet" href="shared.css?v=r2.2">
+<style>
+  /* ── 探索頁（2026-12-18 使用者：「重新排版這一塊」「做幾個 demo 給我看看」）──
+     對象：粉絲詳情（fan-detail.html）頁首——頭像、名字、聯絡資訊、分級／狀態徽章、標籤、備註、傳訊息。
+     內容與欄位照現況（規格 5.1.7.7 §2.2），本頁只試排版，不改產品規則。 */
+  .lab { max-width: 1240px; margin: 0 auto; padding: var(--sp-32) var(--sp-24) var(--sp-96); display: flex; flex-direction: column; gap: var(--sp-40); }
+  .lab__intro h1 { font-size: var(--fs-24); font-weight: var(--fw-semibold); margin: 0 0 var(--sp-8); }
+  .lab__intro p { margin: 0; color: var(--muted-foreground); font-size: var(--fs-14); line-height: 1.6; }
+  .case { display: flex; flex-direction: column; gap: var(--sp-12); }
+  .case__head h2 { font-size: var(--fs-16); font-weight: var(--fw-medium); margin: 0 0 var(--sp-4); }
+  .case__head p { margin: 0; font-size: var(--fs-13); color: var(--muted-foreground); line-height: 1.6; }
+  .stage { border: 1px solid var(--nest-line); border-radius: var(--radius-lg); background: var(--ztu-film); padding: var(--sp-32); }
+
+  /* 共用小件 */
+  .av { width: 72px; height: 72px; border-radius: 50%; flex: none; display: inline-grid; place-items: center;
+        background: color-mix(in srgb, var(--primary) 30%, var(--card)); font-family: var(--font-display); font-size: var(--fs-28); }
+  .av--lg { width: 96px; height: 96px; font-size: var(--fs-36, var(--fs-32)); }
+  .nm { font-family: var(--font-display); font-size: var(--fs-28); font-weight: var(--fw-regular); letter-spacing: -0.6px; line-height: 1.1; margin: 0; }
+  .facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-16); color: var(--foreground-muted); font-size: var(--fs-13); }
+  .fact { display: inline-flex; align-items: center; gap: var(--sp-6); }
+  .fact .ztor-icon { width: 14px; height: 14px; color: var(--muted-foreground); }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6); }
+  .chips .chip > .ztor-icon { width: 14px; height: 14px; }
+  .sep { width: 1px; height: 16px; background: var(--border); margin: 0 var(--sp-6); }
+  .note { margin: 0; font-size: var(--fs-13); color: var(--foreground-muted); display: inline-flex; gap: var(--sp-8); align-items: flex-start; }
+  .note .ztor-icon { width: 14px; height: 14px; margin-top: 3px; color: var(--muted-foreground); flex: none; }
+
+  /* A 微調現況 */
+  .va { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: var(--sp-20); align-items: center; }
+  .va__main { display: flex; flex-direction: column; gap: var(--sp-12); min-width: 0; }
+  .va__row1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-8) var(--sp-20); }
+  .va__act { align-self: start; }
+
+  /* B 左右兩欄 */
+  .vb { display: grid; grid-template-columns: minmax(0,1fr) 280px; gap: var(--sp-32); }
+  .vb__left { display: grid; grid-template-columns: auto minmax(0,1fr); gap: var(--sp-20); align-items: start; }
+  .vb__main { display: flex; flex-direction: column; gap: var(--sp-12); min-width: 0; }
+  .vb__right { display: flex; flex-direction: column; gap: var(--sp-16); padding-left: var(--sp-24); border-left: 1px solid var(--nest-line); }
+  .vb__right .facts { flex-direction: column; align-items: flex-start; gap: var(--sp-10); }
+  .vb__right .btn { align-self: flex-start; }
+
+  /* C 名字＋徽章一行，資訊、標籤、備註各一行 */
+  .vc { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: var(--sp-20); align-items: start; }
+  .vc__main { display: flex; flex-direction: column; gap: var(--sp-10); min-width: 0; }
+  .vc__row1 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
+  .vc__row1 .nm { margin-right: var(--sp-4); }
+  .vc__tags { margin-top: var(--sp-6); }
+
+  /* D 資訊格 */
+  .vd { display: flex; flex-direction: column; gap: var(--sp-20); }
+  .vd__top { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: var(--sp-20); align-items: center; }
+  .vd__id { display: flex; flex-direction: column; gap: var(--sp-8); min-width: 0; }
+  .vd__grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-top: 1px solid var(--nest-line); border-bottom: 1px solid var(--nest-line); }
+  .vd__cell { padding: var(--sp-12) var(--sp-16); display: flex; flex-direction: column; gap: var(--sp-4); }
+  .vd__cell + .vd__cell { border-left: 1px solid var(--nest-line); }
+  .vd__k { font-size: var(--fs-12); color: var(--muted-foreground); }
+  .vd__v { font-size: var(--fs-14); }
+  .vd__bottom { display: flex; flex-direction: column; gap: var(--sp-10); }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab__intro">
+    <h1>粉絲詳情頁首排版 · 4 種</h1>
+    <p>內容都一樣（頭像、名字、聯絡資訊、分級與狀態、標籤、備註、傳訊息），只換排法。挑一種（或混搭）告訴我，再套回粉絲詳情。</p>
+  </header>
+
+  <!-- A -->
+  <section class="case">
+    <div class="case__head"><h2>A · 微調現況</h2><p>結構跟現在一樣；頭像改成對整塊垂直置中、名字與資訊對齊同一條字底線、三列間距統一、徽章和標籤之間加一條細分隔、備註前加圖示。</p></div>
+    <div class="stage">
+      <div class="va">
+        <span class="av">林</span>
+        <div class="va__main">
+          <div class="va__row1">
+            <h3 class="nm">林詩涵</h3>
+            <div class="facts">
+              <span class="fact"><i data-lucide="mail" class="ztor-icon"></i>shihan@studio</span>
+              <span class="fact"><i data-lucide="map-pin" class="ztor-icon"></i>台灣台北</span>
+              <span class="fact"><i data-lucide="calendar" class="ztor-icon"></i>2024 年 3 月加入</span>
+              <span class="fact"><i data-lucide="banknote" class="ztor-icon"></i>帳號幣別：TWD</span>
+            </div>
+          </div>
+          <div class="chips">
+            <span class="badge badge--tier badge--tier-inner">核心圈</span>
+            <span class="badge badge--success">活躍</span>
+            <span class="sep" aria-hidden="true"></span>
+            <span class="chip">VIP</span><span class="chip">高消費</span><span class="chip">活動參加者</span><span class="chip">早期支持者</span>
+            <button class="chip" type="button"><i data-lucide="plus" class="ztor-icon"></i>新增標籤</button>
+          </div>
+          <p class="note"><i data-lucide="file-text" class="ztor-icon"></i>上次搶聽會反映座位太後面，下次活動可優先安排前排。</p>
+        </div>
+        <a class="btn btn--outline va__act" href="#"><i data-lucide="send" class="ztor-icon"></i>傳訊息</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="case">
+    <div class="case__head"><h2>B · 左右兩欄</h2><p>左邊是「這個人是誰」：名字、分級與狀態、標籤、備註；右邊是聯絡資訊直排成小清單，傳訊息放在清單上方。名字那一行最乾淨，資訊一眼掃完。</p></div>
+    <div class="stage">
+      <div class="vb">
+        <div class="vb__left">
+          <span class="av">林</span>
+          <div class="vb__main">
+            <h3 class="nm">林詩涵</h3>
+            <div class="chips">
+              <span class="badge badge--tier badge--tier-inner">核心圈</span>
+              <span class="badge badge--success">活躍</span>
+            </div>
+            <div class="chips">
+              <span class="chip">VIP</span><span class="chip">高消費</span><span class="chip">活動參加者</span><span class="chip">早期支持者</span>
+              <button class="chip" type="button"><i data-lucide="plus" class="ztor-icon"></i>新增標籤</button>
+            </div>
+            <p class="note"><i data-lucide="file-text" class="ztor-icon"></i>上次搶聽會反映座位太後面，下次活動可優先安排前排。</p>
+          </div>
+        </div>
+        <div class="vb__right">
+          <a class="btn btn--outline" href="#"><i data-lucide="send" class="ztor-icon"></i>傳訊息</a>
+          <div class="facts">
+            <span class="fact"><i data-lucide="mail" class="ztor-icon"></i>shihan@studio</span>
+            <span class="fact"><i data-lucide="map-pin" class="ztor-icon"></i>台灣台北</span>
+            <span class="fact"><i data-lucide="calendar" class="ztor-icon"></i>2024 年 3 月加入</span>
+            <span class="fact"><i data-lucide="banknote" class="ztor-icon"></i>帳號幣別：TWD</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="case">
+    <div class="case__head"><h2>C · 名字跟身分一行</h2><p>名字旁邊直接接分級與狀態（像身分）；下一行是灰色小字的聯絡資訊；再下一行是標籤；最後是備註。層次最清楚，但比 A 高一列。</p></div>
+    <div class="stage">
+      <div class="vc">
+        <span class="av">林</span>
+        <div class="vc__main">
+          <div class="vc__row1">
+            <h3 class="nm">林詩涵</h3>
+            <span class="badge badge--tier badge--tier-inner">核心圈</span>
+            <span class="badge badge--success">活躍</span>
+          </div>
+          <div class="facts">
+            <span class="fact"><i data-lucide="mail" class="ztor-icon"></i>shihan@studio</span>
+            <span class="fact"><i data-lucide="map-pin" class="ztor-icon"></i>台灣台北</span>
+            <span class="fact"><i data-lucide="calendar" class="ztor-icon"></i>2024 年 3 月加入</span>
+            <span class="fact"><i data-lucide="banknote" class="ztor-icon"></i>帳號幣別：TWD</span>
+          </div>
+          <div class="chips vc__tags">
+            <span class="chip">VIP</span><span class="chip">高消費</span><span class="chip">活動參加者</span><span class="chip">早期支持者</span>
+            <button class="chip" type="button"><i data-lucide="plus" class="ztor-icon"></i>新增標籤</button>
+          </div>
+          <p class="note"><i data-lucide="file-text" class="ztor-icon"></i>上次搶聽會反映座位太後面，下次活動可優先安排前排。</p>
+        </div>
+        <a class="btn btn--outline" href="#"><i data-lucide="send" class="ztor-icon"></i>傳訊息</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- D -->
+  <section class="case">
+    <div class="case__head"><h2>D · 資訊格</h2><p>上面是頭像、名字、分級與狀態、傳訊息；中間把四項聯絡資訊排成一列四格（小標＋內容），像名片；下面是標籤與備註。資訊最好讀，佔的高度最多。</p></div>
+    <div class="stage">
+      <div class="vd">
+        <div class="vd__top">
+          <span class="av">林</span>
+          <div class="vd__id">
+            <h3 class="nm">林詩涵</h3>
+            <div class="chips">
+              <span class="badge badge--tier badge--tier-inner">核心圈</span>
+              <span class="badge badge--success">活躍</span>
+            </div>
+          </div>
+          <a class="btn btn--outline" href="#"><i data-lucide="send" class="ztor-icon"></i>傳訊息</a>
+        </div>
+        <div class="vd__grid">
+          <div class="vd__cell"><span class="vd__k">Email</span><span class="vd__v">shihan@studio</span></div>
+          <div class="vd__cell"><span class="vd__k">所在地</span><span class="vd__v">台灣台北</span></div>
+          <div class="vd__cell"><span class="vd__k">加入時間</span><span class="vd__v">2024 年 3 月</span></div>
+          <div class="vd__cell"><span class="vd__k">帳號幣別</span><span class="vd__v">TWD</span></div>
+        </div>
+        <div class="vd__bottom">
+          <div class="chips">
+            <span class="chip">VIP</span><span class="chip">高消費</span><span class="chip">活動參加者</span><span class="chip">早期支持者</span>
+            <button class="chip" type="button"><i data-lucide="plus" class="ztor-icon"></i>新增標籤</button>
+          </div>
+          <p class="note"><i data-lucide="file-text" class="ztor-icon"></i>上次搶聽會反映座位太後面，下次活動可優先安排前排。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/icons.js?v=r2.2"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>檯面背景色 · 設計探索 · Ztor Creator Studio</title>
+<script src="js/theme.js?v=r2.2"></script>
+<link rel="stylesheet" href="ds-components/_tokens.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/fonts.css?v=r2.2">
+<style>
+  /* ── 探索頁（2026-12-18 使用者：「把 CS 的背景星空材質去掉，把背景色調整一下，給我更多背景色選擇」）──
+     右邊是真的原型頁（同源 iframe），左邊選一個檯面色，就把下面這段樣式塞進該頁：
+       1. 拿掉星空四層（html／body 的 ::before ::after）與精靈頁的點陣；
+       2. 把檯面 token --ztu-canvas 換成選的顏色——卡片是白 5% 玻璃，會跟著檯面變色；
+       3. 光暈（body 的 radial-gradient）換成柔光風格預設，可調強度與擴散範圍。
+     2026-12-18 使用者：「可以是一些 soft diffused glow 的風格」——加柔光預設組。
+     本頁只試呈現，選定後才改 _tokens.css／shared.css 並記 STYLE-DECISIONS。 */
+  /* 探索頁自己的版面只有這一頁用，不進元件庫；外框一律用 token，候選色的色碼只在下方 script 的資料裡 */
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans, system-ui); display: grid; grid-template-columns: calc(var(--sp-96) * 3) 1fr; }
+  .pane { padding: var(--sp-20) var(--sp-16); overflow-y: auto; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: var(--sp-18); }
+  .pane h1 { font-size: var(--fs-16); font-weight: var(--fw-semibold); margin: 0; }
+  .pane p { margin: 0; font-size: var(--fs-12); line-height: 1.6; color: var(--muted-foreground); }
+  .grp { display: flex; flex-direction: column; gap: var(--sp-6); }
+  .grp__t { font-size: var(--fs-11); letter-spacing: .06em; color: var(--muted-foreground); margin-bottom: var(--sp-2); }
+  .sw { display: grid; grid-template-columns: var(--sp-40) 1fr; gap: var(--sp-10); align-items: center; padding: var(--sp-6) var(--sp-8); border-radius: var(--radius-md); border: 1px solid transparent; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+  .sw:hover { background: var(--muted); }
+  .sw[aria-pressed="true"] { border-color: var(--ring); background: var(--muted); }
+  .sw__chip { width: var(--sp-40); height: var(--sp-28); border-radius: var(--radius-sm); border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .sw__chip::after { content: ""; position: absolute; inset: var(--sp-6); border-radius: var(--radius-sm); background: var(--ztu-glass-bg); border: 1px solid var(--border-soft); }   /* 小卡：示意卡片疊在檯面上的樣子 */
+  .sw--glow .sw__chip::after { display: none; }   /* 光暈色票不疊小卡，看得清光的分布 */
+  .row input[type=range] { flex: 1; accent-color: var(--primary); }
+  .sw__n { font-size: var(--fs-13); }
+  .sw__h { font-size: var(--fs-11); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: var(--sp-8); align-items: center; font-size: var(--fs-13); }
+  .row input[type=color] { width: var(--sp-40); height: var(--sp-28); border: 0; padding: 0; background: none; cursor: pointer; }
+  select { width: 100%; background: var(--input-surface); color: var(--foreground); border: 1px solid var(--input); border-radius: var(--radius-md); padding: var(--sp-6) var(--sp-8); font: inherit; font-size: var(--fs-13); }
+  .stage { position: relative; overflow: hidden; }
+  /* 頁面固定用 1440 寬的桌機版面畫，再整張縮到右欄寬度——右欄不到桌機寬，直接放會掉進手機版面 */
+  .stage iframe { position: absolute; top: 0; left: 0; width: 1440px; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+  <aside class="pane">
+    <div>
+      <h1>檯面背景色</h1>
+      <p>星空已拿掉。點一個顏色，右邊的真頁面會換上；卡片是半透明玻璃，會跟著底色一起變。</p>
+    </div>
+
+    <div class="grp">
+      <div class="grp__t">看哪一頁</div>
+      <select id="page">
+        <option value="index.html">儀表板</option>
+        <option value="orders.html">訂單管理（清單頁）</option>
+        <option value="order-detail.html?id=ZT-10482" selected>訂單詳情</option>
+        <option value="event-detail.html?id=taipei-nye">活動詳情</option>
+        <option value="fans-roster.html">粉絲名冊</option>
+        <option value="create-product.html">建立商品（精靈頁）</option>
+      </select>
+    </div>
+
+    <div class="grp">
+      <div class="grp__t">柔光風格</div>
+      <div class="grp" id="glows"></div>
+      <label class="row">強度 <input type="range" id="gi" min="0" max="300" value="100"> <span id="giv">100%</span></label>
+      <label class="row">擴散 <input type="range" id="gs" min="60" max="160" value="100"> <span id="gsv">100%</span></label>
+      <label class="row">顆粒 <input type="range" id="gn" min="0" max="100" value="0"> <span id="gnv">0%</span></label>
+      <label class="row">粗細 <input type="range" id="gz" min="1" max="6" value="4"> <span id="gzv">粗</span></label>
+    </div>
+
+    <div class="grp" id="list"></div>
+
+    <div class="grp">
+      <div class="grp__t">自訂</div>
+      <label class="row"><input type="color" id="custom" value="#14161a"> <span>挑任意顏色</span></label>
+    </div>
+
+  </aside>
+  <main class="stage"><iframe id="frame" title="原型頁預覽"></iframe></main>
+
+<script>
+(function () {
+  /* 候選色：分四組，每組由深到淺。名稱寫看起來像什麼，不寫色碼代號。 */
+  var GROUPS = [
+    ['現行與中性黑', [
+      ['現行（暖近黑）', '#0a0a09'],
+      ['純黑', '#000000'],
+      ['炭黑', '#101112'],
+      ['石墨', '#17181a'],
+      ['深灰', '#1e1f21']
+    ]],
+    ['冷色', [
+      ['深海藍', '#0b0f17'],
+      ['午夜藍', '#0f1420'],
+      ['鋼藍灰', '#141a22'],
+      ['靛夜', '#13121e']
+    ]],
+    ['暖色', [
+      ['暖石墨', '#1a1816'],
+      ['深可可', '#17110d'],
+      ['酒紅夜', '#1a0f12'],
+      ['紫夜', '#16111c']
+    ]],
+    ['綠色', [
+      ['墨綠', '#0d1411'],
+      ['橄欖夜', '#14150f']
+    ]]
+  ];
+  var list = document.getElementById('list'), frame = document.getElementById('frame');
+  var state = { color: '#0a0a09', glow: 'warm', gi: 1, gs: 1, grain: 0, gz: 4 };
+  /* 顆粒材質：SVG 雜訊（feTurbulence）去色後平鋪，用 overlay 疊在光暈上，像底片／噴砂的細顆粒。 */
+  /* 2026-12-18 使用者：「顆粒好像太細了」——加粗細滑桿。粗細＝雜訊頻率（越低顆粒越大）；最粗兩階再把圖塊放大，顆粒會更像噴砂。 */
+  var GRAIN_SIZES = [null, ['極細',0.95,1], ['細',0.75,1], ['中',0.55,1], ['粗',0.42,1.4], ['很粗',0.32,1.8], ['極粗',0.25,2.4]];
+  function noise() { var z = GRAIN_SIZES[state.gz]; return NOISE_T.replace('FREQ', z[1]); }
+  var NOISE_T = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='FREQ' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+
+  /* 柔光預設：每團光＝[顏色, 不透明度%, 寬%, 高%, x%, y%]。大而淡、邊緣拉長，才會是「霧散開」而不是「一顆光點」。
+     顏色寫在這份資料裡（候選資料，不是頁面樣式）。 */
+  var GLOWS = [
+    ['warm',   '現行暖光',   '左上橘、右下紅（站上現況）', [['var(--primary)',15,64,48,26,14],['var(--ztu-bloom-1)',10,46,40,88,76]]],
+    /* 2026-12-18 使用者：「第一次的構圖和後來給的參考可以混編嗎？不用直接把參考做上去，第一次的構圖是好的」——
+       構圖沿用第一版（左上一大團主光、右下一團副光，中間留暗讓卡片好讀；強度同第一版的淡），
+       只借參考圖的配色與顆粒。第 5 欄底色、第 6 欄顆粒量。 */
+    ['mix-spectrum', '混編・光譜',   '左上橘轉奶油、右下青綠，中間帶一點洋紅', [['#f08a3c',20,64,48,26,14],['#f7e6b5',10,40,30,8,30],['#2bb3a3',16,46,40,88,76],['#b04ad0',8,40,35,45,60]], '#08080f', 35],
+    ['mix-frost',    '混編・藍粉',   '左上天藍、右下桃紅轉洋紅',                [['#3aa0dd',18,64,48,26,14],['#f3ecd6',7,40,30,10,35],['#f06292',14,46,40,88,76],['#b0208a',10,40,35,70,95]], '#0d0a1c', 35],
+    ['mix-violet',   '混編・紫藍',   '左上淡紫粉、右下藍紫',                    [['#e8b4e8',14,64,48,26,14],['#5b5be0',18,46,40,88,76]], '#101019', 40],
+    ['mix-prism',    '混編・稜鏡',   '左上金橘、右下紫轉藍',                    [['#f5b56b',18,64,48,26,14],['#8b3fd0',14,46,40,88,76],['#1f6fe0',10,40,35,60,95]], '#060608', 35],
+    ['mix-orange-teal','混編・橘＋青綠','品牌橘主光在左上、光譜的青綠在右下',    [['var(--primary)',18,64,48,26,14],['#2bb3a3',14,46,40,88,76]], '#0a0a09', 35],
+    ['mix-orange-violet','混編・橘＋紫藍','品牌橘主光在左上、紫藍霧的藍紫在右下',[['var(--primary)',18,64,48,26,14],['#5b5be0',16,46,40,88,76]], '#0c0c14', 35],
+    /* 2026-12-18 使用者：「給我一些橘色為主色的配色」——以品牌橘（--primary）為主光，配一個鄰近色或對比色當副光 */
+    ['o-sunset', '橘・夕陽',   '品牌橘主光＋珊瑚紅，左下往右上', [['var(--primary)',22,85,65,10,100],['#f43f5e',12,60,50,90,15]]],
+    ['o-amber',  '橘・琥珀霧', '橘＋金黃，大片暖霧鋪滿上半', [['var(--primary)',18,100,60,30,-5],['#fbbf24',12,70,50,85,20]]],
+    ['o-spot',   '橘・聚光',   '單一橘光從正上方灑下，中央最亮', [['var(--primary)',24,80,55,50,-10]]],
+    ['o-lava',   '橘・熔岩',   '橘＋深紅從底部湧上', [['var(--primary)',20,90,55,40,110],['#b91c1c',16,70,50,85,105]]],
+    ['o-dusk',   '橘・暮紫',   '橘主光＋紫副光（對比）', [['var(--primary)',20,75,60,15,10],['#7c3aed',14,65,55,90,85]]],
+    ['o-teal',   '橘・青綠',   '橘主光＋青綠副光（互補）', [['var(--primary)',20,75,60,85,10],['#0d9488',14,65,55,10,90]]],
+    ['o-peach',  '橘・蜜桃',   '橘＋粉桃，柔和', [['var(--primary)',16,80,60,20,15],['#fda4af',12,70,55,80,80]]],
+    ['o-ring',   '橘・環繞',   '左右兩側各一道橘光，中央留暗', [['var(--primary)',16,45,90,-5,50],['var(--primary)',14,45,90,105,50]]],
+    /* 2026-12-18 使用者貼參考圖（左側奶油黃→橘→紅→洋紅→紫→藍、右下青綠到白、右上深藍黑，整面細顆粒）：「試試看這種漸層和材質」。
+       第 5 欄＝建議底色，點選時一併換上；強烈版接近參考圖，柔和版是給後台長時間看的壓暗版本。 */
+    ['spectrum',      '光譜・參考圖', '照參考圖：左側暖光帶轉冷，右下青綠，底色深藍黑', [['#f7e6b5',70,55,70,-5,25],['#f08a3c',62,45,45,25,18],['#d9483b',55,40,40,28,45],['#b04ad0',55,40,38,22,65],['#3b4fd8',60,45,35,12,85],['#2bb3a3',55,45,35,100,70],['#e9ecef',55,45,30,100,105]], '#07070f', 70],
+    ['spectrum-soft', '光譜・柔和',   '同一組色帶壓暗到後台可長時間看', [['#f7e6b5',18,55,70,-5,25],['#f08a3c',20,45,45,25,18],['#d9483b',16,40,40,28,45],['#b04ad0',16,40,38,22,65],['#3b4fd8',18,45,35,12,85],['#2bb3a3',16,45,35,100,70],['#e9ecef',10,45,30,100,105]], '#07070f', 70],
+    /* 2026-12-18 使用者再貼三張：「或是這幾種」——霧面玻璃的藍粉漸層、深底上的紫藍霧、稜鏡光束 */
+    ['frost',    '霧面・藍粉',  '上方天藍、中間奶白、左下桃紅轉洋紅，右下深靛', [['#3aa0dd',70,90,45,50,0],['#f3ecd6',60,55,30,15,48],['#f06292',58,50,30,0,68],['#b0208a',55,60,35,35,80],['#1e1b6e',50,60,45,100,62]], '#140a2e', 55],
+    ['frost-soft','霧面・藍粉柔','同一組壓暗到後台可長時間看', [['#3aa0dd',20,90,45,50,0],['#f3ecd6',12,55,30,15,48],['#f06292',16,50,30,0,68],['#b0208a',16,60,35,35,80],['#1e1b6e',20,60,45,100,62]], '#0d0a1c', 40],
+    ['violet',   '紫藍霧',      '左上淡紫粉、斜一道藍紫，其餘深藍黑', [['#e8b4e8',70,55,40,10,10],['#5b5be0',65,70,30,45,42],['#4848c8',45,50,35,75,70]], '#14141f', 80],
+    ['violet-soft','紫藍霧・柔', '同一組壓暗', [['#e8b4e8',18,55,40,10,10],['#5b5be0',20,70,30,45,42],['#4848c8',14,50,35,75,70]], '#101019', 55],
+    ['prism',    '稜鏡光束',    '深底上一道斜白光，右上金橘轉紫、左下青綠轉黃', [['#ffffff',55,18,60,45,50],['#f5b56b',60,35,35,90,15],['#8b3fd0',55,30,35,88,55],['#1f6fe0',60,25,35,40,65],['#2fd0b0',50,30,25,15,85],['#e6e65a',40,25,20,0,95]], '#050507', 45],
+    ['prism-soft','稜鏡光束・柔','同一組壓暗', [['#ffffff',12,18,60,45,50],['#f5b56b',18,35,35,90,15],['#8b3fd0',16,30,35,88,55],['#1f6fe0',18,25,35,40,65],['#2fd0b0',14,30,25,15,85],['#e6e65a',10,25,20,0,95]], '#060608', 35],
+    ['none',   '無光',       '純色檯面', []],
+    ['halo',   '頂光',       '正上方一大片柔白，像打在舞台上', [['#ffffff',11,90,55,50,-8]]],
+    ['ember',  '餘燼',       '底部一整片暖橘，往上淡掉', [['var(--primary)',22,110,60,50,112],['#d0553d',13,60,40,15,100]]],
+    ['aurora', '極光',       '青綠與紫兩團交疊', [['#2dd4bf',16,70,55,15,10],['#8b5cf6',18,65,55,85,30],['#3b82f6',11,60,50,50,95]]],
+    ['dawn',   '晨曦',       '蜜桃與玫瑰粉', [['#fb923c',18,70,55,20,0],['#f472b6',14,60,55,90,60]]],
+    ['moon',   '月光',       '冷藍白，安靜', [['#93c5fd',16,75,60,80,5],['#c7d2fe',8,60,50,10,90]]],
+    ['neon',   '霓虹',       '洋紅＋青，夜店感', [['#ec4899',18,55,50,0,30],['#22d3ee',16,55,50,100,70]]],
+    ['mist',   '森林霧',     '墨綠與青，低調', [['#34d399',13,70,55,25,15],['#14b8a6',11,65,55,85,85]]],
+    ['ambient','四角環境光', '四個角各一團淡光，中央最暗', [['var(--primary)',13,50,45,0,0],['#8b5cf6',11,50,45,100,0],['#3b82f6',11,50,45,0,100],['#ec4899',10,50,45,100,100]]]
+  ];
+  function glowImage() {
+    var g = GLOWS.filter(function (x) { return x[0] === state.glow; })[0];
+    if (!g || !g[3].length) return 'none';
+    return g[3].map(function (b) {
+      var a = Math.min(100, b[1] * state.gi).toFixed(1);
+      return 'radial-gradient(' + (b[2]*state.gs).toFixed(0) + '% ' + (b[3]*state.gs).toFixed(0) + '% at ' + b[4] + '% ' + b[5] + '%, color-mix(in srgb, ' + b[0] + ' ' + a + '%, transparent), transparent 72%)';
+    }).join(', ');
+  }
+  var glowsEl = document.getElementById('glows');
+  GLOWS.forEach(function (g) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sw sw--glow'; b.dataset.g = g[0]; b.setAttribute('aria-pressed', String(g[0] === state.glow));
+    var prev = g[3].length ? g[3].map(function (x) { return 'radial-gradient(' + x[2] + '% ' + x[3] + '% at ' + x[4] + '% ' + x[5] + '%, color-mix(in srgb, ' + x[0] + ' ' + Math.min(100, x[1]*3) + '%, transparent), transparent 72%)'; }).join(',') : 'none';
+    b.innerHTML = '<span class="sw__chip" style="background-color:var(--ztu-canvas);background-image:' + prev + '"></span><span><div class="sw__n">' + g[1] + '</div><div class="sw__h">' + g[2] + '</div></span>';
+    b.addEventListener('click', function () {
+      state.glow = g[0];
+      if (g[4]) pick(g[4]);
+      if (g[5] != null) setGrain(g[5]);   /* 第 6 欄＝建議顆粒量：參考圖系列的顆粒感是風格的一半，點選時一併套上 */
+      glowsEl.querySelectorAll('.sw').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.g === g[0])); });
+      apply();
+    });
+    glowsEl.appendChild(b);
+  });
+
+  GROUPS.forEach(function (g) {
+    var t = document.createElement('div'); t.className = 'grp__t'; t.textContent = g[0]; list.appendChild(t);
+    g[1].forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sw'; b.dataset.c = c[1]; b.setAttribute('aria-pressed', String(c[1] === state.color));
+      b.innerHTML = '<span class="sw__chip" style="background:' + c[1] + '"></span><span><div class="sw__n">' + c[0] + '</div><div class="sw__h">' + c[1] + '</div></span>';
+      b.addEventListener('click', function () { pick(c[1]); });
+      list.appendChild(b);
+    });
+  });
+
+  function css() {
+    return [
+      '/* lab-canvas-bg 注入 */',
+      'html[data-nav-mode="sidebar"]::before, html[data-nav-mode="sidebar"]::after,',
+      'html[data-nav-mode="sidebar"] body::before, html[data-nav-mode="sidebar"] body::after { background-image: none !important; animation: none !important; }',
+      '.wizard, .wizard__sheet--sectioned { background-image: none !important; }',
+      state.grain ? 'html[data-nav-mode="sidebar"]::before { background-image: ' + noise() + ' !important; background-size: ' + (220 * GRAIN_SIZES[state.gz][2]) + 'px ' + (220 * GRAIN_SIZES[state.gz][2]) + 'px !important; background-repeat: repeat !important; opacity: ' + state.grain + ' !important; mix-blend-mode: overlay; }' : '',
+      ':root, html[data-theme] { --ztu-canvas: ' + state.color + ' !important; }',
+      'html[data-nav-mode="sidebar"] body { background-image: ' + glowImage() + ' !important; background-size: auto !important; background-repeat: no-repeat !important; background-attachment: fixed !important; }'
+    ].join('\n');
+  }
+  function apply() {
+    var d; try { d = frame.contentDocument; } catch (e) { return; }
+    if (!d || !d.head) return;
+    /* 被放進 iframe 的頁面會被 theme.js 標成內嵌模式（data-embed：收掉側欄與外殼留白），
+       這裡要看的正是外殼，所以把標記拿掉，讓它照一般整頁畫 */
+    d.documentElement.removeAttribute('data-embed');
+    var s = d.getElementById('lab-canvas-bg');
+    if (!s) { s = d.createElement('style'); s.id = 'lab-canvas-bg'; d.head.appendChild(s); }
+    s.textContent = css();
+  }
+  function pick(c) {
+    state.color = c;
+    glowsEl.style.setProperty('--ztu-canvas', c);   /* 光暈色票跟著選的底色 */
+    list.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === c)); });
+    apply();
+  }
+  frame.addEventListener('load', apply);
+  document.getElementById('page').addEventListener('change', function (e) { frame.src = e.target.value; });
+  document.getElementById('custom').addEventListener('input', function (e) { pick(e.target.value); });
+  function setGrain(v) { var r = document.getElementById('gn'); r.value = v; state.grain = v / 100; document.getElementById('gnv').textContent = v + '%'; apply(); }
+  document.getElementById('gz').addEventListener('input', function (e) { state.gz = +e.target.value; document.getElementById('gzv').textContent = GRAIN_SIZES[state.gz][0]; apply(); });
+  document.getElementById('gn').addEventListener('input', function (e) { setGrain(+e.target.value); });
+  document.getElementById('gi').addEventListener('input', function (e) { state.gi = e.target.value / 100; document.getElementById('giv').textContent = e.target.value + '%'; apply(); });
+  document.getElementById('gs').addEventListener('input', function (e) { state.gs = e.target.value / 100; document.getElementById('gsv').textContent = e.target.value + '%'; apply(); });
+  var stage = frame.parentElement;
+  function fit() {
+    var k = stage.clientWidth / 1440;
+    frame.style.transform = 'scale(' + k + ')';
+    frame.style.height = (stage.clientHeight / k) + 'px';
+  }
+  window.addEventListener('resize', fit); fit();
+  frame.src = document.getElementById('page').value;
+})();
+</script>
+</body>
+</html>

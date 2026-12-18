@@ -59,6 +59,7 @@
        關閉交給右上角的 ✕。sheet.back 已無消費者、保留墓碑。 */
     'sheet.openfull':         { en: 'Open as full page',    zh: '整頁開啟' },
     'sheet.close':            { en: 'Close',                zh: '關閉' },
+    'sheet.crumb':            { en: 'Breadcrumb',           zh: '頁面路徑' },
     'crumb.back':       { en: 'Back to previous level', zh: '返回上一層' },
     /* ─── Topbar ───────────────────────────────────────────── */
     'nav.dashboard':    { en: 'Dashboard',  zh: '總覽' },
@@ -297,7 +298,8 @@
          · 'ace.last-never'（尚未匯入／Never imported）
        上游同輪已把這一欄從規格 5.1.0.6 F2 移除（D235）。
        數字＝2 把，與本輪 i18n.js 的實際 diff 一致（另新增 3 把 `ace.lbl.*`）。 */
-    'ace.nomatch':        { en: 'No event matches this filter.', zh: '沒有符合這個篩選的活動。' },
+    'ace.nomatch':        { en: 'No matching events', zh: '查無符合的活動' },   // 2026-12-18 B 反饋：查無 xxx＋清除篩選
+    'ace.nomatch.clear':  { en: 'Clear filters', zh: '清除篩選' },
     'ace.empty.title':    { en: 'No events from bookyay yet', zh: 'bookyay 還沒有送來活動' },
     'ace.empty.text':     { en: 'Events bookyay picks for ztor to sell land here on their own.',
                             zh: 'bookyay 選給 ztor 販售的活動會自動匯入到這裡。' },
@@ -977,7 +979,8 @@
     'creators.filter-disabled':{ en: 'Disabled',        zh: '已停用' },
     'creators.summary-unit':   { en: 'creators',        zh: '位' },
     'creators.create-close':   { en: 'Close',           zh: '關閉' },
-    'creators.empty-filter':   { en: 'No creators match your search.', zh: '沒有符合搜尋的 creator。' },
+    'creators.empty-filter':   { en: 'No matching creators', zh: '查無符合的創作者' },   // 2026-12-18 B 反饋：查無 xxx＋清除篩選
+    'creators.empty-filter.clear': { en: 'Clear filters', zh: '清除篩選' },
     'creators.footer.count':   { en: 'Showing {n} of {m} creators',   zh: '顯示 {m} 位中的 {n} 位 creator' },
     'creators.empty-title':{ en: 'No creators yet',    zh: '尚無 creator' },
     'creators.empty-desc': { en: 'Create the first creator — their e-shop is generated automatically.', zh: '建立第一個 creator——其電子商店會自動生成。' },
@@ -1878,7 +1881,8 @@
     'tx.col.fees':            { en: 'Fees',                  zh: '扣項' },
     'tx.col.net':             { en: 'Net of fees',           zh: '淨額' },
     'tx.showing':             { en: 'Showing {n} of 214 transactions', zh: '顯示 214 筆中的 {n} 筆' },
-    'tx.none':                { en: 'No transactions match these filters.', zh: '沒有交易符合目前的篩選。' },
+    'tx.none':                { en: 'No matching transactions', zh: '查無符合的交易' },   // 2026-12-18 B 反饋：篩選無結果只留「查無 xxx」＋清除篩選
+    'tx.none.clear':          { en: 'Clear filters', zh: '清除篩選' },
 
     /* Transactions · per-row expand detail (F7 · trace) */
     'tx.detail.eventid':      { en: 'Event ID',              zh: '收入事件編號' },
@@ -2384,8 +2388,7 @@
     'projects.empty.none.title':  { en: 'No projects yet',                       zh: '尚未建立任何項目' },
     'projects.empty.none.sub':    { en: 'Create your first project to start publishing, co-creating, or taking pre-orders.', zh: '建立第一個項目，開始發布、共創或開放預購。' },
     'projects.empty.none.cta':    { en: '+ Create a project',                    zh: '＋ 建立項目' },
-    'projects.empty.noresult.title': { en: 'No projects match',                  zh: '沒有符合的項目' },
-    'projects.empty.noresult.sub':   { en: 'Try a different status, type, or search term.', zh: '換個狀態、類型或搜尋字詞試試。' },
+    'projects.empty.noresult.title': { en: 'No matching projects',               zh: '查無符合的項目' },   // 2026-12-18 B 反饋：篩選無結果只留「查無 xxx」＋清除篩選，說明句拿掉
     'projects.empty.noresult.clear': { en: 'Clear filters',                      zh: '清除篩選' },
     'projects.footer.count':      { en: 'Showing {n} of {m} projects',           zh: '顯示 {m} 筆中的 {n} 筆項目' },
 
@@ -2449,8 +2452,7 @@
     'my-ip.search.aria':        { en: 'Search IP',          zh: '搜尋 IP' },
     'my-ip.search.placeholder': { en: 'Search by IP name or rights holder', zh: '依 IP 名稱或權利人搜尋' },
     'my-ip.search.clear':       { en: 'Clear search',       zh: '清除搜尋' },
-    'my-ip.noresult.title':  { en: 'No IP matches',         zh: '沒有符合的 IP' },
-    'my-ip.noresult.text':   { en: 'Try a different source or search term.', zh: '換個來源或關鍵字試試。' },
+    'my-ip.noresult.title':  { en: 'No matching IP',        zh: '查無符合的 IP' },   // 2026-12-18 B 反饋
     'my-ip.noresult.clear':  { en: 'Clear filters',         zh: '清除篩選' },
     'my-ip.rented.empty.title': { en: 'No rented IP yet',   zh: '還沒有租入的 IP' },   // Q170
     'my-ip.rented.empty.text':  { en: 'IP you license from other creators shows up here.', zh: '向其他創作者租用的 IP 會列在這裡。' },   // Q170
@@ -4453,9 +4455,8 @@
     'events.row7.title':       { en: 'Next tour leg (planning)',            zh: '巡演新場次規劃' },
     'events.row7.meta':        { en: 'Concert · planning',                  zh: '演唱會 · 規劃中' },
     'events.row7.datetime':    { en: 'Date TBD',                            zh: '日期未定' },
-    'events.empty.noresult.title': { en: 'No events match',                 zh: '沒有符合的活動' },
-    'events.empty.noresult.sub':   { en: 'Try a different time tab, status, or search term.', zh: '換個時段分頁、狀態或搜尋字詞試試。' },
-    'events.empty.noresult.clear': { en: 'Clear search',                    zh: '清除搜尋' },
+    'events.empty.noresult.title': { en: 'No matching events',              zh: '查無符合的活動' },   // 2026-12-18 B 反饋
+    'events.empty.noresult.clear': { en: 'Clear filters',                   zh: '清除篩選' },
     'events.footer.count':         { en: 'Showing {n} of {m} events',       zh: '顯示 {m} 場中的 {n} 場活動' },
     /* 情境橫幅（scenario.js · 接 devtools Event Day；用 alert--bar 元件）*/
     'events.scenario.dismiss':     { en: 'Dismiss',                          zh: '關閉提醒' },
@@ -4764,7 +4765,8 @@
     'event-detail.live.kpimeta':          { en: '{n}% arrived · updating live', zh: '到場率 {n}% · 即時更新' },
     'event-detail.live.more':             { en: 'Showing {n} of {m} — use the scanner or export for the full list', zh: '顯示 {n} / {m} 筆——完整名單請用掃碼器或匯出' },
     'event-detail.live.showingall':       { en: 'Showing all {m}',          zh: '已顯示全部 {m} 筆' },
-    'event-detail.live.empty':            { en: 'No attendees match this filter.', zh: '沒有符合這個篩選的參加者。' },   // Q170
+    'event-detail.live.empty':            { en: 'No matching attendees', zh: '查無符合的參加者' },   // Q170；2026-12-18 B 反饋：查無 xxx＋清除篩選
+    'event-detail.live.empty.clear':      { en: 'Clear filters', zh: '清除篩選' },
     'event-detail.live.empty-all':        { en: 'No attendees yet — they show up here once tickets are sold.', zh: '還沒有參加者，售出門票後會列在這裡。' },   // Q170
     'event-detail.att.f.all':             { en: 'All',                      zh: '全部' },
     'event-detail.live.scanner.title':    { en: 'Scanner access',           zh: '掃碼器存取' },
@@ -8161,7 +8163,6 @@
     'orders.empty.account.text':  { en: 'Orders appear here once fans buy from your store. Add a product to start selling.', zh: '粉絲在你的商店下單後，訂單就會出現在這裡。先新增商品開始販售。' },
     'orders.empty.account.cta':   { en: 'Go to E-Shop',           zh: '前往電子商店' },
     'orders.empty.noresult.title': { en: 'No matching orders',     zh: '查無符合的訂單' },
-    'orders.empty.noresult.text':  { en: 'No orders match your filters. Try a different keyword or clear the filters.', zh: '沒有訂單符合目前的篩選。換個關鍵字或清除篩選。' },
     'orders.empty.noresult.clear': { en: 'Clear filters',          zh: '清除篩選' },
 
     /* ─── Order detail (spec 5.1.5.3.1) ─────────────────────── */
@@ -8665,7 +8666,7 @@
     'pk.lp.d.fans':          { en: 'Fans who claimed', zh: '領取粉絲數' },
     'pk.lp.log.search':      { en: 'Search claims', zh: '搜尋領取紀錄' },
     'pk.lp.log.search.ph':   { en: 'Fan name', zh: '粉絲名稱' },
-    'pk.lp.log.noresult':    { en: 'No matching claims', zh: '沒有符合的領取紀錄' },
+    'pk.lp.log.noresult':    { en: 'No matching claims', zh: '查無符合的領取紀錄' },   // 2026-12-18 B 反饋：查無 xxx
     'pk.scanner.on':    { en: 'Scanner on',    zh: 'Scanner 已啟用' },
     'pk.scanner.off':   { en: 'Scanner off',   zh: 'Scanner 未啟用' },
     /* D401 決定四：從活動詳情「前往核銷場次」（多個場次）進來時的篩選說明 */
@@ -8710,7 +8711,6 @@
     'pk.act.enable':    { en: 'Enable',        zh: '啟用' },
     'pk.act.changepw':  { en: 'Change',        zh: '修改' },
     'pk.empty.noresult.title': { en: 'No matching sessions', zh: '查無符合的場次' },
-    'pk.empty.noresult.text':  { en: 'No sessions match your search or status filter. Try a different keyword or clear the filters.', zh: '沒有符合搜尋或狀態篩選的場次。換個關鍵字或清除篩選。' },
     'pk.empty.noresult.clear': { en: 'Clear filters', zh: '清除篩選' },
     'pk.empty.account.title':  { en: 'No sessions yet', zh: '尚未建立場次' },
     'pk.empty.account.text':   { en: 'Create a session to redeem on-site QR pickup items and event tickets from one phone scanner.', zh: '建立場次，就能用同一支手機 scanner 核銷現場 QR 領取商品與活動票券。' },
@@ -9089,8 +9089,7 @@
     'ip-market.filter.rentable':    { en: 'Rentable now',       zh: '可立即租用' },
     'ip-market.avail.all':          { en: 'Any status',         zh: '不限狀態' },
     'ip-market.completeness.label': { en: 'Media pack',         zh: '素材包' },
-    'ip-market.noresult.title':     { en: 'No IP matches',      zh: '沒有符合的 IP' },
-    'ip-market.noresult.text':      { en: 'Try a different type, availability, or search term.', zh: '換個類型、狀態或搜尋關鍵字試試。' },
+    'ip-market.noresult.title':     { en: 'No matching IP',     zh: '查無符合的 IP' },   // 2026-12-18 B 反饋
     'ip-market.noresult.clear':     { en: 'Clear filters',      zh: '清除篩選' },
     'ip-market.coldstart.title':    { en: 'No IP listed yet',   zh: '市場上還沒有 IP' },
     'ip-market.coldstart.text':     { en: 'The marketplace is just getting started. Be the first creator to list your IP for others to license.', zh: '市場剛起步。成為第一個上架 IP 供他人授權的創作者。' },
@@ -9112,7 +9111,6 @@
     'fans.row8.meta':          { en: 'liam@mail · Sydney', zh: 'liam@mail · 雪梨' },
     'fans.row9.meta':          { en: 'emma@mail · Berlin', zh: 'emma@mail · 柏林' },
     'fans.loadmore':           { en: 'Load more', zh: '載入更多' },
-    'fans.empty':              { en: 'No fans match your search or filters. Try a different keyword or clear the filters.', zh: '沒有粉絲符合目前的搜尋或篩選。換個關鍵字或清除篩選。' },
     'fans.empty.noresult.title': { en: 'No matching fans',          zh: '查無符合的粉絲' },
     'fans.empty.noresult.clear': { en: 'Clear filters',             zh: '清除篩選' },
     'fans.hof.intro':          { en: 'Long-term top contributors, by the highest tier they ever reached. Read-only — this does not change with current tier.', zh: '長期高貢獻粉絲，依其歷史曾達最高等級排列。唯讀，不隨現時分級變動。' },
@@ -9317,6 +9315,10 @@
     'msg.body':           { en: 'Message', zh: '內文' },
     'msg.body.ph':        { en: 'Write your message…', zh: '撰寫你的訊息…' },
     'msg.tokens.hint':    { en: 'Insert personalization — replaced per recipient on send', zh: '插入個人化變數——發送時逐收件者替換' },
+    // 2026-12-18 B 反饋：按鈕寫名稱，點了插入內文的仍是代碼（{{first_name}} 等）
+    'msg.token.first_name': { en: 'First name', zh: '名字' },
+    'msg.token.tier':       { en: 'Tier', zh: '分級' },
+    'msg.token.last_active':{ en: 'Last active', zh: '最近活躍' },
     'msg.schedule':       { en: 'Schedule for later', zh: '排程發送' },
     'msg.schedule.hint':  { en: 'Send now, or pick a future date & time', zh: '立即發送，或指定未來日期與時間' },
     'msg.schedule.date':  { en: 'Date', zh: '日期' },
@@ -10549,8 +10551,7 @@
     'vr.row.view':          { en: 'View',             zh: '檢視' },
     'vr.empty.title':       { en: 'Nothing waiting',  zh: '目前沒有送審件' },
     'vr.empty.text':        { en: 'Submitted films land here the moment a creator sends one.', zh: '創作者一送出，作品就會出現在這裡。' },
-    'vr.noresult.title':    { en: 'No matches',       zh: '查無符合' },
-    'vr.noresult.text':     { en: 'Nothing matches this filter or search.', zh: '沒有符合目前篩選或搜尋的件。' },
+    'vr.noresult.title':    { en: 'No matching films', zh: '查無符合的影片' },   // 2026-12-18 B 反饋：說明句拿掉
     'vr.noresult.clear':    { en: 'Clear filters',    zh: '清除篩選' },
     'vr.meta.creator':      { en: 'Creator',          zh: '創作者' },
     'vr.meta.submitted':    { en: 'Last sent',        zh: '最近送出' },
@@ -11719,10 +11720,10 @@
     'fan-detail.hero.location': { en: 'Taipei, Taiwan', zh: '台灣台北' },
     'fan-detail.hero.joined': { en: 'Joined Mar 2024', zh: '2024 年 3 月加入' },
     'fan-detail.hero.add-tag': { en: 'Add tag', zh: '新增標籤' },
+    'fan-detail.hero.info': { en: 'Contact details', zh: '聯絡資訊' },
     'fan-detail.hero.notify': { en: 'In-app on · Email off', zh: '通知中心開 · Email 關' },
     'fan-detail.note.add': { en: 'Add note', zh: '新增備註' },
     'fan-detail.note.edit': { en: 'Edit note', zh: '編輯備註' },
-    'fan-detail.tags.done': { en: 'Done', zh: '完成' },
     'fan-detail.hero.edit-tags': { en: 'Edit tags', zh: '編輯標籤' },
     'fan-detail.btn.message': { en: 'Message', zh: '傳訊息' },
     'fan-detail.kpi.points': { en: 'Loyalty points', zh: '忠誠點數' },
@@ -11783,11 +11784,17 @@
     /* 2026-10-27（UIA-305）點數明細每列的 ⋮：修改這筆的點數／刪除這筆。 */
     'fan-detail.entry.edit': { en: 'Edit points', zh: '修改點數' },
     'fan-detail.entry.edit-title': { en: 'Edit entry points', zh: '修改這筆的點數' },
-    'fan-detail.entry.edit-lede': { en: 'Enter what this entry should be worth (0 or more) and why. A correction entry is added and linked to this one; the original amount stays on record. Logged with who and when.', zh: '填寫這一筆修改後的點數（0 以上）與原因。系統會另記一筆校正分錄連回這一筆，原本入帳的點數不會被覆寫；操作者與時間一併記錄。' },   // 2026-11-02 D497 第 6 項：append-only（舊：修改這筆入帳的點數）
+    'fan-detail.entry.edit-lede': { en: 'This entry stays as it is. Saving adds an adjustment entry for the change, linked back to this one, with who and when.', zh: '這一筆的點數不會被改掉；儲存後點數明細會另記一筆調整，連回這一筆，並記下操作者與時間。' },   // 2026-12-18 D578：改填增減量、另記一筆（舊：填寫這一筆修改後的點數（0 以上）與原因。系統會另記一筆校正分錄連回這一筆，原本入帳的點數不會被覆寫；操作者與時間一併記錄。）
+    'fan-detail.entry.orig': { en: 'Original points', zh: '原本點數' },
+    'fan-detail.entry.prev': { en: 'Earlier edits', zh: '先前修改' },
+    'fan-detail.entry.delta': { en: 'Change', zh: '增減點數' },
+    'fan-detail.entry.delta-how': { en: 'Positive adds, negative deducts', zh: '正數加點、負數扣點' },
+    'fan-detail.entry.delta-ph': { en: 'e.g. 20 or -20', zh: '例：20 或 -20' },
+    'fan-detail.entry.after': { en: 'Points after the change', zh: '修改後點數' },
+    'fan-detail.entry.err.delta': { en: 'Enter a whole number other than 0.', zh: '請輸入不是 0 的整數。' },
+    'fan-detail.entry.err.below': { en: 'Points after the change can’t go below 0.', zh: '修改後的點數不能小於 0。' },
     'fan-detail.entry.submit-edit': { en: 'Save change', zh: '儲存修改' },
-    'fan-detail.entry.err.range': { en: 'Enter a whole number, 0 or more.', zh: '請輸入 0 以上的整數。' },
-    'fan-detail.entry.err.same': { en: 'That is the current number.', zh: '與目前相同，沒有變更。' },
-    'fan-detail.entry.done-edit': { en: 'Entry updated', zh: '已更新這筆點數' },
+    'fan-detail.entry.done-edit': { en: 'Adjustment added', zh: '已另記一筆調整' },   // 2026-12-18 D578（舊：已更新這筆點數）
     'fan-detail.entry.new-meta': { en: 'Adjustment · Admin · today', zh: '調整 · Admin · 今天' },
     'fan-detail.entry.log-edit': { en: 'Edited “{t}”: {a} → {b} pts — {r}', zh: '修改「{t}」：{a} → {b} 點（{r}）' },
     /* 2026-10-27（UIA-306）粉絲詳情五頁優化 */
@@ -11796,16 +11803,20 @@
     'fan-detail.pts.sum.tier': { en: 'Tier', zh: '目前分級' },
     'fan-detail.pts.sum.tier-meta': { en: 'Top tier reached', zh: '已達最高分級' },
     'fan-detail.entry.edited': { en: 'Edited', zh: '已人工修改' },
-    'fan-detail.entry.edited-tip': { en: 'Originally {a} · correction {d}', zh: '原本 {a} · 校正 {d}' },   // 2026-11-02 D497：已人工修改徽章滑過的說明
+    'fan-detail.entry.edited-tip': { en: 'Changed by {d} · see the adjustment entry', zh: '已修改 {d}，見調整列' },   // 2026-12-18 D578：修改另記一筆調整列，原列點數不動（舊：原本 {a} · 校正 {d}）
     'fan-detail.spend.src.label': { en: 'Source', zh: '來源' },
     'fan-detail.spend.src.eshop': { en: 'E-Shop', zh: '電商' },
     'fan-detail.spend.src.events': { en: 'Event tickets', zh: '活動票券' },
     'fan-detail.spend.src.projects': { en: 'Projects', zh: '企劃' },
     'fan-detail.events.upcoming': { en: 'Upcoming', zh: '即將參加' },
     'fan-detail.events.past': { en: 'Attended', zh: '已參加' },
-    'fan-detail.tags.entry-ph': { en: 'Add a tag, press Enter', zh: '輸入標籤，按 Enter 新增' },
     'fan-detail.tags.remove': { en: 'Remove tag', zh: '移除標籤' },
-    'fan-detail.tags.suggest': { en: 'Existing tags', zh: '已有的標籤' },
+    /* 2026-12-18 B 反饋：頁首標籤改行內新增與編輯（舊：標籤彈窗） */
+    'fan-detail.tags.name': { en: 'Tag name', zh: '標籤名稱' },
+    'fan-detail.tags.save': { en: 'Save tag', zh: '儲存標籤' },
+    'fan-detail.tags.discard': { en: 'Discard', zh: '捨棄' },
+    'fan-detail.tags.edit': { en: 'Edit tag', zh: '編輯標籤' },
+    'fan-detail.tags.err.dup': { en: 'This fan already has that tag.', zh: '這位粉絲已經有這個標籤。' },
     'fan-detail.stats.tenure-val': { en: '2.3 yrs', zh: '2.3 年' },
     'fan-detail.stats.tenure-meta': { en: 'Since Mar 2024', zh: '自 2024 年 3 月' },
     'fan-detail.stats.peak-meta': { en: 'Reached {y} · read-only', zh: '{y} 年達成 · 唯讀紀錄' },   // 2026-12-16 D566：年份依這位粉絲的紀錄填（舊值寫死 2025）
@@ -11814,7 +11825,7 @@
     'fan-detail.stats.trend': { en: 'Points earned · last 12 months', zh: '近 12 個月入帳點數' },
     'fan-detail.stats.trend-sub': { en: 'Illustrative. Points earned each month.', zh: '示意資料：每月入帳的點數。' },
     /* 2026-10-27 分頁清單改表格：共用欄名 */
-    'fan-detail.col.action': { en: 'Action', zh: '行為' },
+    'fan-detail.col.action': { en: 'Points item', zh: '點數名稱' },   /* 2026-12-18 #607 舊值 Action／行為 */
     'fan-detail.col.item': { en: 'Item', zh: '項目' },
     'fan-detail.col.category': { en: 'Category', zh: '分類' },
     'fan-detail.col.type': { en: 'Type', zh: '類型' },
@@ -11870,6 +11881,14 @@
     'fan-detail.pts.filter.offline': { en: 'Offline', zh: '線下' },   // D564
     'fan-detail.pts.cap': { en: 'Cap reached', zh: '已達上限' },
     'fan-detail.pts.empty': { en: 'No entries in this category yet.', zh: '這個分類還沒有紀錄。' },
+    /* 2026-12-18 B 反饋：點數明細的時間篩選（S158）與篩選無結果 */
+    'fan-detail.pts.range.label': { en: 'Time range', zh: '時間範圍' },
+    'fan-detail.pts.range.all': { en: 'All time', zh: '全部時間' },
+    'fan-detail.pts.range.7': { en: 'Last 7 days', zh: '近 7 天' },
+    'fan-detail.pts.range.30': { en: 'Last 30 days', zh: '近 30 天' },
+    'fan-detail.pts.range.90': { en: 'Last 90 days', zh: '近 90 天' },
+    'fan-detail.pts.none': { en: 'No matching point entries', zh: '查無點數紀錄' },
+    'fan-detail.pts.none.clear': { en: 'Clear filters', zh: '清除篩選' },
     /* D569（2026-12-17）：拿掉 fan-detail.pts.note（「總數會隨時間衰減，不等於清單加總」）——P0 點數不衰減，總數＝明細加總。 */
     'fan-detail.tl.checkin': { en: 'Daily check-in', zh: '每日簽到' },
     'fan-detail.tl.checkin-meta': { en: 'Platform · 3 days ago', zh: '全站活動 · 3 天前' },
@@ -11937,11 +11956,8 @@
     'fan-detail.projects.r2': { en: 'Kowloon After Dark OST (creative project)', zh: '九龍夜行 原聲帶（創作企劃）' },
     'fan-detail.projects.r2-meta': { en: 'Followed · Dec 2025', zh: '追蹤 · 2025 年 12 月' },
     'fan-detail.projects.following': { en: 'Following', zh: '追蹤中' },
-    'fan-detail.tags.title': { en: 'Tags', zh: '標籤' },
-    'fan-detail.tags.sub': { en: 'Quick-filter labels used across the fan list.', zh: '用於粉絲清單快速篩選的標籤。' },
     'fan-detail.tags.event-goer': { en: 'Event attendee', zh: '活動參加者' },
     'fan-detail.tags.early-backer': { en: 'Early backer', zh: '早期支持者' },
-    'fan-detail.tags.add': { en: 'Add tag', zh: '新增標籤' },
     'fan-detail.contrib.title': { en: 'Long-term contribution', zh: '長期貢獻' },
     'fan-detail.contrib.tenure': { en: 'Tenure', zh: '年資' },
     'fan-detail.contrib.tenure-val': { en: '2.3 years · since Mar 2024', zh: '2.3 年 · 自 2024 年 3 月起' },
@@ -11965,17 +11981,7 @@
     'fan-detail.adjust.submit': { en: 'Submit adjustment', zh: '送出調整' },
     'fan-detail.adjust.cancel': { en: 'Cancel', zh: '取消' },
     'fan-detail.adjust.done': { en: 'Points adjusted', zh: '已調整點數' },
-    'fan-detail.adjust.log': { en: 'Point adjustments', zh: '點數調整紀錄' },
-    'fan-detail.adjust.log-sub': { en: 'Each adjustment is one ledger entry', zh: '每次調整都是帳本的一筆分錄' },
-    'fan-detail.log.close': { en: 'Close', zh: '關閉' },
-    'fan-detail.log.empty': { en: 'No adjustments yet.', zh: '還沒有調整紀錄。' },
-    'fan-detail.log.btn': { en: 'History', zh: '調整紀錄' },
-    'fan-detail.log.col.what': { en: 'Adjustment', zh: '調整內容' },
-    'fan-detail.log.col.before': { en: 'Before', zh: '修改前' },
-    'fan-detail.log.col.after': { en: 'After', zh: '修改後' },
-    'fan-detail.log.col.delta': { en: 'Change', zh: '修改額' },
-    'fan-detail.log.kind.add': { en: 'System Adjust', zh: 'System Adjust' },   // 2026-11-02 D497 第 8 項：新增者的調整內容＝標題＋原因（舊：新增點數）
-    'fan-detail.log.kind.edit': { en: 'Edited “{t}”', zh: '修改「{t}」' },
+    'fan-detail.log.kind.edit': { en: 'Edited “{t}”', zh: '修改「{t}」' },   // 2026-12-18 D578：修改點數另記的那一筆調整列的標題（原為調整紀錄彈窗的調整內容）
     'fan-detail.adjust.demo-reason': { en: 'Points missed when the Feb 8 check-in scan failed', zh: '補發 2/8 活動報到掃碼失敗漏給的點數' },   // 2026-11-02 D497：對上明細最下面那筆 2026/02/10 的 System Adjust（舊：9/28）
 
     /* Tier settings & benefits (5.1.7 F8) */
@@ -12537,7 +12543,6 @@
     'e-shop.empty.account.cta':     { en: 'Add product', zh: '新增商品' },
     /* F3/F4 查無符合（搜尋／篩選無結果，spec §96）*/
     'e-shop.noresult.title':        { en: 'No matching items', zh: '查無符合的項目' },
-    'e-shop.noresult.text':         { en: 'No items match your search or status filter. Try a different keyword or clear the filters.', zh: '沒有符合搜尋或狀態篩選的項目。換個關鍵字，或清除篩選。' },
     'e-shop.noresult.clear':        { en: 'Clear filters', zh: '清除篩選' },
     /* F4 商品列＝粉絲端陳列順序：拖曳重排提示（D083，spec §59/§69）*/
     'e-shop.reorder.hint':          { en: 'Drag rows to set the order fans see in your shop.', zh: '拖曳商品列，決定粉絲在你商店看到的順序。' },
