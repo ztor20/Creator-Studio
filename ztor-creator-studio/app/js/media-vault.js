@@ -698,7 +698,9 @@
     var n = methodReach(g);
     /* 一種方法最多 10 個條件（D497）：到上限「加條件」停用，下面一句說明上限。 */
     var full = items.length >= V.limits.items;
-    return '<div class="vault-way__card"><div class="vault-way__who"><span class="vault-way__name">' + esc(L("vault.ac.method", { n: gi + 1 })) + "</span>" +
+    /* #628（2026-12-18）：使用者「新增方法後沒辦法刪除」——空的方法沒有條件可刪，原本只能靠「刪光條件自動消失」。左欄名稱旁加移除鈕，空的或有條件的方法都能整個拿掉。 */
+    return '<div class="vault-way__card"><div class="vault-way__who"><div class="vault-way__head"><span class="vault-way__name">' + esc(L("vault.ac.method", { n: gi + 1 })) + "</span>" +
+        '<button type="button" class="btn btn--icon btn--ghost btn--sm vault-way__rm" data-group-remove="' + gi + '" aria-label="' + esc(L("vault.ac.method.remove", { n: gi + 1 })) + '" title="' + esc(L("vault.ac.method.remove", { n: gi + 1 })) + '">' + icon("trash-2") + "</button></div>" +
         (n == null ? "" : '<span class="vault-way__count' + (n ? "" : " vault-way__count--zero") + '">' +
           L(n === 1 ? "vault.method.count.one" : "vault.method.count", { n: num(n) }) + "</span>") + "</div>" +
       '<div class="vault-way__conds">' +
@@ -2065,6 +2067,30 @@
             return;
           }
           doRemove();
+          return;
+        }
+        /* #628：整個拿掉一種方法。上架中先記下當下看得到的人（D477）；拿掉後一種方法都不剩又有條件時，跟刪最後一條條件同一個確認（D500、D515）。 */
+        var grm = e.target.closest("[data-group-remove]");
+        if (grm) {
+          var ggi = parseInt(grm.getAttribute("data-group-remove"), 10), gg = f.rules[ggi];
+          if (!gg) return;
+          var doGroupRemove = function () {
+            if ((gg.items || []).length) V.commitUnlocks(f);
+            f.rules.splice(ggi, 1);
+            if (!f.rules.length) state.wayOpen[f.id + ":cond"] = true;
+            renderRail(); renderGate(); renderMain();
+          };
+          if (V.isListed(f) && f.rules.length === 1 && (gg.items || []).length) {
+            var gToKey = V.keyWay(f);
+            openConfirm({
+              title: L(gToKey ? "vault.open.confirm.keyonly.title" : "vault.open.confirm.title"),
+              body: listHtml([esc(L(gToKey ? "vault.open.confirm.condoff" : "vault.open.confirm.li1")), esc(L(gToKey ? "vault.open.confirm.now" : "vault.open.confirm.li2"))]),
+              ok: L("vault.open.confirm.ok"),
+              onOk: doGroupRemove
+            });
+            return;
+          }
+          doGroupRemove();
           return;
         }
         if (e.target.closest("[data-group-add]")) {
