@@ -14,6 +14,15 @@
 >
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
+## 2026-12-18（六百二十三）· 檯面撤星空，改純黑＋橘・琥珀霧光暈＋顆粒（B 反饋）
+
+- 使用者：「把 CS 的背景星空材質去掉，然後把背景色調整一下」；在探索頁 `lab-canvas-bg.html` 比較多組柔光與顆粒後選定：「先用現在這個設定」（純黑、橘・琥珀霧、強度與擴散 100%、顆粒 85%、粗細「中」）。
+- `ds-components/_tokens.css`：`--ztu-canvas` 從 `#0a0a09` 改 `#000000`；新增 `--ztu-bloom-amber: #fbbf24`（檯面第二團光）。
+- `shared.css`：body 兩團光暈改成品牌橘 18%（100%×60% at 30% -5%）＋琥珀金 12%（70%×50% at 85% 20%），固定在視窗不隨捲動；撤除四層星空 PNG 與閃爍動畫、清單頁漸消 mask、精靈頁 22px 點陣；`html::before` 改成 SVG 雜訊顆粒（overlay、85%）。
+- `ds-doc.css`：設計系統文件頁連顆粒一起關掉。
+- 文件：`ds-pillars/1-foundation.md`「App shell 檯面」重寫；STYLE-DECISIONS Q81 記後續修訂（Q85 隨星空失效）。
+- `images/starfield-*.png` 與 `assets/starfield/` 暫留不刪，確定不回頭再清。
+
 ## 2026-12-18（六百二十二）· 粉絲詳情 ⓘ 資訊按鈕移到右上、傳訊息左邊（B 反饋）
 **標籤**：release2.4
 
