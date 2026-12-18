@@ -304,8 +304,12 @@
           </table>
         </section>
 
-        <!-- Q169／Q170（2026-11-09）：類別篩選（Q154 filter-tabs）真的篩選（同 earnings.html），篩到 0 筆時顯示這一句 -->
-        <p class="text-sub mt-16" data-tx-none hidden style="font-size: var(--fs-12)" data-i18n="tx.none">No transactions match these filters.</p>
+        <!-- Q169／Q170（2026-11-09）：類別篩選（Q154 filter-tabs）真的篩選（同 earnings.html），篩到 0 筆時顯示空狀態；2026-12-18 B 反饋：只留「查無 xxx」＋清除篩選 -->
+        <div class="empty-card mt-16" data-tx-none hidden>
+          <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
+          <h3 class="empty-card__title" data-i18n="tx.none">No matching transactions</h3>
+          <button class="btn btn--outline empty-card__cta" type="button" data-tx-clear data-i18n="tx.none.clear">Clear filters</button>
+        </div>
         <p class="text-sub mt-16" style="font-size: var(--fs-12)" data-tx-foot>
           <span data-tx-showing data-i18n="tx.showing">Showing 7 of 214 transactions</span>
         </p>
@@ -645,7 +649,7 @@
             <button class="chip" data-filter="all" data-i18n="tax.year.all">All years</button>
           </div>
           <div class="filter-row__actions">
-            <select class="select" style="max-width:160px"><option data-i18n="tax.quarter.all">All quarters</option><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select>
+            <select class="select select--outline" style="max-width:160px"><option data-i18n="tax.quarter.all">All quarters</option><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select>
           </div>
         </div>
 
@@ -917,6 +921,11 @@
       paintTxCount();
     }
     document.addEventListener('i18n:applied', paintTxCount);
+    const txClear = document.querySelector('[data-tx-clear]');
+    if (txClear) txClear.addEventListener('click', () => {
+      const all = txTypes && txTypes.querySelector('[data-filter="all"]');
+      if (all) all.click(); else applyTxType('all');
+    });
     applyTxType('all');
 
   })();

@@ -86,6 +86,12 @@
 .preview-col--tall > .form-section--outlined {
   min-height: 0;
   overflow-y: auto;
+  /* 2026-12-18：卡片模糊全站改由 ::before 墊層做（_tokens.css「容器玻璃墊層」），但這張卡自己會捲——
+     絕對定位的墊層會跟著內容捲走，捲下去之後卡的上半段就沒有模糊。捲動卡的內容本來就被卡緣裁掉、
+     浮層伸不出卡外，背景根的問題不存在，所以這裡把模糊掛回卡本體。 */
+  --glass-underlay: none;
+  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  backdrop-filter: blur(var(--ztu-blur-glass));
   /* 捲軸藏起來（2026-09-12）：鏡像要 1:1（360），古典捲軸會吃掉 16px 把版型壓成 344；手機本來就沒有看得見的捲軸。 */
   scrollbar-width: none;
 }

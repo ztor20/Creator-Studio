@@ -14,15 +14,17 @@
 <link rel="stylesheet" href="ds-components/bento.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/tabs.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/filter-tabs.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/zselect.css?v=r2.2"><!-- 2026-12-18 點數明細的時間篩選（.select--outline，同訂單類型／粉絲標籤下拉） -->
+<link rel="stylesheet" href="ds-components/empty-card.css?v=r2.2"><!-- 2026-12-18 篩選無結果：查無＋清除篩選 -->
 <link rel="stylesheet" href="ds-components/section-nav.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/list-toolbar.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/kpi.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/chart.css?v=r2.2">
-<link rel="stylesheet" href="ds-components/tag-input.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/data-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/product-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/info-banner.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/kv-list.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/calc-list.css?v=r2.2"><!-- 2026-12-18 修改點數彈窗：原本＋增減＝修改後 -->
 <link rel="stylesheet" href="ds-components/card.css?v=r2.2">
 <!-- D476 手動調整點數的彈窗（Admin 代管態）：殼＋欄位＋加扣切換＋點數框＋提示 -->
 <link rel="stylesheet" href="ds-components/input.css?v=r2.2">
@@ -38,7 +40,7 @@
   /* fan-detail 專屬 layout hooks（非可重用樣式留頁內）。 */
   .fan-hero {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;   /* #620 聯絡資訊收進浮卡，右欄只剩傳訊息（#619 曾為 280px 右欄） */
     gap: var(--sp-20);
     align-items: start;
     margin-bottom: var(--sp-24);
@@ -52,7 +54,7 @@
     font-weight: var(--fw-regular); font-size: var(--fs-28);
     flex: none;
   }
-  .fan-hero__main { display: flex; flex-direction: column; gap: var(--sp-8); min-width: 0; }
+  .fan-hero__main { display: flex; flex-direction: column; gap: var(--sp-12); min-width: 0; }   /* #619 舊值 --sp-8 */
   .fan-hero__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8); }
   .fan-hero__name {
     font-family: var(--font-display);
@@ -64,12 +66,20 @@
   .fan-hero__facts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-6) var(--sp-16); color: var(--foreground-muted); font-size: var(--fs-13); }
   .fan-hero__fact { display: inline-flex; align-items: center; gap: var(--sp-6); }
   .fan-hero__fact .ztor-icon { width: 14px; height: 14px; color: var(--muted-foreground); }
-  .fan-hero__tags { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-6); margin-top: var(--sp-4); }
+  /* #619 demo B：分級與狀態一列、標籤一列（#618 曾併成同一列）；聯絡資訊在右欄 */
+  .fan-hero__chips { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-12); }
+  /* #620 資訊浮卡：沿用 .tip--card.tip--anchored，內容直排；只有這頁用，樣式留在頁面 */
+  .fan-hero__info { display: inline-flex; }
+  .fan-hero__info.tip--anchored .tip__card { left: auto; right: 0; }   /* #622 按鈕在右上，浮卡靠右緣往左開 */
+  .fan-hero__info .tip__card.fan-hero__facts { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: var(--sp-10); padding: var(--sp-14) var(--sp-16); white-space: nowrap; }
+  .fan-hero__badges { display: inline-flex; align-items: center; gap: var(--sp-6); }
+  .fan-hero__tags { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-6); }   /* 舊值另有 margin-top: --sp-4（#618 移到 .fan-hero__chips） */
   .fan-hero__tag-list { display: contents; }
-  .fan-hero__tags .chip .ztor-icon, .fan-hero__notebar .chip .ztor-icon { width: 14px; height: 14px; }
+  .fan-hero__tags .chip > .ztor-icon, .fan-hero__notebar .chip > .ztor-icon { width: 14px; height: 14px; }   /* 只管「新增」chip 的前導圖示；標籤上的筆／×／✓ 用 chip.css 的 .chip__tool 尺寸 */
   .fan-hero__notebar { display: flex; align-items: center; gap: var(--sp-12); min-width: 0; }
   .fan-hero__notebar .chip { flex: none; }
   .fan-hero__notebar [hidden] { display: none; }
+  .fan-hero__actions { display: flex; gap: var(--sp-8); align-items: center; }
   /* 有備註時整段文字就是按鈕：平常只是文字，hover／鍵盤聚焦才顯出筆的圖示 */
   .fan-hero__note-btn { display: inline-flex; align-items: center; gap: var(--sp-8); min-width: 0; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; color: var(--foreground-muted); text-align: left; }
   .fan-hero__note-btn .ztor-icon { width: 14px; height: 14px; flex: none; opacity: 0; color: var(--muted-foreground); transition: opacity var(--duration) var(--easing); }
@@ -77,7 +87,6 @@
   .fan-hero__note-btn:hover .ztor-icon, .fan-hero__note-btn:focus-visible .ztor-icon { opacity: 1; }
   /* 備註內容：單行、過長以刪節號收尾；完整內容在彈窗裡 */
   .fan-hero__note-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-13); color: var(--foreground-muted); }
-  .fan-hero__actions { display: flex; gap: var(--sp-8); align-items: center; }
   @media (max-width: 720px) {
     .fan-hero { grid-template-columns: auto minmax(0, 1fr); }
     .fan-hero__actions { grid-column: 1 / -1; }
@@ -100,7 +109,15 @@
   /* 2026-10-27 使用者裁示：分頁裡的清單一律是有欄位的表格，且都有「日期與時間」欄——沿用清單頁的 .product-list
      （表頭小標、列分隔、hover 浮起），欄數為本頁專屬所以欄寬留頁內（比照 events.html）。 */
   .product-list--fd-points .product-list__head,
-  .product-list--fd-points .product-list__row { grid-template-columns: minmax(200px, 1fr) 96px 136px 64px 104px 72px 32px; gap: var(--sp-16); }
+  .product-list--fd-points .product-list__row { grid-template-columns: minmax(200px, 1fr) 120px 96px 64px 136px 32px;   /* #617 點數欄 88→120 */ gap: var(--sp-16); }
+  /* 2026-12-18 #609 使用者裁示欄序：點數名稱、點數、分類、金額、日期與時間、⋮（#615 拿掉狀態欄，標籤改掛在點數名稱旁）。
+     DOM 仍是 名稱／分類／日期／金額／點數／⋮（多段 JS 依這個順序產生與取用格子），用 grid order 重排畫面欄序。
+     舊值欄寬：#609 minmax(200px,1fr) 88px 104px 96px 64px 136px 32px（含狀態欄 104px）。 */
+  .product-list--fd-points :is(.product-list__head, .product-list__row) > :nth-child(5) { order: 2; padding-inline-end: var(--sp-32); }   /* #617 使用者「點數左右寬一點」：右距 --sp-16→--sp-32 */   /* 靠右的點數後面緊接靠左的分類，比照 .product-list__end 多留右距 */
+  .product-list--fd-points :is(.product-list__head, .product-list__row) > :nth-child(2) { order: 3; }
+  .product-list--fd-points :is(.product-list__head, .product-list__row) > :nth-child(4) { order: 4; }
+  .product-list--fd-points :is(.product-list__head, .product-list__row) > :nth-child(3) { order: 5; }
+  .product-list--fd-points :is(.product-list__head, .product-list__row) > :nth-child(6) { order: 6; }
   .product-list--fd-spend .product-list__head,
   .product-list--fd-spend .product-list__row { grid-template-columns: minmax(200px, 1fr) 104px 136px 104px 88px 24px; gap: var(--sp-16); }   /* D567：多一欄狀態（只有已退款寫字） */
   .product-list--fd-part .product-list__head,
@@ -112,19 +129,25 @@
      欄寬加總放不下時橫向捲動，不再壓壞版面。product-list-scroll 預設把表頭第一格／最後一格釘住（給握把與動作欄用）；
      這三張表第一欄是「行為／項目」文字、並非握把，表頭釘住但資料列不釘會讓欄名在捲動時跟資料錯位，所以表頭第一格一律不釘；
      最後一欄只有點數表是真的動作欄（⋮ 會釘右），消費、參與兩張的最後一欄是金額／箭頭，表頭也不釘。 */
+  /* #616 使用者「對齊」：三張表第一欄表頭（點數名稱／項目）推過圖示，對齊列裡的名稱文字，不對齊圖示
+     （同 table.css .ztor-table__media-head 2026-07-26 的做法）。位移＝圖示 .data-list__icon 52px＋.product-list__product 間距 --sp-14。 */
+  :is(.product-list--fd-points, .product-list--fd-spend, .product-list--fd-part) .product-list__head > [role="columnheader"]:first-child { padding-inline-start: calc(var(--sp-48) + var(--sp-4) + var(--sp-14)); }
   .product-list--fd-points .product-list__head > [role="columnheader"]:first-child,
   .product-list--fd-spend .product-list__head > [role="columnheader"]:first-child,
   .product-list--fd-part .product-list__head > [role="columnheader"]:first-child,
   .product-list--fd-spend .product-list__head > [role="columnheader"]:last-child,
   .product-list--fd-part .product-list__head > [role="columnheader"]:last-child { position: static; }
-  /* 2026-10-30 點數調整紀錄彈窗：修改前／修改後／修改額各一欄 */
-  .product-list--fd-log .product-list__head,
-  .product-list--fd-log .product-list__row { grid-template-columns: minmax(200px, 1fr) 72px 72px 72px 136px; gap: var(--sp-16); }
-  .product-list--fd-log .product-list__head > [role="columnheader"]:first-child,
-  .product-list--fd-log .product-list__head > [role="columnheader"]:last-child { position: static; }
+  /* 墓碑 2026-12-18：.product-list--fd-log（點數調整紀錄彈窗的欄寬）隨彈窗退場。 */
+  /* 2026-12-18 修改點數彈窗：說明句與原因欄的間距（頁內一次性） */
+  .fd-entry-lede { font-size: var(--fs-12); margin: 0 0 var(--sp-16); }
+  .fd-entry-reason { margin: var(--sp-16) 0 0; }
   .fd-cell { font-size: var(--fs-13); color: var(--foreground-muted); font-variant-numeric: tabular-nums; }
   .fd-cell--num { text-align: right; justify-self: end; }
-  .fd-cell--tag { justify-self: start; }
+  /* #615 使用者：狀態只有「已達上限」「已人工修改」兩種，不另佔一欄，掛在點數名稱同一行右側（舊值：獨立「狀態」欄 .fd-cell--tag）。 */
+  .fd-title-row { display: flex; align-items: center; gap: var(--sp-8); min-width: 0; }
+  .fd-title-row > .product-list__title { min-width: 0; }
+  .fd-tags { display: inline-flex; gap: var(--sp-4); flex: none; }
+  .fd-tags:empty { display: none; }
   /* 詳情頁頂列精簡態的頭像（粉絲沒有封面圖，用頭像字代替 .detail-topbar__cover） */
   .fd-mini-avatar { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--primary); color: var(--primary-foreground); font-size: var(--fs-12); font-weight: var(--fw-medium); }
   .fd-cell--pts { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--sp-8); color: var(--foreground); justify-self: end; font-size: var(--fs-14); }
@@ -174,30 +197,28 @@
       <section class="fan-hero">
         <span class="fan-hero__avatar" data-i18n="fan-detail.avatar">W</span>
         <div class="fan-hero__main">
+          <!-- 2026-12-18 #619/#620：名字＋ⓘ資訊浮卡／分級與狀態一列／標籤一列／備註；傳訊息在右上。沿革：#618 資訊在名字右邊、徽章在標籤列最前面；#619 資訊在右欄。 -->
           <div class="fan-hero__title">
             <h1 class="fan-hero__name" data-i18n="fan-detail.name">Wei Yu-han</h1>
-            <span class="badge badge--tier badge--tier-inner"><span data-i18n="fan-detail.tier.inner">Inner Circle</span></span>
-            <span class="badge badge--success" data-feat="S118"><span data-i18n="fan-detail.status.active">Active</span></span>
-            <!-- D567（2026-12-16）：分級徽章旁的小標籤——降級緩衝期內「降級倒數 N 天」（黃＝要你注意，Q156）、沉睡粉絲「沉睡中」（灰＝沒在動，Q156）；
-                 判定照 §7.5，由下方腳本填；示範參數 ?fdemo=grace／dormant（UIA-354）。掛 S154。 -->
-            <span class="badge" data-fd-tier-tag data-feat="S154" hidden></span>
           </div>
-          <div class="fan-hero__facts">
-            <span class="fan-hero__fact"><i data-lucide="mail" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.email">yuhan@studio</span></span>
-            <span class="fan-hero__fact"><i data-lucide="map-pin" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.location">Taipei, Taiwan</span></span>
-            <span class="fan-hero__fact"><i data-lucide="calendar" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.joined">Joined Mar 2024</span></span>
-            <!-- 2026-12-14（Loyalty P0 採納清單 B2）：帳號幣別＝註冊地決定、不能改（台灣 TWD、香港 HKD、新加坡 SGD、其他 USD）；JS 依這位粉絲寫入 -->
-            <span class="fan-hero__fact"><i data-lucide="banknote" class="ztor-icon" aria-hidden="true"></i><span data-fd-cur>TWD</span></span>
-          </div>
-                    <div class="fan-hero__tags" data-feat="S118">
-            <span class="fan-hero__tag-list" data-fd-hero-tags>
-              <span class="chip chip--static" data-i18n="fan-detail.chip.vip">VIP</span>
-              <span class="chip chip--static" data-i18n="fan-detail.chip.high-spender">High spender</span>
-              <span class="chip chip--static" data-i18n="fan-detail.tags.event-goer">Event attendee</span>
-              <span class="chip chip--static" data-i18n="fan-detail.tags.early-backer">Early backer</span>
+          <!-- 2026-12-18 B 反饋（UI-CHANGES 六百零一）：標籤改在頁首行內加與改，不再開「標籤」彈窗。
+               「＋ 新增標籤」點下去原地變成輸入框（右側 ✓ 儲存、✕ 捨棄，Enter／Esc 同義），尺寸跟標籤一樣；
+               點已存的標籤出現筆（改名，進同一個行內輸入）與 ×（移除）。空白或重複的不能存。元件：chip.css 的 .chip--editable／.chip--editing。
+               舊值：頁首標籤唯讀（.chip--static），「新增標籤」開 #fd-tags-modal（tag-input＋已有的標籤建議列）。 -->
+          <div class="fan-hero__chips">
+            <span class="fan-hero__badges">
+              <span class="badge badge--tier badge--tier-inner"><span data-i18n="fan-detail.tier.inner">Inner Circle</span></span>
+              <span class="badge badge--success" data-feat="S118"><span data-i18n="fan-detail.status.active">Active</span></span>
+              <!-- D567（2026-12-16）：分級徽章旁的小標籤——降級緩衝期內「降級倒數 N 天」（黃＝要你注意，Q156）、沉睡粉絲「沉睡中」（灰＝沒在動，Q156）；
+                   判定照 §7.5，由下方腳本填；示範參數 ?fdemo=grace／dormant（UIA-354）。掛 S154。 -->
+              <span class="badge" data-fd-tier-tag data-feat="S154" hidden></span>
             </span>
-            <button class="chip" type="button" data-fd-modal-open="fd-tags-modal"><i data-lucide="plus" class="ztor-icon"></i><span data-i18n="fan-detail.hero.add-tag">Add tag</span></button>
+            <div class="fan-hero__tags" data-feat="S118">
+              <span class="fan-hero__tag-list" data-fd-hero-tags></span>
+              <button class="chip" type="button" data-fd-tag-add><i data-lucide="plus" class="ztor-icon"></i><span data-i18n="fan-detail.hero.add-tag">Add tag</span></button>
+            </div>
           </div>
+          <p class="field__error" data-fd-tag-err hidden></p>
           <!-- 2026-10-27 使用者裁示：備註放在標籤下面。沒有備註＝一顆有底色的「新增備註」chip；有備註＝直接顯示備註內容，滑過去才出現一支筆的圖示，點內容就開彈窗編輯。 -->
           <div class="fan-hero__notebar" data-feat="S118">
             <button class="chip" type="button" id="fd-note-add" data-fd-modal-open="fd-note-modal"><i data-lucide="file-text" class="ztor-icon"></i><span data-i18n="fan-detail.note.add">Add note</span></button>
@@ -208,8 +229,19 @@
           </div>
         </div>
         <div class="fan-hero__actions">
-          <!-- 2026-10-27 使用者裁示：傳訊息放最右邊（primary）。2026-11-02（D506）移除「分級設定」入口：粉絲名冊已有，詳情頁不需要（不採用 dev 頁驗收 7）。 -->
-          <a class="btn btn--primary" href="fans-crm.html?msg=inner&amp;fan=Wei%20Yu-han" data-fd-msg data-feat="S118"><i data-lucide="send" class="ztor-icon"></i><span data-i18n="fan-detail.btn.message">Message</span></a>
+          <!-- #622 使用者：ⓘ 從名字旁移到右上、傳訊息左邊，做成跟傳訊息同款的外框圖示按鈕；浮卡靠右緣往左開。#620 使用者：聯絡資訊（Email、所在地、加入時間、帳號幣別）收進名字旁的資訊浮卡，平常不佔頁首；滑過或點 ⓘ 打開（沿用 tooltip 的 .tip--card.tip--anchored）。沿革：#618 在名字右邊、#619 在右欄。 -->
+          <span class="tip--card tip--anchored fan-hero__info" data-fd-facts>
+            <button class="btn btn--outline btn--icon" type="button" aria-describedby="fd-facts-card" aria-label="Contact details" data-i18n-aria-label="fan-detail.hero.info"><i data-lucide="info" class="ztor-icon"></i></button>
+            <div class="tip__card fan-hero__facts" role="tooltip" id="fd-facts-card">
+              <span class="fan-hero__fact"><i data-lucide="mail" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.email">yuhan@studio</span></span>
+              <span class="fan-hero__fact"><i data-lucide="map-pin" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.location">Taipei, Taiwan</span></span>
+              <span class="fan-hero__fact"><i data-lucide="calendar" class="ztor-icon" aria-hidden="true"></i><span data-i18n="fan-detail.hero.joined">Joined Mar 2024</span></span>
+              <!-- 2026-12-14（Loyalty P0 採納清單 B2）：帳號幣別＝註冊地決定、不能改（台灣 TWD、香港 HKD、新加坡 SGD、其他 USD）；JS 依這位粉絲寫入 -->
+              <span class="fan-hero__fact"><i data-lucide="banknote" class="ztor-icon" aria-hidden="true"></i><span data-fd-cur>TWD</span></span>
+            </div>
+          </span>
+          <!-- 2026-12-18 #610：#606 曾把傳訊息搬進工作列，使用者改回頁首右側，樣式改次要外框 .btn--outline（舊值 .btn--primary）。 -->
+          <a class="btn btn--outline" href="fans-crm.html?msg=inner&amp;fan=Wei%20Yu-han" data-fd-msg data-feat="S118"><i data-lucide="send" class="ztor-icon"></i><span data-i18n="fan-detail.btn.message">Message</span></a>
         </div>
       </section>
 
@@ -268,44 +300,52 @@
         <div class="list-toolbar fd-points-bar" data-dock-source>
         <!-- 2026-10-27 demo（UIA-304）：時間軸與點數明細併成一份清單；分類沿用右側「點數來源」的五類，
              「調整」只在 Admin 代管態出現（創作者看不看得到調整紀錄未定，UIA-296）。 -->
-        <!-- 2026-11-09 Q154：篩選清單單選一律 .filter-tabs（原底線 .tabs 只做分頁導覽） -->
-        <nav class="filter-tabs" id="fd-pts-filter" role="tablist" aria-label="Points category" data-i18n-aria-label="fan-detail.pts.filter.label">
-          <button class="filter-tabs__item filter-tabs__item--active" type="button" role="tab" aria-selected="true" data-cat="all"><span data-i18n="fan-detail.pts.filter.all">All</span><span class="filter-tabs__count" data-cat-count></span></button>
-          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="purchase"><span data-i18n="fan-detail.repmix.spend">Purchases</span><span class="filter-tabs__count" data-cat-count></span></button>
-          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="event"><span data-i18n="fan-detail.repmix.events">Event check-ins</span><span class="filter-tabs__count" data-cat-count></span></button>
+        <!-- 2026-12-18 B 反饋（UI-CHANGES 六百零一，STYLE-DECISIONS Q154 補裁決）：分類改回底線分頁，同粉絲總覽排行榜／名人堂與電子商店類型切換
+             （tabs--underline-short／--underline-label／--count-plain），筆數照留；底線照 .list-toolbar 下緣畫，所以外殼保留。
+             舊值：2026-11-09 Q154 改成 .filter-tabs 膠囊。 -->
+        <nav class="tabs tabs--underline-short tabs--underline-label tabs--count-plain" id="fd-pts-filter" role="tablist" aria-label="Points category" data-i18n-aria-label="fan-detail.pts.filter.label">
+          <button class="tabs__item tabs__item--active" type="button" role="tab" aria-selected="true" data-cat="all"><span data-i18n="fan-detail.pts.filter.all">All</span><span class="tabs__item-count" data-cat-count></span></button>
+          <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="purchase"><span data-i18n="fan-detail.repmix.spend">Purchases</span><span class="tabs__item-count" data-cat-count></span></button>
+          <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="event"><span data-i18n="fan-detail.repmix.events">Event check-ins</span><span class="tabs__item-count" data-cat-count></span></button>
           <!-- D564（2026-12-16）：照 P0 分類清單，「線下」（線下掃碼領點 A6）從活動報到拆出、獨立一格 -->
-          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="offline"><span data-i18n="fan-detail.pts.filter.offline">Offline</span><span class="filter-tabs__count" data-cat-count></span></button>
-          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="interact"><span data-i18n="fan-detail.repmix.interact">Interactions</span><span class="filter-tabs__count" data-cat-count></span></button>
-          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="referral"><span data-i18n="fan-detail.repmix.referral">Referrals</span><span class="filter-tabs__count" data-cat-count></span></button>
-          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="platform" data-feat="S118"><span data-i18n="fan-detail.repmix.platform">Platform activities</span><span class="filter-tabs__count" data-cat-count></span></button>
+          <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="offline"><span data-i18n="fan-detail.pts.filter.offline">Offline</span><span class="tabs__item-count" data-cat-count></span></button>
+          <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="interact"><span data-i18n="fan-detail.repmix.interact">Interactions</span><span class="tabs__item-count" data-cat-count></span></button>
+          <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="referral"><span data-i18n="fan-detail.repmix.referral">Referrals</span><span class="tabs__item-count" data-cat-count></span></button>
+          <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="platform" data-feat="S118"><span data-i18n="fan-detail.repmix.platform">Platform activities</span><span class="tabs__item-count" data-cat-count></span></button>
           <!-- 2026-11-02 #460：全站活動（Type C）屬後續階段，release2.4 沒有這類明細，分頁掛 S118 只在最終版出現（不留一個永遠是 0 的分頁）。 -->
           <!-- D564（2026-12-16）：加回「調整」分類（Admin 查帳用，創作者也看得到）；舊值：2026-10-30 拿掉「調整」分頁、調整列只在「全部」裡 -->
-          <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="adjust"><span data-i18n="fan-detail.pts.filter.adjust">Adjustments</span><span class="filter-tabs__count" data-cat-count></span></button>
+          <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="adjust"><span data-i18n="fan-detail.pts.filter.adjust">Adjustments</span><span class="tabs__item-count" data-cat-count></span></button>
         </nav>
           <div class="list-toolbar__actions">
             <button class="btn btn--outline btn--sm" type="button" data-fd-adjust-open data-admin-only data-feat="S110" hidden><i data-lucide="sliders-horizontal" class="ztor-icon"></i><span data-i18n="fan-detail.adjust.btn">Adjust points</span></button>
           </div>
         </div>
+        <!-- 2026-12-18 B 反饋（UI-CHANGES 六百零二，STYLE-DECISIONS Q178）：時間篩選（全部時間／近 7／30／90 天）從工作列右側搬到工作列下方新的一行、靠右，
+             同粉絲總覽排行榜第二排（.list-status-row，左分級篩選、右標籤下拉；這裡只有右邊那顆）。外觀改外框下拉 .select--outline（同「調整點數」外框按鈕），
+             由 js/zselect.js 升級。選了之後明細與各分類筆數都只算這段期間。S158。舊值：.list-toolbar__actions 裡的 .select--bare。 -->
+        <div class="list-status-row list-status-row--end" data-feat="S158">
+          <select class="select select--outline" id="fd-pts-range" style="width:auto" aria-label="Time range" data-i18n-aria-label="fan-detail.pts.range.label">
+            <option value="all" data-i18n="fan-detail.pts.range.all">All time</option>
+            <option value="7" data-i18n="fan-detail.pts.range.7">Last 7 days</option>
+            <option value="30" data-i18n="fan-detail.pts.range.30">Last 30 days</option>
+            <option value="90" data-i18n="fan-detail.pts.range.90">Last 90 days</option>
+          </select>
+        </div>
         <div class="bento">
-          <section class="card bento--span-12" data-feat="S127">
-            <div class="card__head">
-              <h3 class="card__title" data-i18n="fan-detail.timeline.title">Points ledger</h3>
-              <!-- 2026-10-30 使用者要求：「調整紀錄」從工作列搬到卡片標題列最右邊 -->
-              <div class="flex-row" style="gap:var(--sp-12)">
-                <button class="btn btn--outline btn--sm" type="button" data-fd-log-open data-admin-only data-feat="S110" hidden><i data-lucide="history" class="ztor-icon"></i><span data-i18n="fan-detail.log.btn">History</span></button>
-              </div>
-            </div>
+          <!-- 2026-12-18 B 反饋（UI-CHANGES 604）：工作列下方的清單不再包卡片，跟粉絲總覽清單一樣直接坐在頁面上（card.css 墓碑：不要復活 .card--bare，直接不用 .card）。 -->
+          <section class="bento--span-12" data-feat="S127">
+            <!-- 2026-12-18 B 反饋：卡片標題列的「調整紀錄」鈕與它開的彈窗拿掉——「調整」分類已經列出每一筆調整（原因與操作者在 Admin 代管態寫在該列副標）。 -->
+            <!-- 2026-12-18 #607：「點數明細」標題拿掉（工作列已經說明這是點數清單）。表格 aria-label 仍用 fan-detail.timeline.title。 -->
 
 
             <!-- 2026-10-27：點數明細改成有欄位的表格（行為／分類／日期與時間／金額／點數／⋮），依時間由新到舊；原「本週／更早」分組由日期欄取代。 -->
             <div class="product-list-scroll">
 <section class="product-list product-list--fd-points" role="table" aria-label="Points ledger" data-i18n-aria-label="fan-detail.timeline.title">
               <div class="product-list__head" role="row">
-                <div role="columnheader" data-i18n="fan-detail.col.action">Action</div>
+                <div role="columnheader" data-i18n="fan-detail.col.action">Points item</div>
                 <div role="columnheader" data-i18n="fan-detail.col.category">Category</div>
                 <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
-                <div role="columnheader" class="fd-cell--num" data-i18n="fan-detail.col.amount">Amount</div>
-                <div role="columnheader" data-i18n="fan-detail.col.status">Status</div>
+                <div role="columnheader" class="fd-cell--num product-list__end" data-i18n="fan-detail.col.amount">Amount</div>
                 <div role="columnheader" class="fd-cell--pts" data-i18n="fan-detail.col.points">Points</div>
                 <div role="columnheader" aria-label="Actions"></div>
               </div>
@@ -316,6 +356,12 @@
             </div>
 
             <p class="text-sub" id="fd-pts-empty" style="font-size: var(--fs-13);margin:16px 0 0" data-i18n="fan-detail.pts.empty" hidden>No entries in this category yet.</p>
+            <!-- 2026-12-18：選了時間範圍、這段期間沒有紀錄時，只留「查無 xxx」＋清除篩選（STYLE-DECISIONS 篩選無結果規則） -->
+            <div class="empty-card mt-16" data-fd-pts-none hidden>
+              <span class="empty-card__icon"><i data-lucide="search-x" class="ztor-icon"></i></span>
+              <h3 class="empty-card__title" data-i18n="fan-detail.pts.none">No matching entries</h3>
+              <button class="btn btn--outline empty-card__cta" type="button" data-fd-pts-clear data-i18n="fan-detail.pts.none.clear">Clear filters</button>
+            </div>
             <!-- D568 的明細說明句（「總數會隨時間衰減，不等於清單加總」）D569（2026-12-17）拿掉：P0 點數不衰減，忠誠點數＝明細加總（最終版的 S118／S153 示範列也算進總數，js/fans-roster.js）。 -->
           </section>
 
@@ -350,7 +396,7 @@
           </nav>
         </div>
 
-        <section class="card mt-16">
+        <section class="mt-16">
           <div class="card__head">
             <h3 class="card__title" data-i18n="fan-detail.spend.title">Spending records</h3>
             <span class="text-sub" style="font-size: var(--fs-12)" data-i18n="fan-detail.spend.sub">Products, tickets, project support</span>
@@ -361,7 +407,7 @@
               <div role="columnheader" data-i18n="fan-detail.col.item">Item</div>
               <div role="columnheader" data-i18n="fan-detail.spend.src.label">Source</div>
               <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
-              <div role="columnheader" class="fd-cell--num" data-i18n="fan-detail.col.amount">Amount</div>
+              <div role="columnheader" class="fd-cell--num product-list__end" data-i18n="fan-detail.col.amount">Amount</div>
               <div role="columnheader" data-i18n="fan-detail.col.status">Status</div>
               <div role="columnheader" aria-label="Open"></div>
             </div>
@@ -390,21 +436,21 @@
               <div role="columnheader" data-i18n="fan-detail.col.type">Type</div>
               <div role="columnheader" data-i18n="fan-detail.col.status">Status</div>
               <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
-              <div role="columnheader" class="fd-cell--num" data-i18n="fan-detail.col.amount">Amount</div>
+              <div role="columnheader" class="fd-cell--num product-list__end" data-i18n="fan-detail.col.amount">Amount</div>
             </div>
               <div class="product-list__row" role="row">
                 <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r2">x</div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
                 <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--info"><span data-i18n="fan-detail.events.rsvp">x</span></span></div>
                 <div class="fd-cell" role="cell">2026/11/06 19:30</div>
-                <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
               </div>
               <div class="product-list__row" role="row">
                 <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r1">x</div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
                 <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--success"><span data-i18n="fan-detail.events.attended">x</span></span></div>
                 <div class="fd-cell" role="cell">2026/04/12 19:30</div>
-                <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
               </div>
               <!-- 2026-12-16（D563）：有支持的項目在名稱下多一行所選方案名稱（日期已在右邊欄，不重複）；「已支持」徽章保留 -->
               <div class="product-list__row" role="row">
@@ -412,7 +458,7 @@
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.project">x</div>
                 <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--success"><span data-i18n="fan-detail.part.backed">x</span></span></div>
                 <div class="fd-cell" role="cell">2026/03/02 11:20</div>
-                <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">$200</div>
+                <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">$200</div>
               </div>
               <!-- D568（2026-12-16）：活動狀態照活動模組的票券狀態列四種——已出席（已核銷）、已報名（場次還沒到）、已撤銷（票被撤銷）、未出席（場次結束仍未核銷）。
                    這兩列是示範，徽章用灰（Q156：沒在動、你不用處理）。 -->
@@ -421,21 +467,21 @@
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
                 <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--neutral"><span data-i18n="fan-detail.events.voided">x</span></span></div>
                 <div class="fd-cell" role="cell">2026/02/14 20:00</div>
-                <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
               </div>
               <div class="product-list__row" role="row">
                 <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.projects.r2">x</div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.project">x</div>
                 <div class="fd-cell fd-cell--status" role="cell"><span class="badge "><span data-i18n="fan-detail.projects.following">x</span></span></div>
                 <div class="fd-cell" role="cell">2025/12/08 20:15</div>
-                <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
               </div>
               <div class="product-list__row" role="row">
                 <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r4">x</div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
                 <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--neutral"><span data-i18n="fan-detail.events.noshow">x</span></span></div>
                 <div class="fd-cell" role="cell">2025/11/20 19:30</div>
-                <div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
               </div>
           </section>
           </div>
@@ -539,32 +585,7 @@
   </main>
 </div>
 
-<!-- D476 第 8 項：點數調整紀錄——每次調整是帳本的一筆（帶操作者、時間、原因）。2026-10-30 起從頁面卡片改成彈窗，
-     由點數明細工具列的「點數調整紀錄」按鈕打開；只在 Admin 代管態（UIA-296）。殼同下方調整彈窗。 -->
-<div class="payout-modal" id="fd-log-modal" hidden>
-  <section class="payout-dialog payout-dialog--wide" role="dialog" aria-modal="true" aria-labelledby="fd-log-title">
-    <div class="payout-dialog__head">
-      <h2 class="payout-dialog__title" id="fd-log-title" data-i18n="fan-detail.adjust.log">Point adjustments</h2>
-      <button class="btn btn--icon" type="button" aria-label="Close" data-i18n-aria-label="fan-detail.log.close" data-fd-log-close><i data-lucide="x" class="ztor-icon"></i></button>
-    </div>
-    <div class="payout-dialog__body">
-      <p class="text-sub" style="font-size:var(--fs-12);margin:0 0 var(--sp-16)" data-i18n="fan-detail.adjust.log-sub">Each adjustment is one ledger entry</p>
-      <div class="product-list-scroll">
-      <section class="product-list product-list--fd-log" role="table" aria-label="Point adjustments" data-i18n-aria-label="fan-detail.adjust.log">
-        <div class="product-list__head" role="row">
-          <div role="columnheader" data-i18n="fan-detail.log.col.what">Adjustment</div>
-          <div role="columnheader" class="fd-cell--num" data-i18n="fan-detail.log.col.before">Before</div>
-          <div role="columnheader" class="fd-cell--num" data-i18n="fan-detail.log.col.after">After</div>
-          <div role="columnheader" class="fd-cell--num" data-i18n="fan-detail.log.col.delta">Change</div>
-          <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
-        </div>
-        <div data-fd-adjust-log></div>
-      </section>
-      </div>
-      <p class="text-sub" style="font-size:var(--fs-13);margin:0" data-fd-log-empty hidden data-i18n="fan-detail.log.empty">No adjustments yet.</p>
-    </div>
-  </section>
-</div>
+<!-- 墓碑 2026-12-18（UI-CHANGES 六百零一）：#fd-log-modal「點數調整紀錄」彈窗退場——點數明細的「調整」分類已列出每一筆調整，重複。 -->
 
 <!-- D476 第 8 項 手動調整點數（Admin 代管態）。殼照 Q27 用 .payout-modal／.payout-dialog；
      加點／扣點用 Segmented、點數用 Amount field、原因必填（textarea）。送出後在「點數調整紀錄」加一筆、KPI 跟著變。 -->
@@ -610,31 +631,48 @@
   </section>
 </div>
 
-<!-- 2026-10-27 點數明細每列的 ⋮：修改這筆的點數（可上可下、不能小於 0）。只有 Admin 代管態看得到；
-     每次修改都要填原因，記成一筆校正分錄（連回原筆、不覆寫），並在「點數調整紀錄」記一筆（UIA-305）。
-     2026-11-02 D497 拿掉刪除。殼同上方調整彈窗。 -->
+<!-- 2026-10-27 點數明細每列的 ⋮：修改這筆的點數。只有 Admin 代管態看得到。2026-11-02 D497 拿掉刪除。殼同上方調整彈窗。
+     2026-12-18 B 反饋（D578，UI-CHANGES 六百零一）：改成「填增減量」——彈窗先說這是哪一筆點數、原本多少，
+     輸入框填要加或減的點數（正數加、負數減，不能 0），下方算式即時算出修改後的點數（小於 0 不能存）；原因必填。
+     存下後點數明細多一筆「調整」列（標題「修改『原行為』」），原本那一筆的點數不動、只標「已人工修改」。
+     舊值：輸入框填「修改後的點數」，原列顯示合計淨值、不另列一筆。 -->
 <div class="payout-modal" id="fd-entry-modal" hidden>
   <section class="payout-dialog" role="dialog" aria-modal="true" aria-labelledby="fd-entry-title">
     <div class="payout-dialog__head">
-      <h2 class="payout-dialog__title" id="fd-entry-title">Edit entry points</h2>
+      <h2 class="payout-dialog__title" id="fd-entry-title" data-i18n="fan-detail.entry.edit-title">Edit entry points</h2>
       <button class="btn btn--icon" type="button" aria-label="Close" data-i18n-aria-label="fan-detail.adjust.cancel" data-fd-entry-close><i data-lucide="x" class="ztor-icon"></i></button>
     </div>
     <div class="payout-dialog__body">
-      <p class="text-sub" style="font-size:var(--fs-12);margin:0 0 var(--sp-8)" id="fd-entry-name"></p>
-      <p class="text-sub" style="font-size:var(--fs-12);margin:0 0 var(--sp-16)" id="fd-entry-lede"></p>
-      <div class="field" id="fd-entry-pts-field">
-        <span class="field__label" data-i18n="fan-detail.adjust.amount">Points</span>
-        <span class="amount-field amount-field--suffix amount-field--readonly zstep" style="width:150px;margin-top:var(--sp-8)">
-          <span class="amount-field__unit" data-i18n="fans.unit.points">pts</span>
-          <input class="input amount-field__input zstep__input" type="number" inputmode="numeric" min="0" step="1" id="fd-entry-amount" aria-label="Points" data-i18n-aria-label="fan-detail.adjust.amount">
-          <span class="zstep__btns">
-            <button class="zstep__btn" type="button" data-step="up" tabindex="-1" aria-label="Increase" data-i18n-aria-label="cpp.step.up"><i data-lucide="chevron-up" class="ztor-icon"></i></button>
-            <button class="zstep__btn" type="button" data-step="down" tabindex="-1" aria-label="Decrease" data-i18n-aria-label="cpp.step.down"><i data-lucide="chevron-down" class="ztor-icon"></i></button>
+      <p class="text-sub fd-entry-lede" data-i18n="fan-detail.entry.edit-lede">This entry stays as it is. Saving adds an adjustment entry for the change, linked back to this one.</p>
+      <div class="calc-list calc-list--framed calc-list--form">
+        <div class="kv">
+          <span class="kv__k"><span data-i18n="fan-detail.entry.orig">Original points</span><span class="calc-list__how" id="fd-entry-what"></span></span>
+          <span class="kv__v"><span class="calc-list__ro" id="fd-entry-orig"></span></span>
+        </div>
+        <div class="kv" id="fd-entry-prev" hidden>
+          <span class="kv__k"><span class="calc-list__op">＋</span><span data-i18n="fan-detail.entry.prev">Earlier edits</span></span>
+          <span class="kv__v"><span class="calc-list__ro" id="fd-entry-prev-v"></span></span>
+        </div>
+        <div class="kv">
+          <span class="kv__k"><span class="calc-list__op">＋</span><label for="fd-entry-amount" data-i18n="fan-detail.entry.delta">Change</label> <span class="field__req">*</span><span class="calc-list__how" data-i18n="fan-detail.entry.delta-how">Positive adds, negative deducts</span></span>
+          <span class="kv__v">
+            <span class="amount-field amount-field--suffix amount-field--readonly zstep">
+              <span class="amount-field__unit" data-i18n="fans.unit.points">pts</span>
+              <input class="input amount-field__input zstep__input" type="number" inputmode="numeric" step="1" id="fd-entry-amount" placeholder="+20 / −20" data-i18n-placeholder="fan-detail.entry.delta-ph">
+              <span class="zstep__btns">
+                <button class="zstep__btn" type="button" data-step="up" tabindex="-1" aria-label="Increase" data-i18n-aria-label="cpp.step.up"><i data-lucide="chevron-up" class="ztor-icon"></i></button>
+                <button class="zstep__btn" type="button" data-step="down" tabindex="-1" aria-label="Decrease" data-i18n-aria-label="cpp.step.down"><i data-lucide="chevron-down" class="ztor-icon"></i></button>
+              </span>
+            </span>
           </span>
-        </span>
-        <p class="field__error" id="fd-entry-err-amount" hidden></p>
+        </div>
+        <div class="kv calc-list__total">
+          <span class="kv__k"><span class="calc-list__op">＝</span><span data-i18n="fan-detail.entry.after">Points after the change</span></span>
+          <span class="kv__v"><span class="calc-list__ro fd-pts" id="fd-entry-after">—</span></span>
+        </div>
       </div>
-      <label class="field" style="margin-bottom:0">
+      <p class="field__error" id="fd-entry-err-amount" hidden></p>
+      <label class="field fd-entry-reason">
         <span class="field__label"><span data-i18n="fan-detail.adjust.reason">Reason</span> <span class="field__req">*</span></span>
         <textarea class="textarea" id="fd-entry-reason" rows="3" placeholder="e.g. Points missed when the check-in scan failed" data-i18n-placeholder="fan-detail.adjust.reason-ph"></textarea>
         <p class="field__error" id="fd-entry-err-reason" hidden data-i18n="fan-detail.adjust.err.reason">A reason is required.</p>
@@ -643,42 +681,13 @@
     <div class="payout-dialog__foot">
       <div class="payout-dialog__foot-actions">
         <button class="btn btn--ghost" type="button" data-fd-entry-close data-i18n="fan-detail.adjust.cancel">Cancel</button>
-        <button class="btn btn--primary" type="button" id="fd-entry-submit">Save</button>
+        <button class="btn btn--primary" type="button" id="fd-entry-submit" data-i18n="fan-detail.entry.submit-edit">Save change</button>
       </div>
     </div>
   </section>
 </div>
 
-<!-- 2026-10-27（UIA-309）頁首的「新增標籤」彈窗：沿用 tag-input（Enter 新增、× 移除、點已有的標籤套用），改動即時套用，頁首同步。 -->
-<div class="payout-modal" id="fd-tags-modal" hidden>
-  <section class="payout-dialog" role="dialog" aria-modal="true" aria-labelledby="fd-tags-title">
-    <div class="payout-dialog__head">
-      <h2 class="payout-dialog__title" id="fd-tags-title" data-i18n="fan-detail.tags.title">Tags</h2>
-      <button class="btn btn--icon" type="button" aria-label="Close" data-i18n-aria-label="fan-detail.adjust.cancel" data-fd-modal-close><i data-lucide="x" class="ztor-icon"></i></button>
-    </div>
-    <div class="payout-dialog__body">
-      <p class="text-sub" style="font-size:var(--fs-12);margin:0 0 var(--sp-12)" data-i18n="fan-detail.tags.sub">Quick-filter labels used across the fan list.</p>
-      <div class="tag-input" data-fd-tags>
-        <div class="tag-input__field">
-          <span class="chip chip--value chip--removable"><span data-i18n="fan-detail.chip.vip">VIP</span><button class="chip__remove" type="button" aria-label="Remove" data-i18n-aria-label="fan-detail.tags.remove"><i data-lucide="x" class="ztor-icon"></i></button></span>
-          <span class="chip chip--value chip--removable"><span data-i18n="fan-detail.chip.high-spender">High spender</span><button class="chip__remove" type="button" aria-label="Remove" data-i18n-aria-label="fan-detail.tags.remove"><i data-lucide="x" class="ztor-icon"></i></button></span>
-          <span class="chip chip--value chip--removable"><span data-i18n="fan-detail.tags.event-goer">Event attendee</span><button class="chip__remove" type="button" aria-label="Remove" data-i18n-aria-label="fan-detail.tags.remove"><i data-lucide="x" class="ztor-icon"></i></button></span>
-          <span class="chip chip--value chip--removable"><span data-i18n="fan-detail.tags.early-backer">Early backer</span><button class="chip__remove" type="button" aria-label="Remove" data-i18n-aria-label="fan-detail.tags.remove"><i data-lucide="x" class="ztor-icon"></i></button></span>
-          <input class="tag-input__entry" type="text" placeholder="Add a tag, press Enter" data-i18n-placeholder="fan-detail.tags.entry-ph" aria-label="Add tag" data-i18n-aria-label="fan-detail.tags.add">
-        </div>
-        <span class="tag-input__suggest-label" data-i18n="fan-detail.tags.suggest">Existing tags</span>
-        <div class="chip-group">
-          <button class="chip" type="button" data-fd-tag-suggest><span data-i18n="fans.chip.intl">International</span></button>
-        </div>
-      </div>
-    </div>
-    <div class="payout-dialog__foot">
-      <div class="payout-dialog__foot-actions">
-        <button class="btn btn--primary" type="button" data-fd-modal-close data-i18n="fan-detail.tags.done">Done</button>
-      </div>
-    </div>
-  </section>
-</div>
+<!-- 墓碑 2026-12-18（UI-CHANGES 六百零一）：#fd-tags-modal「標籤」彈窗退場——標籤改在頁首行內新增與編輯（.chip--editing）。 -->
 
 <!-- 2026-10-27（UIA-309）頁首的「內部備註」彈窗：取消＝丟掉這次的修改；儲存＝寫回頁首預覽並更新「上次儲存」。 -->
 <div class="payout-modal" id="fd-note-modal" hidden>
@@ -708,6 +717,7 @@
 <script src="js/i18n.js?v=r2.2"></script>
 <script src="js/toast.js?v=r2.2"></script>
 <script src="partials/stepper.js?v=r2.2"></script>
+<script src="js/zselect.js?v=r2.2"></script><!-- 2026-12-18 點數明細的時間篩選 -->
 <script src="partials/list-scroll.js?v=r2.2"></script>
 <script src="js/detail-topbar.js?v=r2.2"></script>
 <script src="js/sidebar.js?v=r2.2"></script>
@@ -755,7 +765,7 @@
     }
     /* 分級與狀態徽章：每一位（含第 1 位）都依平台設定算出的結果畫——S_floor 或前 % 名改了，第 1 位也可能換級 */
     if (fan) {
-      const badges = document.querySelectorAll('.fan-hero__title > .badge');
+      const badges = document.querySelectorAll('.fan-hero__badges > .badge');
       if (badges[0]) { badges[0].setAttribute('data-fd-tier', ''); setBadge(badges[0], TIER_BADGE[fan.tier]); }
       if (badges[1]) { badges[1].setAttribute('data-fd-status', ''); setBadge(badges[1], STATUS_BADGE[FANS.status(fan)]); }
       /* D567：分級徽章旁的小標籤（§7.5「重算與沉睡」）。沉睡＝連續沒有行為達平台設定的天數（預設 90）；
@@ -785,7 +795,7 @@
       if (msgLink) {
         msgLink.insertAdjacentHTML('afterend',
           '<span class="tip tip--btn tip--end" data-feat="S118" data-fd-msg-off>' +
-            '<button class="btn btn--primary" type="button" disabled aria-disabled="true" title=""><i data-lucide="send" class="ztor-icon"></i><span data-i18n="fan-detail.btn.message"></span></button>' +
+            '<button class="btn btn--outline" type="button" disabled aria-disabled="true" title=""><i data-lucide="send" class="ztor-icon"></i><span data-i18n="fan-detail.btn.message"></span></button>' +
             '<span class="tip__bubble" role="tooltip" data-i18n="fans.row.message-unsub"></span></span>');
         msgLink.remove();
         const off = document.querySelector('[data-fd-msg-off]');
@@ -827,6 +837,7 @@
   const p2 = x => (x < 10 ? '0' : '') + x;
   const stampOf = t => { const d = new Date(t); return d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
   const featOn = id => !id || !window.ztorDevState || !window.ztorDevState.featOn || window.ztorDevState.featOn(id);
+  const ADMIN_DEMO = 'Kelly Wu';   /* 示範 Admin（同下方 ADMIN_NAME；ASSUMPTIONS UIA-324） */
   (function renderLedger() {
     const host = document.querySelector('[data-panel="points"] [data-fd-ledger]');
     if (!host || !FANS || !fan) return;
@@ -847,15 +858,23 @@
       const icon = x.code === 'X' ? (X_ICON[x.cat] || 'heart') : ICON[x.code];
       const pts = x.pts > 0 ? '+' + x.pts.toLocaleString('en-US') : x.pts < 0 ? '−' + Math.abs(x.pts).toLocaleString('en-US') : '0';
       return '<div class="product-list__row fd-ledger-row" role="row" data-cat="' + x.cat + '" data-pts="' + x.pts + '" data-t="' + x.t + '" data-code="' + x.code + '"' + (x.feat ? ' data-feat="' + x.feat + '"' : '') + '>' +
-        '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="' + icon + '" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="' + x.title + '"></div>' + (x.sub ? '<div class="product-list__meta" data-i18n="' + x.sub + '"></div>' : '') + '</div></div>' +
+        '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="' + icon + '" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title" data-i18n="' + x.title + '"></div><span class="fd-tags">' + (x.cap ? '<span class="badge badge--neutral" data-i18n="fan-detail.pts.cap"></span>' : '') + '</span></div>' + (x.sub ? '<div class="product-list__meta" data-i18n="' + x.sub + '"></div>' : '') + '</div></div>' +
         '<div class="fd-cell" role="cell" data-i18n="' + CAT_KEY[x.cat] + '"></div>' +
         '<div class="fd-cell" role="cell">' + stampOf(x.t) + '</div>' +
         /* B2（2026-12-14）：金額標帳號幣別（舊值：一律「$」） */
-        '<div class="fd-cell fd-cell--num" role="cell">' + (x.amount ? FANS.money(fan, x.amount) : '—') + '</div>' +
-        '<div class="fd-cell fd-cell--tag" role="cell">' + (x.cap ? '<span class="badge badge--neutral" data-i18n="fan-detail.pts.cap"></span>' : '') + '</div>' +
+        '<div class="fd-cell fd-cell--num product-list__end" role="cell">' + (x.amount ? FANS.money(fan, x.amount) : '—') + '</div>' +
         '<div class="fd-cell fd-cell--pts" role="cell"><span class="fd-pts' + (x.pts < 0 ? ' is-neg' : '') + '">' + pts + '</span></div>' +
-        '<div class="product-list__actions" role="cell">' + KEBAB + '</div></div>';
+        /* 2026-12-18（D578）：「調整」分類的列（System Adjust、修改點數記的那一筆）本身就是校正，不再有 ⋮ 修改點數——要再校正就再調整一次 */
+        '<div class="product-list__actions" role="cell">' + (x.cat === 'adjust' ? '' : KEBAB) + '</div></div>';
     }).join('');
+    /* 原因與操作者（Admin 代管態才看得到）：第 1 位示範明細最下面那筆 System Adjust 的原因（舊值：只在「點數調整紀錄」彈窗裡） */
+    if (fan.id === '1') host.querySelectorAll('.fd-ledger-row[data-code="ADJ"]').forEach(r => {
+      if (r.querySelector('.product-list__meta')) return;
+      const m = document.createElement('div');
+      m.className = 'product-list__meta fd-adj-why'; m.setAttribute('data-admin-only', ''); m.hidden = true;
+      m.innerHTML = '<span data-i18n="fan-detail.adjust.demo-reason"></span> · ' + ADMIN_DEMO;
+      r.querySelector('.product-list__body').appendChild(m);
+    });
     host.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.getAttribute('data-i18n')); });
     if (window.ztorIcons) window.ztorIcons.applyIcons(host);
   })();
@@ -899,7 +918,7 @@
         '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="' + SRC_ICON[src] + '" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="' + (ITEM[o.title] || 'fan-detail.tl.' + o.title) + '"></div></div></div>' +
         '<div class="fd-cell" role="cell" data-i18n="fan-detail.spend.src.' + src + '"></div>' +
         '<div class="fd-cell" role="cell">' + stampOf(o.t) + '</div>' +
-        '<div class="fd-cell fd-cell--num" role="cell" style="color:var(--foreground)" data-fd-amt="' + o.amount + '"></div>' +
+        '<div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)" data-fd-amt="' + o.amount + '"></div>' +
         '<div class="fd-cell" role="cell">' + (o.refunded ? '<span class="badge badge--neutral"><span data-i18n="fan-detail.spend.refunded"></span></span>' : '') + '</div>' +
         '<div class="fd-cell" role="cell"><i data-lucide="chevron-right" class="ztor-icon" aria-hidden="true"></i></div></div>';
     }).join('');
@@ -975,11 +994,6 @@
     return e.orig + e.corrections.reduce((s, c) => s + c.delta, 0);
   }
 
-  const adjustments = [
-    /* 示範：點數明細最下面那一列 System Adjust（2026/02/10 +50）的紀錄 */
-    { kind: 'add', delta: 50, after: 50, when: '2026-02-10 10:00', by: ADMIN_NAME, reasonKey: 'fan-detail.adjust.demo-reason' }
-  ];
-  const logBox = document.querySelector('[data-fd-adjust-log]');
   const pointsEl = document.querySelector('[data-fd-points]');
   function paintProgress() {
     const v = document.querySelector('[data-fd-progress]'), m = document.querySelector('[data-fd-progress-meta]');
@@ -1005,7 +1019,7 @@
     if (!FANS) return;
     const N = FANS.RECENT_DAYS;
     const rows = Array.from(document.querySelectorAll('[data-panel="points"] .fd-ledger-row')).filter(r => featOn(r.dataset.feat));
-    const recent = rows.filter(r => FANS.daysAgo(+r.dataset.t) < N).reduce((sum, r) => sum + netOf(r), 0);
+    const recent = rows.filter(r => FANS.daysAgo(+r.dataset.t) < N).reduce((sum, r) => sum + entryOf(r).orig, 0);   /* D578：每一列只算自己入帳的點數；修改點數另記成一筆調整列，不再併進原列（舊值 netOf，會重複算） */
     const rEl = document.querySelector('[data-fd-recent]');
     /* D567：三種寫法——正數「近 7 天入帳 +N」、0「近 7 天沒有入帳」、負數「近 7 天 −N」；0 與負數不用綠色漲幅底 */
     if (rEl) {
@@ -1029,43 +1043,14 @@
   }
   document.addEventListener('ztor:devstate-changed', paintActivity);
   document.addEventListener('fd:ledger-changed', paintActivity);
-  function renderLog() {
+  /* 2026-12-18：原本的 renderLog() 同時畫「點數調整紀錄」彈窗；彈窗退場後只剩總點數與下一級進度。 */
+  function paintTotals() {
     paintActivity();
     /* D558（2026-12-15）：總點數畫面最低顯示 0，帳本照實記（例：30 點減 50 → 顯示 0，帳本記 −50） */
     const shown = Math.max(0, points).toLocaleString('en-US');
     if (pointsEl) pointsEl.textContent = shown;
     document.querySelectorAll('[data-fd-points-sum]').forEach(el => { el.textContent = shown; });
     paintProgress();
-    if (!logBox) return;
-    logBox.innerHTML = '';
-    /* 每筆一列：調整內容（標題＋原因）／修改前／修改後／修改額（負值紅字）／日期與時間＋操作者。
-       新增（System Adjust）沒有「修改前」，顯示「—」；修改＝原行為名稱＋原因、修改前舊淨值、修改後新淨值。 */
-    const sig = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US');
-    const num = v => v == null ? '—' : v.toLocaleString('en-US').replace('-', '−');
-    adjustments.forEach(a => {
-      const row = document.createElement('div');
-      row.className = 'product-list__row';
-      row.setAttribute('role', 'row');
-      row.innerHTML = '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="sliders-horizontal" class="ztor-icon"></i></div>' +
-        '<div class="product-list__body"><div class="product-list__title"></div><div class="product-list__meta"></div></div></div>' +
-        '<div class="fd-cell fd-cell--num" role="cell"></div><div class="fd-cell fd-cell--num" role="cell"></div>' +
-        '<div class="fd-cell fd-cell--num fd-pts" role="cell"></div><div class="fd-cell" role="cell"></div>';
-      let title, before = null, after = null;
-      if (a.kind === 'edit') { title = T('fan-detail.log.kind.edit').replace('{t}', a.titleKey ? T(a.titleKey) : a.title); before = a.from; after = a.to; }
-      else { title = T('fan-detail.log.kind.add', 'System Adjust'); after = a.after; }
-      const c = row.querySelectorAll('[role="cell"]');
-      row.querySelector('.product-list__title').textContent = title;
-      row.querySelector('.product-list__meta').textContent = a.reasonKey ? T(a.reasonKey) : a.reason;
-      c[1].textContent = num(before);
-      c[2].textContent = num(after);
-      c[3].textContent = sig(a.delta); c[3].classList.toggle('is-neg', a.delta < 0);
-      c[4].innerHTML = '';
-      c[4].append(a.when, document.createElement('br'), a.by);
-      logBox.appendChild(row);
-    });
-    const logEmpty = document.querySelector('[data-fd-log-empty]');
-    if (logEmpty) logEmpty.hidden = adjustments.length > 0;
-    if (window.ztorIcons) window.ztorIcons.applyIcons(logBox);
   }
   const modal = document.getElementById('fd-adjust-modal');
   const amountEl = document.getElementById('fd-adjust-amount');
@@ -1084,30 +1069,60 @@
   const ledgerHead = () => document.querySelector('[data-panel="points"] [data-fd-ledger]');
   function fmtPts(v) { return v > 0 ? '+' + v.toLocaleString('en-US') : v < 0 ? '−' + Math.abs(v).toLocaleString('en-US') : '0'; }
   const markNeg = (el, v) => el.classList.toggle('is-neg', v < 0);
-  function addLedgerRow(n) {
+  /* 新增一筆「調整」列（新增調整與修改點數共用）。opts.ref＝修改點數時連回的那一筆（標題寫「修改『原行為』」）；
+     原因與操作者寫在副標、只在 Admin 代管態看得到（2026-12-18：點數調整紀錄彈窗退場後，原因改寫在這一列）。
+     調整列沒有 ⋮（D578）。 */
+  function addLedgerRow(n, opts) {
+    opts = opts || {};
     const host = ledgerHead(); if (!host) return;
     const row = document.createElement('div');
     row.className = 'product-list__row fd-ledger-row'; row.setAttribute('role', 'row');
     row.dataset.cat = 'adjust';
     row.dataset.code = 'ADJ';
-    row.dataset.t = String(Date.now());
-    row.setAttribute('data-pts', String(n));   /* 新分錄自己的入帳值（之後的修改走校正分錄，不改這裡） */
-    const d = new Date(), p2 = x => (x < 10 ? '0' : '') + x;
-    const stamp = d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
-    row.innerHTML = '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="sliders-horizontal" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title"></div></div></div>' +
-      '<div class="fd-cell" role="cell"></div><div class="fd-cell" role="cell"></div><div class="fd-cell fd-cell--num" role="cell">—</div>' +
-      '<div class="fd-cell fd-cell--tag" role="cell"></div><div class="fd-cell fd-cell--pts" role="cell"><span class="fd-pts"></span></div><div class="product-list__actions" role="cell">' + KEBAB.replace(' hidden', '') + '</div>';
-    /* D497：標題固定「System Adjust」；原因與操作者只進 Admin 的調整紀錄（D495） */
-    const tt = row.querySelector('.product-list__title'); tt.setAttribute('data-i18n', 'fan-detail.pts.adjust-title'); tt.textContent = T('fan-detail.pts.adjust-title', 'System Adjust');
+    /* 用示範的「今天」（fans-roster.js NOW），不用真實時間，否則新列落在未來、時間篩選排不掉 */
+    const nowT = (window.ztorFans && window.ztorFans.NOW) ? window.ztorFans.NOW.getTime() : Date.now();
+    row.dataset.t = String(nowT);
+    row.setAttribute('data-pts', String(n));   /* 這一筆自己的入帳值，之後不改 */
+    row.innerHTML = '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="sliders-horizontal" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title"></div><span class="fd-tags"></span></div><div class="product-list__meta fd-adj-why" data-admin-only></div></div></div>' +
+      '<div class="fd-cell" role="cell"></div><div class="fd-cell" role="cell"></div><div class="fd-cell fd-cell--num product-list__end" role="cell">—</div>' +
+      '<div class="fd-cell fd-cell--pts" role="cell"><span class="fd-pts"></span></div><div class="product-list__actions" role="cell"></div>';
+    const tt = row.querySelector('.product-list__title');
+    if (opts.ref) {
+      /* 連回原筆：記下原行為的 i18n 鍵（切語言跟著換）或原文 */
+      const refTitle = opts.ref.querySelector('.product-list__title');
+      row.dataset.refKey = refTitle.getAttribute('data-i18n') || '';
+      row.dataset.refText = refTitle.textContent.trim();
+      row.dataset.refT = opts.ref.dataset.t;
+    } else {
+      /* D497：新增調整的標題固定「System Adjust」 */
+      tt.setAttribute('data-i18n', 'fan-detail.pts.adjust-title');
+    }
+    const why = row.querySelector('.fd-adj-why');
+    why.textContent = (opts.reason || '') + ' · ' + ADMIN_NAME;
+    why.hidden = !isAdmin();
     const cells = row.querySelectorAll('.fd-cell');
-    cells[0].setAttribute('data-i18n', 'fan-detail.pts.filter.adjust'); cells[0].textContent = T('fan-detail.pts.filter.adjust', 'Adjustments');
-    cells[1].textContent = stamp;
+    cells[0].setAttribute('data-i18n', 'fan-detail.pts.filter.adjust');
+    cells[1].textContent = stampOf(nowT);
     row.querySelector('.fd-pts').textContent = fmtPts(n); markNeg(row.querySelector('.fd-pts'), n);
     host.insertBefore(row, host.firstChild);
     entryOf(row);
+    paintAdjTitles();
     if (window.ztorIcons) window.ztorIcons.applyIcons(row);
     document.dispatchEvent(new CustomEvent('fd:ledger-changed'));
   }
+  /* 調整列的標題與分類字：System Adjust 走 data-i18n；修改點數那一筆＝「修改『原行為』」，原行為跟著語言換 */
+  function paintAdjTitles() {
+    document.querySelectorAll('[data-panel="points"] .fd-ledger-row[data-cat="adjust"]').forEach(r => {
+      const tt = r.querySelector('.product-list__title');
+      if (r.dataset.refText != null) {
+        const ref = r.dataset.refKey ? T(r.dataset.refKey) : r.dataset.refText;
+        tt.textContent = T('fan-detail.log.kind.edit', 'Edited “{t}”').replace('{t}', ref);
+      } else if (tt.getAttribute('data-i18n')) tt.textContent = T(tt.getAttribute('data-i18n'));
+      const c = r.querySelector('.fd-cell[data-i18n]');
+      if (c) c.textContent = T(c.getAttribute('data-i18n'));
+    });
+  }
+  document.addEventListener('i18n:applied', paintAdjTitles);
   function openAdjust() {
     if (!modal || !isAdmin()) return;
     setDir('add'); amountEl.value = ''; reasonEl.value = '';
@@ -1116,14 +1131,6 @@
   }
   function closeAdjust() { if (modal) modal.hidden = true; }
   document.querySelectorAll('[data-fd-adjust-open]').forEach(b => b.addEventListener('click', openAdjust));
-  const logModal = document.getElementById('fd-log-modal');
-  if (logModal) {
-    const closeLog = () => { logModal.hidden = true; };
-    document.querySelectorAll('[data-fd-log-open]').forEach(b => b.addEventListener('click', () => { if (isAdmin()) { renderLog(); logModal.hidden = false; } }));
-    logModal.querySelectorAll('[data-fd-log-close]').forEach(b => b.addEventListener('click', closeLog));
-    logModal.addEventListener('click', e => { if (e.target === logModal) closeLog(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !logModal.hidden) closeLog(); });
-  }
   const nowStamp = () => { const d = new Date(), p = x => (x < 10 ? '0' : '') + x; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
   if (modal) {
     modal.querySelectorAll('[data-fd-adjust-close]').forEach(b => b.addEventListener('click', closeAdjust));
@@ -1138,59 +1145,92 @@
       errReason.hidden = !!reason;
       if (!errAmount.hidden || !errReason.hidden) return;
       const delta = dir === 'deduct' ? -n : n;
-      adjustments.unshift({ kind: 'add', delta, after: delta, reason, when: nowStamp(), by: ADMIN_NAME });
-      points += delta;   /* D558：帳本照實記，可能小於 0；畫面在 renderLog 才壓到最低 0 */
-      addLedgerRow(delta);
-      renderLog();
+      points += delta;   /* D558：帳本照實記，可能小於 0；畫面在 paintTotals 才壓到最低 0 */
+      addLedgerRow(delta, { reason });
+      paintTotals();
       closeAdjust();
       if (window.ztorToast) window.ztorToast.show(T('fan-detail.adjust.done', 'Points adjusted'), { tone: 'success' });
     });
   }
   syncAdmin();
-  renderLog();
+  paintTotals();
 
   /* ── 點數明細每列的 ⋮「修改點數」（2026-10-27 UIA-305；2026-11-02 D497 改 append-only、拿掉刪除）──
-     只有 Admin 代管態；必填原因。送出＝在這一筆底下記一筆校正分錄（差額），原筆的入帳值不動；
-     這一列的點數改顯示合計淨值、狀態欄標「已人工修改」（滑過看原值與校正量），調整紀錄加一筆，總點數跟著變。 */
+     2026-12-18 B 反饋（D578）：改成填「增減量」。彈窗說明這是哪一筆、原本幾點；輸入要加或減的點數（正數加、負數減、不能 0），
+     算式即時算出修改後的點數（小於 0 擋下）；原因必填。存下＝點數明細多一筆「調整」列（標題「修改『原行為』」、點數＝增減量），
+     原本那一筆的點數不動、點數名稱旁標「已人工修改」（滑過看改了多少）；總點數加上增減量。
+     舊值：輸入「修改後的點數」，原列改顯示合計淨值、不另列一筆（校正只記在資料層）。 */
   const editedRows = [];
   function paintEntry(row) {
     const e = entryOf(row), net = netOf(row), corr = net - e.orig;
     const pts = row.querySelector('.fd-pts');
-    pts.textContent = fmtPts(net); markNeg(pts, net);
+    pts.textContent = fmtPts(e.orig); markNeg(pts, e.orig);   /* 原本那一筆照原值，不覆寫 */
     if (!e.corrections.length) return;
     const cap = row.querySelector('.badge:not([data-fd-edited])'); if (cap && net > 0) cap.remove();   /* 已達上限的一筆改成大於 0 → 不再標已達上限 */
     let tag = row.querySelector('[data-fd-edited]');
     if (!tag) {
       tag = document.createElement('span');
       tag.className = 'badge badge--neutral'; tag.setAttribute('data-fd-edited', '');
-      tag.setAttribute('data-i18n', 'fan-detail.entry.edited'); tag.textContent = T('fan-detail.entry.edited', 'Edited');
-      row.querySelector('.fd-cell--tag').appendChild(tag);   /* 2026-10-30 標記（已人工修改、已達上限）獨立成「狀態」欄 */
+      tag.setAttribute('data-i18n', 'fan-detail.entry.edited');
+      row.querySelector('.fd-tags').appendChild(tag);   /* #615 標記（已人工修改、已達上限）掛在點數名稱旁（2026-10-30～#615 曾獨立成「狀態」欄） */
     }
-    tag.title = T('fan-detail.entry.edited-tip', 'Originally {a} · correction {d}').replace('{a}', fmtPts(e.orig)).replace('{d}', fmtPts(corr));
+    tag.textContent = T('fan-detail.entry.edited', 'Edited');
+    tag.title = T('fan-detail.entry.edited-tip', 'Changed by {d} · see the adjustment entry').replace('{d}', fmtPts(corr));
   }
   document.addEventListener('i18n:applied', () => editedRows.forEach(paintEntry));
   (function () {
     const em = document.getElementById('fd-entry-modal');
     if (!em) return;
     const q = id => document.getElementById(id);
-    const titleEl = q('fd-entry-title'), nameEl = q('fd-entry-name'), ledeEl = q('fd-entry-lede');
+    const whatEl = q('fd-entry-what'), origEl = q('fd-entry-orig'), prevRow = q('fd-entry-prev'), prevEl = q('fd-entry-prev-v'), afterEl = q('fd-entry-after');
     const amtEl = q('fd-entry-amount'), amtErr = q('fd-entry-err-amount');
     const reasonEl2 = q('fd-entry-reason'), reasonErr = q('fd-entry-err-reason'), submit = q('fd-entry-submit');
-    let cur = null;
+    const unit = () => ' ' + T('fans.unit.points', 'pts');
+    let cur = null, touched = false;
+    /* 這一筆是什麼：行為（＋副說明，例：活動或商品名）· 分類 · 日期與時間 */
+    function describe(row) {
+      const t = row.querySelector('.product-list__title').textContent.trim();
+      const sub = row.querySelector('.product-list__meta:not(.fd-adj-why)');
+      const cells = row.querySelectorAll('.fd-cell');
+      const zh = (document.documentElement.lang || '').indexOf('zh') === 0;
+      const extra = sub && sub.textContent.trim() ? (zh ? '（' + sub.textContent.trim() + '）' : ' (' + sub.textContent.trim() + ')') : '';
+      return [t + extra, cells[0].textContent.trim(), cells[1].textContent.trim()].join(' · ');
+    }
+    /* 讀輸入：回傳 { delta, err }；空白時 delta＝null、不報錯（還沒填） */
+    function read(force) {
+      const raw = String(amtEl.value).trim();
+      if (raw === '') return { delta: null, err: force ? T('fan-detail.entry.err.delta', 'Enter a whole number other than 0.') : '' };
+      const n = Number(raw);
+      if (!Number.isInteger(n) || n === 0) return { delta: null, err: T('fan-detail.entry.err.delta', 'Enter a whole number other than 0.') };
+      if (netOf(cur) + n < 0) return { delta: n, err: T('fan-detail.entry.err.below', 'Points after the change can’t go below 0.') };
+      return { delta: n, err: '' };
+    }
+    function preview(force) {
+      if (!cur) return;
+      const r = read(force || touched);
+      afterEl.textContent = r.delta == null ? '—' : fmtPts(netOf(cur) + r.delta) + unit();
+      markNeg(afterEl, r.delta == null ? 0 : netOf(cur) + r.delta);
+      amtErr.textContent = r.err; amtErr.hidden = !r.err;
+      amtEl.setAttribute('aria-invalid', r.err ? 'true' : 'false');
+      return r;
+    }
     function openEntry(row) {
       if (!isAdmin()) return;
-      cur = row;
-      const net = netOf(row);
-      const t = row.querySelector('.product-list__title').textContent.trim();
-      titleEl.textContent = T('fan-detail.entry.edit-title');
-      nameEl.textContent = t + ' · ' + fmtPts(net) + ' ' + T('fans.unit.points', 'pts');
-      ledeEl.textContent = T('fan-detail.entry.edit-lede');
-      amtEl.value = Math.abs(net); reasonEl2.value = '';
-      amtErr.hidden = true; reasonErr.hidden = true;
-      submit.textContent = T('fan-detail.entry.submit-edit');
+      cur = row; touched = false;
+      const e = entryOf(row), prev = netOf(row) - e.orig;
+      whatEl.textContent = describe(row);
+      origEl.textContent = fmtPts(e.orig) + unit();
+      /* 這一筆之前改過：多一列「先前修改」，算式從合計開始加 */
+      prevRow.hidden = !e.corrections.length;
+      prevEl.textContent = fmtPts(prev) + unit();
+      amtEl.value = ''; reasonEl2.value = '';
+      reasonErr.hidden = true;
+      preview();
       em.hidden = false; amtEl.focus();
     }
     const closeEntry = () => { em.hidden = true; cur = null; };
+    amtEl.addEventListener('input', () => { touched = true; preview(); });
+    amtEl.addEventListener('change', () => { touched = true; preview(); });   /* 步進鈕改值時派 change */
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-fd-entry-edit]'); if (!b) return;
       const row = b.closest('.fd-ledger-row'); if (!row) return;
@@ -1200,29 +1240,22 @@
     em.querySelectorAll('[data-fd-entry-close]').forEach(b => b.addEventListener('click', closeEntry));
     em.addEventListener('click', e => { if (e.target === em) closeEntry(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !em.hidden) closeEntry(); });
+    document.addEventListener('i18n:applied', () => { if (cur && !em.hidden) { whatEl.textContent = describe(cur); origEl.textContent = fmtPts(entryOf(cur).orig) + unit(); preview(); } });
     submit.addEventListener('click', () => {
       if (!cur) return;
-      const net = netOf(cur);
-      const title = cur.querySelector('.product-list__title').textContent.trim();
+      touched = true;
+      const r = preview(true);
       const reason = String(reasonEl2.value || '').trim();
-      const raw = String(amtEl.value).trim();
-      const n = Number(raw);
-      let msg = '';
-      if (raw === '' || !Number.isInteger(n) || n < 0) msg = T('fan-detail.entry.err.range', 'Enter a whole number, 0 or more.');
-      else if ((net < 0 ? -n : n) === net) msg = T('fan-detail.entry.err.same', 'That is the current number.');
-      amtErr.textContent = msg; amtErr.hidden = !msg;
       reasonErr.hidden = !!reason;
-      if (msg || !reason) return;
-      const next = net < 0 ? -n : n;   /* 負數的調整列保留負號，欄位只填大小 */
-      const delta = next - net, when = nowStamp();
-      entryOf(cur).corrections.push({ delta, reason, by: ADMIN_NAME, when });   /* 校正分錄：連回這一筆，不覆寫原值 */
-      adjustments.unshift({ kind: 'edit', delta, when, by: ADMIN_NAME, title, titleKey: cur.querySelector('.product-list__title').getAttribute('data-i18n'), from: net, to: next, reason });   /* 原行為名跟著語言換 */
-      points += delta;   /* D558：帳本照實記，可能小於 0；畫面在 renderLog 才壓到最低 0 */
+      if (r.err || r.delta == null || !reason) return;
+      const delta = r.delta;
+      entryOf(cur).corrections.push({ delta, reason, by: ADMIN_NAME, when: nowStamp() });   /* 連回這一筆；原值不覆寫 */
+      points += delta;   /* D558：帳本照實記；畫面在 paintTotals 才壓到最低 0 */
       paintEntry(cur);
       if (editedRows.indexOf(cur) === -1) editedRows.push(cur);
-      renderLog();
+      addLedgerRow(delta, { ref: cur, reason });   /* 另記一筆「調整」列 */
+      paintTotals();
       closeEntry();
-      document.dispatchEvent(new CustomEvent('fd:ledger-changed'));
       if (window.ztorToast) window.ztorToast.show(T('fan-detail.entry.done-edit'), { tone: 'success' });
     });
   })();
@@ -1269,87 +1302,102 @@
     render();
   })();
 
-  /* ── 2026-10-27（UIA-306／310）標籤：彈窗裡加減。
-     「已有的標籤」＝站上用過的所有標籤（標籤池，存在瀏覽器 localStorage，所以換一位粉絲也看得到、可一鍵加上）減去這位粉絲現在有的：
-     加上去就從建議列消失，從這位粉絲移除就回到建議列；輸入新標籤會同時進標籤池。示意：這位粉絲身上的標籤只存在這次載入的畫面。 ── */
+  /* ── 標籤（§2.7）：2026-12-18 B 反饋改成頁首行內新增與編輯（舊值：2026-10-27 UIA-306／310 的「標籤」彈窗，
+     tag-input＋站上用過的標籤池建議列，標籤池存在 localStorage；彈窗與標籤池一併退場）。
+     - 「＋ 新增標籤」→ 原地變輸入框（chip.css .chip--editing），✓／Enter 存、✕／Esc 捨棄。
+     - 點已存的標籤 → 出現筆（進同一個行內輸入改名）與 ×（移除）；再點一次或點別處收起。
+     - 空白不能存（✓ 停用）；跟這位粉絲已有的標籤重複（不分大小寫）不能存，錯誤寫在標籤列下方。
+     示意：只存在這次載入的畫面。 ── */
   (function () {
-    const box = document.querySelector('[data-fd-tags]');
-    if (!box) return;
-    const field = box.querySelector('.tag-input__field');
-    const entry = box.querySelector('.tag-input__entry');
-    const sugg = box.querySelector('.chip-group');
-    const suggLabel = box.querySelector('.tag-input__suggest-label');
-    const POOL_KEY = 'ztor.fan.tagpool';
-    const SEED = [
-      { k: 'fan-detail.chip.vip' }, { k: 'fan-detail.chip.high-spender' }, { k: 'fan-detail.tags.event-goer' },
-      { k: 'fan-detail.tags.early-backer' }, { k: 'fans.chip.intl' }
-    ];
-    const idOf = e => e.k || 'c:' + String(e.t).trim().toLowerCase();
+    const list = document.querySelector('[data-fd-hero-tags]');
+    const addBtn = document.querySelector('[data-fd-tag-add]');
+    const errEl = document.querySelector('[data-fd-tag-err]');
+    if (!list || !addBtn) return;
+    let seq = 0;
+    let mine = [{ k: 'fan-detail.chip.vip' }, { k: 'fan-detail.chip.high-spender' }, { k: 'fan-detail.tags.event-goer' }, { k: 'fan-detail.tags.early-backer' }]
+      .map(e => Object.assign({ id: 't' + (++seq) }, e));
     const labelOf = e => e.k ? T(e.k, e.k) : e.t;
-    let mine = SEED.slice(0, 4).slice();
-    let pool = SEED.slice();
-    try {
-      const saved = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
-      saved.forEach(e => { if (e && e.t && !pool.some(x => idOf(x) === idOf(e))) pool.push({ t: String(e.t) }); });
-    } catch (err) { /* 沒有 localStorage 就只在這次載入有效 */ }
-    function savePool() {
-      try { localStorage.setItem(POOL_KEY, JSON.stringify(pool.filter(e => !e.k))); } catch (err) { /* ignore */ }
+    let openId = null, editing = null;   /* editing：null／'new'／標籤 id */
+    const ICON = n => '<i data-lucide="' + n + '" class="ztor-icon"></i>';
+    function tool(act, icon, key, fb) {
+      return '<button class="chip__tool' + (act === 'ok' ? ' chip__tool--ok' : '') + '" type="button" data-act="' + act + '" aria-label="' + T(key, fb) + '" title="' + T(key, fb) + '">' + ICON(icon) + '</button>';
+    }
+    function editorHTML(val) {
+      return '<span class="chip chip--editing" data-editor>' +
+        '<input class="chip__input" type="text" maxlength="24" aria-label="' + T('fan-detail.tags.name', 'Tag name') + '" placeholder="' + T('fan-detail.tags.name', 'Tag name') + '">' +
+        tool('ok', 'check', 'fan-detail.tags.save', 'Save tag') + tool('cancel', 'x', 'fan-detail.tags.discard', 'Discard') + '</span>';
+    }
+    function setErr(msg) {
+      if (errEl) { errEl.textContent = msg || ''; errEl.hidden = !msg; }
+      const ed = list.querySelector('[data-editor]') || addBtn.parentNode.querySelector('[data-editor]');
+      if (ed) ed.setAttribute('aria-invalid', msg ? 'true' : 'false');
     }
     function render() {
-      field.querySelectorAll('.chip').forEach(c => c.remove());
-      mine.forEach(e => {
-        const c = document.createElement('span');
-        c.className = 'chip chip--value chip--removable';
-        c.dataset.tagId = idOf(e);
-        c.innerHTML = '<span></span><button class="chip__remove" type="button"><i data-lucide="x" class="ztor-icon"></i></button>';
-        c.firstChild.textContent = labelOf(e);
-        c.querySelector('button').setAttribute('aria-label', T('fan-detail.tags.remove', 'Remove tag'));
-        field.insertBefore(c, entry);
-      });
-      const left = pool.filter(e => !mine.some(m => idOf(m) === idOf(e)));
-      sugg.innerHTML = '';
-      left.forEach(e => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'chip'; b.dataset.tagId = idOf(e);
-        b.textContent = labelOf(e);
-        sugg.appendChild(b);
-      });
-      sugg.hidden = suggLabel.hidden = left.length === 0;
-      if (window.ztorIcons) window.ztorIcons.applyIcons(field);
+      list.innerHTML = mine.map(e => {
+        if (editing === e.id) return editorHTML();
+        const open = openId === e.id;
+        return '<span class="chip chip--value chip--editable' + (open ? ' chip--open' : '') + '" data-tag-id="' + e.id + '">' +
+          '<button class="chip__label" type="button" aria-expanded="' + open + '"></button>' +
+          '<span class="chip__tools">' + tool('edit', 'pencil', 'fan-detail.tags.edit', 'Edit tag') + tool('remove', 'x', 'fan-detail.tags.remove', 'Remove tag') + '</span></span>';
+      }).join('') + (editing === 'new' ? editorHTML() : '');
+      list.querySelectorAll('[data-tag-id]').forEach(c => { c.querySelector('.chip__label').textContent = labelOf(mine.find(e => e.id === c.dataset.tagId)); });
+      addBtn.hidden = editing === 'new';
+      const ed = list.querySelector('[data-editor]');
+      if (ed) {
+        const inp = ed.querySelector('.chip__input');
+        const cur = editing !== 'new' ? mine.find(e => e.id === editing) : null;
+        inp.value = cur ? labelOf(cur) : '';
+        sizeInput(inp); syncOk(); inp.focus(); inp.select();
+      }
+      if (window.ztorIcons) window.ztorIcons.applyIcons(list);
     }
-    function add(e) {
-      if (mine.some(m => idOf(m) === idOf(e))) return;
-      mine.push(e);
-      if (!pool.some(x => idOf(x) === idOf(e))) { pool.push(e); savePool(); }
-      render();
+    /* 輸入框跟著字長（至少放得下 placeholder），標籤列不跳 */
+    const chW = t => Array.from(t).reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 2 : 1), 0);   /* 中日韓字約兩個 ch 寬 */
+    function sizeInput(inp) { inp.style.width = Math.max(chW(inp.value), chW(inp.placeholder || ''), 4) + 1 + 'ch'; }
+    function syncOk() {
+      const ed = list.querySelector('[data-editor]'); if (!ed) return;
+      ed.querySelector('[data-act="ok"]').disabled = !ed.querySelector('.chip__input').value.trim();
     }
-    entry.addEventListener('keydown', ev => {
-      if (ev.key !== 'Enter') return;
-      ev.preventDefault();
-      const t = entry.value.trim(); if (!t) return;
-      const hit = pool.find(x => labelOf(x).toLowerCase() === t.toLowerCase());
-      add(hit || { t });
-      entry.value = '';
+    function save() {
+      const ed = list.querySelector('[data-editor]'); if (!ed) return;
+      const t = ed.querySelector('.chip__input').value.trim();
+      if (!t) return;
+      const dup = mine.some(e => e.id !== editing && labelOf(e).toLowerCase() === t.toLowerCase());
+      if (dup) { setErr(T('fan-detail.tags.err.dup', 'This fan already has that tag.')); return; }
+      if (editing === 'new') mine.push({ id: 't' + (++seq), t });
+      else { const e = mine.find(x => x.id === editing); if (e && labelOf(e) !== t) { delete e.k; e.t = t; } }
+      editing = null; openId = null; setErr(''); render(); addBtn.focus();
+    }
+    function discard() { const was = editing; editing = null; setErr(''); render(); (was === 'new' ? addBtn : list.querySelector('[data-tag-id="' + was + '"] .chip__label') || addBtn).focus(); }
+    addBtn.addEventListener('click', () => { editing = 'new'; openId = null; setErr(''); render(); });
+    list.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const chip = b.closest('.chip');
+      if (b.classList.contains('chip__label')) { openId = openId === chip.dataset.tagId ? null : chip.dataset.tagId; render(); list.querySelector('[data-tag-id="' + chip.dataset.tagId + '"] .chip__label').focus(); return; }
+      const act = b.dataset.act;
+      if (act === 'edit') { editing = chip.dataset.tagId; openId = null; setErr(''); render(); }
+      else if (act === 'remove') { mine = mine.filter(e => e.id !== chip.dataset.tagId); openId = null; render(); addBtn.focus(); }
+      else if (act === 'ok') save();
+      else if (act === 'cancel') discard();
     });
-    field.addEventListener('click', ev => {
-      const rm = ev.target.closest('.chip__remove');
-      if (rm) { const id = rm.closest('.chip').dataset.tagId; mine = mine.filter(m => idOf(m) !== id); render(); return; }
-      if (ev.target === field) entry.focus();
+    list.addEventListener('input', ev => { if (ev.target.classList.contains('chip__input')) { sizeInput(ev.target); syncOk(); setErr(''); } });
+    list.addEventListener('keydown', ev => {
+      if (!ev.target.classList.contains('chip__input')) return;
+      if (ev.key === 'Enter') { ev.preventDefault(); save(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); discard(); }
     });
-    sugg.addEventListener('click', ev => {
-      const b = ev.target.closest('.chip'); if (!b) return;
-      const e = pool.find(x => idOf(x) === b.dataset.tagId); if (e) add(e);
-    });
-    document.addEventListener('i18n:applied', render);
+    /* 點標籤列以外的地方：收起已展開的那顆（編輯中的不動，要按 ✓ 或 ✕） */
+    document.addEventListener('click', ev => { if (openId && ev.target.isConnected && !ev.target.closest('[data-fd-hero-tags]')) { openId = null; render(); } });   /* isConnected：點標籤本身會重畫，事件冒到這裡時目標已不在頁面上 */
+    document.addEventListener('i18n:applied', () => { if (!editing) render(); });
     render();
   })();
 
-  /* ── 2026-10-27（UIA-309）頁首兩個彈窗（標籤、內部備註）共用開關；備註：沒改不能存，取消丟掉修改，存下寫回頁首預覽。示意：只存在這次載入的畫面。 ── */
+  /* ── 2026-10-27（UIA-309）頁首彈窗（2026-12-18 起只剩內部備註；標籤改行內）共用開關；備註：沒改不能存，取消丟掉修改，存下寫回頁首預覽。示意：只存在這次載入的畫面。 ── */
   (function () {
-    const open = id => { const m = document.getElementById(id); if (!m) return; m.hidden = false; const f = m.querySelector('textarea, .tag-input__entry'); if (f) f.focus(); m.dispatchEvent(new CustomEvent('fd:open')); };
+    const open = id => { const m = document.getElementById(id); if (!m) return; m.hidden = false; const f = m.querySelector('textarea'); if (f) f.focus(); m.dispatchEvent(new CustomEvent('fd:open')); };
     const close = m => { m.hidden = true; m.dispatchEvent(new CustomEvent('fd:close')); };
     document.querySelectorAll('[data-fd-modal-open]').forEach(b => b.addEventListener('click', () => open(b.getAttribute('data-fd-modal-open'))));
-    ['fd-tags-modal', 'fd-note-modal'].forEach(id => {
+    ['fd-note-modal'].forEach(id => {
       const m = document.getElementById(id); if (!m) return;
       m.querySelectorAll('[data-fd-modal-close]').forEach(b => b.addEventListener('click', () => close(m)));
       m.addEventListener('click', e => { if (e.target === m) close(m); });
@@ -1383,67 +1431,58 @@
     paint();
   })();
 
-  /* ── 2026-10-27（UIA-308／309）頁首標籤＝「新增標籤」彈窗那一份的唯讀鏡像：彈窗裡加減，頁首跟著變。 ── */
-  (function () {
-    const hero = document.querySelector('[data-fd-hero-tags]');
-    const field = document.querySelector('[data-fd-tags] .tag-input__field');
-    if (!hero || !field) return;
-    function sync() {
-      hero.innerHTML = '';
-      field.querySelectorAll('.chip').forEach(c => {
-        const s = document.createElement('span');
-        s.className = 'chip chip--static';
-        s.textContent = (c.firstElementChild || c).textContent.trim();
-        hero.appendChild(s);
-      });
-    }
-    new MutationObserver(sync).observe(field, { childList: true, subtree: true, characterData: true });
-    document.addEventListener('i18n:applied', sync);
-    sync();
-  })();
-  /* ── 2026-10-27 忠誠點數分頁（demo）：分類篩選＋計數。計數只算「現在看得到的列」（Admin 專屬列非 Admin 不計）。 */
+  /* 墓碑 2026-12-18：頁首標籤＝標籤彈窗的唯讀鏡像（MutationObserver 同步）隨彈窗退場；頁首標籤本身就是編輯處。 */
+  /* ── 2026-10-27 忠誠點數分頁（demo）：分類篩選＋計數。計數只算「現在看得到的列」（Admin 專屬列非 Admin 不計）。
+     2026-12-18 B 反饋：分類改底線分頁（.tabs）；加時間篩選（#fd-pts-range：全部時間／近 7／30／90 天，S158）——
+     選了範圍後，明細與各分類筆數都只算這段期間（天數算法同 KPI「近 N 天」：FANS.daysAgo < N）。
+     選了範圍、這段期間一筆都沒有時，只留「查無點數紀錄」＋清除篩選（分類與時間都回到全部）。 */
   (function () {
     const nav = document.getElementById('fd-pts-filter');
     if (!nav) return;
+    const rangeEl = document.getElementById('fd-pts-range');
     const getRows = () => Array.from(document.querySelectorAll('[data-panel="points"] .fd-ledger-row'));
-    const groups = Array.from(document.querySelectorAll('[data-pts-group]'));
     const empty = document.getElementById('fd-pts-empty');
+    const none = document.querySelector('[data-fd-pts-none]');
     let cat = 'all';
-    /* D564：「調整」分類＝System Adjust 的列＋被修改點數改過的列（P0：調整＝新增調整與修改點數）；其他分類看列本身的分類 */
-    const inCat = (r, c) => c === 'all' || r.dataset.cat === c || (c === 'adjust' && !!r.querySelector('[data-fd-edited]'));
-    function render() {
-      const rows = getRows();
-      /* 2026-11-02 #460：計數只算目前版本看得到的列（S118 示範列在 release2.4 收起），分頁上的筆數跟著版本變 */
-      const visible = rows.filter(r => (!r.hasAttribute('data-admin-only') || isAdmin()) && featOn(r.dataset.feat));
-      nav.querySelectorAll('.filter-tabs__item').forEach(b => {
-        const c = b.dataset.cat;
-        const n = visible.filter(r => inCat(r, c)).length;
-        b.querySelector('[data-cat-count]').textContent = n;
-      });
-      const adminOk = isAdmin();
-      rows.forEach(r => {
-        const adm = r.hasAttribute('data-admin-only');
-        r.hidden = (adm && !adminOk) || !inCat(r, cat);
-      });
-      groups.forEach(g => { g.hidden = !g.querySelector('.data-list__row:not([hidden])'); });
-      /* 本週入帳＝第一組（本週）看得到的列加總，不受分類篩選影響 */
-      const weekEl = document.querySelector('[data-fd-week-sum]');
-      if (weekEl && groups[0]) {
-        const sum = Array.from(groups[0].querySelectorAll('.data-list__row[data-cat]'))
-          .filter(r => !r.hasAttribute('data-admin-only') || adminOk)
-          .reduce((s, r) => s + netOf(r), 0);
-        weekEl.textContent = fmtPts(sum);
-      }
-      if (empty) empty.hidden = rows.some(r => !r.hidden);
-    }
-    nav.addEventListener('click', e => {
-      const b = e.target.closest('.filter-tabs__item'); if (!b) return;
-      cat = b.dataset.cat;
-      nav.querySelectorAll('.filter-tabs__item').forEach(x => {
-        const on = x === b;
-        x.classList.toggle('filter-tabs__item--active', on);
+    /* D578：「調整」分類＝分類為調整的列（System Adjust 與修改點數另記的那一筆）；被修改的原列留在自己的分類（舊值 D564：被修改過的原列也算進「調整」） */
+    const inCat = (r, c) => c === 'all' || r.dataset.cat === c;
+    const range = () => (rangeEl && featOn('S158') ? rangeEl.value : 'all');
+    const inRange = r => { const v = range(); return v === 'all' || !FANS || FANS.daysAgo(+r.dataset.t) < +v; };
+    function setCat(c) {
+      cat = c;
+      nav.querySelectorAll('.tabs__item').forEach(x => {
+        const on = x.dataset.cat === c;
+        x.classList.toggle('tabs__item--active', on);
         x.setAttribute('aria-selected', on ? 'true' : 'false');
       });
+    }
+    function render() {
+      const rows = getRows();
+      /* 2026-11-02 #460：計數只算目前版本看得到的列（S118 示範列在 release2.4 收起），分頁上的筆數跟著版本與時間範圍變 */
+      const adminOk = isAdmin();
+      const visible = rows.filter(r => (!r.hasAttribute('data-admin-only') || adminOk) && featOn(r.dataset.feat) && inRange(r));
+      nav.querySelectorAll('.tabs__item').forEach(b => {
+        b.querySelector('[data-cat-count]').textContent = visible.filter(r => inCat(r, b.dataset.cat)).length;
+      });
+      rows.forEach(r => {
+        const adm = r.hasAttribute('data-admin-only');
+        r.hidden = (adm && !adminOk) || !inCat(r, cat) || !inRange(r);
+      });
+      const shown = rows.some(r => !r.hidden && featOn(r.dataset.feat));
+      const filtered = range() !== 'all';
+      if (empty) empty.hidden = shown || filtered;
+      if (none) none.hidden = shown || !filtered;
+    }
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('.tabs__item'); if (!b) return;
+      setCat(b.dataset.cat);
+      render();
+    });
+    if (rangeEl) rangeEl.addEventListener('change', render);
+    const clear = document.querySelector('[data-fd-pts-clear]');
+    if (clear) clear.addEventListener('click', () => {
+      setCat('all');
+      if (rangeEl) { rangeEl.value = 'all'; rangeEl.dispatchEvent(new Event('change', { bubbles: true })); }   /* zselect 靠原生 change 同步觸發鈕上的字 */
       render();
     });
     render();
@@ -1452,7 +1491,7 @@
     document.addEventListener('ztor:creator-changed', () => { syncAdmin(); render(); });
   })();
   document.addEventListener('ztor:creator-changed', syncAdmin);
-  document.addEventListener('i18n:applied', renderLog);
+  document.addEventListener('i18n:applied', paintTotals);
 })();
 </script>
 <script src="js/reveal.js?v=r2.2"></script>
@@ -1475,6 +1514,21 @@
       }
     });
   })();
+</script>
+<script>
+/* #620 名字旁 ⓘ 資訊浮卡：滑過／鍵盤聚焦打開，點按鈕可固定開關，點外面或 Esc 收起 */
+(function () {
+  var box = document.querySelector('[data-fd-facts]'); if (!box) return;
+  var pinned = false;
+  function set(o) { box.classList.toggle('is-open', o); }
+  box.addEventListener('mouseenter', function () { set(true); });
+  box.addEventListener('mouseleave', function () { if (!pinned) set(false); });
+  box.addEventListener('focusin', function () { set(true); });
+  box.addEventListener('focusout', function () { if (!pinned) set(false); });
+  box.querySelector('button').addEventListener('click', function () { pinned = !pinned; set(pinned); });
+  document.addEventListener('click', function (e) { if (pinned && !box.contains(e.target)) { pinned = false; set(false); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('is-open')) { pinned = false; set(false); } });
+})();
 </script>
 </body>
 </html>

@@ -163,11 +163,23 @@
   /* ztorUI 換裝（2026-08-28 補熔接）：原為 --card 實色，與同檔 --bar 的玻璃配方脫節。
      使用者於儀表板指出此條「沒改到」，比照 .alert--bar 同一套四件套處理。 */
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
   color: var(--foreground);
+}
+/* 彈窗層一律薄膜（2026-12-18 使用者裁示，STYLE-DECISIONS Q179）：詳情頁以彈窗開啟時（detail-sheet 的 iframe，
+   html[data-embed]）或坐在浮層裡，玻璃容器退回無模糊、無投影的薄膜；玻璃只留給全頁模式。
+   配方同 card.css／kpi.css 的浮層規則，圓角照原樣不動。 */
+:is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel,
+    .preview-panel__sheet, .detail-sheet, .overlay-surface) .alert--banner,
+html[data-embed] .alert--banner {
+  background: var(--ztu-film);
+  --glass-underlay: none;
+  isolation: auto;
+  border: 1px solid var(--nest-line);
+  box-shadow: none;
 }
 .alert.alert--banner .alert__icon {
   width: 42px;
@@ -312,8 +324,8 @@
   width: 100%;
   padding: var(--sp-12) 22px;
   background: var(--layer-1-surface); /* Q64 2026-09-15：層級 token，別名零變動 */
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
@@ -327,8 +339,8 @@
     .preview-panel__sheet, .detail-sheet, .overlay-surface) .alert--bar,
 html[data-embed] .alert--bar {
   background: var(--ztu-film);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  --glass-underlay: none;
+  isolation: auto;
   border: 1px solid var(--nest-line);
   border-radius: var(--radius-lg);
   box-shadow: none;
@@ -336,8 +348,8 @@ html[data-embed] .alert--bar {
 /* 坐在另一張玻璃卡／區塊裡的通知條同理（skin §3.1c）。 */
 :is(.card, .form-section--outlined) .alert--bar {
   background: var(--ztu-film);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  --glass-underlay: none;
+  isolation: auto;
   border: 1px solid var(--nest-line);
   border-radius: var(--radius-lg);
   box-shadow: none;
@@ -445,8 +457,8 @@ html[data-embed] .alert--bar {
 .alert--glass {
   padding: var(--sp-16) var(--sp-20);
   border-radius: var(--radius-xl);
-  backdrop-filter: blur(var(--ztu-blur-glass));
-  -webkit-backdrop-filter: blur(var(--ztu-blur-glass));
+  --glass-underlay: blur(var(--ztu-blur-glass));   /* 2026-12-18 改墊層：模糊交給 ::before（_tokens.css「容器玻璃墊層」），本體不帶 backdrop-filter，裡面的浮層才模糊得到卡外 */
+  isolation: isolate;
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
 }
 .alert--glass.alert--info {
@@ -461,7 +473,7 @@ html[data-embed] .alert--bar {
 .alert--glass .alert__title { color: var(--foreground); }
 /* 浮層／內嵌裡退回薄膜，同 .alert--bar */
 :is(.payout-dialog, .payout-modal, .dropdown__menu, .zselect__panel, .preview-panel__sheet, .detail-sheet, .overlay-surface) .alert--glass,
-html[data-embed] .alert--glass { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+html[data-embed] .alert--glass { --glass-underlay: none; isolation: auto; box-shadow: none; }
 
 .alert--warning .alert__cta { color: var(--status-warning-ink); }
 .alert--error   .alert__cta { color: var(--destructive); }

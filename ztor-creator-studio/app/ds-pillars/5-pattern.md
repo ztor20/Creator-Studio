@@ -66,12 +66,16 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 - **must-not**: Never apply a filter without updating the visible count; never hide the "active filter" state so a user mistakes a filtered list for the whole.
 - **_edge-cases**: `empty` (no records) → `Empty stub` with the relevant create action; `error` → keep the filter bar, show retry in the list body; `new-user` → seed with a sample row + dismissible hint; `mobile` → filters collapse into a sheet; `offline` → freeze the set, disable mutating actions.
 - **2026-11-09 起**：本卡是 5.1.15 清單類型第 1 類「管理清單」的篩選規則。篩選控件改照 Q154——單選看筆數用 `.filter-tabs`、可複選用 `.chip-group`（上面 must 寫的「Single-select `Chip` group」以 Q154 為準）；列預設不可點（Q166）；篩選要真的改變清單（Q169）。見 5.1.15、5.1.18 T4。
+- **篩選下拉（2026-12-18 使用者裁決，STYLE-DECISIONS Q178）**：清單篩選列／工作列上的篩選下拉（標籤、時間、排序、狀態、類型…）一律外框 `.select.select--outline`（長得跟同列外框按鈕 `.btn--outline.btn--sm` 一樣），放在篩選列右側；不再用無邊框 `.select--bare`（Q33 在這個情境被取代）。
+  - 擺位：工作列裡已經有分頁（底線 `.tabs`）時，下拉不擠進工作列，改放工作列下方新的一行 `.list-status-row.list-status-row--end`，靠右；那一行左邊有篩選膠囊（`.filter-tabs`）時下拉用 `margin-left:auto` 推到右側。工作列只有篩選、沒有分頁（`.list-toolbar--filters`，如訂單管理）時留在原位。
+  - 實例：粉絲詳情點數時間（`fan-detail.html`，工作列下一行靠右）、粉絲總覽標籤（`fans-crm.html`，第二排右側）、項目內容類別（`projects.html`）、IP 市場權利金與地區（`ip-market.html`）、需求看板分類／次分類／商品（`demand-board.html`，2026-12-18 由工作列搬到下一行）、訂單類型（`orders.html`）、收入稅務季度（`earnings.html`、`earnings-ztor.html`）。
+  - 不屬本條：表單欄位（`.select`）、卡片標題列的下拉、發文區的公開對象、登入頁語言選擇器。
 
 #### 5.1.4 Lifecycle states (Lifecycle / State) · `#pattern-lifecycle`
 
 - **trigger**: Any data region that can be empty, loading, or failing — applies to every list, KPI, chart, and panel.
 - **must**: Define all three of **Empty / Loading / Error** for the region; Empty uses the `Empty stub` with a single clear next action; Error uses `Alert --row` with a retry and never blanks already-loaded data.
-- **should**: Use skeleton placeholders that match the final layout for Loading; distinguish "empty because new" (onboarding tone) from "empty because filtered" (clear-filter tone).
+- **should**: Use skeleton placeholders that match the final layout for Loading; distinguish "empty because new" (onboarding tone, one line of guidance + next action) from "empty because filtered" (title "No matching …" + Clear filters only, no sentence — Q177).
 - **must-not**: Never show a spinner with no layout context; never replace a transient error with a full-page wipe; never use a toast as the only error signal.
 - **_edge-cases**: `empty` → see Empty copy in §5.2; `error` → preserve last-known values + stale marker; `new-user` → onboarding-flavored empty; `mobile` → empty illustration scales down, copy stays; `offline` → dedicated "No connection" empty distinct from "No data".
 
@@ -245,7 +249,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
   - 列預設不可點：`.ztor-table__row` 不帶手指游標、`.product-list__row` 不浮起；真能點的列另掛修飾類（`--go` 或 `[href]`）（Q166）。
   - 同一種任務只留一種元件：屬性摘要一律 `.kv`、算式一律 `.calc-list`、排名用 `perf-rank`、佔比用 `split-bar`（Q167）。
   - 篩選要真的改變清單；沒有作用的按鈕拿掉（Q169）。
-  - 每份清單都要有空狀態（Q170，照 5.1.4）：還沒有資料＝`Empty stub`＋建立鈕；篩選後沒結果＝一句說明＋清除篩選；紀錄類＝「還沒有○○，發生後會記在這裡」，不放建立鈕；報表保留表頭、表身一列說明。
+  - 每份清單都要有空狀態（Q170，照 5.1.4）：還沒有資料＝`Empty stub`＋建立鈕；篩選或搜尋後沒結果＝只放標題「查無符合的○○」＋「清除篩選」按鈕，不寫說明句（Q177，2026-12-18 使用者裁示；「還沒有資料」那種才寫說明、引導下一步）；紀錄類＝「還沒有○○，發生後會記在這裡」，不放建立鈕；報表保留表頭、表身一列說明。
   - 所有表格點欄名都能排序（2026-07-27 使用者裁示，`js/table-sort.js`）。
 - **should**: 同一份資料切換卡片／列表檢視時，點擊行為要一致（點了去同一個地方）；表格放在卡裡不要再畫一圈框。
 - **must-not**:
@@ -337,7 +341,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 | 3 日期與時間 | 單一日期、時間、區間 | 一律「日期＋時間」兩格（`type=date`＋`type=time`），不用 `datetime-local` 一格（Q146）；區間 `.date-range`；跟著某時間或另設 `.follow-field` | 頁面要載 `partials/date-input.js` 加佔位；區間先後錯誤放在迄日那格的 `.field__error` | 活動場次、上架時間、優惠期間 |
 | 4 從固定清單挑 | 分類、幣別、國家、語言、時區 | `select.select`（zselect）；多選 `data-zselect-multi` | 「新增一個」用 `data-zselect-action`，不在旁邊另放按鈕 | 商品分類、幣別、國家 |
 | 5 搜尋後挑 | 人、電影、優惠碼、商品 | 挑人 `.owner-lookup`；挑多個留在欄位 `.combobox`；邊篩邊勾很多個開彈窗（5.1.8 第 5 類） | 已選成 chip 留在欄位內；沒結果的空狀態放在下拉裡 | 指定創作者、表演陣容、選電影 |
-| 6 多個自由標籤 | 商品標籤、粉絲標籤 | `.tag-input` | 已加入的標籤用中性 chip（Q155）；建議標籤放欄位下方 | 商品標籤、粉絲標籤 |
+| 6 多個自由標籤 | 商品標籤、粉絲標籤 | 表單裡、要建議列：`.tag-input`；一排短標籤原地加與改：`.chip--editing`／`.chip--editable`（2026-12-18） | 已加入的標籤用中性 chip（Q155）；建議標籤放欄位下方；原地版的 ✓／✕ 兩顆都要有、Enter／Esc 同義，錯誤寫在標籤列下方 | 商品標籤（tag-input）、粉絲詳情頁首的粉絲標籤（原地版） |
 | 7 檔案 | 圖、影片、附件、資料檔 | `.upload-tile`（`--file`、`--slim`、`--video`） | 尺寸與格式限制寫在格子內或 hint；上傳失敗放 `.field__error` | 商品主圖、作品影片、資料檔匯入 |
 | 附 系統值 | 分享連結、掃碼網址、付款編號 | 要整條帶走 `.linkf`；只看 `.field-readout` | 不套 disabled 灰底；說明一行放下方 | 媒體庫分享連結、取貨領取碼、訂單編號 |
 
@@ -386,6 +390,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
   - 「有沒有」這類二選一題目一律開關（T1），不用兩張卡、單選或單顆勾選（Q152）。
   - 開賣時機、上架時機在建立頁與詳情頁一律 `.radio-cards`（T2）（Q153）。
   - 分工：切換檢視一律 `.segmented`（T3）；篩選清單單選 `.filter-tabs`、複選 `.chip-group`（T4）；底線 `.tabs` 只做分頁導覽；篩選外觀不拿來存表單值（Q154）。
+  - 2026-12-18 Q154 補裁決：清單內的分類／類型切換（坐在 `.list-toolbar` 的那一排）用底線 `.tabs`（`--underline-short --underline-label --count-plain`，筆數照留）：粉絲總覽排行榜／名人堂、電子商店類型、活動、粉絲詳情點數分類；`.filter-tabs` 留給工作列下方第二排的狀態篩選。時間範圍這種低頻單選放工作列右側動作群，用 `.select--bare`（粉絲詳情點數明細）。
   - 已加入的使用者自填標籤用中性 chip；橘色已選樣式只給「從固定選項裡選中」（Q155）。
 - **should**: T1 的開關旁附一句後果（關掉會怎樣）；T2 選項數相同、說明量相同時，同一題在每一頁用同一種長相。
 - **must-not**: `.selection-card` 不用於多選；`.radio-cards` 不掛 `role=tablist`；不自己做一對 `aria-pressed` 按鈕代替控件；不可逆確認的勾選屬 5.1.8／5.1.11，不屬本卡。
@@ -491,7 +496,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 - Warning: "This product is referenced by 2 live projects. Editing it updates them too."
 - Error: "Couldn't save. Your draft is kept — try again." · "Enter a payout amount up to your available balance ($842.10)."
 - Empty (new): "No projects yet. Create your first to start earning."
-- Empty (filtered): "No transactions match these filters. Clear filters to see all."
+- Empty (filtered): title "No matching transactions" + a "Clear filters" button, no sentence (Q177, 2026-12-18).
 - Guidance: "Available = cleared and ready to withdraw. Pending = still in the platform's hold window."
 - Money state pair: "Available **$842.10** · Pending **$1,204.00**"
 

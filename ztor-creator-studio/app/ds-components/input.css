@@ -138,6 +138,31 @@
    padding-left 整個蓋掉，圖示就疊到文字上。兩個 modifier 一起用時在這裡把左內距補回來。 */
 .select--bare.select--with-prefix { padding-left: var(--input-prefix-pad-x); }
 
+/* --outline：清單篩選列的下拉（2026-12-18 使用者裁決，STYLE-DECISIONS Q178）。
+   清單上方篩選列／工作列裡的篩選下拉（標籤、時間、排序、狀態、類型…）一律長得像外框按鈕
+   `.btn--outline.btn--sm`：同一個 32px 高、1px 真邊框、比所在那一層亮一階的 --control-raise 填色、
+   --radius-md 圓角、12px 字；hover 跟外框按鈕一樣往亮走（膜變厚＋邊框提到頂緣內光）。
+   這一條取代 Q33 在這個情境下的 `.select--bare`（無邊框）：使用者指出無邊框的下拉在篩選列上
+   讀不出「這是可以點的篩選」，要跟同列的外框按鈕同一種邊界。
+   擺位：放在篩選列右側（`.list-status-row--end` 或 margin-left:auto）。表單欄位照舊用 `.select`。 */
+.select--outline {
+  /* 2026-12-18 #608 使用者「尺寸要大一階」：32px／12px → 36px／13px，同站上單行控件預設高 --control-h-sm。 */
+  height: var(--control-h-sm);
+  padding: 0 var(--select-arrow-pad-x) 0 var(--sp-14);
+  border: 1px solid var(--border);
+  /* 2026-12-18 後續（UI-CHANGES 605）：使用者改成跟工作列（header）同一種大圓角，膠囊形；不再跟外框按鈕的 --radius-md。 */
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  background-color: var(--control-raise);
+  color: var(--foreground);
+  font-family: var(--font-ui);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-regular);
+  transition: background-color var(--duration) var(--easing), border-color var(--duration) var(--easing);
+}
+.select--outline:hover { background-color: var(--control-raise-hover); border-color: var(--ztu-glass-rim); }
+.select--outline.select--with-prefix { padding-left: var(--input-prefix-pad-x); }
+
 .select-wrap { position: relative; display: block; width: 100%; }
 .select-wrap .select { background-image: none; padding-right: var(--select-wrap-arrow-pad-x); }
 /* right 直接用 --sp-12 token：原本繞 --select-icon-inset，但該變數定義在 .select（本 icon 的兄弟）上，

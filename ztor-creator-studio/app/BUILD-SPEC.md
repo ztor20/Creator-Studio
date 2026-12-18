@@ -1036,6 +1036,15 @@ cheat code 的 `route:` 規則在目標頁住在子目錄時（`funding-test/cre
 
 ---
 
+## 5b. 容器玻璃改由 ::before 墊層模糊（2026-12-18 · 使用者裁示「改卡片玻璃做法」；UI-CHANGES 五百九十九）
+
+- 問題：帶 `backdrop-filter` 的元素是「背景根」，裡面任何一層再 `backdrop-filter` 只取樣得到它自己；卡片本體帶模糊時，卡裡伸出卡外的泡泡與選單糊不到底下的字。
+- 工程決策：容器規則宣告 `--glass-underlay`（原 backdrop-filter 值）＋`isolation: isolate`；`_tokens.css` 檔末用一組 `:where(容器清單)` 規則畫 `::before` 墊層（權重 0，元件自己的宣告一律勝出；同一條也把 `--glass-underlay` 重設成 none，擋掉巢狀容器的繼承，並補 `position: relative`）。關模糊寫 `--glass-underlay: none`＋`isolation: auto`。
+- 為什麼墊層只帶模糊、不帶底色：底色、邊框、投影、hover 有十幾種變體散在各元件，搬到墊層要逐一改寫；深色底只有白 5%，墊層模糊時一起糊到的那層底色是均勻的，看起來與原本相同（改前改後截圖逐像素比對，差異只在圓角邊緣個位數色階）。
+- 為什麼 `inset: 1px 0 0`：頂緣內光（`--shadow-edge-top`）畫在本體上、比墊層先畫，墊層蓋到那 1px 會把內光糊掉。
+- 例外：自己會捲的容器把模糊掛回本體（墊層會跟著捲走）；淺色主題整組維持舊做法（底接近不透明，墊層會把圓角外的深色糊進卡緣）。
+- 新增容器：把 class 加進 `_tokens.css` 那兩組清單（含淺色那兩組），元件規則寫 `--glass-underlay`＋`isolation`；容器自己已用 `::before` 的先把效果移到 `::after`。
+
 ## 6. 技術骨架（同 R 2.0）
 
 ### 6.1 載入順序
