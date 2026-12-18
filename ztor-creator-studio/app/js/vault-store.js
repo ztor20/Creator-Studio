@@ -269,6 +269,8 @@
   function moreActionsOn() { return featOn("S122"); }
   /* 這一件此刻生效的任務：用到不在版本內的六種行動任務時回 null（＝不設任務）。 */
   function taskOf(item) {
+    /* D588（2026-12-18）：P0 需求的「內容與任務」分頁沒有逐件任務——S86 不在版本內（release2.4）時每件都當「不設任務」，進得了庫就看得到。 */
+    if (!featOn("S86")) return null;
     var t = (item && item.task) || null;
     if (t && t.type === "action" && !MVP_ACTIONS[t.kind] && !moreActionsOn()) return null;
     return t;

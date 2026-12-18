@@ -119,9 +119,9 @@
   .product-list--fd-points :is(.product-list__head, .product-list__row) > :nth-child(3) { order: 5; }
   .product-list--fd-points :is(.product-list__head, .product-list__row) > :nth-child(6) { order: 6; }
   .product-list--fd-spend .product-list__head,
-  .product-list--fd-spend .product-list__row { grid-template-columns: minmax(200px, 1fr) 104px 136px 104px 88px 24px; gap: var(--sp-16); }   /* D567：多一欄狀態（只有已退款寫字） */
+  .product-list--fd-spend .product-list__row { grid-template-columns: minmax(200px, 1fr) 96px 104px 136px 24px; gap: var(--sp-16); }   /* #624 對齊點數明細：欄序 項目／來源／金額／日期與時間／›，「已退款」改掛在項目名稱旁（舊值 minmax(200px,1fr) 104px 136px 104px 88px 24px，含狀態欄、日期在金額前） */
   .product-list--fd-part .product-list__head,
-  .product-list--fd-part .product-list__row { grid-template-columns: minmax(200px, 1fr) 72px 96px 136px 88px; gap: var(--sp-16); }
+  .product-list--fd-part .product-list__row { grid-template-columns: minmax(200px, 1fr) 96px 104px 136px; gap: var(--sp-16); }   /* #626 對齊點數明細：狀態欄拿掉、金額移到日期前（舊值 minmax(200px,1fr) 72px 96px 136px 88px） */
   .product-list--fd-points .product-list__row,
   .product-list--fd-spend .product-list__row,
   .product-list--fd-part .product-list__row { min-height: 72px; }
@@ -387,28 +387,24 @@
 
         <!-- 2026-10-27（UIA-306）：工作列與忠誠點數同一套——左側依來源篩選；累積消費已在頁首 KPI，這裡不重複，只留補充數字。 -->
         <div class="list-toolbar fd-spend-bar">
-          <!-- 2026-11-09 Q154：篩選清單單選一律 .filter-tabs（原底線 .tabs 只做分頁導覽） -->
-          <nav class="filter-tabs" id="fd-spend-filter" role="tablist" aria-label="Source" data-i18n-aria-label="fan-detail.spend.src.label">
-            <button class="filter-tabs__item filter-tabs__item--active" type="button" role="tab" aria-selected="true" data-cat="all"><span data-i18n="fan-detail.pts.filter.all">All</span><span class="filter-tabs__count" data-cat-count></span></button>
-            <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="eshop"><span data-i18n="fan-detail.spend.src.eshop">E-Shop</span><span class="filter-tabs__count" data-cat-count></span></button>
-            <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="events"><span data-i18n="fan-detail.spend.src.events">Event tickets</span><span class="filter-tabs__count" data-cat-count></span></button>
-            <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-cat="projects"><span data-i18n="fan-detail.spend.src.projects">Projects</span><span class="filter-tabs__count" data-cat-count></span></button>
+          <!-- #624 使用者「對齊忠誠點數」：來源篩選改底線分頁，同點數分類（#601）。舊值：2026-11-09 Q154 .filter-tabs 膠囊。 -->
+          <nav class="tabs tabs--underline-short tabs--underline-label tabs--count-plain" id="fd-spend-filter" role="tablist" aria-label="Source" data-i18n-aria-label="fan-detail.spend.src.label">
+            <button class="tabs__item tabs__item--active" type="button" role="tab" aria-selected="true" data-cat="all"><span data-i18n="fan-detail.pts.filter.all">All</span><span class="tabs__item-count" data-cat-count></span></button>
+            <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="eshop"><span data-i18n="fan-detail.spend.src.eshop">E-Shop</span><span class="tabs__item-count" data-cat-count></span></button>
+            <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="events"><span data-i18n="fan-detail.spend.src.events">Event tickets</span><span class="tabs__item-count" data-cat-count></span></button>
+            <button class="tabs__item" type="button" role="tab" aria-selected="false" data-cat="projects"><span data-i18n="fan-detail.spend.src.projects">Projects</span><span class="tabs__item-count" data-cat-count></span></button>
           </nav>
         </div>
 
         <section class="mt-16">
-          <div class="card__head">
-            <h3 class="card__title" data-i18n="fan-detail.spend.title">Spending records</h3>
-            <span class="text-sub" style="font-size: var(--fs-12)" data-i18n="fan-detail.spend.sub">Products, tickets, project support</span>
-          </div>
+          <!-- #624：拿掉「消費紀錄」標題與說明（同點數明細 #607）；表格 aria-label 照留 -->
           <div class="product-list-scroll">
 <section class="product-list product-list--fd-spend" role="table" aria-label="Spending records" data-i18n-aria-label="fan-detail.spend.title">
             <div class="product-list__head" role="row">
               <div role="columnheader" data-i18n="fan-detail.col.item">Item</div>
               <div role="columnheader" data-i18n="fan-detail.spend.src.label">Source</div>
-              <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
               <div role="columnheader" class="fd-cell--num product-list__end" data-i18n="fan-detail.col.amount">Amount</div>
-              <div role="columnheader" data-i18n="fan-detail.col.status">Status</div>
+              <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
               <div role="columnheader" aria-label="Open"></div>
             </div>
             <!-- D567（2026-12-16）：消費明細改由下方腳本依這位粉絲畫（第 1 位用示範訂單，含一筆已退款；其他粉絲取點數明細裡的購買），
@@ -424,64 +420,55 @@
       <!-- ============ F11 · Event & project participation ============ -->
       <!-- ============ F11 · 參與紀錄（2026-10-27 使用者裁示：活動與企劃合併成一張表格；即將發生的排最前，其餘依時間由新到舊） ============ -->
       <div class="tab-panel" data-panel="participation" data-feat="S118">
-        <section class="card">
-          <div class="card__head">
-            <h3 class="card__title" data-i18n="fan-detail.tab.participation">Participation</h3>
-            <span class="text-sub" style="font-size: var(--fs-12)" data-i18n="fan-detail.part.sub">Events and projects</span>
-          </div>
+        <!-- #626 使用者「對齊」忠誠點數：拿掉卡片底與「參與紀錄」標題（同 #604、#607）；狀態欄拿掉、徽章掛在名稱旁（同 #615）；
+             欄序 項目／類型／金額／日期與時間（同點數明細的分類、金額、日期）。舊值：.card＋card__head，欄序 項目／類型／狀態／日期／金額。 -->
+        <section>
           <div class="product-list-scroll">
 <section class="product-list product-list--fd-part" role="table" aria-label="Participation" data-i18n-aria-label="fan-detail.tab.participation">
             <div class="product-list__head" role="row">
               <div role="columnheader" data-i18n="fan-detail.col.item">Item</div>
               <div role="columnheader" data-i18n="fan-detail.col.type">Type</div>
-              <div role="columnheader" data-i18n="fan-detail.col.status">Status</div>
-              <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
               <div role="columnheader" class="fd-cell--num product-list__end" data-i18n="fan-detail.col.amount">Amount</div>
+              <div role="columnheader" data-i18n="fan-detail.col.datetime">Date &amp; time</div>
             </div>
               <div class="product-list__row" role="row">
-                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r2">x</div></div></div>
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title" data-i18n="fan-detail.events.r2">x</div><span class="fd-tags"><span class="badge badge--info"><span data-i18n="fan-detail.events.rsvp">x</span></span></span></div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
-                <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--info"><span data-i18n="fan-detail.events.rsvp">x</span></span></div>
-                <div class="fd-cell" role="cell">2026/11/06 19:30</div>
                 <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell" role="cell">2026/11/06 19:30</div>
               </div>
               <div class="product-list__row" role="row">
-                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r1">x</div></div></div>
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title" data-i18n="fan-detail.events.r1">x</div><span class="fd-tags"><span class="badge badge--success"><span data-i18n="fan-detail.events.attended">x</span></span></span></div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
-                <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--success"><span data-i18n="fan-detail.events.attended">x</span></span></div>
-                <div class="fd-cell" role="cell">2026/04/12 19:30</div>
                 <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell" role="cell">2026/04/12 19:30</div>
               </div>
               <!-- 2026-12-16（D563）：有支持的項目在名稱下多一行所選方案名稱（日期已在右邊欄，不重複）；「已支持」徽章保留 -->
               <div class="product-list__row" role="row">
-                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.projects.r1">x</div><div class="product-list__meta" data-i18n="fan-detail.projects.r1-meta">x</div></div></div>
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title" data-i18n="fan-detail.projects.r1">x</div><span class="fd-tags"><span class="badge badge--success"><span data-i18n="fan-detail.part.backed">x</span></span></span></div><div class="product-list__meta" data-i18n="fan-detail.projects.r1-meta">x</div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.project">x</div>
-                <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--success"><span data-i18n="fan-detail.part.backed">x</span></span></div>
-                <div class="fd-cell" role="cell">2026/03/02 11:20</div>
                 <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">$200</div>
+                <div class="fd-cell" role="cell">2026/03/02 11:20</div>
               </div>
               <!-- D568（2026-12-16）：活動狀態照活動模組的票券狀態列四種——已出席（已核銷）、已報名（場次還沒到）、已撤銷（票被撤銷）、未出席（場次結束仍未核銷）。
                    這兩列是示範，徽章用灰（Q156：沒在動、你不用處理）。 -->
               <div class="product-list__row" role="row">
-                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r3">x</div></div></div>
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title" data-i18n="fan-detail.events.r3">x</div><span class="fd-tags"><span class="badge badge--neutral"><span data-i18n="fan-detail.events.voided">x</span></span></span></div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
-                <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--neutral"><span data-i18n="fan-detail.events.voided">x</span></span></div>
+                <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
                 <div class="fd-cell" role="cell">2026/02/14 20:00</div>
-                <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
               </div>
               <div class="product-list__row" role="row">
-                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.projects.r2">x</div></div></div>
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="rocket" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title" data-i18n="fan-detail.projects.r2">x</div><span class="fd-tags"><span class="badge "><span data-i18n="fan-detail.projects.following">x</span></span></span></div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.project">x</div>
-                <div class="fd-cell fd-cell--status" role="cell"><span class="badge "><span data-i18n="fan-detail.projects.following">x</span></span></div>
-                <div class="fd-cell" role="cell">2025/12/08 20:15</div>
                 <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell" role="cell">2025/12/08 20:15</div>
               </div>
               <div class="product-list__row" role="row">
-                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="fan-detail.events.r4">x</div></div></div>
+                <div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="ticket" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title" data-i18n="fan-detail.events.r4">x</div><span class="fd-tags"><span class="badge badge--neutral"><span data-i18n="fan-detail.events.noshow">x</span></span></span></div></div></div>
                 <div class="fd-cell" role="cell" data-i18n="fan-detail.part.type.event">x</div>
-                <div class="fd-cell fd-cell--status" role="cell"><span class="badge badge--neutral"><span data-i18n="fan-detail.events.noshow">x</span></span></div>
-                <div class="fd-cell" role="cell">2025/11/20 19:30</div>
                 <div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)">—</div>
+                <div class="fd-cell" role="cell">2025/11/20 19:30</div>
               </div>
           </section>
           </div>
@@ -532,11 +519,13 @@
             <!-- D568（2026-12-16）：粉絲一點都沒有時不畫圓餅，改一句「還沒有點數紀錄」（與點數明細空狀態一致；示範 ?fdemo=nopoints） -->
             <p class="text-sub" style="font-size: var(--fs-13);margin:0" data-i18n="fan-detail.repmix.empty" data-fd-repmix-empty hidden>No points yet</p>
             <div class="pie-figure" data-fd-repmix>
-              <div class="pie" aria-hidden="true" style="--pie-size:140px;--pie-stops:var(--primary) 0 40%, var(--status-success) 0 67%, var(--status-info) 0 86%, var(--muted-foreground) 0 100%, var(--chart-5) 0 100%"></div>
+              <div class="pie" aria-hidden="true" style="--pie-size:140px;--pie-stops:var(--primary) 0 40%, var(--status-success) 0 59%, var(--chart-6) 0 67%, var(--status-info) 0 86%, var(--muted-foreground) 0 100%, var(--chart-5) 0 100%"></div>
               <div class="pie-figure__legend">
                 <div class="source-list">
                 <div class="source-row"><span class="source-row__swatch" style="background:var(--primary)"></span><span data-i18n="fan-detail.repmix.spend">x</span><span></span><span class="source-row__pct">40%</span></div>
-                <div class="source-row"><span class="source-row__swatch" style="background:var(--status-success)"></span><span data-i18n="fan-detail.repmix.events">x</span><span></span><span class="source-row__pct">27%</span></div>
+                <div class="source-row"><span class="source-row__swatch" style="background:var(--status-success)"></span><span data-i18n="fan-detail.repmix.events">x</span><span></span><span class="source-row__pct">19%</span></div>
+                <!-- D587（2026-12-18）：線下掃碼領點獨立一項，同點數明細分類（舊值：併在活動報到 27%） -->
+                <div class="source-row"><span class="source-row__swatch" style="background:var(--chart-6)"></span><span data-i18n="fan-detail.pts.filter.offline">x</span><span></span><span class="source-row__pct">8%</span></div>
                 <div class="source-row"><span class="source-row__swatch" style="background:var(--status-info)"></span><span data-i18n="fan-detail.repmix.interact">x</span><span></span><span class="source-row__pct">19%</span></div>
                 <div class="source-row"><span class="source-row__swatch" style="background:var(--muted-foreground)"></span><span data-i18n="fan-detail.repmix.referral">x</span><span></span><span class="source-row__pct">14%</span></div>
                 <div class="source-row"><span class="source-row__swatch" style="background:var(--chart-5)"></span><span data-i18n="fan-detail.repmix.platform">x</span><span></span><span class="source-row__pct">0%</span></div>
@@ -915,11 +904,10 @@
     host.outerHTML = ORDERS.map(o => {
       const src = SRC(o.title);
       return '<div class="product-list__row product-list__row--link fd-spend-row" role="row" data-cat="' + src + '" data-go="order-detail.html" tabindex="0">' +
-        '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="' + SRC_ICON[src] + '" class="ztor-icon"></i></div><div class="product-list__body"><div class="product-list__title" data-i18n="' + (ITEM[o.title] || 'fan-detail.tl.' + o.title) + '"></div></div></div>' +
+        '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="' + SRC_ICON[src] + '" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title" data-i18n="' + (ITEM[o.title] || 'fan-detail.tl.' + o.title) + '"></div><span class="fd-tags">' + (o.refunded ? '<span class="badge badge--neutral"><span data-i18n="fan-detail.spend.refunded"></span></span>' : '') + '</span></div></div></div>' +
         '<div class="fd-cell" role="cell" data-i18n="fan-detail.spend.src.' + src + '"></div>' +
-        '<div class="fd-cell" role="cell">' + stampOf(o.t) + '</div>' +
         '<div class="fd-cell fd-cell--num product-list__end" role="cell" style="color:var(--foreground)" data-fd-amt="' + o.amount + '"></div>' +
-        '<div class="fd-cell" role="cell">' + (o.refunded ? '<span class="badge badge--neutral"><span data-i18n="fan-detail.spend.refunded"></span></span>' : '') + '</div>' +
+        '<div class="fd-cell" role="cell">' + stampOf(o.t) + '</div>' +
         '<div class="fd-cell" role="cell"><i data-lucide="chevron-right" class="ztor-icon" aria-hidden="true"></i></div></div>';
     }).join('');
     document.querySelectorAll('.fd-spend-row [data-i18n]').forEach(el => { el.textContent = T(el.getAttribute('data-i18n')); });
@@ -963,6 +951,12 @@
     panels.forEach(p => p.classList.toggle('tab-panel--active', p.dataset.panel === id));
     if (window.ZtorDetailTopbar && window.ZtorDetailTopbar.resync) window.ZtorDetailTopbar.resync();
   }));
+  /* #625：?tab=spending 等直接打開指定分頁（訂單詳情返回時用） */
+  (function () {
+    const want = new URLSearchParams(location.search).get('tab');
+    const hit = want && tabs.find(t => t.dataset.tab === want);
+    if (hit) hit.click();
+  })();
 
   /* ── D476 第 8 項／D497：手動調整點數（只有 Admin）──────────────────────────
      誰看得到入口：Admin 代管態＝window.ztorCreator.adminScope()（js/sidebar.js，與 order-detail 的作廢鈕同一個訊號）；
@@ -1268,7 +1262,7 @@
     const rows = Array.from(document.querySelectorAll('[data-panel="spending"] .fd-spend-row'));
     let cat = 'all';
     function render() {
-      nav.querySelectorAll('.filter-tabs__item').forEach(b => {
+      nav.querySelectorAll('.tabs__item').forEach(b => {
         const c = b.dataset.cat;
         b.querySelector('[data-cat-count]').textContent = c === 'all' ? rows.length : rows.filter(r => r.dataset.cat === c).length;
       });
@@ -1286,18 +1280,23 @@
       }
     }
     nav.addEventListener('click', e => {
-      const b = e.target.closest('.filter-tabs__item'); if (!b) return;
+      const b = e.target.closest('.tabs__item'); if (!b) return;
       cat = b.dataset.cat;
-      nav.querySelectorAll('.filter-tabs__item').forEach(x => {
+      nav.querySelectorAll('.tabs__item').forEach(x => {
         const on = x === b;
-        x.classList.toggle('filter-tabs__item--active', on);
+        x.classList.toggle('tabs__item--active', on);
         x.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       render();
     });
     rows.forEach(r => {
-      r.addEventListener('click', () => { location.href = r.dataset.go; });
-      r.addEventListener('keydown', e => { if (e.key === 'Enter') location.href = r.dataset.go; });
+      /* #625 使用者：開了訂單回不來 → 帶返回脈絡（from=fan、這位粉絲、名字），訂單詳情的返回鈕與麵包屑改回到這裡的消費紀錄（同活動交易明細 D411 的做法） */
+      const go = () => {
+        const nm = (document.querySelector('.fan-hero__name')?.textContent || '').trim();
+        location.href = r.dataset.go + '?from=fan&fan=' + encodeURIComponent(fanId) + '&fname=' + encodeURIComponent(nm);
+      };
+      r.addEventListener('click', go);
+      r.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     });
     render();
   })();

@@ -12127,6 +12127,7 @@
     'vault.ac.rules.help':     { en: 'How conditions work', zh: '條件開放怎麼算' },
     'vault.ac.rules.lead':     { en: 'Every condition inside one way has to be met. Across ways, meeting any one is enough.', zh: '每一種方法裡的條件要一起達成；方法與方法之間，達成任一種就進得來。' },
     'vault.ac.method':         { en: 'Way {n}', zh: '方法 {n}' },
+    'vault.ac.method.remove':  { en: 'Remove way {n}', zh: '移除方法 {n}' },   // #628 方法卡左欄的移除鈕（aria／title）
     'vault.method.count':      { en: '<b>{n}</b> match', zh: '<b>{n}</b> 人符合' },
     'vault.method.count.one':  { en: '<b>1</b> matches', zh: '<b>1</b> 人符合' },
     'vault.ac.all':            { en: 'Meet all of these', zh: '這些要一起達成' },
