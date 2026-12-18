@@ -21,6 +21,13 @@
 .vault-bar__sub { margin: 0; font-size: var(--fs-13); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 2026-12-17（D569）：副標題下面再一行描述（沒填就不畫）；可以多行，最多兩行，超過截斷 */
 .vault-bar__desc { margin: 0; font-size: var(--fs-12); line-height: var(--lh-relaxed); color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* #641（2026-12-18）副標題與描述就地編輯：平常是可點的字（hover 虛線底線，同名稱），沒填時是淡字入口；編輯中換成輸入框，字級同原本那一行 */
+.vault-bar__editable { cursor: text; }
+.vault-bar__editable:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+.vault-bar__editable:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+.vault-bar__editable--empty { opacity: .6; }
+.vault-bar__subinput { height: auto; padding: var(--sp-2) var(--sp-8); margin-inline: calc(-1 * (var(--sp-8) + 1px)); font-size: var(--fs-13); max-width: 32rem; }
+.vault-bar__descinput { min-height: 0; padding: var(--sp-4) var(--sp-8); margin-inline: calc(-1 * (var(--sp-8) + 1px)); font-size: var(--fs-12); line-height: var(--lh-relaxed); max-width: 40rem; resize: vertical; }
 .vault-bar__sched { display: inline-flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-12); color: var(--muted-foreground); white-space: nowrap; }
 .vault-bar__name {
   font-size: var(--fs-22);
@@ -57,17 +64,10 @@
 
 /* ── 成效 bento ── */
 .vault-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-8); }
-.vault-bento__tile {
-  padding: var(--sp-14) var(--sp-16);
-  border-radius: var(--radius-xl);
-  background: var(--layer-1-surface);
-  border: 1px solid var(--layer-line);
-}
+/* #646（2026-12-18）三格改用 KPI 元件（kpi.css：卡面、灰色小標題在上、數字在下），這裡只留掛勾與分母字樣。
+   舊值：.vault-bento__tile 自帶卡面、.vault-bento__v 數字（fs-24 semibold）在上、.vault-bento__l 標籤在下、.vault-bento__s 小字。 */
 .vault-bento__tile[hidden] { display: none; }
-.vault-bento__v { font-size: var(--fs-24); font-weight: var(--fw-semibold); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
-.vault-bento__of { font-size: var(--fs-13); color: var(--muted-foreground); font-weight: var(--fw-regular); }
-.vault-bento__l { font-size: var(--fs-13); margin-top: var(--sp-4); }
-.vault-bento__s { font-size: var(--fs-12); color: var(--muted-foreground); margin-top: var(--sp-2); }
+.vault-bento__of { font-family: var(--font-ui); font-size: var(--fs-13); letter-spacing: 0; color: var(--muted-foreground); font-weight: var(--fw-regular); }
 /* 2026-12-16（D565）：三格底下橫跨整排的一句說明——另有 N 件的任務沒有逐人資料、沒算進後兩格；沒有這種件就不畫 */
 .vault-bento__note { grid-column: 1 / -1; margin: 0; font-size: var(--fs-12); color: var(--muted-foreground); }
 /* 第一格的四分級分佈「核心圈 3/13…」：D505（2026-11-02）起不常駐，改由 shared.css 的 .tip--card.tip--anchored（Q172，原 stock-tip.css） 在滑過／focus 第一格時浮出；
@@ -78,18 +78,9 @@
    hover 照 STYLE-DECISIONS Q136（整面可點的卡片：上浮 --clickable-card-lift＋底色換 --clickable-card-hover-bg，不換邊框與陰影；
    減少動態時不位移）；標籤後面一個小 chevron 當「點得開」的記號（同 vault-card、alert--card 的可點提示）。
    原本常駐在成效格下面的 .vault-plays 卡（D497）已移除（零消費），內容改在彈窗裡用 Meter list 畫。 */
-.vault-bento .vault-bento__tile--open {
-  cursor: pointer;
-  transition: transform var(--duration) var(--easing), background-color var(--duration) var(--easing);
-}
-.vault-bento__tile--open:hover {
-  transform: translateY(var(--clickable-card-lift));
-  background: var(--clickable-card-hover-bg);
-}
-.vault-bento__tile--open:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+/* #646 起 hover／focus 由 .kpi--tappable 負責（同一套可點卡片標準），這裡不再另寫。 */
 /* 上浮的 transform 讓成效格自成一層，提示框會被後面的內容卡蓋住，開著時把整格抬到內容卡之上。 */
 .vault-bento__tile.is-open { z-index: 2; }
-.vault-bento__go { margin-inline-start: var(--sp-4); vertical-align: middle; color: var(--muted-foreground); }
 @media (prefers-reduced-motion: reduce) {
   .vault-bento__tile--open { transition: none; }
   .vault-bento__tile--open:hover { transform: none; }
@@ -107,6 +98,10 @@
 .vault-pool__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-16); }
 /* 2026-12-14（B1）：內容區第一行（橫跨三欄）＝拖曳排序與封面的說明＋「預覽封面」 */
 .vault-pool__head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); font-size: var(--fs-12); color: var(--muted-foreground); }
+/* #648 內容區標題「內容物」＋說明句（字級同 .vault-open__title），右側是 #647 格狀／列表切換（segmented 圖示版） */
+.vault-pool__titles { display: grid; gap: var(--sp-4); min-width: 0; }
+.vault-pool__title { margin: 0; font-size: var(--fs-14); font-weight: var(--fw-medium); color: var(--foreground); }
+.vault-pool__view { flex-shrink: 0; }
 .vault-pool__grid.is-dropping { outline: 1px dashed var(--primary); outline-offset: var(--sp-8); border-radius: var(--radius-lg); }
 @media (max-width: 640px) { .vault-pool__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
@@ -203,6 +198,31 @@
 
 /* 空庫房：沒有灰底容器，只有一塊投放區。外觀沿用 Upload tile，這裡只管高度與內容排法。
    三種檔案各一個圖示，先讓人看到能放什麼；整塊都能點、能拖，按鈕只是把「能點」講清楚。 */
+/* #653（2026-12-18）列表檢視改用 product-list 元件（電子商店商品清單同款，見 ds-components/product-list.css）：
+   這裡只管欄位、縮圖上的大彩蛋、鎖住、拖曳目標。舊值（#647／#649／#651／#652）：每列一張 .vault-card 卡片橫列＋自寫把手與欄位名稱列。 */
+.vault-pool__grid.vault-pool__grid--list { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
+.product-list--vault :is(.product-list__head, .product-list__row) { grid-template-columns: 16px 60px minmax(9rem, 1.2fr) 6.5rem minmax(0, 1fr) 5rem; gap: var(--sp-16); }   /* #655 加「類型」欄；名稱與任務兩欄按比例分剩下的寬，名稱至少 9rem（舊值 16px 60px 1fr 16rem 5rem） */
+.product-list--vault .product-list__row { min-height: 0; padding-block: var(--sp-14); cursor: pointer; }
+/* 欄位固定落點：任務欄被版本閘藏起來時（release2.4），查看人數仍留在最右欄 */
+.product-list--vault .vault-row__kind { grid-column: 4; display: flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-13); color: var(--muted-foreground); white-space: nowrap; }
+.product-list--vault .vault-row__task { grid-column: 5; min-width: 0; }
+.product-list--vault .vault-row__n { grid-column: 6; display: flex; justify-content: flex-end; text-align: end; }
+.product-list--vault .vault-row__task .vault-card__task { max-width: 100%; font-size: var(--fs-13); align-items: flex-start; }
+/* #655 使用者「寬度不夠就換行」：任務文字換行，不截斷（格狀卡片仍單行截斷） */
+.product-list--vault .product-list__title { white-space: normal; overflow-wrap: break-word; }   /* 名稱同樣換行不截斷 */
+.product-list--vault .vault-row__task .vault-card__task-t { white-space: normal; overflow: visible; text-overflow: clip; }
+.product-list--vault .vault-row__task .vault-card__task > .ztor-icon { margin-top: 0.2em; flex-shrink: 0; }
+.product-list--vault .vault-row__n { font-size: var(--fs-13); color: var(--muted-foreground); }
+.vault-row__img { position: relative; color: var(--muted-foreground); }
+.vault-row__grand { top: var(--sp-2); right: var(--sp-2); width: 1.125rem; height: 1.125rem; }
+.vault-row__meta { display: flex; align-items: center; gap: var(--sp-4); }
+.vault-row__meta .badge { margin-inline-end: var(--sp-4); }
+.vault-row.is-locked { opacity: .55; }
+/* #654 拖曳抬起態沿用 product-list 的 .product-list__row.is-dragging（玻璃浮起、跟手），不另寫透明度或主色線 */
+.vault-pool__grid--list .vault-card--add { min-height: 3.5rem; padding: var(--sp-8); }
+.vault-pool__grid--list .vault-card--add :is(.vault-card__thumb, .vault-card__body) { display: none; }
+.vault-pool__grid--list .vault-card__addin { position: static; grid-column: 1 / -1; grid-auto-flow: column; justify-content: center; align-items: center; gap: var(--sp-8); padding: var(--sp-8); }
+.vault-pool__grid--list .vault-card__addico { width: 2rem; height: 2rem; margin-bottom: 0; }
 .vault-pool--empty { padding: 0; background: transparent; border: 0; }
 .vault-pool--empty .vault-pool__grid { display: block; }
 .vault-pool--empty .vault-pool__grid.is-dropping { outline: none; }

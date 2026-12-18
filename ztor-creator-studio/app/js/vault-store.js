@@ -1027,12 +1027,14 @@
     return allAudio ? "music" : vault.icon;
   }
   /* 進庫方法用到已下架的「購買過」商品 */
+  /* 這一條條件是「購買過」且商品已下架（#631 起提醒掛在這一條上）。 */
+  function ruleDelisted(r) {
+    if (!r || r.t !== "bought") return false;
+    var o = CATALOGUE.bought.opts.filter(function (x) { return x.id === r.v; })[0];
+    return !!(o && o.delisted);
+  }
   function delistedIn(group) {
-    return (group && group.items || []).some(function (r) {
-      if (r.t !== "bought") return false;
-      var o = CATALOGUE.bought.opts.filter(function (x) { return x.id === r.v; })[0];
-      return !!(o && o.delisted);
-    });
+    return (group && group.items || []).some(ruleDelisted);
   }
   function counts(vault) {
     var c = { image: 0, clip: 0, audio: 0 };
@@ -1063,7 +1065,7 @@
     keyUrl: keyUrl,
     ruleLabel: ruleLabel,
     ruleText: ruleText,
-    cover: cover, coverItem: coverItem, coverIcon: coverIcon, delistedIn: delistedIn,
+    cover: cover, coverItem: coverItem, coverIcon: coverIcon, delistedIn: delistedIn, ruleDelisted: ruleDelisted,
     counts: counts,
     actionTasks: ACTION_TASKS,
     /* 2026-10-23 release2.4 範圍切分（UIA-300）：任務選單、此刻生效的任務、鑰匙／排程在不在版本內 */
