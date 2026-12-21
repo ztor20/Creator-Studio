@@ -117,7 +117,7 @@ document.write(String.raw`
       status: { labelKey: 'fep.status.on-sale', fallback: 'On sale', tone: 'badge--success' },
       typeLabel: 'Concert', region: 'Taipei, Taiwan', keyvisual: 'images/projects/nick-lwh.jpg', gallery: ['images/projects/nick-lwh.jpg'], video: true,
       name: { key: 'name' }, highlight: { key: 'highlight' }, organizer: 'NICKTHEREAL 周湯豪', organizerAvatar: 'images/ip/nick-portrait.jpg',
-      date: '2026-12-05', time: '19:30 – 21:30', duration: '2 h', venue: 'Taipei Music Center', address: '台北市南港區市民大道八段 99 號', language: ['Cantonese', 'Mandarin'],   /* D328：活動語言可複選，陣列由渲染器串成一行 */
+      date: '2026-12-05', time: '19:30 – 21:30', duration: '2 h', venue: 'Taipei Music Center', mapQuery: 'Taipei Music Center', language: ['Cantonese', 'Mandarin'],   /* D328：活動語言可複選，陣列由渲染器串成一行 */
       meet: 'Gate 2, ticket booth', transit: '3 min walk from Taipei Arena Station Exit 2',   /* D445：集合地點與交通說明（有值才畫，在活動地點一節的地圖下方；宿主可給 { key } 吃譯文，沒值給 null） */
       priority: null, limit: 'Up to 4 per person', desc: { key: 'desc' }, lineup: [{ name: 'NICKTHEREAL 周湯豪', role: null }],
       pickup: 'E-ticket (QR)', terms: null,   /* D327：第一組清單與取票說明欄已刪；D334：notes／bring 兩份清單已刪 */

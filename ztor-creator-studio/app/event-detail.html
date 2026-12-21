@@ -1114,13 +1114,10 @@
           <div class="field">
             <label class="field__label" for="ed-venue"><span data-i18n="ce.venue.name">Venue name</span> <span class="text-sub" data-i18n="ce.req">· required</span></label>
             <input class="input" id="ed-venue" data-ed="venue" data-required>
-          </div>
-          <div class="field">
-            <label class="field__label" for="ed-address"><span data-i18n="ce.venue.addr">Full address</span></label>
-            <input class="input" id="ed-address" data-ed="address" placeholder="Street address" data-i18n-placeholder="ce.venue.addr.ph">
-            <!-- D413：進行中編輯時，場地名稱與完整地址鎖定的原因（edLiveLocks） -->
+            <!-- D413：進行中編輯時，場地名稱鎖定的原因（edLiveLocks） -->
             <p class="field__hint" id="ed-live-venue-note" hidden><span data-live-note="unlist" data-i18n="ed.live.unlist-first">Unlist the event to change these, then list it again.</span> <span data-live-note="started" data-i18n="ed.live.started">Once a date has started, its date, start time and venue can't be changed.</span></p>
           </div>
+          <!-- 墓碑 2026-12-21（D591）：「完整地址」欄（#ed-address）拿掉，場地只留場地名稱。 -->
           <!-- 集合地點與交通（D370，2026-10-07；5.1.6.2 F6，定義同 5.1.6.1 F6）：選填、同建立活動第 3 步那兩欄（同一組 i18n 與 placeholder）。
                建立活動收在「進階」收合裡；這一頁是兩段式面板，檢視態要直接讀得到值，所以平鋪不收合（呈現決策）。
                bookyay 帶入者不分模式一律唯讀、標籤掛 From bookyay（lockVenueFromBky）。已發布後修改不列高影響變更（D370 決定三）。 -->
@@ -4051,9 +4048,9 @@
       if (window.ztorIcons) window.ztorIcons.applyIcons(label);
     } else if (!on && chip) chip.remove();
   }
-  /* 場地名稱與完整地址（5.1.6.1 F21；5.1.6.2 F6，D329：分別由 bookyay 的活動地點與地區帶入）：bookyay 帶入者不分模式一律唯讀 */
+  /* 場地名稱（5.1.6.1 F21；5.1.6.2 F6，D329：由 bookyay 的活動地點帶入；完整地址 D591 拿掉）：bookyay 帶入者不分模式一律唯讀 */
   function lockVenueFromBky(on) {
-    ['ed-venue', 'ed-address', 'ed-meet', 'ed-transit'].forEach(id => {   // D370：集合地點、交通同樣由 bookyay 帶入並鎖定
+    ['ed-venue', 'ed-meet', 'ed-transit'].forEach(id => {   // D370：集合地點、交通同樣由 bookyay 帶入並鎖定
       const el = document.getElementById(id);
       const f = el && el.closest('.field');
       if (f) markBkySource(f.querySelector('.field__label'), on, f);
@@ -4130,7 +4127,7 @@
 
   function fillEditForm(ev) {
     const set = (k, v) => { const el = document.querySelector('[data-ed="' + k + '"]'); if (el) el.value = v == null ? '' : v; };
-    set('name', ev.name); set('highlight', ev.highlight); set('desc', ev.desc); set('venue', ev.venue); set('address', ev.address);
+    set('name', ev.name); set('highlight', ev.highlight); set('desc', ev.desc); set('venue', ev.venue);
     /* D370：活動國家、活動語言（總覽）與集合地點、交通（地點）預填既有值 */
     setEdCountry(ev.country); setEdLangs(ev.languages || []);
     set('meet', ev.meetPoint); set('transit', ev.transit);
@@ -4285,8 +4282,8 @@
       root.querySelectorAll('[data-sess-f], [data-sess-remove], #ed-sess-add').forEach(el => {
         if ('readOnly' in el && el.tagName === 'INPUT') el.readOnly = true; else el.disabled = true;
       });
-      /* 場地名稱與完整地址（5.1.6.1 F21，D329；2026-10-07 補，原本編輯模式可改）：標記見 lockVenueFromBky */
-      root.querySelectorAll('#ed-venue, #ed-address, #ed-meet, #ed-transit').forEach(el => { el.readOnly = true; });
+      /* 場地名稱（5.1.6.1 F21，D329；2026-10-07 補，原本編輯模式可改）：標記見 lockVenueFromBky */
+      root.querySelectorAll('#ed-venue, #ed-meet, #ed-transit').forEach(el => { el.readOnly = true; });
       /* 活動名稱（D541）：跟著 bookyay 同步、不分模式一律唯讀；標記見 lockNameFromBky */
       root.querySelectorAll('#ed-name').forEach(el => { el.readOnly = true; });
       /* 活動國家、活動語言、集合地點、交通（D370）：同樣不分模式一律鎖；標記見 lockLocaleFromBky／lockVenueFromBky */
@@ -4300,7 +4297,7 @@
 
   /* ── 進行中的編輯（D413，2026-10-14；唯一定義在 5.1.6.2 §3「進行中的編輯」）──────────
      進行中照常可進編輯模式，分兩層：低風險欄位（描述、圖片、在地化、通知開關、停售／下架時間）照原本的鎖定規則；
-     高影響欄位（場地名稱、完整地址、場次的日期與開始時間、跨日的結束日期）上架中鎖定、要先下架才能改；
+     高影響欄位（場地名稱、場次的日期與開始時間、跨日的結束日期）上架中鎖定、要先下架才能改；
      已開始的場次日期、開始時間與場地下架也不能改（場地整場共用，有一場開始就鎖〔推導〕）；活動國家進行中鎖定。
      本段沒涵蓋的欄位（結束時間、提前入場、顯示設定、票種、購買條件、組合包…）維持原狀。
      「已開始」＝最早的那一場（活動開始即進入進行中）或開始時刻已過；編輯中新增、還沒儲存的場次不算既有值，不鎖。
@@ -4331,7 +4328,7 @@
             sw.disabled = true; sw.classList.add('switch--locked'); sw.setAttribute('aria-disabled', 'true');
           });
         });
-        if (listed || anyStarted) root.querySelectorAll('#ed-venue, #ed-address').forEach(el => { el.readOnly = true; });
+        if (listed || anyStarted) root.querySelectorAll('#ed-venue').forEach(el => { el.readOnly = true; });
         root.querySelectorAll('#ed-country').forEach(el => { el.disabled = true; });
       }
       const note = (id, showUnlist, showStarted) => {
@@ -4845,7 +4842,7 @@
     ['basics', s => s.name + '' + s.highlight + '' + s.desc],   // D354：描述的區塊（含原說明區塊的內容）與名稱同屬 F2 一列
     ['locale', s => s.country + '' + s.langs],                    // D370：活動國家＋活動語言算一項
     ['terms',  s => s.terms],                                     // D362：條款與細則（條款及細則開關＋文字，D395 起只剩一個開關）算一項
-    ['venue',  s => s.venue + '' + s.address + '' + s.meet + '' + s.transit],   // D370：集合地點、交通併入場地這一項
+    ['venue',  s => s.venue + '' + s.meet + '' + s.transit],   // D370：集合地點、交通併入場地這一項
     ['dates',  s => s.sessions],
     ['lineup', s => s.lineup],
     ['images', s => s.gallery + '' + s.video + '' + s.cover],    // D390 決定十三：影片預告與圖片同屬素材一列；D541：封面照同列
@@ -4860,7 +4857,7 @@
     const f = k => { const el = document.querySelector('[data-ed="' + k + '"]'); return el ? String(el.value || '').trim() : ''; };
     const arr = sel => JSON.stringify([].slice.call(document.querySelectorAll(sel)).map(el => el.value != null ? String(el.value).trim() : (el.getAttribute('src') || '')));
     return {
-      name: f('name'), highlight: f('highlight'), venue: f('venue'), address: f('address'),
+      name: f('name'), highlight: f('highlight'), venue: f('venue'),
       meet: f('meet'), transit: f('transit'),
       country: (document.getElementById('ed-country') || {}).value || '',
       langs: JSON.stringify(getEdLangs()),
@@ -4915,7 +4912,7 @@
     ids.forEach(id => { const el = document.getElementById(id); if (el) mo.observe(el, { childList: true, subtree: true }); });
   })();
 
-  /* 高影響變更（5.1.6.2 F12，D390 決定九定案、全庫唯一定義處在規格）：場地名稱、完整地址、活動國家、任一場次的日期與開始時間、
+  /* 高影響變更（5.1.6.2 F12，D390 決定九定案、全庫唯一定義處在規格）：場地名稱、活動國家、任一場次的日期與開始時間、
      跨日活動的結束日期；結束時間、開放入場不列。只比對「畫面上現在的值」與活動紀錄的原值，兩者相同就不是變更。
      場次以 id 對（新增的場次＝原值未設定）；bookyay 帶入者這幾欄鎖定、改不動，自然不會有差異。 */
   function highImpactDiffs() {
@@ -4928,7 +4925,6 @@
     };
     if (ONLINE_TYPES.indexOf(ev.type) < 0) {
       push(T('ce.venue.name', 'Venue name'), ev.venue, val('venue'));
-      push(T('ce.venue.addr', 'Full address'), ev.address, val('address'));
     }
     const cSel = document.getElementById('ed-country');
     if (cSel && ev.type !== 'watchparty') {
@@ -5038,7 +5034,7 @@
       const cSel = document.getElementById('ed-country');
       if (cSel && cSel.value) ev.country = cSel.value;
       ev.languages = getEdLangs();
-      ev.venue = val('venue'); ev.address = val('address');
+      ev.venue = val('venue');
       ev.meetPoint = val('meet'); ev.transit = val('transit');
       ev.sessions = edSessions.map(s => Object.assign({}, s));
       /* D391 第 5、13 題：移除場次一併刪除的獨立票。列在組合包允許清單裡的記進 ev.goneTiers（id＋刪除當下的名稱），
@@ -5055,7 +5051,7 @@
       const s0 = edSessions[0] || {};
       ev.date = s0.date || ''; ev.start = s0.start || ''; ev.end = s0.end || ''; ev.doors = s0.doors || '';
       ev.endDate = s0.multiDay ? (s0.endDate || '') : '';
-      ['country', 'languages', 'venue', 'address', 'meetPoint', 'transit', 'sessions', 'date', 'start', 'end', 'doors', 'endDate'].forEach(k => { patch[k] = ev[k]; });
+      ['country', 'languages', 'venue', 'meetPoint', 'transit', 'sessions', 'date', 'start', 'end', 'doors', 'endDate'].forEach(k => { patch[k] = ev[k]; });
     }
     ev.lineup = Array.from(document.querySelectorAll('#ed-lineup [data-ed-lineup-row] input')).map(i => i.value.trim()).filter(Boolean);
     patch.lineup = ev.lineup;
