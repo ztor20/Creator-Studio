@@ -5066,6 +5066,12 @@
     'fans.tiers.hist.v2': { en: 'Referrals activity value: 0.8× → 1.0×', zh: '各類行為的份量 · 推薦：0.8× → 1.0×' },
     'fans.tiers.hist.v2b': { en: 'Merch discount · Inner Circle: 15% → 20%', zh: '週邊折扣 · 核心圈：15% → 20%' },
     'fans.tiers.hist.v2-n': { en: 'Re-tiered 112 fans', zh: '重新分級 112 位粉絲' },
+    'fans.tiers.hist.you': { en: 'You', zh: '你' },
+    'fans.tiers.hist.added': { en: 'New', zh: '新增' },
+    /* 2026-12-21 使用者「變更歷史要變成一個分頁」：分頁內的分類篩選與首列（比照平台忠誠點數設定的修改紀錄）。 */
+    'fans.tiers.hist.filter': { en: 'Tab', zh: '分頁' },
+    'fans.tiers.hist.sub': { en: 'Every save on any tab adds one row per changed value. Changes only apply going forward; revenue and badges already earned are never rewritten, so this record is read-only.', zh: '任何分頁按儲存，每個改動的值各記一列。變更只往後生效，已賺到的收入與徽章不會被改寫，所以這份紀錄唯讀。' },
+    'fans.tiers.hist.initial': { en: 'Tiers created with their first thresholds', zh: '建立四個分級與初始門檻' },
     'fans.tiers.hist.v1': { en: 'Created the four tiers and their first thresholds.', zh: '建立四個分級與初始門檻。' },
 
     /* F7 · 本月重點摘要 */
@@ -11789,8 +11795,6 @@
     'fan-detail.tl.event1-meta': { en: 'Events · Apr 12 · $60', zh: '活動 · 4/12 · $60' },
     'fan-detail.tl.project1': { en: 'Backed “Moonlight Over Sham Shui Po”', zh: '支持了「深水埗的月光」' },
     'fan-detail.tl.project1-meta': { en: 'Projects · Mar 02 · $200', zh: '企劃 · 3/02 · $200' },
-    'fan-detail.tl.referral1': { en: 'Referred 2 new fans', zh: '推薦了 2 位新粉絲' },
-    'fan-detail.tl.referral1-meta': { en: 'Referral · Feb 20', zh: '推薦 · 2/20' },
     /* 2026-10-27 忠誠點數分頁 demo（UIA-304 呈現假設）：每列右側是「當次入帳的點數」，分類篩選沿用 repmix 的五類＋調整。 */
     /* 2026-10-27（UIA-305）點數明細每列的 ⋮：修改這筆的點數／刪除這筆。 */
     'fan-detail.entry.edit': { en: 'Edit points', zh: '修改點數' },
@@ -11880,8 +11884,6 @@
     'fan-detail.tl.s08': { en: 'Shared a video to socials', zh: '分享影片到社群' },
     'fan-detail.tl.s09': { en: 'Voted in the fan poll', zh: '參加粉絲票選' },
     'fan-detail.tl.s10': { en: 'Posted in the fan club', zh: '在後援會發文' },
-    'fan-detail.tl.s11': { en: 'Referred 1 new fan', zh: '推薦 1 位新粉絲' },
-    'fan-detail.tl.s12': { en: 'Referred 3 new fans', zh: '推薦 3 位新粉絲' },
     'fan-detail.tl.s13': { en: 'Daily check-in', zh: '每日簽到' },
     'fan-detail.tl.s14': { en: '7-day check-in streak', zh: '連續簽到 7 天' },
     'fan-detail.tl.s15': { en: 'Daily check-in', zh: '每日簽到' },
