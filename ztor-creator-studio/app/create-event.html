@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="ds-components/field-more.css?v=r2.2">
 <!-- 墓碑 2026-10-05（D354）：ds-components/info-sections.css（說明區塊）退場，版面併入 rich-body.css -->
 <link rel="stylesheet" href="ds-components/rich-body.css?v=r2.2"><!-- D354：描述區塊編輯器（文字／圖片／影片區塊，可排序） -->
-<link rel="stylesheet" href="ds-components/venue-map.css?v=r2.2"><!-- D369：依完整地址產生的活動地點地圖（第 3 步唯讀預覽＋第 8 步粉絲頁） -->
+<link rel="stylesheet" href="ds-components/venue-map.css?v=r2.2"><!-- D369：依場地名稱產生的活動地點地圖（第 3 步唯讀預覽＋第 8 步粉絲頁） -->
 <link rel="stylesheet" href="ds-components/checkbox.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/link-field.css?v=r2.2"><!-- D340：顯示設定隱藏時的活動連結（複製／重置） -->
 <link rel="stylesheet" href="ds-components/settings.css?v=r2.2">
@@ -746,20 +746,16 @@
           <p class="field__error" data-req-err hidden data-i18n="ce.err.venue">Venue name is required.</p>
         </div>
         <!-- 城市／國家欄已移除（2026-08-05 使用者指示）：國家改在「細節」那一步問一次
-             （活動國家），這裡不再重複問；場地只留名稱與完整地址。 -->
-        <div class="field">
-          <label class="field__label"><span data-i18n="ce.venue.addr">Full address</span></label>
-          <!-- D329：bookyay 的「地區」（行政區名稱，例如「中環」）原樣帶進完整地址、帶入後鎖定。 -->
-          <input class="input" data-ce="addr" data-bky="region" placeholder="Street address" data-i18n-placeholder="ce.venue.addr.ph">
-        </div>
-        <!-- D369 決定二（2026-10-07）：地圖不另設欄位、不能手動定位，依完整地址自動產生——這裡只是唯讀預覽，
-             跟粉絲活動頁「活動地點」一節同一支元件（partials/venue-map.js＋ds-components/venue-map.css，靜態示意圖，
-             ASSUMPTIONS UIA-216）。完整地址改動或 bookyay 帶入時重畫（renderVenueMap）。 -->
+             （活動國家），這裡不再重複問；場地只留名稱（D591）。 -->
+        <!-- 墓碑 2026-12-21（D591）：「完整地址」欄拿掉，場地只問場地名稱；bookyay 的「地區」不再帶入。 -->
+        <!-- D369 決定二（2026-10-07）：地圖不另設欄位、不能手動定位，依場地名稱自動搜尋位置（D591、D592）——這裡只是唯讀預覽，
+             跟粉絲活動頁「活動地點」一節同一支元件（partials/venue-map.js＋ds-components/venue-map.css，嵌入 Google 地圖，
+             ASSUMPTIONS UIA-362）。場地名稱改動或 bookyay 帶入時重畫（renderVenueMap）。 -->
         <div class="field" data-ce-venue-map-field>
           <div class="field__label"><span data-i18n="ce.venue.map">Map</span></div>
-          <p class="field__hint" data-i18n="ce.venue.map.hint">Made from the full address and shown on the event page. The pin can't be moved.</p>
+          <p class="field__hint" data-i18n="ce.venue.map.hint">Finds the venue by name and shows it on the event page. The position can't be adjusted.</p>
           <div data-ce-venue-map></div>
-          <p class="field__hint" data-ce-venue-map-empty data-i18n="ce.venue.map.empty">Appears once a full address is entered.</p>
+          <p class="field__hint" data-ce-venue-map-empty data-i18n="ce.venue.map.empty">Enter a venue name to see it on the map.</p>
         </div>
         <!-- 進階：集合地點與交通（2026-08-06 使用者指示）。走既有的 .field-more 收合
              （建立商品的物流欄位同一支），只把按鈕文案換成「進階」——這兩欄不是每場都要寫，
@@ -2119,7 +2115,7 @@
        這幾列在翻譯表的欄位名後標小鎖頭（js/publish-stage.js 的 f.locked），譯文欄照常可填。 */
     const bkyLock = bkyImportOn();
     fields.forEach(f => { if (bkyLock && f.key !== "name" && f.key !== "highlight") f.locked = true; });
-    /* D445：場地名稱、集合地點、交通說明（步驟 3 場地；bookyay 匯入的也列，原文鎖定）。完整地址是到場與地圖用的資料，不列；
+    /* D445：場地名稱、集合地點、交通說明（步驟 3 場地；bookyay 匯入的也列，原文鎖定）。完整地址欄 D591 已拿掉；
        集合地點與交通說明是選填，有值才列（同條款及細則的做法）。粉絲預覽用同一組 key（buildFanModel）。 */
     const venueEl = q('[data-ce="venue"]'), meetEl = q('[data-ce="venue-meet"]'), transitEl = q('[data-ce="venue-transit"]');
     if (venueEl) fields.push({ key: "venue", el: venueEl, kind: "input", labelKey: "pp.field.venue", labelFallback: "Venue name", locked: bkyLock });
@@ -2323,7 +2319,7 @@
         return (tl.length || sl.length) ? { tiers: tl, sets: sl } : null;
       })(),
       /* D445：場地名稱給 { key }（可翻譯）；集合地點與交通說明有值才給 key（畫在活動地點一節、地圖下方），沒值＝null 不畫 */
-      venue: { key: "venue" }, address: (document.querySelector('[data-ce="addr"]')?.value || "").trim(),
+      venue: { key: "venue" }, mapQuery: (document.querySelector('[data-ce="venue"]')?.value || "").trim(),   /* D591：地圖依場地名稱原文產生 */
       meet: (document.querySelector('[data-ce="venue-meet"]')?.value || "").trim() ? { key: "venue-meet" } : null,
       transit: (document.querySelector('[data-ce="venue-transit"]')?.value || "").trim() ? { key: "venue-transit" } : null,
       /* D328：活動語言可複選——多值依選項順序串成一行（中文「、」、英文「, 」）。 */
@@ -5786,7 +5782,7 @@
      2026-09-29（D328，5.1.6.1 F21「bookyay 欄位怎麼帶入」）改成 bookyay 的資料形狀：
        · 門票種類掛在活動層 `ticketTypes`（名稱、現價、每張門票人數 `persons`〔D429 起不帶入，留在假資料示範來源有這欄〕、活動門票簡介 `desc`〔D353 起不帶入，留在假資料示範來源有這欄〕、早鳥 `early`）；
        · 時段 `slots` 各自有起訖日期時間、人數上限 `cap` 與這個時段賣的門票種類 `types`（照 bookyay 的排序）；
-       · 語言是多值 `langs`；活動地點 `location`＝場地名稱、地區 `region`＝行政區名稱（D329：分別帶進場地名稱與完整地址）；
+       · 語言是多值 `langs`；活動地點 `location`＝場地名稱、地區 `region`＝行政區名稱（D591 起不帶入，只留作 bookyay 原始資料）；
        · 活動詳情是多段的 `intros`（2026-09-29 D334 補充；bookyay API 的 intros 陣列，每段一個富文本、沒有標題）：
          D354 起：第 1 段→第一個文字區塊，第 2 段起每段→一個文字區塊，段內圖片影片各成一個媒體區塊、排在該段文字之後，轉換見 bkyIntros()；
          D362（2026-10-07）起整份描述的每個區塊都鎖定（原本只鎖第 1 段）。
@@ -6451,7 +6447,7 @@
          日期欄（partials/date-input.js）因此仍顯示「選擇日期」佔位符，畫面看起來像沒帶入。
          補一個 input 事件讓那些元件重算（2026-08-09 修，帶入路徑實測發現）。 */
       el.dispatchEvent(new Event("input", { bubbles: true }));
-      /* 所有 data-bky 欄位鎖住（描述、國家、場地名稱＝活動地點、完整地址＝地區（D329）、集合地點、交通、開賣時間）。
+      /* 所有 data-bky 欄位鎖住（描述、國家、場地名稱＝活動地點（D329；地區不帶入，D591）、集合地點、交通、開賣時間）。
          活動名稱 D541（2026-11-19）起同樣鎖定並跟著 bookyay 同步（取代 D301 的只預填、不鎖）。 */
       lockField(el, true);
     });
@@ -6793,20 +6789,33 @@
   });
   document.getElementById("ce-bky-skip")?.addEventListener("click", () => { enterWizard(); render(); });
 
-  /* 活動地點地圖（D369 決定二，2026-10-07）：第 3 步「完整地址」下方的唯讀預覽，依地址自動產生、不能手動定位。
-     完整地址一改就重畫；bookyay 帶入（bkyApply 對每格補發 input 事件）與草稿還原同樣走 input，切語言時重畫文案。 */
+  /* 活動地點地圖（D369 決定二，2026-10-07）：第 3 步「場地名稱」下方的唯讀預覽，依場地名稱自動搜尋位置（D591、D592）、不能手動定位。
+     場地名稱改完就重搜；bookyay 帶入（bkyApply 對每格補發 input 事件）與草稿還原同樣走 input，切語言時重畫文案。 */
+  let venueMapKey = "", venueMapTimer = 0;
   function renderVenueMap() {
     const host = document.querySelector("[data-ce-venue-map]");
     const empty = document.querySelector("[data-ce-venue-map-empty]");
     if (!host || !window.ztorVenueMap) return;
-    const a = (document.querySelector('[data-ce="addr"]')?.value || "").trim();
-    host.innerHTML = window.ztorVenueMap.html({ address: a, strip: true });
-    host.hidden = !a;
+    clearTimeout(venueMapTimer);
+    const a = (document.querySelector('[data-ce="venue"]')?.value || "").trim();
+    const key = document.documentElement.lang + "|" + a;
     if (empty) empty.hidden = !!a;
-    if (a && window.ztorIcons) window.ztorIcons.applyIcons(host);
+    if (key === venueMapKey) return;   // 同一個名稱、同一個語言不重新載入
+    const map = window.ztorVenueMap.html({ place: a, strip: true, now: true });
+    venueMapKey = key;
+    host.innerHTML = map;
+    host.hidden = !map;
   }
-  document.querySelector('[data-ce="addr"]')?.addEventListener("input", renderVenueMap);
-  document.addEventListener("i18n:applied", renderVenueMap);
+  /* 停止輸入 0.7 秒才搜尋，打字途中不逐字搜（D592）；清空時立刻收掉 */
+  document.querySelector('[data-ce="venue"]')?.addEventListener("input", (e) => {
+    clearTimeout(venueMapTimer);
+    if (!e.target.value.trim()) return renderVenueMap();
+    venueMapTimer = setTimeout(renderVenueMap, 700);
+  });
+  /* 右側預覽每次重畫也會發 i18n:applied，所以只有語言真的換了才重搜 */
+  document.addEventListener("i18n:applied", () => {
+    if (!venueMapKey.startsWith(document.documentElement.lang + "|")) renderVenueMap();
+  });
   renderVenueMap();
   document.querySelector("[data-bgate-back]")?.addEventListener("click", showGate);
 

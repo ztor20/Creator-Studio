@@ -5448,9 +5448,8 @@
     /* D340：說明區塊內文太長時的收合 */
     /* 墓碑 2026-10-05（D354）：fep.info.more／fep.info.less（粉絲頁說明區塊的展開全文／收合）隨說明區塊退場 */
     'fep.sec.lineup':       { en: 'Lineup',                           zh: '卡司陣容' },
-    /* D369（2026-10-07）：活動地點＝依完整地址產生的地圖（partials/venue-map.js；建立活動第 3 步也用） */
+    /* D369（2026-10-07）：活動地點＝依場地名稱產生的地圖（partials/venue-map.js；建立活動第 3 步也用） */
     'fep.sec.venue':        { en: 'Location',                         zh: '活動地點' },
-    'vmap.open':            { en: 'Open in Maps',                     zh: '在地圖中開啟' },
     'vmap.alt':             { en: 'Map: {a}',                         zh: '地圖：{a}' },
     /* 墓碑 2026-09-29（D334）：fep.sec.notes／fep.tag.bring（粉絲頁「注意事項」一節）隨兩份清單退場；
        說明區塊的粉絲頁呈現暫不做（ASSUMPTIONS UIA-186），不預先建鍵。 */
@@ -5823,11 +5822,9 @@
     'ce.venue.name.ph':     { en: 'e.g., Red Coliseum',              zh: '例如：紅館' },
     'ce.venue.city':        { en: 'City / Country',                   zh: '城市 / 國家' },
     'ce.venue.city.ph':     { en: 'e.g., Taipei, Taiwan',            zh: '例如：台北，台灣' },
-    'ce.venue.addr':        { en: 'Full address',                     zh: '完整地址' },
-    'ce.venue.addr.ph':     { en: 'Street address',                   zh: '街道地址' },
     'ce.venue.map':         { en: 'Map',                              zh: '地圖' },
-    'ce.venue.map.hint':    { en: 'Made from the full address and shown on the event page. The pin can\'t be moved.', zh: '依完整地址自動產生、顯示在活動頁；位置不能手動調整。' },
-    'ce.venue.map.empty':   { en: 'Appears once a full address is entered.', zh: '填完整地址後才會產生。' },
+    'ce.venue.map.hint':    { en: 'Finds the venue by name and shows it on the event page. The position can\'t be adjusted.', zh: '依場地名稱自動搜尋位置，顯示在活動頁；不能手動調整。' },
+    'ce.venue.map.empty':   { en: 'Enter a venue name to see it on the map.', zh: '填場地名稱後，這裡會顯示位置。' },
     /* 場地的進階兩欄（2026-08-06）：收在 .field-more 後面，按鈕文案自帶一組（非預設的「顯示更多」） */
     'ce.venue.adv':         { en: 'Advanced',                         zh: '進階' },
     'ce.venue.adv.less':    { en: 'Collapse',                         zh: '收合' },

@@ -2,6 +2,7 @@
 
 | 上游規格 | 頁面 | 覆蓋內容 |
 |---|---|---|
+| `decisions.md` D591／D592、`5.1.6.1-建立活動流程.md` F6／F21、`5.1.6.2-編輯活動.md` F6／F12 | `create-event.html`（第 3 步場次詳情）、`event-detail.html`（地點、`highImpactDiffs`）、`event-localization.html`、`js/fan-event-page.js`、`partials/venue-map.js` | 場地只留場地名稱，完整地址欄拿掉；地圖用場地名稱在 Google 地圖搜尋位置（D592）；bookyay 地區不帶入（UI-CHANGES 六百五十八、六百五十九） |
 | 使用者裁示 2026-12-18（STYLE-DECISIONS Q179） | 全站詳情頁以彈窗開啟時（`html[data-embed]`）與浮層內的玻璃容器（`ds-components/` 各容器 CSS） | 彈窗層容器一律薄膜、玻璃只留給全頁模式（UI-CHANGES 六百一十二）；純呈現 |
 | 使用者裁示 2026-12-18（STYLE-DECISIONS Q178） | `fan-detail.html`（`#fd-pts-range` 搬到工作列下一行 `.list-status-row--end`）、`demand-board.html`（三個下拉搬到下一行）、`fans-crm.html`、`projects.html`、`ip-market.html`、`orders.html`、`earnings.html`、`earnings-ztor.html`、`ds-components/input.css` `.select--outline` | 清單篩選列的篩選下拉一律外框、放篩選列右側（UI-CHANGES 六百零二）；純呈現，篩選行為不變 |
 | `decisions.md` D578、`5.1.7.7-粉絲詳情.md` §2.2／§2.3／§2.4／§2.7、`7.5-粉絲分級與指標術語.md`「手動調整點數」、STYLE-DECISIONS Q154 補裁決 | `fan-detail.html`（`#fd-pts-filter` 底線分頁、`#fd-pts-range` 時間篩選 S158 與 `[data-fd-pts-none]`、`#fd-entry-modal` 增減量算式、`addLedgerRow(n, {ref})` 調整列、頁首 `[data-fd-hero-tags]` 原地標籤 `.chip--editable`／`.chip--editing`；調整紀錄彈窗與標籤彈窗退場） | 點數明細時間篩選與分類底線分頁、修改點數改填增減並另記一筆、拿掉調整紀錄、標籤原地新增與修改（UI-CHANGES 六百零一） |

@@ -14,6 +14,25 @@
 >
 > `collab.sh` 開 PR 時會讀這次新增條目的標籤，貼成 GitHub PR 標籤，並把新條目標題列進 PR 內文。2026-10-07 以前的條目沒有標籤，不回補。
 
+## 2026-12-21（六百五十九）· 活動地圖改成真的 Google 地圖，依場地名稱搜尋位置（B 反饋）
+
+**標籤**：release2.3
+
+- 使用者 2026-12-21：「地圖要跟著輸入的場地名稱搜索位置」（D592）。原本是自繪的示意圖，不代表真實位置。
+- `partials/venue-map.js`、`ds-components/venue-map.css`：畫布改嵌入 Google 地圖（免金鑰的嵌入網址，`embed()`），語言跟著介面。自繪街道底圖、定位針、下方「在地圖中開啟」連結與 `url()` 退場（地圖左上角自帶開啟鈕）；`js/i18n.js` 刪 `vmap.open`，地圖說明兩句改寫。
+- `create-event.html` 第 3 步：停止輸入 0.7 秒才搜尋，途中保留上一張；清空立刻收掉。粉絲頁預覽同樣等畫面靜止才載入。
+- 找不到場地時由 Google 顯示它猜的結果，頁面無法得知（UIA-362）。需要連網。
+
+## 2026-12-21（六百五十八）· 活動場地拿掉完整地址，只留場地名稱（C 撤除）
+
+**標籤**：release2.3
+
+- 使用者 2026-12-21：「活動/場次詳情/完整地址要隱藏，只需要場地名稱即可」（D591）。
+- `create-event.html` 第 3 步、`event-detail.html`「地點」、`create-event-legacy.html`：完整地址欄拿掉；高影響變更確認、進行中鎖定、bookyay 鎖定都不再含它。bookyay 的「地區」不再帶入。
+- `partials/venue-map.js`：地圖改依場地名稱產生（參數 `address` 改名 `place`，新增 `caption`）；場地是「線上／Online」時不畫。建立活動第 3 步的地圖預覽跟著場地名稱即時更新。
+- `js/fan-event-page.js`、`event-localization.html`：粉絲頁「場館」列與「活動地點」一節只寫場地名稱，有地圖時不重複寫兩次。
+- `js/i18n.js`：刪 `ce.venue.addr`、`ce.venue.addr.ph`，地圖說明兩句改寫。`js/events-store.js` 的 `address` 舊資料留著、畫面不讀。
+
 ## 2026-12-21（六百五十七）· 分級設定：變更歷史改成第四個分頁、表格逐項記錄各分頁的改動（B 反饋）
 
 **標籤**：release2.4

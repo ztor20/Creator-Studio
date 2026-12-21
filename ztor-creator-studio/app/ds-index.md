@@ -171,7 +171,7 @@
 - `toast.css` — .ztor-toasts, .ztor-toast, .ztor-toast__icon, .ztor-toast--error, .ztor-toast__text ｜ 畫面底部中央的短暫確認提示（由下往上滑入）＋「未儲存/已儲存」狀態列（`.save-status`） ｜ 規格 `ds-specs/4.107-toast.md`
 - `upload-tile.css` — .upload-tile, .upload-tile__act, .upload-tile--file, .upload-tile--slim, .upload-tile--video ｜ Create-flow upload slots（hero／thumbs／file drop，Add new item） ｜ 規格 `ds-specs/4.7b-upload-tile.md`
 - `variant-builder.css` — .variant-builder, .option-set, .option-set__row, .option-set__add, .option-set__name ｜ 建立商品多選項（spec 5.1.5.2 §4.1④，僅實體） ｜ 規格 `ds-specs/variant-builder.md`
-- `venue-map.css` — .venue-map, .fep-shop, .venue-map__canvas, .venue-map__streets, .venue-map__road ｜ 依完整地址自動產生的活動地點地圖，定位針不能手動拖動 ｜ 規格 `ds-specs/4.228-venue-map.md`
+- `venue-map.css` — .venue-map, .fep-shop, .venue-map__canvas, .venue-map__frame, .venue-map__address ｜ 依場地名稱自動搜尋位置的活動地點地圖，位置不能手動調整 ｜ 規格 `ds-specs/4.228-venue-map.md`
 - `vip-card.css` — .vip-card, .vip-card__settings, .vip-card__head, .vip-card__title, .vip-card__sub-desc ｜ 數位會員卡的卡面自訂區，左邊設定名稱與圖像，右邊即時預覽 ｜ 規格 `ds-specs/vip-card.md`
 - `waterfall.css` — .waterfall, .waterfall__row, .waterfall__head, .waterfall__name, .waterfall__meta ｜ 收入頁的損益瀑布表，從總收入逐項扣除到可分配利潤 ｜ 規格 `ds-specs/4.24b-earnings-waterfall.md`
 - `wizard-split.css` — .wizard-split, .wizard-split__main, .wizard-split__rail, .wizard-split--narrow, .wizard-split--phone ｜ 精靈流程的「內容欄＋貼頂摘要側欄」兩欄版面，供 create-project 兩步共用。詳見 §4.109 ｜ 規格 `ds-specs/4.109-wizard-split.md`
