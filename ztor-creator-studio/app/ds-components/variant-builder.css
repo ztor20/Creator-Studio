@@ -314,6 +314,17 @@
 }
 .variant-cell--held, .variant-cell--lockqty { display: none; }
 .variant-table--lock .variant-cell--held, .variant-table--lock .variant-cell--lockqty { display: block; }
+/* --weight（2026-12-21 · D582，O44）：開了「不同選項重量不同」才多一欄重量（KG），放在成本之後；84px 裝得下「12.5」加內距。 */
+.variant-cell--weight { display: none; }
+.variant-table--weight .variant-cell--weight { display: block; }
+.variant-table--weight .variant-table__head,
+.variant-table--weight .variant-table__row {
+  grid-template-columns: minmax(110px, max-content) minmax(96px, 1fr) 78px 116px minmax(92px, 1fr) 84px 34px;
+}
+.variant-table--lock.variant-table--weight .variant-table__head,
+.variant-table--lock.variant-table--weight .variant-table__row {
+  grid-template-columns: minmax(110px, max-content) minmax(96px, 1fr) 78px 72px 96px 116px minmax(92px, 1fr) 84px 34px;
+}
 .variant-cell--held { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
 /* 2026-09-12 退場：表格層的 `--img` 修飾類（2026-08-10 建，列首獨立 34px 圖片欄）與它疊在 --limited／--preview／
    --stock／--fluid 上的欄軌。使用者看商品細節庫存表「Image Variant」表頭擠在一起、看起來沒對齊，裁決縮圖併進
@@ -356,7 +367,7 @@
    無總量欄、無列尾動作欄（動作在上方選項值管理區）。與頁面主表分開一套欄寬。 */
 .variant-table--preview .variant-table__head,
 .variant-table--preview .variant-table__row {
-  grid-template-columns: minmax(96px, max-content) minmax(80px, 1fr) 72px minmax(92px, 1fr) minmax(72px, 1fr);
+  grid-template-columns: minmax(96px, max-content) minmax(104px, 1fr) 72px minmax(92px, 1fr) minmax(104px, 1fr);
 }
 /* --preview ＋ --limited（2026-09-21，spec 5.1.5.1 §2.8「上限（限量時）」／§2.10「上限只能 ≥ 已售」）：
    商品細節頁編輯態的逐選項組合表在限量商品多一欄「上限」（可改的 .input，坐在 .variant-cell--input.variant-cell--total 裡），
@@ -365,7 +376,16 @@
    與建立商品同一套 class，不另造。 */
 .variant-table--preview.variant-table--limited .variant-table__head,
 .variant-table--preview.variant-table--limited .variant-table__row {
-  grid-template-columns: minmax(96px, max-content) minmax(80px, 1fr) 72px 84px minmax(92px, 1fr) minmax(72px, 1fr);
+  grid-template-columns: minmax(96px, max-content) minmax(104px, 1fr) 72px 84px minmax(92px, 1fr) minmax(104px, 1fr);
+}
+/* --preview ＋ --weight（2026-12-21 · D582）：商品詳情設定分頁的組合表，重量欄放最後 */
+.variant-table--preview.variant-table--weight .variant-table__head,
+.variant-table--preview.variant-table--weight .variant-table__row {
+  grid-template-columns: minmax(96px, max-content) minmax(104px, 1fr) 72px minmax(92px, 1fr) minmax(104px, 1fr) 84px;
+}
+.variant-table--preview.variant-table--limited.variant-table--weight .variant-table__head,
+.variant-table--preview.variant-table--limited.variant-table--weight .variant-table__row {
+  grid-template-columns: minmax(96px, max-content) minmax(104px, 1fr) 72px 84px minmax(92px, 1fr) minmax(104px, 1fr) 84px;
 }
 /* --fluid（2026-09-09）：表格坐在比整頁窄的欄裡時用（首個消費者＝商品明細「銷售設定 → 當前庫存」
    那張唯讀表，主欄只有 ~450px）。基礎版六欄是寫死的 px，加總就超過 560px 最小寬——窄欄裡整張表
@@ -421,6 +441,8 @@
    amount-field 給輸入框讓出的左內距，34px 寬的 $ 方塊就直接壓在數字上（實測只看得到最後一位）。
    在表格這個情境把左內距補回來。 */
 .variant-table .amount-field .input { padding-left: var(--sp-40); }
+/* 幣別代碼（TWD）比符號寬，40px 會壓到數字（2026-12-21，加重量欄時發現） */
+.variant-table .amount-field--code .input { padding-left: 54px; padding-right: var(--sp-8); }
 /* 鎖過頭（該組合的鎖定量 > 庫存）：整列的「未鎖定」轉紅，與 salloc 的錯誤列同語彙。 */
 .variant-table__row--error .variant-cell--free { color: var(--destructive); font-weight: var(--fw-medium); }
 /* 欄寬可壓縮之後，規格名也要會截斷（基礎版是 max-content 欄、撐得開所以不必）。

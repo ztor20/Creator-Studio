@@ -68,7 +68,7 @@
            2026-08-07：原本寫死 8/3/2/214，補完訂單資料後就跟底下的清單對不上了——
            寫死的摘要只要資料一動就變成假的，所以改成跟清單同吃一份資料。 -->
       <div class="bento mb-16">
-        <div class="kpi bento--span-3"><div class="kpi__label" data-i18n="orders.kpi.toship">To ship</div><div class="kpi__value"><span class="when-data" data-orders-kpi="toship">0</span><span class="when-empty">0</span></div></div>
+        <div class="kpi bento--span-3"><div class="kpi__label" data-i18n="orders.kpi.toship">To ship</div><div class="kpi__value"><span class="when-data" data-orders-kpi="toship">0</span><span class="when-empty">0</span></div><div class="kpi__meta when-data" data-feat="O44" data-orders-overdue></div></div>
         <div class="kpi bento--span-3"><div class="kpi__label" data-i18n="orders.kpi.pending">Unpaid</div><div class="kpi__value"><span class="when-data" data-orders-kpi="pending">0</span><span class="when-empty">0</span></div></div>
         <div class="kpi bento--span-3" data-feat="O04"><div class="kpi__label" data-i18n="orders.kpi.canceldisp">Cancelled / disputed</div><div class="kpi__value"><span class="when-data" data-orders-kpi="cancelDisputed">0</span><span class="when-empty">0</span></div></div>
         <div class="kpi bento--span-3"><div class="kpi__label" data-i18n="orders.kpi.completed">Completed · 30d</div><div class="kpi__value"><span class="when-data" data-orders-kpi="completed">0</span><span class="when-empty">0</span></div></div>
@@ -95,6 +95,8 @@
               <option value="ticket" data-i18n="orders.type.ticket">Tickets</option>
               <option value="bundle" data-i18n="orders.type.bundle">Bundles</option>
             </select>
+            <!-- D583 · O44：出貨地址；選了之後狀態分頁與出貨狀態欄只看那個地址的包裹 -->
+            <span data-feat="O44"><select class="select select--outline" style="width:auto" data-orders-origin aria-label="Ships from" data-i18n-aria-label="ship.from.title"></select></span>
           </div>
           <div class="list-toolbar__actions">
           <div class="search-collapse" data-orders-search-wrap>
@@ -116,7 +118,9 @@
             <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-status-val="unpaid"><span data-i18n="orders.status.unpaid">Unpaid</span><span class="filter-tabs__count" data-status-count>0</span></button>
             <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-status-val="paid"><span data-i18n="orders.status.paid">Paid</span><span class="filter-tabs__count" data-status-count>0</span></button>
             <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-status-val="toship"><span data-i18n="orders.status.toship">To ship</span><span class="filter-tabs__count" data-status-count>0</span></button>
+            <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-status-val="label" data-feat="O44"><span data-i18n="orders.status.label">Label created</span><span class="filter-tabs__count" data-status-count>0</span></button>
             <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-status-val="shipped"><span data-i18n="orders.status.shipped">Shipped</span><span class="filter-tabs__count" data-status-count>0</span></button>
+            <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-status-val="exception" data-feat="O44"><span data-i18n="orders.status.exception">Delivery exception</span><span class="filter-tabs__count" data-status-count>0</span></button>
             <button class="filter-tabs__item" type="button" role="tab" aria-selected="false" data-status-val="completed"><span data-i18n="orders.status.completed">Completed</span><span class="filter-tabs__count" data-status-count>0</span></button>
             <!-- 爭議（2026-09-09 隨 D253 拆開「Refund / dispute」）：買家或銀行發起 chargeback，
                  與作廢無關，歸屬由 js/orders-store.js 的 PAY_TAB 算出 -->
@@ -146,6 +150,8 @@
             <div role="columnheader" data-i18n="orders.col.paid">Paid</div>
             <div role="columnheader" data-i18n="orders.col.fulfilment">Fulfilment</div>
             <div role="columnheader" data-i18n="orders.col.shipped">Shipped</div>
+            <div role="columnheader" data-feat="O44" data-i18n="orders.col.origin">Ships from</div>
+            <div role="columnheader" data-feat="O44" data-i18n="orders.col.dest">Ships to</div>
             <div role="columnheader" data-i18n="orders.col.date">Order date</div>
             <div role="columnheader" aria-label="Actions"></div>
           </div>
@@ -187,6 +193,8 @@
 </div>
 <script src="js/events-store.js?v=r2.2"></script><!-- D411：門票訂單的資料來源（活動交易明細） -->
 <script src="js/orders-store.js?v=r2.2"></script>
+<script src="js/store-shipping.js?v=r2.2"></script><!-- D583 · O44：出貨地址、備貨天數與包裹狀態 -->
+<script src="js/order-parcels.js?v=r2.2"></script>
 <script src="js/csv-export.js?v=r2.2"></script><!-- D416：匯出確認視窗＋CSV 產生 -->
 <script src="js/platform-fees.js?v=r2.2"></script><!-- D572：信用卡退單準備金與退款服務費率 -->
 <script src="js/xlsx-lite.js?v=r2.2"></script><!-- D572：結算報表的 .xlsx 寫入器 -->
@@ -247,7 +255,9 @@
           '<div class="product-list__cell product-list__paid" role="cell">' + paidCell + '</div>' +
           /* D111 混合訂單（配送＋現場取貨）：履約軸同時出現待出貨＋待取貨兩顆徽章，水平不換行 */
           '<div class="product-list__cell product-list__ship" role="cell">' + fulfil + '</div>' +
-          '<div class="product-list__cell" role="cell">' + shippedCell + '</div>' +
+          '<div class="product-list__cell" role="cell" data-cell-shipped>' + shippedCell + '</div>' +
+          '<div class="product-list__cell" role="cell" data-feat="O44" data-cell-from></div>' +
+          '<div class="product-list__cell" role="cell" data-feat="O44" data-cell-to></div>' +
           '<div class="product-list__cell" role="cell">' + esc(o.date) + '</div>' +
           '<div class="product-list__actions" role="cell"><details class="dropdown"><summary class="btn btn--icon btn--xs" aria-label="More actions" title="More actions" data-i18n-aria-label="orders.a.more" data-i18n-title="orders.a.more"><i data-lucide="more-vertical" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu">' +
             '<a class="dropdown__item" role="menuitem" href="' + esc(href) + '"><i data-lucide="external-link" class="ztor-icon"></i><span data-i18n="orders.open">Open order</span></a>' +
@@ -259,14 +269,17 @@
     })();
 
     /* F1 摘要卡：與清單同吃一份資料（口徑寫在 orders-store.js 的 kpi()） */
-    (function renderKpi() {
+    function renderKpi() {
       if (!window.ztorOrders || !window.ztorOrders.kpi) return;
       const n = window.ztorOrders.kpi();
       document.querySelectorAll('[data-orders-kpi]').forEach(el => {
         const v = n[el.dataset.ordersKpi];
         if (v != null) el.textContent = v;
       });
-    })();
+      const od = document.querySelector('[data-orders-overdue]');
+      if (od) { od.hidden = !n.overdue; od.textContent = ((window.i18nT && window.i18nT('orders.kpi.overdue')) || '{n} overdue').replace('{n}', n.overdue); }
+    }
+    renderKpi();
 
     const tabsNav = document.querySelector('[data-orders-status]');
     const search = document.querySelector('[data-orders-search]');
@@ -287,7 +300,46 @@
     const dTo = document.querySelector('[data-orders-date-to]');
     const dClear = document.querySelector('[data-orders-date-clear]');
     const typeSel = document.querySelector('[data-orders-type]');
+    /* D583 · O44：有包裹的訂單，履約那幾格與分頁歸屬照包裹重算（選了出貨地址就只看那個地址的包裹）；
+       不含 O44 的版本 view() 回 null，還原成清單第一次畫的內容。 */
+    const P = window.ztorParcels, SH = window.ztorShipping;
+    const originSel = document.querySelector('[data-orders-origin]');
+    const base = new Map(allRows.map(r => [r, { status: r.dataset.orderStatus, fulfil: r.querySelector('.product-list__ship').innerHTML, shipped: r.querySelector('[data-cell-shipped]').innerHTML }]));
+    const originOn = () => SH.on() && originSel ? originSel.value : '';
+    function syncParcels() {
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const chip = (key, text, cls) => '<span class="badge ' + cls + '"><span data-i18n="' + key + '">' + esc(T(key, text)) + '</span></span>';
+      const dash = '<span class="text-sub">—</span>', S = window.ztorOrders, on = SH.on();
+      document.querySelector('[data-orders-list]').classList.toggle('product-list--parcels', on);
+      if (originSel) {
+        const keep = originSel.value;
+        originSel.innerHTML = '<option value="">' + esc(T('orders.origin.all', 'All ship-from addresses')) + '</option>' +
+          SH.read().addresses.map(a => '<option value="' + esc(a.id) + '">' + esc(SH.nameOf(a)) + '</option>').join('');
+        originSel.value = [...originSel.options].some(x => x.value === keep) ? keep : '';
+      }
+      const org = originOn();
+      allRows.forEach(r => {
+        const o = S.get(r.dataset.orderId), v = o && P.view(o, org), b = base.get(r);
+        const ship = r.querySelector('.product-list__ship'), sent = r.querySelector('[data-cell-shipped]');
+        r.dataset.orderOrigins = v ? v.origins.map(x => x.id).join(' ') : '';
+        r.querySelector('[data-cell-from]').innerHTML = v && v.origins.length ? v.origins.map(x => '<div>' + esc(T(x.key, x.name)) + '</div>').join('') : dash;
+        r.querySelector('[data-cell-to]').innerHTML = v && v.origins.length && v.dest ? esc(SH.country(v.dest)) : dash;
+        if (!v || !v.stage) {
+          r.dataset.orderStatus = b.status; ship.innerHTML = b.fulfil; sent.innerHTML = b.shipped;
+          ship.querySelectorAll('[data-i18n]').forEach(x => { x.textContent = T(x.dataset.i18n, x.textContent); });
+          return;
+        }
+        const bg = v.stage === 'completed' ? S.fulfilBadge('completed') : P.badge(v.stage), pk = S.fulfilBadge('pickup');
+        r.dataset.orderStatus = b.status.split(' ').filter(x => !['toship', 'shipped', 'completed'].includes(x)).concat(v.tabs).join(' ');
+        ship.innerHTML = chip(bg.key, bg.text, bg.cls) + (v.overdue ? chip('orders.overdue', 'Overdue', 'badge--error') : '') +
+          (v.total > 1 ? '<span class="text-sub">' + esc(T('od.pc.frac', '{done} of {total} parcels shipped').replace('{done}', v.shipped).replace('{total}', v.total)) + '</span>' : '') +
+          (v.pickup ? chip(pk.key, pk.text, pk.cls) : '');
+        sent.innerHTML = v.shippedAt ? esc(v.shippedAt) : dash;
+      });
+      renderKpi();
+    }
     const okOther = r => {
+      if (originOn() && !(r.dataset.orderOrigins || '').split(' ').includes(originOn())) return false;
       const d = r.dataset.orderDate || '';
       if (dFrom && dFrom.value && d < dFrom.value) return false;
       if (dTo && dTo.value && d > dTo.value) return false;
@@ -339,6 +391,7 @@
     const syncDateClear = () => { if (dClear) dClear.hidden = !((dFrom && dFrom.value) || (dTo && dTo.value)); };
     [dFrom, dTo].forEach(el => el && ['input', 'change'].forEach(ev => el.addEventListener(ev, () => { syncDateClear(); apply(); })));
     if (typeSel) typeSel.addEventListener('change', apply);
+    if (originSel) originSel.addEventListener('change', () => { syncParcels(); apply(); });
     const resetDates = () => {
       [dFrom, dTo].forEach(el => { if (el) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); } });
       syncDateClear();
@@ -356,6 +409,7 @@
       const from = dFrom && dFrom.value, to = dTo && dTo.value;
       if (from || to) f.push({ k: 'orders.filter.date', v: (from || '…') + ' – ' + (to || '…') });
       if (typeSel && typeSel.value !== 'all') f.push({ k: 'orders.filter.type', v: typeSel.value, vk: 'orders.type.' + typeSel.value });
+      if (originOn()) f.push({ k: 'ship.from.title', v: SH.nameOf(SH.get(originOn())) });
       const q = search && search.value.trim();
       if (q) f.push({ k: 'csv.log.f.search', v: q });
       if (ship) f.push({ k: 'csv.log.f.ship', v: 'yes', vk: 'csv.log.f.ship.yes' });
@@ -407,7 +461,13 @@
       });
     });
     /* 版本切換（devtools）收起／放出已過期列後重算清單與數量 */
-    document.addEventListener('ztor:devstate-changed', apply);
+    const redraw = () => {
+      syncParcels();
+      const cur = tabsNav.querySelector('[data-status-val="' + status + '"]');
+      if (cur && cur.classList.contains('ztd-ver-hidden')) tabsNav.querySelector('[data-status-val="all"]').click();   /* 停在被收起的分頁時回到全部 */
+      else apply();
+    };
+    ['ztor:devstate-changed', 'i18n:applied'].forEach(n => document.addEventListener(n, redraw));
 
     /* 收合搜尋（比照電子商店）：放大鏡展開 field-pill、✕/Esc 收起 */
     const wrap = document.querySelector('[data-orders-search-wrap]');
@@ -427,6 +487,7 @@
       if (search) search.value = '';
       resetDates();
       if (typeSel) { typeSel.value = 'all'; typeSel.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (originSel) { originSel.value = ''; originSel.dispatchEvent(new Event('change', { bubbles: true })); }
       tabsNav.querySelectorAll('.filter-tabs__item').forEach(b => {
         const on = b.dataset.statusVal === 'all';
         b.classList.toggle('filter-tabs__item--active', on);
@@ -466,8 +527,8 @@
       });
     });
 
-    apply();
-    window.addEventListener('load', apply);  /* i18n.js 在本 inline 之後載入，load 後重跑讓 footer 句子在地化 */
+    redraw();
+    window.addEventListener('load', redraw);  /* i18n.js 在本 inline 之後載入，load 後重跑讓 footer 句子在地化 */
   })();
 </script>
 <script src="js/icons.js?v=r2.2"></script>

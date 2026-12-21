@@ -1205,8 +1205,9 @@
   }
   var PAY_SYMBOL = { TWD: 'NT$', USD: 'US$', HKD: 'HK$', SGD: 'S$' };   // D539：只有四種
   function numOf(str) { return Number(String(str || '').replace(/[^0-9.]/g, '')) || 0; }
-  /* 付款幣別的小數位（D539 決定三）：TWD 沒有小數位；其他三種的小數位〔產品待確認〕，原型先留兩位。 */
-  function payDec(cur) { return cur === 'TWD' ? 0 : 2; }
+  /* 換算後金額的小數位（D593）：四種幣別預設都無條件進位到整數，所以不帶小數。
+     進位方式的設定在平台費率設定頁（只放記憶體），改設定不影響既有訂單。 */
+  function payDec() { return 0; }
   function payMoney(cur, n) {
     var dec = payDec(cur);
     return PAY_SYMBOL[cur] + n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -1232,13 +1233,14 @@
     var baseCur = codes.filter(function (c) { return c !== f.currency; })[0] || f.currency;
     var pair = swapPairKey(f.currency, baseCur);
     var pct = pair ? SWAP_PAIR_PCT[pair] : 0;
-    var fee = roundPay(f.currency, items * pct / 100);
-    /* D539：品項與運費、換匯手續費各自無條件進位，買家實付＝兩者相加，畫面上的加法對得起來（顯示價＝實收價）。 */
+    /* D593：匯率與換匯手續費都算進去之後才進位一次；手續費列＝買家實付 − 品項與運費，畫面上的加法對得起來。 */
     var sumR = roundPay(f.currency, sum);
+    var paidR = roundPay(f.currency, sum + items * pct / 100);
+    var fee = paidR - sumR;
     f.sum = payMoney(f.currency, sumR);
     f.at = (o.payment && o.payment.paidAt) || o.date;
     f.swap = { pair: pair, pct: pct, amount: payMoney(f.currency, fee), n: fee };
-    f.paid = payMoney(f.currency, roundPay(f.currency, sumR + fee));
+    f.paid = payMoney(f.currency, paidR);
     /* 展開用（D517 決定二）：換算前後金額都是折後品項實付，與買家實付的創作者幣別金額，一律用訂單匯率換回。 */
     var sample = o.amounts && o.amounts.goods;
     f.before = likeMoney(sample, toBase(items));
@@ -1266,12 +1268,15 @@
   function kpi() {
     var newest = ORDERS.reduce(function (m, o) { return Math.max(m, toTime(o.date)); }, 0);
     var floor = newest - 30 * 24 * 60 * 60 * 1000;
-    var n = { toship: 0, pending: 0, cancelDisputed: 0, completed: 0 };
+    var n = { toship: 0, pending: 0, cancelDisputed: 0, completed: 0, overdue: 0 };
+    var V = window.ztorParcels && window.ztorParcels.view;   /* D583 · O44：有包裹的訂單照包裹狀態數 */
     allOrders().forEach(function (o) {   /* D411：含門票訂單（「近 30 天」的錨點仍取電子商店示範資料最新的一天） */
-      if (o.fulfil.indexOf('toship') >= 0) n.toship++;
+      var v = V ? V(o) : null, f = v ? v.tabs : o.fulfil;
+      if (f.indexOf('toship') >= 0) n.toship++;
+      if (v && v.overdue) n.overdue++;
       if (o.pay === 'unpaid') n.pending++;
       if (o.filters.indexOf('cancelled') >= 0 || o.filters.indexOf('disputed') >= 0) n.cancelDisputed++;
-      if (o.fulfil.indexOf('completed') >= 0 && toTime(o.date) >= floor && toTime(o.date) <= newest) n.completed++;
+      if (f.indexOf('completed') >= 0 && toTime(o.date) >= floor && toTime(o.date) <= newest) n.completed++;
     });
     return n;
   }
@@ -1388,6 +1393,13 @@
     if (f.indexOf('toship') >= 0) return 'toship';
     return '';
   }
+  /* D584 · O44：頁面有載入 js/order-parcels.js 時，出貨了沒看品項所在的包裹；沒載入（或版本不含 O44）回 null，照舊看整單 */
+  function parcelShipped(item, order) {
+    var P = window.ztorParcels;
+    if (!P || !order || !P.enabled(order)) return null;
+    var i = (order.items || []).indexOf(item);
+    return i >= 0 && P.parcelsOfItem(order, i).length ? P.shippedAny(order, i) : null;
+  }
   function voidState(item, order) {
     /* D424 決定 1：已過期的訂單沒成立、沒收錢，品項沒有可撤銷的東西——回 'expired'，呈現層說明原因 */
     if (order && order.pay === 'expired') return 'expired';
@@ -1399,6 +1411,8 @@
       /* D446：組合包裡有門票已入場（item.redeemed）也算已完成——原本取貨成員還沒領時會漏掉這一條、直接回 'ok'。 */
       if (item.mode === 'bundle' && item.redeemed) return 'redeemed';
       if (agg.done > 0) return 'redeemed';
+      /* D584 · O44：組合包有寄送成員所在的包裹已出貨，也算已完成履約 */
+      if (parcelShipped(item, order)) return 'redeemed';
       return 'ok';
     }
     /* 出貨型／數位／全為 ship 成員的組合：沒有領取單位可驗，改看品項自己的 voided
@@ -1410,6 +1424,8 @@
     /* 數位：交付與否看訂單層的 delivery 紀錄（有 on 日期＝已交付、終態）。預購或
        尚未發布的數位商品沒有 delivery.on，屬未完成履約，D253 起可作廢。 */
     if (item.mode === 'digital') return (order && order.delivery && order.delivery.on) ? 'redeemed' : 'ok';
+    var pc = parcelShipped(item, order);
+    if (pc !== null) return pc ? 'redeemed' : 'ok';
     var stage = fulfilStageOf(order);
     if (stage === 'shipped' || stage === 'completed') return 'redeemed';
     return 'ok';
@@ -1766,6 +1782,10 @@
   function badgeText(b) { var t = window.i18nT; return b ? ((t && t(b.key)) || b.text) : ''; }
   function payLabel(o) { return badgeText(PAY_BADGE[o.cancelled ? 'cancelled' : o.pay]); }
   function fulfilLabel(o) {
+    var P = window.ztorParcels, v = P && P.view ? P.view(o) : null;   /* D583 · O44：照包裹 */
+    if (v && v.stage && !o.cancelled) {
+      return [badgeText(v.stage === 'completed' ? FULFIL_BADGE.completed : P.badge(v.stage))].concat(v.pickup ? [badgeText(FULFIL_BADGE.pickup)] : []).join(' / ');
+    }
     /* D424：已過期比照已取消——履約不會發生，兩欄都寫已過期 */
     if (o.pay === 'expired') return badgeText(PAY_BADGE.expired);
     return o.cancelled ? badgeText(PAY_BADGE.cancelled)
@@ -1783,19 +1803,25 @@
     var T = function (k, fb) { return (window.i18nT && window.i18nT(k)) || fb; };
     var CUR = { '$': 'USD', 'NT$': 'TWD', 'HK$': 'HKD' };
     var H = function (k, fb) { return T('csv.h.' + k, fb); };
+    /* D580／D583 · O44：運費與預付關稅由 Ztor 代收，淨額不含；運單成本只有免運訂單才由創作者負擔。
+       一列加得起來：買家實付−運費−預付關稅−平台費−支付費−撤銷＋退回−準備金−退款服務費−運單成本＝淨額 */
+    var PC = window.ztorParcels, SH = window.ztorShipping, O44 = !!(PC && PC.view && SH && SH.on());
     var headers = [
       H('orderid', 'Order #'), H('orderdate', 'Order date'), H('ordertype', 'Order type'), H('source', 'Order source'),
       H('paystatus', 'Payment status'), H('fulstatus', 'Fulfilment status'),
-      H('cur', 'Currency'), H('subtotal', 'Items subtotal'), H('discount', 'Total discounts'), H('shipping', 'Shipping'),
+      H('cur', 'Currency'), H('subtotal', 'Items subtotal'), H('discount', 'Total discounts'), H('shipping', 'Shipping')
+    ].concat(O44 ? [H('duties', 'Prepaid duties')] : [], [
       H('paid', 'Buyer paid'), H('platform', 'Platform fee'), H('payfee', 'Payment fee'),
       H('voidamt', 'Voided amount'), H('feeback', 'Fees returned'),
-      H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee'), H('net', 'Net to creator')
-    ];
+      H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee')
+    ], O44 ? [H('labelcost', 'Label cost')] : [], [H('net', 'Net to creator')]);
     /* D539：付款幣別、換匯手續費、粉絲實付三欄只在 Admin 匯出時出現；創作者匯出只有創作者幣別的金額。 */
     if (admin) headers.push(H('paycur', 'Payment currency'), H('swap', 'Currency swap fee'), H('paidfx', 'Fan paid (payment currency)'));
     headers.push(
       H('paidat', 'Paid at'), H('provider', 'Payment provider'), H('method', 'Payment method'), H('payid', 'Payment ID'),
-      H('shippedat', 'Shipped at'), H('carrier', 'Carrier'), H('tracking', 'Tracking number'), H('summary', 'Items'), H('voidn', 'Voided items'),
+      H('shippedat', 'Shipped at'), H('carrier', 'Carrier'), H('tracking', 'Tracking number'));
+    if (O44) headers.push(H('deliveredat', 'Delivered at'));
+    headers.push(H('summary', 'Items'), H('voidn', 'Voided items'),
       H('buyer', 'Buyer name'), H('email', 'Buyer email')
     );
     if (opts.ship) headers.push(H('rname', 'Recipient name'), H('rphone', 'Recipient phone'), H('raddr', 'Recipient address'));
@@ -1820,21 +1846,29 @@
       }).join(' / ');
       var voidN = (o.items || []).filter(function (it) { return voidState(it, o) === 'voided'; }).length;
       var sh = o.shipment || {};
+      var V = O44 ? PC.view(o) : null, M = O44 && PC.enabled(o) ? PC.money(o) : null;
+      var dead = o.pay === 'expired';   /* 已過期：沒有收錢，運費與關稅也寫 0，整列才加得起來 */
       var row = [
         o.id, orderAt, types, o.source === 'ztor' ? T('csv.source.ztor', 'ztor storefront') : (o.source || ''),
         payLabel(o), fulfil,
-        cur, f(goodsC), f(discC), f(shipC), f(o.pay === 'expired' ? 0 : goodsC - discC + shipC),   /* 逾期未付的訂單買家沒有付錢，買家實付寫 0，整列才加得起來 */
+        cur, f(goodsC), f(discC), f(O44 && dead ? 0 : shipC)].concat(O44 ? [M && M.dutiesC && !dead ? f(M.dutiesC) : ''] : [], [f(o.pay === 'expired' ? 0 : goodsC - discC + shipC + (M ? M.dutiesC : 0)),   /* 逾期未付的訂單買家沒有付錢，買家實付寫 0，整列才加得起來 */
         f(toCents(A.platform)), f(toCents(A.payment))
-      ];
+      ]);
       /* D572：信用卡退單準備金與退款服務費（沒有撤銷時退款服務費留空），淨額跟著扣 */
       var DX = deductOf(o);
       /* D575：撤銷金額與費用退回，有撤銷品項才有值；整列 買家實付−平台費−支付費−撤銷＋退回−準備金−退款服務費＝淨額 */
       row.push(DX.voidC ? f(DX.voidC) : '', DX.voidC ? f(DX.feeBackC || 0) : '');
-      row.push(f(DX.reserveC), DX.refundC ? f(DX.refundC) : '', f(DX.netC));
+      row.push(f(DX.reserveC), DX.refundC ? f(DX.refundC) : '');
+      if (O44) row.push(M && M.labelC ? f(M.labelC) : '');
+      row.push(f(DX.netC - (O44 && !dead ? shipC + (M ? M.labelC : 0) : 0)));
       if (admin) row.push(FX ? FX.currency : '', FX && FX.swap ? num(FX.swap.amount) : '', FX ? num(FX.paid) : '');
       row.push(
         pm ? pm.paidAt : '', pm ? pm.provider : '', pm ? T(METHOD_KEY[pm.method] || '', METHOD_EN[pm.method] || pm.method) : '', pm ? pm.paymentId : '',
-        o.shippedAt || '', sh.carrier || '', sh.tracking || '', summary, voidN,
+        (V ? V.shippedAt : o.shippedAt) || '',
+        V ? V.list.filter(function (p) { return p.tracking; }).map(function (p) { return PC.courier(p.courier).name; }).join(' / ') : sh.carrier || '',
+        V ? V.list.map(function (p) { return p.tracking; }).filter(Boolean).join(' / ') : sh.tracking || '');
+      if (O44) row.push(V ? V.deliveredAt.filter(Boolean).join(' / ') : '');
+      row.push(summary, voidN,
         o.buyer ? o.buyer.name : '', o.buyer ? o.buyer.contact : ''
       );
       if (opts.ship) row.push(o.buyer && o.buyer.shipTo ? o.buyer.name : '', '', o.buyer ? (o.buyer.shipTo || '') : '');

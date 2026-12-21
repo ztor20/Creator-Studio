@@ -36,7 +36,7 @@
 - 5.4 Data Visualization
 - 5.5 Workflow patterns
 
-## Pillar 4 速查 · 元件（ds-components/，共 139 支；主 class 前 5 個 ｜ 用途 ｜ 規格檔）
+## Pillar 4 速查 · 元件（ds-components/，共 140 支；主 class 前 5 個 ｜ 用途 ｜ 規格檔）
 
 - `accordion.css` — .ztor-accordion, .ztor-accordion__item, .ztor-accordion__trigger, .ztor-accordion__chevron, .ztor-accordion__content ｜ Collapsible sections (chevron-rotate, height transition) ｜ 規格 `ds-specs/4.14-accordion.md`
 - `admin-ip-bank-table.css` — .admin-table-wrap, .admin-table-wrap--fluid, .admin-table-wrap--menu, .admin-table__film, .admin-table__thumb ｜ Admin IP Bank 與 Reporting 的 Film／Owner 分配表與報表篩選列 ｜ 規格 `ds-specs/admin-ip-bank-table.md`
@@ -129,6 +129,7 @@
 - `product-post-modal.css` — .payout-dialog, .npp-intro, .npp-product, .npp-product__thumb, .npp-product__info ｜ 建立商品後在電子商店清單彈出的撰寫彈窗，可附上商品卡 ｜ 規格 `ds-specs/new-product-post.md`
 - `progress-mark.css` — .pmark, .pmark--done, .pmark--doing, .pmark--alert, .pmark--today ｜ 進度記號：一顆記號、兩個消費者共用（時間軸與總覽的進度摘要） ｜ 規格 `ds-specs/progress-mark.md`
 - `progress-stepper.css` — .progress-stepper, .progress-stepper__track, .progress-stepper__fill, .progress-stepper--segmented, .progress-stepper__labels ｜ 嚮導的進度條，細軌加品牌漸層填充，下方列出各步驟標籤 ｜ 規格 `ds-specs/progress-stepper.md`
+- `progress-timeline.css` — .ptl, .ptl__node, .ptl__node--foot, .ptl__node--done, .ptl__date ｜ 垂直時間軸：日期欄、軸點、內容三欄；用在專案進度（真實日期驅動，未來在上、過去在下）與訂單包裹的物流歷程（唯讀，最新在上） ｜ 規格 `ds-specs/4.51b-progress-timeline.md`
 - `project-list.css` — .project-list, .project-list__head, .project-list__row, .project-list__status, .project-list__image ｜ 專案清單表格，顯示目標進度、剩餘時間、類別與狀態，整列可點入明細 ｜ 規格 `ds-specs/4.28-project-list.md`
 - `publish-preview.css` — .pp-toolbar, .pp-lang-tabs, .pp-view-toggle, .pp-banner, .pp-preview-slot ｜ 發布前預覽確認層，以彈窗顯示各語言版本的預覽內容 ｜ 規格 `ds-specs/publish-preview.md`
 - `publish-stage.css` — .pstage, .pstage__main, .pstage__side, .pstage__side-inner, .pstage__foot ｜ 發布前預覽確認的全頁畫面，多步驟流程的最後一步 ｜ 規格 `ds-specs/4.216-publish-stage.md`
@@ -165,7 +166,7 @@
 - `stock-history.css` — .shist__date, .shist__type, .shist__end, .shist__delta, .shist__child ｜ 庫存歷史紀錄，每筆補貨或鎖定一列，可展開看逐組合明細 ｜ 規格 `ds-specs/4.208-stock-history.md`
 - `switch.css` — .switch, .switch--on, .switch--locked ｜ 設定頁通知、商店顯示、自動撥款等二選一開關的切換控件 ｜ 規格 `ds-specs/4.6-switch.md`
 - `table.css` — .ztor-table, .ztor-table-scroll, .card, .ztor-table__feature, .fee-tree__panel ｜ Earnings transactions 9-col table ｜ 規格 `ds-specs/4.23-table.md`
-- `tabs.css` — .tabs, .tabs__item, .tabs__item--active, .tabs__item-count, .tabs--count-plain ｜ 頁面內切換檢視的分頁籤，用於收入、商品類型與專案狀態 ｜ 規格 `ds-specs/4.15-tabs.md`
+- `tabs.css` — .tabs, .tabs__item, .tabs__item--active, .tabs__item-count, .tabs__item-dot ｜ 頁面內切換檢視的分頁籤，用於收入、商品類型與專案狀態 ｜ 規格 `ds-specs/4.15-tabs.md`
 - `tag-input.css` — .tag-input, .tag-input__field, .tag-input__entry, .tag-input__suggest-label ｜ 商品標籤輸入欄，已選標籤以 chip 呈現並提供建議標籤 ｜ 規格 `ds-specs/tag-input.md`
 - `ticket-tier-card.css` — .tier-grid, .tier-list, .tier-toolbar, .tier-toolbar__actions, .tier-add ｜ 建立活動時的票種卡，可收合檢視價格與數量，展開後編輯 ｜ 規格 `ds-specs/4.114-ticket-tier-card.md`
 - `toast.css` — .ztor-toasts, .ztor-toast, .ztor-toast__icon, .ztor-toast--error, .ztor-toast__text ｜ 畫面底部中央的短暫確認提示（由下往上滑入）＋「未儲存/已儲存」狀態列（`.save-status`） ｜ 規格 `ds-specs/4.107-toast.md`
@@ -178,7 +179,7 @@
 - `work-card.css` — .work-cards__wrap, .work-cards__nav, .work-cards__nav--prev, .work-cards__nav--next, .work-cards ｜ 儀表板的封面磚列 ｜ 規格 `ds-specs/work-card.md`
 - `zselect.css` — .zselect__native, .zselect__trigger, .zselect__lead, .zselect__option, .zselect__label ｜ 自製下拉選單，取代無法被樣式化的原生 `<select>` 展開清單 ｜ 規格 `ds-specs/4.110-zselect.md`
 
-### 頁面專用元件（共 45 支：只服務標示的功能，別拿去別頁；第二個功能要用時先升格成一般元件）
+### 頁面專用元件（共 44 支：只服務標示的功能，別拿去別頁；第二個功能要用時先升格成一般元件）
 
 - `auth.css` — .auth-page, .auth-shell, .auth-brand, .auth-brand__logo, .auth-brand__name ｜ 未登入層的置中表單殼（spec 5.1.10 · D170）——站上第二個無工作台導航的整頁殼，無卡片 ｜ 規格 `ds-specs/4.113-auth-shell.md` ｜ 只在 其他單頁（login.html）
 - `canvas-home.css` — .canvas-home-shell, .canvas-hero, .canvas-below, .canvas-sheet, .canvas-sheet__foot ｜ `index.html` 的版型層：窄的左欄三格（收入輪播／兩個進行中項目／三則待處理）浮在鋪滿整個視窗的底圖上，整頁釘在視窗高度、不捲 ｜ 規格 `ds-specs/canvas-home.md` ｜ 只在 首頁展示版型（index.html、dashboard-classic.html）
@@ -202,7 +203,6 @@
 - `post-composer.css` — .post-composer, .card, .post-composer__stub, .post-composer__head, .post-composer__foot ｜ 發文框，用於進度時間軸、發布更新彈窗與總覽進度摘要的入口 ｜ 規格 `ds-specs/post-composer.md` ｜ 只在 專案詳情與專案列表（project-detail.html、projects.html）
 - `price-ladder.css` — .price-ladder, .price-ladder__step, .price-ladder__k, .price-ladder__t, .price-ladder__s ｜ 價格階梯，由上往下列出原價、各項折扣到粉絲實付的算法 ｜ 規格 `ds-specs/4.235-price-ladder.md` ｜ 只在 組合包編輯器（bundle-detail.html、create-bundle.html、create-event.html）
 - `profile-avatar-row.css` — .profile-avatar-row, .profile-avatar-row__img, .profile-avatar-row__name ｜ 頭像＋名字＋「變更相片」橫條：薄膜底、圓形頭像 56px、名字跟顯示名稱欄位同步；首用商店設定「店面」分頁。demo 見 §4.211 ｜ 規格 `ds-specs/4.211-profile-avatar-row.md` ｜ 只在 商店設定（store-settings.html）
-- `progress-timeline.css` — .ptl, .ptl__node, .ptl__node--foot, .ptl__node--done, .ptl__date ｜ 交付時間軸：一條由真實日期驅動的垂直時間流，未來在上、今天在中、過去在下 ｜ 規格 `ds-specs/4.51b-progress-timeline.md` ｜ 只在 專案詳情與專案列表（project-detail.html）
 - `quick-result-list.css` — .quick-result, .quick-result__head, .quick-result__row, .quick-result__name, .quick-result__num ｜ 批次設定產生結果的唯讀預覽，一列一項，可依場次分組 ｜ 規格 `ds-specs/4.122-quick-result-list.md` ｜ 只在 建立活動（create-event.html）
 - `rent-block.css` — .rent-block, .rent-block__eyebrow, .rent-block__group, .rent-block__sub, .rent-block__label ｜ IP 詳情頁的租用配置區，分租期、獨家、費用明細與結算兩組 ｜ 規格 `ds-specs/rent-block.md` ｜ 只在 IP 詳情（ip-detail.html）
 - `rules-group.css` — .rules-group, .rules-group__row, .rules-group__k, .rules-group__t, .rules-group__s ｜ 購買條件群組，把購買條件與限購整併在同一個細框內 ｜ 規格 `ds-specs/4.240-rules-group.md` ｜ 只在 組合包編輯器（bundle-detail.html、create-bundle.html、create-event.html）
@@ -226,10 +226,11 @@
 - `vault-stage.css` — .vault-bar, .vault-bar__title, .vault-bar__lead, .vault-bar__sub, .vault-bar__desc ｜ 媒體庫主欄：庫房標頭、成效三格、灰底容器內固定三欄的直式內容卡片與「添加」卡。詳見 §4.246 ｜ 規格 `ds-specs/4.246-vault-stage.md` ｜ 只在 媒體庫（media-vault.html、media-vault-popup.html）
 - `vault-task.css` — .vault-tag, .vault-tag__text, .vault-tag--media, .vault-tag--plain, .vault-task ｜ 媒體庫每件內容的任務小標與單件抽屜的任務設定區 ｜ 規格 `ds-specs/4.229-vault-item-task.md` ｜ 只在 媒體庫（media-vault.html、media-vault-popup.html）
 
-### 沒有獨立 CSS 的元件（共 20 支：寫在 shared.css、純 JS 或頁級技法；從總表抄）
+### 沒有獨立 CSS 的元件（共 21 支：寫在 shared.css、純 JS 或頁級技法；從總表抄）
 
 - Global nav · sidebar mode — 位置 shared.css · sidebar.js ｜ 取代頂部導覽的 248px 左側導覽列，下拉選單改為可展開群組 ｜ 規格 `ds-specs/global-nav-sidebar-mode.md`
 - Admin-layer nav · Tier 0/1 — 位置 shared.css · sidebar.js ｜ 平台管理端的頂部導覽，標示創作者管理並鎖定第一層項目 ｜ 規格 `ds-specs/admin-layer-nav-tier-0-1.md`
+- Product shipping fields — 位置 partials/product-shipping.js ｜ 實體商品的出貨地址、重量尺寸、海關資料與寄送國家欄位，建立商品與商品詳情共用 ｜ 規格 `ds-specs/product-shipping.md`
 - Film picker — 位置 partials/film-picker.js ｜ 電影關聯的可搜尋多選元件，建於標籤輸入與 chip 之上 ｜ 規格 `ds-specs/film-picker.md`
 - Work fields — 位置 partials/work-fields.js ｜ 影片作品欄位區塊，由多個既有表單元件組成的 JS 元件 ｜ 規格 `ds-specs/work-fields.md`
 - Manual entry modal — 位置 partials/manual-entry-modal.js ｜ 補登站外收入的彈窗，重用共用彈窗殼與表單 helper ｜ 規格 `ds-specs/manual-entry-modal.md`
@@ -249,11 +250,12 @@
 - Meta cell — 位置 shared.css ｜ Compact label/value stack in dense commercial panels ｜ 規格 `ds-specs/meta-cell.md`
 - Tooltip — 位置 shared.css ｜ 圖示旁的說明提示（`.tip`，shared.css）；資訊卡型變體 `.tip--card`＝清單儲存格 hover 浮出的明細卡（Q172，原 Stock… ｜ 規格 `ds-specs/tooltip.md`
 
-### 資料與行為模組（共 4 支：不是元件，沒有外觀，畫面從它們讀值；見附錄 C）
+### 資料與行為模組（共 5 支：不是元件，沒有外觀，畫面從它們讀值；見附錄 C）
 
 - Work taxonomy ｜ 題材與年齡分級的值域單一來源 JS 模組，供多處畫面共用 ｜ 規格 `ds-specs/work-taxonomy.md`
 - Archived gate ｜ 封存態唯讀的事件層閘門：純 JS 元件 `partials/archived-gate.js`，無自帶 CSS、不畫任何東西 ｜ 規格 `ds-specs/archived-gate.md`
 - Loyalty settings ｜ 平台忠誠點數設定的已儲存值模組，作為原型的單一資料來源 ｜ 規格 `ds-specs/loyalty-settings.md`
+- Store shipping ｜ 商店的出貨地址、寄送國家、備貨天數與免運門檻，商品與訂單頁照著讀 ｜ 規格 `ds-specs/product-shipping.md`
 - Fans roster ｜ 粉絲示範母體：純資料模組 `js/fans-roster.js`，無自帶 CSS ｜ 規格 `ds-specs/fans-roster.md`
 
 ## Pillar 1 速查 · Tokens（_tokens.css，亮色，共 305 條）
