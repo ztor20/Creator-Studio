@@ -147,7 +147,7 @@ Rows are split by source ownership. `ds-components/` rows are independently impo
 | [Post composer](../ds-specs/post-composer.md) | 🟡 molecule | 📄 頁面專用：專案詳情與專案列表（project-detail.html、projects.html） | 發文框，用於進度時間軸、發布更新彈窗與總覽進度摘要的入口 | [post-composer.css](../ds-components/post-composer.css) |
 | [Progress mark](../ds-specs/progress-mark.md) | 🔵 atom | ✓ App | 進度記號：一顆記號、兩個消費者共用（時間軸與總覽的進度摘要） | [progress-mark.css](../ds-components/progress-mark.css) |
 | [Step list](../ds-specs/step-list.md) | 🟡 molecule | 📄 頁面專用：專案詳情與專案列表（project-detail.html、projects.html） | 階段清單：一串回答「走到第幾步」的列，不是時間軸——沒有日期欄、沒有今天、不能往回捲 | [step-list.css](../ds-components/step-list.css) |
-| [Progress timeline](../ds-specs/4.51b-progress-timeline.md) | 🟠 organism | 📄 頁面專用：專案詳情與專案列表（project-detail.html） | 交付時間軸：一條由真實日期驅動的垂直時間流，未來在上、今天在中、過去在下 | [progress-timeline.css](../ds-components/progress-timeline.css) |
+| [Progress timeline](../ds-specs/4.51b-progress-timeline.md) | 🟠 organism | ✓ App | 垂直時間軸：日期欄、軸點、內容三欄；用在專案進度（真實日期驅動，未來在上、過去在下）與訂單包裹的物流歷程（唯讀，最新在上） | [progress-timeline.css](../ds-components/progress-timeline.css) |
 | [Section nav](../ds-specs/4.22h0-section-nav.md) | 🟡 molecule | ✓ App | 分頁內的側欄分節導覽 | [section-nav.css](../ds-components/section-nav.css) |
 | [Section outline](../ds-specs/4.233-section-outline.md) | 🟡 molecule | ✓ App | 長表單的本頁大綱：直排細字清單，目前節亮起＋左側細線（scroll-spy），點擊平滑捲到該節 | [section-outline.css](../ds-components/section-outline.css) |
 | [Limit set](../ds-specs/4.234-limit-set.md) | 🟡 molecule | ✓ App | 限購：一欄＋一句輔助說明、只換單位（件／組／張） | [limit-set.css](../ds-components/limit-set.css) |
@@ -209,6 +209,7 @@ Rows are split by source ownership. `ds-components/` rows are independently impo
 | [Variant builder](../ds-specs/variant-builder.md) | 🟠 organism | ✓ App | 建立商品多選項（spec 5.1.5.2 §4.1④，僅實體） | [variant-builder.css](../ds-components/variant-builder.css) |
 | [Tag input](../ds-specs/tag-input.md) | 🟡 molecule | ✓ App | 商品標籤輸入欄，已選標籤以 chip 呈現並提供建議標籤 | [tag-input.css](../ds-components/tag-input.css) |
 | [Combobox](../ds-specs/combobox.md) | 🟡 molecule | ✓ App | 可輸入搜尋並多選的下拉建議欄，已選項目以 chip 呈現 | [combobox.css](../ds-components/combobox.css) |
+| [Product shipping fields](../ds-specs/product-shipping.md) | 🟠 organism | ✓ App | 實體商品的出貨地址、重量尺寸、海關資料與寄送國家欄位，建立商品與商品詳情共用 | [partials/product-shipping.js](../partials/product-shipping.js) |
 | [Film picker](../ds-specs/film-picker.md) | 🟡 molecule | ✓ App | 電影關聯的可搜尋多選元件，建於標籤輸入與 chip 之上 | [partials/film-picker.js](../partials/film-picker.js) |
 | [Work fields](../ds-specs/work-fields.md) | 🟠 organism | ✓ App | 影片作品欄位區塊，由多個既有表單元件組成的 JS 元件 | [partials/work-fields.js](../partials/work-fields.js) |
 | [~~Lang switch~~](../ds-specs/lang-switch.md) | — | **已退場 2026-08-24（D223）** | 頁級「內容檢視語言」切換 | （已刪除） |
@@ -281,7 +282,7 @@ Rows are split by source ownership. `ds-components/` rows are independently impo
 | [Stock tip](../ds-specs/tooltip.md) | 🟢 atom | ✝ 退場（2026-11-09，Q172 併入 Tooltip 的 `.tip--card`） | 原清單儲存格資訊卡。`stock-tip.css` 留墓碑。 | [stock-tip.css](../ds-components/stock-tip.css)（墓碑） |
 | [Toast](../ds-specs/4.107-toast.md) | 🟢 atom | ✓ App | 畫面底部中央的短暫確認提示（由下往上滑入）＋「未儲存/已儲存」狀態列（`.save-status`） | [toast.css](../ds-components/toast.css) |
 | [Artist picker](../ds-specs/4.92-artist-picker.md) | 🟡 molecule | ✝ 退場（2026-11-09） | 「＋ 新增藝人」流程已加入藝人清單列＋pending 邀請列，沿用 owner-lookup 搜尋殼 | [artist-picker.css](../ds-components/artist-picker.css) |
-| [Benefit matrix](../ds-specs/4.93-benefit-matrix.md) | 🟠 organism | ✓ App | 權益比較矩陣：一份權益目錄（列）× 四個粉絲分級（欄），取代舊版四張獨立分級卡。詳見 §4.93 | [benefit-matrix.css](../ds-components/benefit-matrix.css)（含唯讀版 `.bmx--readonly`，Q171） |
+| [Benefit matrix](../ds-specs/4.93-benefit-matrix.md) | 🟠 organism | ✓ App | 權益比較矩陣：一份權益目錄（列）× 四個粉絲分級（欄），取代舊版四張獨立分級卡。詳見 §4.93 | [benefit-matrix.css](../ds-components/benefit-matrix.css)（含唯讀版 `.bmx--readonly`，Q171；分組參數表 `.bmx--grouped`，D595） |
 | [Tier overview](../ds-specs/4.93-benefit-matrix.md) | 🟡 molecule | ✝ 退場（2026-11-09，Q171 併入 Benefit matrix 的 `.bmx--readonly`） | 原分級對照表（唯讀）。`tier-overview.css` 留墓碑。 | [tier-overview.css](../ds-components/tier-overview.css)（墓碑） |
 | [Brand card](../ds-specs/4.94-brand-card.md) | 🟡 molecule | ✓ App | 品牌合作目錄卡，分開陳列鎖定的合作條款與創作者可編輯的活動 | [brand-card.css](../ds-components/brand-card.css) |
 | [Chart tip](../ds-specs/4.95-chart-tip.md) | 🟡 molecule | ✓ App | 折線圖滑過時的浮層與熱區，點擊可開啟明細 | [chart-tip.css](../ds-components/chart-tip.css) |

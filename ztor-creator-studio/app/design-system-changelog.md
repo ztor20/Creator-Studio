@@ -4,6 +4,14 @@
 
 ## Changelog
 
+- **2026-12-21** — §4.93 Benefit matrix 新增分組參數表 `.bmx--grouped`（`.bmx__row--group`、`.bmx__later`、`.bmx__src`、`.bmx__reset`）、一列比率 `.bmx--rates`、外層 `.bmx-scroll`；編輯中沒有編輯面的格子照常顯示。首用 `partials/loyalty-behaviours.js`（D595）。demo 在 `design-system-components-lists.html#benefit-matrix`。
+
+- **2026-12-21** — 寄送設定與商品寄送資料（D581–D583，O44）：新元件 Product shipping fields（§4.269，無自帶 CSS）；Checkbox 加 `.zcheck-set`；Variant builder 加重量欄 `--weight`，表內幣別代碼格左內距 40 → 54px（TWD 不再壓到數字）；Product list 加 `--parcels`（訂單 12 欄）；Control row 展開內容後的勾選列補分隔線。
+
+- **2026-12-21** — Button 停用態（`--primary`、非 ghost 的 `--destructive`）底色由實心 `--muted` 改半透明 `--ztu-film`，補上 1px `--border` 細框（Q180，修訂 Q50）。
+
+- **2026-12-21** — §4.15 Tabs 新增 `.tabs__item-dot`（這個分頁有未儲存的變更，`--primary` 圓點，存檔後加 `hidden`）。首用 `admin-platform-fees.html`（D594）。demo 在 `design-system-components-flow.html#tabs`。
+
 - **2026-12-18** — §4.5 Chip 新增 `.chip--editable`（已存標籤，點了露出筆／× 的 `.chip__tools`）與 `.chip--editing`（原地輸入框 `.chip__input`＋✓ `.chip__tool--ok`／✕，高度同一般 chip 30px，`[aria-invalid]` 外圈改 `--status-error`）。首用粉絲詳情頁首的粉絲標籤（取代「標籤」彈窗，UI-CHANGES 六百零一）；5.1.17 第 6 類補「原地版」。同一輪 Q154 補裁決：清單內的分類／類型切換用底線 `.tabs`（5.1.18 補一條、§4.15 補消費頁、filter-tabs 規格註記粉絲詳情點數分類改回）；§4.217 Calc list 補消費頁（粉絲詳情修改點數彈窗）。
 
 - **2026-12-17** — Q78 再修訂（使用者：「顏色又不對了」「要是玻璃質感」，`lab-order-bundle.html` 並排 A／B／C 選 B）：深色模式 `--float-glass` 由 `color-mix(--popover 72%)` 改為 `var(--ztu-glass-bg)`（白 5%，同 L1 卡片），`--float-blur` 由 24px 改為 `var(--ztu-blur-heavy)`（50px）；吃這兩支 token 的下拉、選擇器、彈窗、抽屜、toast、提示泡泡、貼底／貼頂層一起變。`.dropdown__menu` 投影加 `--shadow-edge-top`；`.dropdown__item:hover`／`.is-hinted` 由 `--accent`、`.zselect__option--active` 由 `--muted` 改為 `--ztu-glass-strong`。淺色模式不動。

@@ -836,6 +836,7 @@
               <span class="variant-cell--total" data-i18n="cp.var.col.total">Total</span>
               <span data-i18n="cp.var.col.sku">SKU</span>
               <span data-i18n="cp.var.col.cost">Cost</span>
+              <span class="variant-cell--weight" data-i18n="ps.kg.ph">Weight (KG)</span>
             </div>
             <!-- 組合列由 JS 即時重算填入（唯讀預覽） -->
           </div>
@@ -1013,6 +1014,11 @@
             </span>
             <span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="pd-dl-ship" data-pd-dl checked><span class="zcheck__box"></span></span>
           </label>
+          <!-- D582 · O44：寄送國家跟著物流配送（同建立商品步驟 2） -->
+          <div class="control-group__body" data-feat="O44" data-pd-ps-body>
+            <div data-pd-ps-countries></div>
+            <p class="field__error" data-pd-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#selling" data-i18n="ps.noaddr.link">Open store settings</a></p>
+          </div>
           <label class="control-row control-row--check">
             <span>
               <span class="control-row__main" data-i18n="cp.delivery.qr">QR code pickup</span>
@@ -1052,6 +1058,10 @@
              重量只在勾了物流配送時標＊。 -->
         <div class="pd-subfields">
           <div class="group-title" data-i18n="cp.ship.title">Shipping details</div>
+          <!-- D582 · O44：同建立商品的 F15／F16（partials/product-shipping.js），選填欄位直接攤開；不含 O44 的版本維持原本一組 -->
+          <p class="field__hint mb-16" data-feat="O44" data-i18n="ps.new-orders">Changes apply to new orders only.</p>
+          <div data-pd-ps-details data-feat="O44"></div>
+          <div data-feat-off="O44">
           <div class="field">
             <div class="field__label"><span data-i18n="cp.delivery.weight">Weight</span> <span class="field__req" data-pd-weight-req>*</span></div>
             <input class="input" value="0.3 KG" style="max-width:var(--w-220)">
@@ -1078,6 +1088,11 @@
             <input class="input" value="Tainan studio · 700">
             <div class="field__hint" data-i18n="cp.delivery.pickup.hint">Defaults to your store shipping address (Store settings F5) if left blank.</div>
           </div>
+          </div>
+        </div>
+        <div class="pd-subfields" data-feat="O44" data-pd-ps-customs-wrap>
+          <div class="group-title" data-i18n="ps.customs.title">Customs details</div>
+          <div data-pd-ps-customs></div>
         </div>
         <!-- 取貨與退貨說明（2026-09-18 D291，同 create-product）：兩種取貨方式共用一格，放在兩套子欄位之外；
              編輯態由 applyReadonly 一併放開（它掃 settingsPanel 內所有 textarea）。 -->
@@ -2226,7 +2241,21 @@
       var ad = document.getElementById('pd-collect-addr'); if (ad) ad.checked = !!state.addr;   /* D570 */
       var req = document.querySelector('[data-pd-weight-req]'); if (req) req.hidden = !state.ship;
       syncDeliveryErr(false);
+      syncPdShip();
     }
+    /* D582（O44）：寄送資料欄位。寄送國家只在勾了物流配送時出現；「不同選項重量不同」開著才有重量欄 */
+    function pdShipOn() { return !!window.pdShip && !!window.ztorDevState && !!window.ztorDevState.featInVersion && window.ztorDevState.featInVersion('O44'); }
+    function syncPdShip() {
+      if (!window.pdShip) return;
+      var ready = window.ztorShipping.ready();
+      var cb = document.getElementById('pd-dl-ship'); if (cb) cb.disabled = pdShipOn() && !ready && !cb.checked;
+      document.querySelector('[data-pd-ps-body]').hidden = !(state.ship || !ready);
+      document.querySelector('[data-pd-ps-countries]').hidden = !state.ship;
+      var t = document.querySelector('[data-pd-edit-table]');
+      if (t) t.classList.toggle('variant-table--weight', pdShipOn() && !!window.pdShip.get().perVariant);
+      window.pdShip.paintState();
+    }
+    window.pdShipSync = syncPdShip;
     function syncDeliveryErr(show) {
       var err = document.querySelector('[data-pd-delivery-err]');
       if (!err) return;
@@ -2258,7 +2287,13 @@
         /* pdSessionQuiet：快照還原（取消編輯）不是換綁，不跳 D472 確認 */
         if (sel && sel.value !== (v.session || '')) { sel.value = v.session || ''; window.pdSessionQuiet = true; sel.dispatchEvent(new Event('change', { bubbles: true })); window.pdSessionQuiet = false; }
       },
-      valid: function () { syncDeliveryErr(true); return state.cat === 'digital' || state.ship || state.qr; },
+      valid: function () {
+        syncDeliveryErr(true);
+        if (state.cat === 'digital') return true;
+        if (pdShipOn() && !window.pdShip.valid(true)) return false;   /* D582：勾了物流配送，必填沒齊就停在編輯態 */
+        return state.ship || state.qr;
+      },
+      commitShip: function () { if (product && pdShipOn()) product.shipping = window.pdShip.get(); },
       text: function () {
         var parts = [];
         if (state.ship) parts.push(T('cp.delivery.shipping', 'Shipping'));
@@ -3465,7 +3500,7 @@
         /* 限量上限與已售（2026-09-21，§2.10）：cap 可改（不得低於 sold）、sold 唯讀事實；多選項時逐組合各自一份 */
         cap: p.cap || '', sold: p.sold || '',
         options: (p.options || []).map(function (o) { return { name: o.name, values: (o.values || []).slice() }; }),
-        variants: (p.variants || []).map(function (v) { return { combo: (v.combo || []).slice(), sku: v.sku || '', stock: v.stock || '0', price: v.price || '', cost: v.cost || '', cap: v.cap || '', sold: v.sold || '', img: v.img || '', delisted: !!v.delisted, locks: copyLocks(v.locks) }; })
+        variants: (p.variants || []).map(function (v) { return { combo: (v.combo || []).slice(), sku: v.sku || '', stock: v.stock || '0', price: v.price || '', cost: v.cost || '', cap: v.cap || '', sold: v.sold || '', img: v.img || '', kg: v.kg || '', delisted: !!v.delisted, locks: copyLocks(v.locks) }; })
       };
     }
     var MODEL = copyModel(product);
@@ -3522,7 +3557,7 @@
       var prev = {}; m.variants.forEach(function (v) { prev[comboKey(v.combo)] = v; });
       m.variants = combos.map(function (c) {
         var old = prev[comboKey(c)];
-        return { combo: c, sku: old ? old.sku : '', stock: old ? old.stock : '0', price: old ? (old.price || '') : '', cost: old ? (old.cost || '') : '', cap: old ? (old.cap || '') : '', sold: old ? (old.sold || '') : '', img: old ? (old.img || '') : '', delisted: old ? old.delisted : false, locks: copyLocks(old && old.locks) };
+        return { combo: c, sku: old ? old.sku : '', stock: old ? old.stock : '0', price: old ? (old.price || '') : '', cost: old ? (old.cost || '') : '', cap: old ? (old.cap || '') : '', kg: old ? (old.kg || '') : '', sold: old ? (old.sold || '') : '', img: old ? (old.img || '') : '', delisted: old ? old.delisted : false, locks: copyLocks(old && old.locks) };
       });
     }
 
@@ -3657,7 +3692,7 @@
         MODEL.variants.forEach(function (v) {
           var t = byKey[comboKey(v.combo)];
           if (!t) { t = { combo: v.combo.slice() }; product.variants.push(t); }
-          t.sku = v.sku; t.stock = v.stock; t.price = v.price; t.cost = v.cost; t.locks = copyLocks(v.locks);
+          t.sku = v.sku; t.stock = v.stock; t.price = v.price; t.cost = v.cost; t.kg = v.kg; t.locks = copyLocks(v.locks);
           if (product.edition === 'limited') t.cap = v.cap;   /* 逐組合上限（§7.2）；sold 是事實、不由本頁改 */
           if (v.img) t.img = v.img; else delete t.img;   /* 逐組合商品圖（D268）：空＝沿用主圖 */
         });
@@ -3914,7 +3949,11 @@
             ? '<span class="variant-cell--input variant-cell--total"><input class="input" type="number" min="0" data-ec-field="cap" data-ec-vi="' + vi + '" value="' + esc(v.cap || '') + '" title="' + esc(T('product-detail.edition.sold', '{n} sold').replace('{n}', v.sold || '0')) + '"></span>'
             : '<span class="variant-cell--ro variant-cell--total" data-vc="cap">' + (v.cap ? esc(String(v.cap)) : '—') + '</span>') +
           (editable ? ecInput('sku', vi, v.sku, false) : ecText('sku', v.sku, false)) +
-          (editable ? ecInput('cost', vi, v.cost || m.cost, true) : ecText('cost', v.cost || m.cost, true));
+          (editable ? ecInput('cost', vi, v.cost || m.cost, true) : ecText('cost', v.cost || m.cost, true)) +
+          /* 重量（D582 · O44）：表格掛 --weight 才看得到；留空＝用商品的重量 */
+          (editable
+            ? '<span class="variant-cell--input variant-cell--weight"><input class="input" inputmode="decimal" data-ec-field="kg" data-ec-vi="' + vi + '" value="' + esc(v.kg || '') + '" placeholder="' + esc(window.pdShip ? window.pdShip.get().kg : '') + '" aria-label="' + esc(T('ps.kg.ph', 'Weight (KG)') + ' · ' + label) + '"></span>'
+            : '<span class="variant-cell--ro variant-cell--weight">' + esc(v.kg || (window.pdShip ? window.pdShip.get().kg : '') || '—') + '</span>');
         editTable.appendChild(r);
       });
       if (comboCount) comboCount.textContent = '(' + m.variants.length + ')';
@@ -4044,6 +4083,7 @@
       if (!settingsPanel) return;
       settingsPanel.setAttribute('data-mode', editing ? 'edit' : 'view');
       applyReadonly(!editing);
+      if (window.pdShip) window.pdShip.setReadonly(!editing);   /* D582 */
       if (window.pdCodes) window.pdCodes.setReadonly(!editing);   /* D458：選碼欄只在編輯態可動 */
       var btn = document.querySelector('[data-pd-editmode]');
       var cancel = document.querySelector('[data-pd-edit-cancel]');
@@ -4066,10 +4106,10 @@
     function snapshot() {
       if (!settingsPanel) return null;
       var snap = [];
-      settingsPanel.querySelectorAll('input:not([data-ec-field]):not([data-opt]):not([data-opt-name]):not([data-pd-dl]), textarea, select:not([data-pd-ap]):not([data-pd-dl])').forEach(function (el) {
+      settingsPanel.querySelectorAll('input:not([data-ec-field]):not([data-opt]):not([data-opt-name]):not([data-pd-dl]):not([data-ps]), textarea, select:not([data-pd-ap]):not([data-pd-dl]):not([data-ps])').forEach(function (el) {
         snap.push({ el: el, value: el.value });
       });
-      settingsPanel.querySelectorAll('.switch').forEach(function (el) { snap.push({ el: el, on: el.classList.contains('switch--on') }); });
+      settingsPanel.querySelectorAll('.switch:not([data-ps])').forEach(function (el) { snap.push({ el: el, on: el.classList.contains('switch--on') }); });
       settingsPanel.querySelectorAll('.radio-list').forEach(function (rl) {
         var act = rl.querySelector('.radio-list__item--active');
         snap.push({ el: rl, active: act });
@@ -4084,6 +4124,7 @@
       if (window.pdApparel) snap.push({ el: null, apparel: window.pdApparel.get() });
       /* 取貨方式勾選與核銷場次（D470）：整組記在 pdDelivery，取消時一次還原 */
       if (window.pdDelivery) snap.push({ el: null, delivery: window.pdDelivery.get() });
+      if (window.pdShip) snap.push({ el: null, ship: window.pdShip.get() });   /* D582：寄送資料整組記 */
       return snap;
     }
     function restore(snap) {
@@ -4104,6 +4145,8 @@
           if (window.pdApparel) window.pdApparel.set(r.apparel);
         } else if ('delivery' in r) {
           if (window.pdDelivery) window.pdDelivery.set(r.delivery);
+        } else if ('ship' in r) {
+          if (window.pdShip) window.pdShip.set(r.ship);
         }
       });
     }
@@ -4161,6 +4204,7 @@
         var cKey = (window.pdProduct && window.pdProduct.id) || 'zine';
         window.pdCodes.commit(cKey, (window.pdProduct && window.pdProduct.name) || cKey);
       }
+      if (window.pdDelivery) window.pdDelivery.commitShip();   /* D582 */
       if (window.pdStockSw) window.pdStockSw.commit();   /* D496：三開關寫回商品記錄 */
       if (window.pdLimits && !(window.pdConds && window.pdConds.on())) window.pdLimits.commit();   /* 限購寫回商品記錄（D398；D427 起只剩每人總限購） */
       if (window.pdConds) window.pdConds.commit();   /* D463（最終版）：購買條件寫回 product.conds，限購條件同步寫回 product.limit */
@@ -4543,6 +4587,25 @@
       document.dispatchEvent(new CustomEvent('pd:stock', { detail: p }));
     }
   }];
+</script>
+<script src="js/store-shipping.js?v=r2.2"></script><!-- D582 · O44 -->
+<script src="partials/product-shipping.js?v=r2.2"></script>
+<script>
+(function () {
+  var q = function (s) { return document.querySelector(s); }, p = window.pdProduct || null;
+  window.pdShip = window.ZTOR_PARTIALS.mountProductShipping({
+    details: q('[data-pd-ps-details]'), customs: q('[data-pd-ps-customs]'), countries: q('[data-pd-ps-countries]'), shipNote: q('[data-pd-ps-noaddr]'),
+    data: window.ztorShipping.ofProduct(p, p && p.id), flat: true,
+    multi: function () { return !!(p && p.variant === 'multiple'); },
+    ship: function () { return !window.pdDelivery || window.pdDelivery.get().ship; },
+    price: function () { var e = q('[data-pd-edit-price]'); return (e && e.value) || (p && p.price) || 0; },
+    onChange: function () { if (window.pdShipSync) window.pdShipSync(); }
+  });
+  window.pdShip.setReadonly(true);
+  if (window.pdShipSync) window.pdShipSync();
+  document.addEventListener('ztor:devstate-changed', function () { window.pdShipSync(); });
+  window.addEventListener('load', function () { window.pdShipSync(); });
+})();
 </script>
 <script src="js/devtools.js?v=r2.2"></script>
 

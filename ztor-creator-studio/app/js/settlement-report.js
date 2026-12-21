@@ -33,6 +33,13 @@
     return vs === 'voided' ? 'Revoked' : vs === 'redeemed' ? 'Redeemed' : 'Actived';
   }
 
+  /* 組合包裡寄送的成員沒有領取單位，看所在包裹：已出貨以後算 Redeemed（§7.18 狀態對照，D584 · O44） */
+  function memberStatus(o, i, j, voided) {
+    if (voided) return 'Revoked';
+    var P = window.ztorParcels, st = P && P.enabled(o) ? P.stageOf(o, i, j) : '';
+    return st && st !== 'toship' && st !== 'label' ? 'Redeemed' : 'Actived';
+  }
+
   /* 結算摘要（§7.18 工作表一）：銷售表＋扣項；sales＝[{name, qty, amount, price}] */
   function settlementSheet(head, itemHead, cur, sales, fees) {
     var rows = head.slice();
@@ -106,7 +113,7 @@
             voided ? 'Revoked' : (tks[0] && tks[0].status === 'in' ? 'Redeemed' : 'Actived')));
           pickups.forEach(function (m) {
             if (!(m.units && m.units.length)) {
-              detail.push(common('Bundle', tx.tier, '', Math.max(1, Math.round((m.qty || 1) / per)), m.name, '', '-', '-', voided ? 'Revoked' : 'Actived'));
+              detail.push(common('Bundle', tx.tier, '', Math.max(1, Math.round((m.qty || 1) / per)), m.name, '', '-', '-', memberStatus(o, 0, it.members.indexOf(m), voided)));
               return;
             }
             var n = Math.max(1, Math.round(m.units.length / per));
@@ -187,11 +194,11 @@
           voided ? final : '', voided ? (it.voidReason || '') : '', itemStatus(it, o)].concat(tail);
         detail.push(row);
         if (it.mode === 'bundle') {
-          (it.members || []).forEach(function (m) {
-            var units = m.units && m.units.length ? m.units : [{ code: '', status: voided ? 'void' : 'pending' }];
+          (it.members || []).forEach(function (m, j) {
+            var units = m.units && m.units.length ? m.units : [{ code: '', is: memberStatus(o, o.items.indexOf(it), j, voided) }];
             units.forEach(function (u) {
               detail.push([o.id, updated, orderAt, artist, 'Bundle', '', '', name, m.nameKey && window.i18nT ? window.i18nT(m.nameKey) : m.name,
-                u.code, m.units && m.units.length ? 1 : m.qty, d.code || '', '-', '-', '-', '-', '-', '-', PU_STATUS[u.status] || 'Actived'].concat(tail));
+                u.code, m.units && m.units.length ? 1 : m.qty, d.code || '', '-', '-', '-', '-', '-', '-', u.is || PU_STATUS[u.status] || 'Actived'].concat(tail));
             });
           });
         }

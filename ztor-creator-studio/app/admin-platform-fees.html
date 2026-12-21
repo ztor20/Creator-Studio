@@ -22,12 +22,27 @@
 <link rel="stylesheet" href="ds-components/tabs.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/dropdown-menu.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/list-toolbar.css?v=r2.2">
-<link rel="stylesheet" href="ds-components/split-button.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/field-pill.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/chip.css?v=r2.2"><link rel="stylesheet" href="ds-components/tag-input.css?v=r2.2"><link rel="stylesheet" href="ds-components/alert.css?v=r2.2"><!-- 匯率告警收件人名單（F7）：重用 tag-input（chip）＋ alert--row -->
 <link rel="stylesheet" href="ds-components/payout-modal.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/sortable.css?v=r2.2"><!-- 點欄名排序（js/table-sort.js）：版本歷史、費率例外；費率設定表是固定列的輸入表，不排序 -->
 <link rel="stylesheet" href="shared.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/radio-list.css?v=r2.2"><link rel="stylesheet" href="ds-components/toast.css?v=r2.2">
+<style>
+  /* D594（2026-12-21）：分頁依主題分，儲存前先列出異動。只有這一頁用的版面，結構見 BUILD-SPEC。 */
+  .fee-sum { margin-left: auto; font-size: var(--fs-14); }
+  .ztor-accordion__item[data-state="open"] .fee-sum { visibility: hidden; }
+  .fee-review { display: flex; flex-direction: column; gap: var(--sp-20); }
+  .fee-review__topic { margin: 0 0 var(--sp-4); font-size: var(--fs-13); font-weight: var(--fw-regular); color: var(--muted-foreground); }
+  .fee-review__row { display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-8) 0; border-top: 1px solid var(--border); font-size: var(--fs-14); }
+  .fee-review__label { flex: 1; min-width: 0; }
+  .fee-review__val { text-align: right; }
+  .fee-review__old { color: var(--muted-foreground); }
+  .fee-eff { display: flex; flex-direction: column; gap: var(--sp-8); }
+  .fee-hist-line + .fee-hist-line { margin-top: var(--sp-4); }
+  @media (max-width: 900px) { .fee-actions { padding-bottom: var(--sp-8); } }
+  @media (max-width: 640px) { .fee-review__row { flex-wrap: wrap; } .fee-review__label { flex-basis: 100%; } .fee-review__val { flex: 1; text-align: left; } }
+</style>
 </head>
 <body>
 <div class="app"><header class="app-topbar" id="sidebar"></header><main class="main"><div class="page">
@@ -41,41 +56,135 @@
 <div class="page-intro">
   <div>
     <h1 class="page-intro__title" data-i18n="admin.platform-fees">Platform Fee Settings</h1>
-    <p class="page-intro__sub" data-i18n="fees.lede">Three fees here: the payment fee (one rate site-wide), the currency swap fee (set per payment currency) and the platform fee (set per transaction type). Saving creates a new version that applies to future sales only — existing sales keep their frozen rate.</p>
+    <p class="page-intro__sub" data-i18n="fees.lede">What the platform charges creators and fans, and how amounts with decimals are handled. Changes apply to future sales only.</p>
   </div>
 </div>
 
-<!-- 分頁工具列（費率設定／費率例外／版本歷史）＋右端儲存分割鈕（下拉：立即生效／延遲生效）。
-     結構參考 Figma node 865-100：整條收進圓角 --card 卡（tabs--underline-short 短置中橘底線、
-     無灰 hairline），儲存移到卡右端做分割鈕；原「費率版本與生效範圍」獨立卡撤除。 -->
 <div class="list-toolbar">
   <nav class="tabs tabs--underline-short" role="tablist" data-tabs>
-    <button class="tabs__item tabs__item--active" type="button" role="tab" data-tab="settings" aria-selected="true" data-i18n="fees.tab.settings">Basic settings</button>
-    <button class="tabs__item" type="button" role="tab" data-tab="exceptions" aria-selected="false" data-i18n="fees.tab.exceptions">Exceptions</button>
-    <button class="tabs__item" type="button" role="tab" data-tab="history" aria-selected="false" data-i18n="fees.tab.history">Activity log</button>
+    <button class="tabs__item tabs__item--active" type="button" role="tab" data-tab="platform" aria-selected="true"><span data-i18n="fees.tab.platform">Platform fee</span><span class="tabs__item-dot" role="img" aria-label="Unsaved changes" data-i18n-aria-label="fees.dirty" hidden></span></button>
+    <button class="tabs__item" type="button" role="tab" data-tab="deduct" aria-selected="false"><span data-i18n="fees.tab.deduct">Other deductions</span><span class="tabs__item-dot" role="img" aria-label="Unsaved changes" data-i18n-aria-label="fees.dirty" hidden></span></button>
+    <button class="tabs__item" type="button" role="tab" data-tab="currency" aria-selected="false"><span data-i18n="fees.tab.currency">Currency &amp; exchange</span><span class="tabs__item-dot" role="img" aria-label="Unsaved changes" data-i18n-aria-label="fees.dirty" hidden></span></button>
+    <button class="tabs__item" type="button" role="tab" data-tab="history" aria-selected="false"><span data-i18n="fees.tab.history">Activity log</span></button>
   </nav>
-  <!-- 右側動作鈕依分頁切換（JS 控制 [data-toolbar-action] 顯隱）：
-       費率設定＝儲存分割鈕（按「儲存」立即生效、按箭頭開下拉）；費率例外＝新增例外；版本歷史＝無鈕。 -->
-  <div class="list-toolbar__actions" data-toolbar-action="settings">
-    <div class="split-button">
-      <button class="btn btn--primary split-button__main" id="fee-save-now" type="button" data-i18n="fees.version.save">Save</button>
-      <details class="dropdown" id="fee-save-dd">
-        <summary class="btn btn--primary split-button__caret" aria-label="More save options" data-i18n-aria-label="fees.save.more"><i data-lucide="chevron-down" class="ztor-icon"></i></summary>
-        <div class="dropdown__menu" role="menu">
-          <button class="dropdown__item" type="button" role="menuitem" data-save="now"><i data-lucide="check" class="ztor-icon"></i><span data-i18n="fees.save.now">Save · apply now</span></button>
-          <button class="dropdown__item" type="button" role="menuitem" data-save="later"><i data-lucide="calendar-clock" class="ztor-icon"></i><span data-i18n="fees.save.later">Save · schedule</span></button>
-        </div>
-      </details>
-    </div>
-  </div>
-  <div class="list-toolbar__actions" data-toolbar-action="exceptions" hidden>
-    <button class="btn btn--primary" type="button" id="fee-exc-add" data-i18n="fees.exc.add">＋ Add exception</button>
+  <div class="list-toolbar__actions fee-actions" id="fee-actions">
+    <button class="btn btn--primary" id="fee-save" type="button" disabled data-i18n="fees.version.save">Save</button>
   </div>
 </div>
 
-<!-- ===== Tab 1：費率設定（支付手續費＋預設費率樹＋版本設定）===== -->
-<div class="tab-panel tab-panel--active" data-panel="settings">
+<div class="tab-panel tab-panel--active" data-panel="platform">
+<!-- F2 預設費率樹（全平台通用）＋F3 費率例外（逐 Creator 覆寫）（spec 5.1.0.3 F2–F3）-->
+<section class="form-section form-section--outlined">
+  <div class="form-section__head">
+    <h3 class="form-section__title"  data-i18n="fees.scope.default">Default rates</h3>
+  </div>
+  <p class="text-sub" style="margin:0 0 var(--sp-8)" data-i18n="fees.default.hint">Every creator uses these rates unless they have an exception.</p>
 
+  <div class="ztor-accordion" id="fee-tree">
+
+    <!-- 電子商店 E-Shop -->
+    <div class="ztor-accordion__item" data-state="closed">
+      <button class="ztor-accordion__trigger" type="button" aria-expanded="false"><span data-i18n="fees.dim.eshop">E-Shop</span><span class="fee-sum text-sub"></span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)" hidden>
+        <div class="admin-table-wrap"><table class="ztor-table">
+          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
+          <tbody>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.eshop.physical">Direct sale · physical</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.eshop.digital">Direct sale · digital</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.eshop.bundle">Bundle</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.eshop.auction">Auction (on close)</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- 活動 Events -->
+    <div class="ztor-accordion__item" data-state="closed">
+      <button class="ztor-accordion__trigger" type="button" aria-expanded="false"><span data-i18n="fees.dim.events">Events</span><span class="fee-sum text-sub"></span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)" hidden>
+        <div class="admin-table-wrap"><table class="ztor-table">
+          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
+          <tbody>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.events.onsite">On-site event ticket</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.events.online">Online event ticket</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.events.signup">Sign-up / free-event fee</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="0" data-general="0"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- 項目 Projects -->
+    <div class="ztor-accordion__item" data-state="closed">
+      <button class="ztor-accordion__trigger" type="button" aria-expanded="false"><span data-i18n="fees.dim.projects">Projects</span><span class="fee-sum text-sub"></span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)" hidden>
+        <div class="admin-table-wrap"><table class="ztor-table">
+          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
+          <tbody>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.projects.funding">Crowdfunding success</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.projects.preorder">Pre-order</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.projects.rphys">Physical reward fulfilment</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.projects.rdigi">Digital reward fulfilment</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- OTT · 線上影音（v1.1 新增，all-in 40%：費率已含金流手續費，此葉結算不另計支付手續費）-->
+    <div class="ztor-accordion__item" data-state="closed">
+      <button class="ztor-accordion__trigger" type="button" aria-expanded="false"><span data-i18n="fees.dim.ott">OTT · Streaming</span><span class="fee-sum text-sub"></span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)" hidden>
+        <div class="admin-table-wrap"><table class="ztor-table">
+          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
+          <tbody>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.ott.ppv">Pay-per-view (PPV)</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="40" data-general="40"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- IP · IP Bank / IP Market -->
+    <div class="ztor-accordion__item" data-state="closed">
+      <button class="ztor-accordion__trigger" type="button" aria-expanded="false"><span data-i18n="fees.dim.ip">IP · IP Bank / IP Market</span><span class="fee-sum text-sub"></span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)" hidden>
+        <div class="admin-table-wrap"><table class="ztor-table">
+          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
+          <tbody>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.ip.licensing">IP licensing fee</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="15" data-general="15"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.ip.royalty">Royalty share</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="10" data-general="10"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.ip.rental">IP rental</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="10" data-general="10"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<section class="form-section form-section--outlined">
+  <div class="form-section__head form-section__head--actions">
+    <div class="form-section__head-titles"><h3 class="form-section__title" data-i18n="fees.exc.title">Creator exceptions</h3></div>
+    <div class="form-section__head-actions"><button class="btn btn--outline btn--sm" type="button" id="fee-exc-add" data-i18n="fees.exc.add">+ Add exception</button></div>
+  </div>
+  <div class="fee-exc">
+    <p class="text-sub" style="margin:0 0 var(--sp-16)" data-i18n="fees.exc.hint">Creators here override specific rates; everything else inherits the default.</p>
+
+    <div class="admin-table-wrap">
+      <table class="ztor-table" id="fee-exc-table">
+        <thead><tr>
+          <th data-sort="text" data-i18n="fees.exc.col-creator">Creator</th>
+          <th data-sort="text" data-i18n="fees.exc.col-override">Overrides</th>
+          <th data-i18n="fees.exc.col-actions"></th>
+        </tr></thead>
+        <tbody id="fee-exc-body"></tbody>
+      </table>
+    </div>
+    <p class="text-sub" id="fee-exc-empty" hidden style="margin:var(--sp-16) 0 0" data-i18n="fees.exc.empty">No rate exceptions yet — every Creator uses the default rates.</p>
+  </div>
+</section>
+</div><!-- /platform -->
+
+<div class="tab-panel" data-panel="deduct">
 <!-- 支付手續費：逐金流商（Atom／Stripe）各自的百分比＋每筆固定額，套用所有交易（OTT 除外）。
      雙金流商＝產品範圍提案（現行 spec 5.1.0.3 為單一費率），記 ASSUMPTIONS UIA-081。
      每筆固定額的幣別（2026-09-23 D316）：以**平台基準幣別**記錄（預設 HKD），站上不再有
@@ -126,8 +235,11 @@
   </div>
 </section>
 
+</div><!-- /deduct -->
+
+<div class="tab-panel" data-panel="currency">
 <!-- 換匯手續費（D514 決定六，D517 決定一、三、四，D540；spec 5.1.0.3 F6）：依幣別配對各一個百分比，併進粉絲看到的售價、歸平台。
-     版本與儲存跟平台費共用同一顆儲存鈕與版本歷史；D517 起沒有逐創作者覆寫，所以不進「例外設定」。
+     版本與儲存跟平台費共用同一顆儲存鈕與版本歷史；D517 起沒有逐創作者覆寫，所以不進「個別創作者的例外」。
      固定六列（D539：幣別只有 USD／TWD／HKD／SGD，兩兩組成六個配對；D540：同配對雙向同費率，「註冊國家」欄退場）。
      3% 是示意值、最終數字待 Susan（ASSUMPTIONS UIA-334）；orders-store.js 的 SWAP_PAIR_PCT 是同一份示意值（兩邊要一起改）。
      D539 退場：「新增幣別」按鈕（S135）與第五種幣別那一列，Admin 不再能新增幣別。 -->
@@ -158,144 +270,41 @@
   <p class="field__hint field__hint--fact" style="margin:var(--sp-8) 0 0" data-feat="S146" data-i18n="fees.alert.threshold.hint">Alert threshold: each pair starts at its fee. Changing a fee resets that pair’s threshold to the new fee; you can still enter a different number before saving. A one-day rate move bigger than the threshold sends an alert email. Thresholds are saved with the page’s Save but aren’t a fee version — they apply from the next daily check.</p>
 </section>
 
-<!-- F2 預設費率樹（全平台通用）＋F3 費率例外（逐 Creator 覆寫）（spec 5.1.0.3 F2–F3）-->
-<section class="form-section form-section--outlined">
+<!-- 進位規則（D593；spec 5.1.0.3 F8、主規格 §7.15「進位規則」）：四種幣別各設「換算後的售價」與「套用優惠碼後」的進位方式。
+     顯示的小數位跟著進位方式，不另設欄位。儲存、生效時間與版本歷史跟平台費共用（F4），只影響之後的新訂單；沒有逐創作者覆寫。
+     範例欄的換算值是業務進位規則表的示意數字（ROUND_SAMPLE），不是站上的示範匯率。 -->
+<section class="form-section form-section--outlined" data-feat="S160">
   <div class="form-section__head">
-    <h3 class="form-section__title" data-i18n="fees.tree.title">Platform fee</h3>
+    <h3 class="form-section__title" data-i18n="fees.round.title">Rounding rules</h3>
   </div>
-  <p class="text-sub" style="margin:0 0 var(--sp-16)" data-i18n="fees.default.hint">These are the default rates every Creator uses. Set per-Creator differences under Rate exceptions below.</p>
-
-  <div class="ztor-accordion" id="fee-tree">
-
-    <!-- 電子商店 E-Shop -->
-    <div class="ztor-accordion__item" data-state="open">
-      <button class="ztor-accordion__trigger" type="button" aria-expanded="true"><span data-i18n="fees.dim.eshop">E-Shop</span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
-      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)">
-        <div class="admin-table-wrap"><table class="ztor-table">
-          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
-          <tbody>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.eshop.physical">Direct sale · physical</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.eshop.digital">Direct sale · digital</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.eshop.bundle">Bundle</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.eshop.auction">Auction (on close)</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-          </tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <!-- 活動 Events -->
-    <div class="ztor-accordion__item" data-state="open">
-      <button class="ztor-accordion__trigger" type="button" aria-expanded="true"><span data-i18n="fees.dim.events">Events</span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
-      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)">
-        <div class="admin-table-wrap"><table class="ztor-table">
-          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
-          <tbody>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.events.onsite">On-site event ticket</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.events.online">Online event ticket</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.events.signup">Sign-up / free-event fee</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="0" data-general="0"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-          </tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <!-- 項目 Projects -->
-    <div class="ztor-accordion__item" data-state="open">
-      <button class="ztor-accordion__trigger" type="button" aria-expanded="true"><span data-i18n="fees.dim.projects">Projects</span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
-      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)">
-        <div class="admin-table-wrap"><table class="ztor-table">
-          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
-          <tbody>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.projects.funding">Crowdfunding success</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.projects.preorder">Pre-order</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.projects.rphys">Physical reward fulfilment</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.projects.rdigi">Digital reward fulfilment</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="5" data-general="5"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-          </tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <!-- OTT · 線上影音（v1.1 新增，all-in 40%：費率已含金流手續費，此葉結算不另計支付手續費）-->
-    <div class="ztor-accordion__item" data-state="open">
-      <button class="ztor-accordion__trigger" type="button" aria-expanded="true"><span data-i18n="fees.dim.ott">OTT · Streaming</span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
-      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)">
-        <div class="admin-table-wrap"><table class="ztor-table">
-          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
-          <tbody>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.ott.ppv">Pay-per-view (PPV)</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="40" data-general="40"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-          </tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <!-- IP · IP Bank / IP Market -->
-    <div class="ztor-accordion__item" data-state="open">
-      <button class="ztor-accordion__trigger" type="button" aria-expanded="true"><span data-i18n="fees.dim.ip">IP · IP Bank / IP Market</span><svg class="ztor-accordion__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
-      <div class="fee-tree__panel" style="padding-bottom:var(--sp-16)">
-        <div class="admin-table-wrap"><table class="ztor-table">
-          <thead><tr><th data-i18n="fees.col.type">Transaction type</th><th data-i18n="fees.col.rate">Platform fee</th><th class="fee-src" hidden data-i18n="fees.col.source">Source</th></tr></thead>
-          <tbody>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.ip.licensing">IP licensing fee</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="15" data-general="15"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.ip.royalty">Royalty share</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="10" data-general="10"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-            <tr><td class="ztor-table__feature" data-i18n="fees.leaf.ip.rental">IP rental</td><td><span class="amount-field amount-field--suffix" style="width:120px"><input class="input amount-field__input fee-rate-input" type="number" inputmode="decimal" value="10" data-general="10"><span class="amount-field__unit">%</span></span></td><td class="fee-src" hidden><span class="badge badge--neutral fee-source" data-i18n="fees.source.inherit">Inherited</span></td></tr>
-          </tbody>
-        </table></div>
-      </div>
-    </div>
-
-  </div>
-
+  <p class="text-sub" style="margin:0 0 var(--sp-16)" data-i18n="fees.round.sub">How amounts with decimals become what fans see and pay. Changes apply to new orders only.</p>
+  <div class="fee-tree__panel"><div class="admin-table-wrap"><table class="ztor-table" id="fee-round-table" style="min-width:760px">
+    <thead><tr><th style="width:18%" data-i18n="fees.round.col.cur">Currency</th><th style="width:27%" data-i18n="fees.round.col.conv">Converted price</th><th style="width:27%" data-i18n="fees.round.col.promo">After promo code</th><th data-i18n="fees.round.col.ex">Example</th></tr></thead>
+    <tbody>
+      <tr><td class="ztor-table__feature" data-i18n="currency.name.HKD">HKD</td><td><select class="select" data-round-cur="HKD" data-round-kind="conv"><option value="ceil0" selected data-i18n="fees.round.mode.ceil0">Round up to whole</option><option value="round0" data-i18n="fees.round.mode.round0">Round to whole</option><option value="round2" data-i18n="fees.round.mode.round2">Round to 2 decimals</option></select></td><td><select class="select" data-round-cur="HKD" data-round-kind="promo"><option value="ceil0" data-i18n="fees.round.mode.ceil0">Round up to whole</option><option value="round0" data-i18n="fees.round.mode.round0">Round to whole</option><option value="round2" selected data-i18n="fees.round.mode.round2">Round to 2 decimals</option></select></td><td class="text-sub" style="white-space:nowrap" data-round-ex="HKD"></td></tr>
+      <tr><td class="ztor-table__feature" data-i18n="currency.name.TWD">TWD</td><td><select class="select" data-round-cur="TWD" data-round-kind="conv"><option value="ceil0" selected data-i18n="fees.round.mode.ceil0">Round up to whole</option><option value="round0" data-i18n="fees.round.mode.round0">Round to whole</option><option value="round2" data-i18n="fees.round.mode.round2">Round to 2 decimals</option></select></td><td><select class="select" data-round-cur="TWD" data-round-kind="promo"><option value="ceil0" selected data-i18n="fees.round.mode.ceil0">Round up to whole</option><option value="round0" data-i18n="fees.round.mode.round0">Round to whole</option><option value="round2" data-i18n="fees.round.mode.round2">Round to 2 decimals</option></select></td><td class="text-sub" style="white-space:nowrap" data-round-ex="TWD"></td></tr>
+      <tr><td class="ztor-table__feature" data-i18n="currency.name.SGD">SGD</td><td><select class="select" data-round-cur="SGD" data-round-kind="conv"><option value="ceil0" selected data-i18n="fees.round.mode.ceil0">Round up to whole</option><option value="round0" data-i18n="fees.round.mode.round0">Round to whole</option><option value="round2" data-i18n="fees.round.mode.round2">Round to 2 decimals</option></select></td><td><select class="select" data-round-cur="SGD" data-round-kind="promo"><option value="ceil0" data-i18n="fees.round.mode.ceil0">Round up to whole</option><option value="round0" data-i18n="fees.round.mode.round0">Round to whole</option><option value="round2" selected data-i18n="fees.round.mode.round2">Round to 2 decimals</option></select></td><td class="text-sub" style="white-space:nowrap" data-round-ex="SGD"></td></tr>
+      <tr><td class="ztor-table__feature" data-i18n="currency.name.USD">USD</td><td><select class="select" data-round-cur="USD" data-round-kind="conv"><option value="ceil0" selected data-i18n="fees.round.mode.ceil0">Round up to whole</option><option value="round0" data-i18n="fees.round.mode.round0">Round to whole</option><option value="round2" data-i18n="fees.round.mode.round2">Round to 2 decimals</option></select></td><td><select class="select" data-round-cur="USD" data-round-kind="promo"><option value="ceil0" data-i18n="fees.round.mode.ceil0">Round up to whole</option><option value="round0" data-i18n="fees.round.mode.round0">Round to whole</option><option value="round2" selected data-i18n="fees.round.mode.round2">Round to 2 decimals</option></select></td><td class="text-sub" style="white-space:nowrap" data-round-ex="USD"></td></tr>
+    </tbody>
+  </table></div></div>
+  <p class="field__hint field__hint--fact" style="margin:var(--sp-8) 0 0" data-i18n="fees.round.hint">Example: an item priced at HKD 1,000, then with a 10% promo code. Sample rates, without the currency swap fee; HKD is the original price, so it isn’t converted. The discount starts from the price the fan sees.</p>
 </section>
 
-</div><!-- /tab-panel settings -->
+</div><!-- /currency -->
 
-<!-- ===== Tab 2：版本歷史 ===== -->
 <div class="tab-panel" data-panel="history">
-<!-- F4 版本歷史：append-only（spec 5.1.0.3 F4）-->
 <section class="form-section form-section--outlined">
-  <div class="form-section__head">
-    <h3 class="form-section__title" data-i18n="fees.history.title">Version history</h3>
+  <div class="form-section__head form-section__head--actions">
+    <div class="form-section__head-titles"><h3 class="form-section__title" data-i18n="fees.history.title">Version history</h3></div>
+    <div class="form-section__head-actions"><select class="select select--outline" id="fee-hist-filter" aria-label="Filter by topic" data-i18n-aria-label="fees.history.filter">
+      <option value="" data-i18n="fees.history.all">All topics</option><option value="platform" data-i18n="fees.tab.platform">Platform fee</option><option value="deduct" data-i18n="fees.tab.deduct">Other deductions</option><option value="currency" data-i18n="fees.tab.currency">Currency &amp; exchange</option>
+    </select></div>
   </div>
-  <div class="admin-table-wrap">
-    <table class="ztor-table">
-      <thead>
-        <tr>
-          <th data-sort="text" data-i18n="fees.history.col.version">Version</th>
-          <th data-sort="text" data-i18n="fees.history.col.effective">Effective</th>
-          <th data-sort="text" data-i18n="fees.history.col.scope">Scope</th>
-          <th data-sort="text" data-i18n="fees.history.col.change">Change</th>
-        </tr>
-      </thead>
-      <tbody id="fee-history-body">
-        <tr><td class="ztor-table__feature">cfg-2026.02</td><td>2026-02-01 →</td><td data-i18n="fees.scope.default">Default rates</td><td class="text-sub">E-Shop · auction 12% → 10%</td></tr>
-        <tr><td class="ztor-table__feature">cfg-2025.11</td><td>2025-11-01 — 2026-01-31</td><td><span data-i18n="fees.scope.exc">Exception</span> · Neon Harbor Studio</td><td class="text-sub">IP · licensing 15% → 12%</td></tr>
-        <tr><td class="ztor-table__feature">cfg-2025.09</td><td>2025-09-01 — 2025-10-31</td><td data-i18n="fees.scope.default">Default rates</td><td class="text-sub">Initial</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <div class="admin-table-wrap"><table class="ztor-table"><thead><tr>
+    <th data-sort="text" data-i18n="fees.history.col.version">Version</th><th data-sort="text" data-i18n="fees.history.col.effective">Effective</th><th data-sort="text" data-i18n="fees.history.col.topic">Topic</th><th data-sort="text" data-i18n="fees.history.col.change">Change</th>
+  </tr></thead><tbody id="fee-history-body"></tbody></table></div>
 </section>
-</div><!-- /tab-panel history -->
-
-<!-- ===== Tab 3：費率例外（逐 Creator 覆寫、逐葉粒度；spec 5.1.0.3 F3／D141）===== -->
-<div class="tab-panel" data-panel="exceptions">
-<section class="form-section form-section--outlined">
-  <div class="fee-exc">
-    <!-- 「＋新增例外」鈕已移到分頁工具列右側（依分頁切換），此處只留說明 -->
-    <p class="text-sub" style="margin:0 0 var(--sp-16)" data-i18n="fees.exc.hint">Creators here override specific rates; everything else inherits the default.</p>
-
-    <div class="admin-table-wrap">
-      <table class="ztor-table" id="fee-exc-table">
-        <thead><tr>
-          <th data-sort="text" data-i18n="fees.exc.col-creator">Creator</th>
-          <th data-sort="text" data-i18n="fees.exc.col-override">Overrides</th>
-          <th data-i18n="fees.exc.col-actions"></th>
-        </tr></thead>
-        <tbody id="fee-exc-body"></tbody>
-      </table>
-    </div>
-    <p class="text-sub" id="fee-exc-empty" hidden style="margin:var(--sp-16) 0 0" data-i18n="fees.exc.empty">No rate exceptions yet — every Creator uses the default rates.</p>
-  </div>
-</section>
-</div><!-- /tab-panel exceptions -->
+</div><!-- /history -->
 
 </div>
 <footer class="app-footer"><span>Ztor Creator Studio · R 2.3 prototype</span><span>·</span><span data-i18n="admin.studio">Admin Creator Studio</span></footer>
@@ -304,24 +313,30 @@
 <!-- 費率例外編輯彈窗掛載點（partial 注入）-->
 <div data-fee-exc-modal-host></div>
 
-<!-- 延遲生效彈窗：儲存下拉選「延遲生效」時開啟，選生效日後排程新版本
-     （即原「費率版本與生效範圍」內容，去掉目前版本）。 -->
-<div class="payout-modal" id="fee-delay-modal" hidden>
-  <section class="payout-dialog" role="dialog" aria-modal="true" aria-labelledby="fee-delay-title">
+<!-- 儲存確認：先列出異動，再選立即或指定日期生效 -->
+<div class="payout-modal" id="fee-review-modal" hidden>
+  <section class="payout-dialog" role="dialog" aria-modal="true" aria-labelledby="fee-review-title">
     <div class="payout-dialog__head">
-      <h2 class="payout-dialog__title" id="fee-delay-title" data-i18n="fees.delay.title">Schedule effective date</h2>
-      <button class="btn btn--icon" type="button" aria-label="Close" data-i18n-aria-label="fees.exc.cancel" data-fee-delay-close><i data-lucide="x" class="ztor-icon"></i></button>
+      <h2 class="payout-dialog__title" id="fee-review-title" data-i18n="fees.review.title">Review changes</h2>
+      <button class="btn btn--icon" type="button" aria-label="Close" data-i18n-aria-label="fees.review.close" data-fee-close><i data-lucide="x" class="ztor-icon"></i></button>
     </div>
     <div class="payout-dialog__body">
-      <p class="text-sub" style="margin:0 0 var(--sp-16)" data-i18n="fees.delay.hint">Pick when the new rates take effect; existing rates stay until then.</p>
-      <label class="field">
-        <span class="field__label" data-i18n="fees.version.effective">Effective from</span>
-        <input class="input" id="fee-effective" type="date" value="2026-08-01" style="max-width:var(--w-220)">
-      </label>
+      <div class="fee-review">
+        <div id="fee-review-list" class="fee-review"></div>
+        <div class="fee-eff">
+          <span class="field__label" id="fee-eff-label" data-i18n="fees.version.effective">Effective from</span>
+          <div class="radio-list" role="radiogroup" aria-labelledby="fee-eff-label">
+            <button type="button" class="radio-list__item radio-list__item--active" role="radio" aria-checked="true" data-eff="now"><span class="radio-list__dot"></span><span class="radio-list__text"><span class="radio-list__title" data-i18n="fees.eff.now">Right away</span></span></button>
+            <button type="button" class="radio-list__item" role="radio" aria-checked="false" data-eff="later"><span class="radio-list__dot"></span><span class="radio-list__text"><span class="radio-list__title" data-i18n="fees.eff.later">On a date</span></span></button>
+          </div>
+          <div id="fee-eff-date-wrap" hidden><input class="input" id="fee-eff-date" type="date" aria-label="Effective date" data-i18n-aria-label="fees.eff.date" style="max-width:var(--w-220)"><p class="field__error" id="fee-eff-err" role="alert" hidden data-i18n="fees.eff.err">Pick a date after today.</p></div>
+          <p class="field__hint field__hint--fact" id="fee-th-note" data-feat="S146" hidden data-i18n="fees.eff.th">Alert thresholds don’t follow the effective date. New values apply from the next daily check.</p>
+        </div>
+      </div>
     </div>
-    <div class="payout-dialog__foot" style="display:flex;gap:var(--sp-8);justify-content:flex-end;padding:var(--sp-16) var(--sp-24) var(--sp-24)">
-      <button class="btn btn--ghost" type="button" data-fee-delay-close data-i18n="fees.exc.cancel">Cancel</button>
-      <button class="btn btn--primary" type="button" id="fee-delay-confirm" data-i18n="fees.delay.confirm">Schedule</button>
+    <div class="payout-dialog__foot" style="justify-content:flex-end">
+      <button class="btn btn--ghost" type="button" data-fee-close data-i18n="fees.exc.cancel">Cancel</button>
+      <button class="btn btn--primary" type="button" id="fee-confirm">Save changes</button>
     </div>
   </section>
 </div>
@@ -373,6 +388,7 @@
 <script src="js/currency.js?v=r2.2"></script><!-- 平台基準幣別（D316）：固定額的符號與換算讀數 -->
 <script src="partials/fee-exception-modal.js?v=r2.2"></script>
 <script src="js/table-sort.js?v=r2.2"></script>
+<script src="js/toast.js?v=r2.2"></script>
 <script src="js/ztor-dialog.js?v=r2.2"></script><!-- 匯率告警彈窗：有未儲存修改時關閉前的確認（5.1.8） -->
 <script>
   /* 平台費率頁互動（spec 5.1.0.3 F2–F4）——demo，非真後端。
@@ -411,7 +427,7 @@
     function findIdx(id) { for (var i = 0; i < state.length; i++) { if (state[i].id === id) return i; } return -1; }
 
     /* accordion 展開：委派到 document，只認費率樹——設定分頁預設樹 #fee-tree、
-       例外分頁編輯器 .fee-exc，以及例外彈窗內的 clone（[data-fx-tree]，掛在頁面層 modal host）。 */
+       例外編輯器 .fee-exc，以及例外彈窗內的 clone（[data-fx-tree]，掛在頁面層 modal host）。 */
     document.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('.ztor-accordion__trigger') : null;
       if (!btn || (!btn.closest('#fee-tree') && !btn.closest('.fee-exc') && !btn.closest('[data-fx-tree]'))) return;
@@ -473,8 +489,8 @@
       if (!keys.length) return t('fees.exc.none', 'No overrides yet');
       if (keys.length <= 2) {
         return keys.map(function (kk) {
-          return leafLabel(kk) + ' ' + (LEAF[kk] ? LEAF[kk].def : '?') + '%→' + ex.ov[kk] + '%';
-        }).join('、');
+          return leafLabel(kk) + colon() + (LEAF[kk] ? LEAF[kk].def : '?') + '% → ' + ex.ov[kk] + '%';
+        }).join(sep());
       }
       return t('fees.exc.count', '{n} overrides').replace('{n}', String(keys.length));
     }
@@ -483,24 +499,50 @@
        eff＝生效日 ISO；未傳＝今天（立即生效）。生效日在未來時，該版本標「待生效」。
        頁面已無「目前版本」徽章（Figma 865-100 撤除該卡），版本資訊只留在版本歷史分頁。 */
     function todayISO() { var d = new Date(); d.setHours(0, 0, 0, 0); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-    function addHistory(scope, change, eff) {
-      eff = eff || todayISO();
-      var ver = 'cfg-' + eff.slice(0, 7).replace('-', '.'),
-          hist = document.getElementById('fee-history-body');
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      var isFuture = new Date(eff + 'T00:00:00') > today;
-      if (!hist) return;
-      var tr = document.createElement('tr'),
-          c0 = document.createElement('td'), c1 = document.createElement('td'),
-          c2 = document.createElement('td'), c3 = document.createElement('td');
-      c0.className = 'ztor-table__feature'; c0.textContent = ver + (isFuture ? ' · ' + t('fees.version.pending', 'pending') : '');
-      c1.textContent = (eff || '—') + ' →';
-      c2.textContent = scope;
-      c3.className = 'text-sub'; c3.textContent = change || '—';
-      tr.appendChild(c0); tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
-      hist.insertBefore(tr, hist.firstChild);
-      if (window.ztorTableSort) window.ztorTableSort.refresh(hist.closest('table'));   // 新版本排最上＝新的預設順序
+    var TOPICS = ['platform', 'deduct', 'currency'];
+    function topicText(k) { return t('fees.tab.' + k); }
+    var hist = document.getElementById('fee-history-body'), histFilter = document.getElementById('fee-hist-filter');
+    function filterHist() {
+      var v = histFilter.value;   // 初始版本涵蓋所有主題，所以篩選一定有結果
+      Array.prototype.forEach.call(hist.rows, function (r) { r.hidden = !!v && (' ' + r.getAttribute('data-topics') + ' ').indexOf(' ' + v + ' ') < 0; });
     }
+    histFilter.addEventListener('change', filterHist);
+    /* 每列的文字都用函式給，切語言時整列重畫 */
+    var histRows = [];
+    function paintRow(r) {
+      r.tr.innerHTML = '';
+      [r.ver, r.eff, r.scope].forEach(function (f, n) { var td = document.createElement('td'); if (!n) td.className = 'ztor-table__feature'; td.textContent = f(); r.tr.appendChild(td); });
+      var c = document.createElement('td'); c.className = 'text-sub';
+      r.lines.forEach(function (l) { var d = document.createElement('div'); d.className = 'fee-hist-line'; d.textContent = l(); c.appendChild(d); });
+      r.tr.appendChild(c);
+    }
+    function topicList(ks) { return ks.length === TOPICS.length ? t('fees.history.all') : ks.map(topicText).join(sep()); }
+    function colon() { return sep() === ', ' ? ': ' : '：'; }
+    function sep() { return window.ztorLang && window.ztorLang.get().indexOf('zh') !== 0 ? ', ' : '、'; }
+    function addRow(topics, ver, eff, scope, lines) {
+      var r = { tr: document.createElement('tr'), ver: ver, eff: function () { return eff; }, scope: scope, lines: lines };
+      r.tr.setAttribute('data-topics', topics.join(' '));
+      histRows.push(r); paintRow(r);
+      hist.insertBefore(r.tr, hist.firstChild);
+      if (window.ztorTableSort) window.ztorTableSort.refresh(hist.closest('table'));
+      filterHist();
+    }
+    function K(x) { return function () { return x; }; }
+    /* 例外彈窗存檔與移除時呼叫：例外只屬於平台費 */
+    /* before／after＝這位創作者改之前、改之後的覆寫；沒有覆寫的項目用預設費率。沒有差別就不記。 */
+    function addHistory(name, before, after, head) {
+      var eff = todayISO(), rate = function (ov, k) { return ov[k] !== undefined ? ov[k] : (LEAF[k] ? LEAF[k].def : '?'); };
+      var lines = Object.keys(LEAF).filter(function (k) { return String(rate(before, k)) !== String(rate(after, k)); }).map(function (k) {
+        var a = rate(before, k), b = rate(after, k);
+        return function () { return leafLabel(k) + colon() + a + '% → ' + b + '%'; };
+      });
+      if (head) lines.unshift(head);
+      if (!lines.length) return;
+      addRow(['platform'], K('cfg-' + eff.slice(0, 7).replace('-', '.')), eff + ' →', function () { return topicText('platform') + ' · ' + t('fees.scope.exc') + ' · ' + name; }, lines);
+    }
+    addRow(TOPICS, K('cfg-2025.09'), '2025-09-01 — 2025-10-31', function () { return topicList(TOPICS); }, [function () { return t('fees.history.seed.init'); }]);
+    addRow(['platform'], K('cfg-2025.11'), '2025-11-01 — 2026-01-31', function () { return topicText('platform') + ' · ' + t('fees.scope.exc') + ' · Neon Harbor Studio'; }, [function () { return leafLabel('ip.licensing') + colon() + '15% → 12%'; }]);
+    addRow(['platform'], K('cfg-2026.02'), '2026-02-01 →', function () { return topicText('platform'); }, [function () { return t('fees.dim.eshop') + ' · ' + leafLabel('eshop.auction') + colon() + '12% → 10%'; }]);
 
     /* 把預設樹 clone 進指定容器（供彈窗）：顯示來源欄、輸入以 placeholder 帶預設、填入既有覆寫、
        自動展開有覆寫的維度。回傳 readOverrides() 供儲存時讀值。 */
@@ -508,6 +550,7 @@
       container.innerHTML = '';
       var clone = tree.cloneNode(true);
       clone.removeAttribute('id');
+      Array.prototype.forEach.call(clone.querySelectorAll('.fee-sum'), function (x) { x.remove(); });
       Array.prototype.forEach.call(clone.querySelectorAll('tbody tr'), function (tr) {
         var inp = tr.querySelector('.fee-rate-input');
         if (inp) {
@@ -595,7 +638,7 @@
         /* 移除例外也建新版本＋寫入版本歷史（金流規則變更須可稽核，spec 5.1.0.3 F4）*/
         var removed = state[idx];
         state.splice(idx, 1);
-        addHistory(t('fees.scope.exc', 'Exception') + ' · ' + removed.name, t('fees.exc.removed', 'Removed exception'));
+        addHistory(removed.name, removed.ov, {}, function () { return t('fees.exc.removed', 'Removed exception'); });
         render();
         return;
       }
@@ -689,13 +732,13 @@
       if (saveEl) saveEl.addEventListener('click', function () {
         var ov = readOv ? readOv() : {};
         if (mode === 'edit' && current) {
+          addHistory(current.name, current.ov, ov);
           current.ov = ov;
-          addHistory(t('fees.scope.exc', 'Exception') + ' · ' + current.name, summaryOf(current));
         } else {
           if (!pickedId) { if (searchEl) searchEl.focus(); return; }
           var ex = { id: pickedId, name: pickedName, ov: ov };
           if (findIdx(pickedId) < 0) state.push(ex);
-          addHistory(t('fees.scope.exc', 'Exception') + ' · ' + pickedName, summaryOf(ex));
+          addHistory(pickedName, {}, ov);
         }
         render();
         closeModal();
@@ -708,153 +751,205 @@
     var addBtn = document.getElementById('fee-exc-add');
     if (addBtn) addBtn.addEventListener('click', function () { openModal('add'); });
 
-    /* 儲存分割鈕（結構參考 Figma 865-100）：按「儲存」＝立即生效（今天發版）；
-       按箭頭才開下拉（立即生效／延遲生效）。延遲＝開彈窗選生效日再發版（待生效）。 */
-    var saveNow = document.getElementById('fee-save-now'),
-        saveDD = document.getElementById('fee-save-dd'),
-        delayModal = document.getElementById('fee-delay-modal');
-    /* 換匯手續費改了哪些幣別配對（D514、D540）：寫進版本歷史的「異動」欄，存完以新值為基準 */
-    var swapSaved = {};
-    function swapCode(inp) { return inp.getAttribute('data-pair'); }
-    function swapInputs() { return swapTable ? Array.prototype.slice.call(swapTable.querySelectorAll('.fee-rate-input')) : []; }
-    function swapLabel(code) { return t('fees.swap.title', 'Currency swap fee') + ' · ' + t('fees.swap.pair.' + code, code.replace('-', '↔')); }   // D540：版本歷史的異動寫幣別配對（鍵是 HKD-USD 這種配對碼）
-    function swapChange() {
-      var out = [];
-      swapInputs().forEach(function (inp) {
-        var k = swapCode(inp);
-        if (inp.value === swapSaved[k]) return;
-        out.push(swapLabel(k) + ' ' + swapSaved[k] + '% → ' + inp.value + '%');
-        swapSaved[k] = inp.value;
-      });
-      return out.join('、') || '—';
+    /* ===== 分頁與儲存（D594）=====
+       每個欄位登記一次：屬於哪個主題、叫什麼、值怎麼寫。分頁小點、儲存鈕、確認彈窗、操作紀錄都讀這一份。 */
+    var roundTable = document.getElementById('fee-round-table');
+    var ROUND_SAMPLE = { HKD: 1000, TWD: 4229.41, SGD: 166.09, USD: 127.64 };
+    function roundSelects() { return roundTable ? Array.prototype.slice.call(roundTable.querySelectorAll('select[data-round-cur]')) : []; }
+    function roundKey(sel) { return sel.getAttribute('data-round-cur') + '.' + sel.getAttribute('data-round-kind'); }
+    function roundModeText(m) { return t('fees.round.mode.' + m, m); }
+    /* 先收掉浮點尾巴再進位，免得剛好整除的金額多進一位 */
+    function roundBy(mode, n) {
+      var k = mode === 'round2' ? 100 : 1, v = Number((n * k).toFixed(6));
+      return (mode === 'ceil0' ? Math.ceil(v) : Math.round(v)) / k;
     }
-
-    /* D539 退場：新增幣別（D517 決定四、S135）——幣別值域固定四種，換匯手續費表就是 HTML 裡的六個配對列（D540）。 */
-    swapInputs().forEach(function (inp) { swapSaved[swapCode(inp)] = inp.value; });
-
-    /* 告警門檻（修訂 D543／D544；F6 表格第三欄）：一般數值、必填、必須大於 0；預設＝該配對手續費。
-       改某列手續費時，同一列門檻立刻被設成新手續費（蓋掉自訂值），之後仍可在儲存前另填。
-       跟著頁面儲存鈕一起存，但不是費率版本：
-       只改門檻時不產生版本列，改在版本歷史表寫一行「告警門檻 · 配對：舊 → 新」（版本欄留 —）；
-       延遲生效不延後門檻，門檻從下一次每日檢查起生效（〔推導〕，ASSUMPTIONS UIA-344）。
-       起始：SGD↔TWD 3.5%（對應 emails/rate-alert-zh.html 範例），其餘 3%（與手續費相同）。 */
-    function thInputs() { return swapTable ? Array.prototype.slice.call(swapTable.querySelectorAll('.fee-th-input')) : []; }
-    /* D549（2026-11-24）：S146 未排定，交付版把門檻欄整欄收起（devtools 的 .ztd-ver-hidden）——
-       收起的門檻不參與儲存檢查、也不寫異動行，否則看不到的必填欄會擋住儲存，版本歷史也會冒出門檻異動。 */
-    function thShown(inp) { return !inp.closest('.ztd-ver-hidden'); }
-    function thActive() { return thInputs().filter(thShown); }
-    function thCode(inp) { return inp.getAttribute('data-th-pair'); }
+    function roundMoney(cur, mode, n) {
+      var d = mode === 'round2' ? 2 : 0;
+      return cur + ' ' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+    function paintRound() {
+      if (!roundTable) return;
+      var mode = {};
+      roundSelects().forEach(function (s) {
+        mode[roundKey(s)] = s.value;
+        var name = t('currency.name.' + s.getAttribute('data-round-cur')) + ' · ' + t('fees.round.col.' + s.getAttribute('data-round-kind'));
+        s.setAttribute('aria-label', name);
+        if (s.zselect) s.zselect.btn.setAttribute('aria-label', name);   // 切語言時，自製下拉的觸發鈕也要換名字
+      });
+      Array.prototype.forEach.call(roundTable.querySelectorAll('[data-round-ex]'), function (td) {
+        var c = td.getAttribute('data-round-ex'), same = c === 'HKD';
+        var price = same ? ROUND_SAMPLE[c] : roundBy(mode[c + '.conv'], ROUND_SAMPLE[c]);
+        var paid = roundBy(mode[c + '.promo'], price * 0.9);
+        td.textContent = roundMoney(c, same ? 'ceil0' : mode[c + '.conv'], price) + ' → ' + roundMoney(c, mode[c + '.promo'], paid);
+      });
+    }
+    function norm(el) { return el.tagName === 'SELECT' ? el.value : (el.value === '' ? '' : String(Number(el.value))); }
+    var FIELDS = [];
+    function reg(el, topic, label, fmt, th) { if (el) FIELDS.push({ el: el, topic: topic, label: label, fmt: fmt, th: !!th, saved: norm(el) }); }
+    function pct(v) { return v + '%'; }
     function pairLabel(k) { return t('fees.swap.pair.' + k, k.replace('-', '↔')); }
-    var thSaved = {};
-    thInputs().forEach(function (inp) { thSaved[thCode(inp)] = inp.value; });
-    var thReset = {};   // 這一輪因手續費改動而被重設的配對（寫異動行時加註「隨手續費重設」）
-    function thLabel() {
-      thInputs().forEach(function (inp) { inp.setAttribute('aria-label', t('fees.alert.col.threshold', 'Alert threshold') + ' · ' + pairLabel(thCode(inp))); });
-    }
-    function thInvalid(inp) {
-      if (inp.validity && inp.validity.badInput) return true;
-      if (inp.value === '') return true;
-      var n = Number(inp.value);
-      return !isFinite(n) || n <= 0;
-    }
-    function showThErr(inp) {
-      var el = document.getElementById('fee-th-err-' + thCode(inp)), bad = thInvalid(inp);
-      if (el) { el.hidden = !bad; el.textContent = bad ? t('fees.alert.err.threshold', 'Enter a number greater than 0.') : ''; }
-      if (bad) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
-      return bad;
-    }
-    /* 儲存前檢查：有不合格的門檻就擋下整個儲存、焦點移到第一個錯的欄位 */
-    function thBlocked() {
-      var firstBad = null;
-      thActive().forEach(function (inp) { if (showThErr(inp) && !firstBad) firstBad = inp; });
-      if (firstBad) { firstBad.focus(); return true; }
-      return false;
-    }
-    function thText(v) { return v + '%'; }
-    /* 門檻異動：每個改過的配對在版本歷史寫一行（不是版本），存完以新值為基準 */
-    function thLog() {
-      var n = 0;
-      thActive().forEach(function (inp) {
-        var k = thCode(inp), v = String(Number(inp.value)), wasReset = thReset[k];
-        delete thReset[k];
-        if (v === thSaved[k]) return;
-        addLog(t('fees.alert.col.threshold', 'Alert threshold') + ' · ' + pairLabel(k), thText(thSaved[k]) + ' → ' + thText(v) + (wasReset ? t('fees.alert.th.reset', ' (reset with fee)') : ''));
-        thSaved[k] = v; inp.value = v; n++;
+    Array.prototype.forEach.call(tree.querySelectorAll('.ztor-accordion__item'), function (it) {
+      var dim = it.querySelector('.ztor-accordion__trigger [data-i18n]').getAttribute('data-i18n');
+      Array.prototype.forEach.call(it.querySelectorAll('tbody tr'), function (tr) {
+        var k = leafKeyOf(tr), el = tr.querySelector('.fee-rate-input');
+        el.setAttribute('aria-label', leafLabel(k));
+        reg(el, 'platform', function () { return t(dim) + ' · ' + leafLabel(k); }, pct);
       });
-      return n;
-    }
-    function addLog(scope, change) {
-      var hist = document.getElementById('fee-history-body');
-      if (!hist) return;
-      var tr = document.createElement('tr');
-      [['ztor-table__feature', '—'], ['', todayISO()], ['', scope], ['text-sub', change]].forEach(function (c) {
-        var td = document.createElement('td');
-        if (c[0]) td.className = c[0];
-        td.textContent = c[1];
-        tr.appendChild(td);
-      });
-      hist.insertBefore(tr, hist.firstChild);
-      if (window.ztorTableSort) window.ztorTableSort.refresh(hist.closest('table'));
-    }
-    /* 其他費率欄（平台費樹、支付手續費）有沒有改：只改門檻時不該產生費率版本 */
-    function rateInputs() {
-      var panel = document.querySelector('.tab-panel[data-panel="settings"]');
-      return panel ? Array.prototype.slice.call(panel.querySelectorAll('input')).filter(function (i) { return !i.classList.contains('fee-th-input'); }) : [];
-    }
-    var rateSaved = rateInputs().map(function (i) { return i.value; });
-    function ratesDirty() { return rateInputs().some(function (i, n) { return i.value !== rateSaved[n]; }); }
-    /* 一次儲存：門檻先寫異動行；費率沒改且有門檻異動 → 不產生版本；其餘照舊寫一筆版本 */
-    function doSave(eff) {
-      var feeDirty = ratesDirty(), thCount = thLog();
-      if (!feeDirty && thCount) return;
-      addHistory(t('fees.scope.default', 'Default rates'), swapChange(), eff);
-      rateSaved = rateInputs().map(function (i) { return i.value; });
-    }
-    if (swapTable) {
-      swapTable.addEventListener('input', function (e) {
-        var inp = e.target;
-        if (inp.classList.contains('fee-th-input')) { delete thReset[thCode(inp)]; showThErr(inp); }   // 使用者自己改門檻：不再算「隨手續費重設」
-        else if (inp.classList.contains('fee-rate-input')) {
-          var k = inp.getAttribute('data-pair'), th = swapTable.querySelector('.fee-th-input[data-th-pair="' + k + '"]');
-          if (th) { th.value = inp.value; thReset[k] = true; if (!thInvalid(th)) showThErr(th); }   // 改手續費 → 同列門檻立刻重設成新手續費（打字途中不跳錯，只清掉舊錯誤；儲存時再檢查）
-        }
-      });
-    }
-    thLabel();
-    document.addEventListener('ztor:lang-changed', function () {
-      thLabel();
-      thInputs().forEach(function (inp) { if (inp.getAttribute('aria-invalid')) showThErr(inp); });
     });
+    [['atom', 'Atom'], ['stripe', 'Stripe']].forEach(function (p) {
+      var el = document.getElementById('fee-payment-' + p[0]);
+      el.setAttribute('aria-label', t('fees.f.pct').replace('{n}', p[1]));
+      reg(el, 'deduct', function () { return t('fees.payment.title') + ' · ' + t('fees.f.pct').replace('{n}', p[1]); }, pct);
+      reg(document.getElementById('fee-payment-' + p[0] + '-fixed'), 'deduct', function () { return t('fees.payment.title') + ' · ' + t('fees.f.fixed').replace('{n}', p[1]); }, function (v) { return 'HKD ' + Number(v).toFixed(2); });
+    });
+    reg(document.getElementById('fee-reserve'), 'deduct', function () { return t('fees.deduct.reserve'); }, pct);
+    reg(document.getElementById('fee-refund'), 'deduct', function () { return t('fees.deduct.refund'); }, pct);
+    Array.prototype.forEach.call(swapTable.querySelectorAll('.fee-rate-input'), function (el) { reg(el, 'currency', function () { return t('fees.swap.title') + ' · ' + pairLabel(el.getAttribute('data-pair')); }, pct); });
+    Array.prototype.forEach.call(swapTable.querySelectorAll('.fee-th-input'), function (el) {
+      el.setAttribute('aria-label', t('fees.alert.col.threshold') + ' · ' + pairLabel(el.getAttribute('data-th-pair')));
+      reg(el, 'currency', function () { return t('fees.alert.col.threshold') + ' · ' + pairLabel(el.getAttribute('data-th-pair')); }, pct, true);
+    });
+    roundSelects().forEach(function (el) { reg(el, 'currency', function () { return t('fees.round.title') + ' · ' + t('currency.name.' + el.getAttribute('data-round-cur')) + ' · ' + t('fees.round.col.' + el.getAttribute('data-round-kind')); }, roundModeText); });
 
-    function closeDelay() { if (delayModal) delayModal.hidden = true; }
-    function openDelay() { if (delayModal) delayModal.hidden = false; }
-    if (saveNow) saveNow.addEventListener('click', function () {
-      if (thBlocked()) return;
-      doSave(todayISO());   // 主鈕＝立即生效
-    });
-    if (saveDD) saveDD.addEventListener('click', function (e) {
-      var it = e.target.closest ? e.target.closest('[data-save]') : null;
-      if (!it) return;
-      saveDD.open = false;   // 選完收下拉
-      if (thBlocked()) return;
-      if (it.getAttribute('data-save') === 'now') {
-        doSave(todayISO());   // 立即：今天生效
-      } else {
-        openDelay();   // 延遲：開生效日彈窗（門檻不延後，按確認時一起寫異動行）
-      }
-    });
-    if (delayModal) {
-      Array.prototype.forEach.call(document.querySelectorAll('[data-fee-delay-close]'), function (b) { b.addEventListener('click', closeDelay); });
-      delayModal.addEventListener('click', function (e) { if (e.target === delayModal) closeDelay(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !delayModal.hidden) closeDelay(); });
-      var delayConfirm = document.getElementById('fee-delay-confirm');
-      if (delayConfirm) delayConfirm.addEventListener('click', function () {
-        var effEl = document.getElementById('fee-effective'), eff = effEl ? effEl.value : '';
-        if (thBlocked()) { closeDelay(); return; }
-        doSave(eff || todayISO());
-        closeDelay();
-      });
+    var saveBtnMain = document.getElementById('fee-save'), review = document.getElementById('fee-review-modal'), listEl = document.getElementById('fee-review-list');
+    function shown(f) { return !f.el.closest('.ztd-ver-hidden'); }
+    function changed() { return FIELDS.filter(function (f) { return shown(f) && norm(f.el) !== f.saved; }); }
+    function bad(f) {
+      if (f.el.tagName === 'SELECT') return false;
+      var n = Number(f.el.value);
+      return f.el.value === '' || (f.el.validity && f.el.validity.badInput) || !isFinite(n) || n < 0 || (f.th && n === 0);
     }
+    function rangeText(it) {
+      var v = Array.prototype.map.call(it.querySelectorAll('.fee-rate-input'), function (x) { return Number(x.value); }), a = Math.min.apply(0, v), b = Math.max.apply(0, v);
+      return t(v.length === 1 ? 'fees.range.1' : 'fees.range').replace('{n}', v.length).replace('{r}', a === b ? a + '%' : a + '%–' + b + '%');
+    }
+    function paint() {
+      var c = changed();
+      saveBtnMain.disabled = !c.length;
+      saveBtnMain.textContent = c.length ? t(c.length === 1 ? 'fees.save.1' : 'fees.save.n').replace('{n}', c.length) : t('fees.version.save');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-tabs] .tabs__item'), function (b) { var dot = b.querySelector('.tabs__item-dot'); if (dot) dot.hidden = !c.some(function (f) { return f.topic === b.dataset.tab; }); });
+      Array.prototype.forEach.call(tree.querySelectorAll('.ztor-accordion__item'), function (it) { it.querySelector('.fee-sum').textContent = rangeText(it); });
+      FIELDS.forEach(function (f) { if (f.el.getAttribute('aria-invalid') && !bad(f)) markBad(f, false); });
+    }
+    function markBad(f, on) {
+      if (on) f.el.setAttribute('aria-invalid', 'true'); else f.el.removeAttribute('aria-invalid');
+      var box = f.el.closest('.amount-field'), p = box && box.parentNode.querySelector('.field__error');
+      if (!p && on && box) { p = document.createElement('p'); p.className = 'field__error'; p.setAttribute('role', 'alert'); box.parentNode.appendChild(p); }
+      if (p) { p.hidden = !on; p.textContent = on ? (t(f.th ? 'fees.alert.err.threshold' : 'fees.err.rate')) : ''; }
+    }
+    document.addEventListener('input', function (e) {
+      if (!e.target.closest || !e.target.closest('.tab-panel')) return;
+      var pair = e.target.getAttribute('data-pair');
+      if (pair) { var th = swapTable.querySelector('[data-th-pair="' + pair + '"]'); if (th) {   // 改手續費 → 同列門檻跟著重設（D543）；手續費改回已存的值，門檻也回到已存的值
+          var fee = FIELDS.filter(function (f) { return f.el === e.target; })[0], thf = FIELDS.filter(function (f) { return f.el === th; })[0];
+          th.value = norm(e.target) === fee.saved ? thf.saved : e.target.value;
+        } }
+      paint();
+    });
+    roundTable.addEventListener('change', function () { paintRound(); paint(); });
+    /* 讀螢幕軟體念的欄位名，切語言時一起換（下拉在 paintRound 處理） */
+    function relabel() { FIELDS.forEach(function (f) { if (f.el.tagName !== 'SELECT') f.el.setAttribute('aria-label', f.label()); }); }
+    document.addEventListener('ztor:lang-changed', function () { paintRound(); relabel(); paint(); histRows.forEach(paintRow); render(); if (!review.hidden) { setEff(effMode); renderReview(); } });
+
+    /* 分頁：依主題；操作紀錄沒有可儲存的東西，但有未儲存變更時鈕仍留著 */
+    var tablist = document.querySelector('[data-tabs]');
+    function showTab(name) {
+      Array.prototype.forEach.call(tablist.querySelectorAll('.tabs__item'), function (b) { var on = b.dataset.tab === name; b.classList.toggle('tabs__item--active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      Array.prototype.forEach.call(document.querySelectorAll('.tab-panel[data-panel]'), function (p) { p.classList.toggle('tab-panel--active', p.dataset.panel === name); });
+    }
+    tablist.addEventListener('click', function (e) { var b = e.target.closest('.tabs__item'); if (b) showTab(b.dataset.tab); });
+
+    /* 確認彈窗 */
+    var effMode = 'now', effDate = document.getElementById('fee-eff-date'), effErr = document.getElementById('fee-eff-err');
+    function setEff(m) {
+      effMode = m;
+      Array.prototype.forEach.call(review.querySelectorAll('[data-eff]'), function (b) { var on = b.dataset.eff === m; b.classList.toggle('radio-list__item--active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      document.getElementById('fee-eff-date-wrap').hidden = m !== 'later';
+      document.getElementById('fee-confirm').textContent = t(m === 'later' ? 'fees.delay.confirm' : 'fees.review.confirm');
+      effErr.hidden = true;
+      paintNote();
+    }
+    function paintNote() { document.getElementById('fee-th-note').hidden = !(effMode === 'later' && changed().some(function (f) { return f.th; })); }
+    function span(cls, text) { var x = document.createElement('span'); x.className = cls; x.textContent = text; return x; }
+    function renderReview() {
+      var c = changed();
+      listEl.innerHTML = '';
+      if (!c.length) { closeReview(); return; }
+      TOPICS.forEach(function (k) {
+        var fs = c.filter(function (f) { return f.topic === k; });
+        if (!fs.length) return;
+        var g = document.createElement('div'), h = document.createElement('h3');
+        h.className = 'fee-review__topic'; h.textContent = topicText(k); g.appendChild(h);
+        fs.forEach(function (f) {
+          var r = document.createElement('div'), v = document.createElement('span'), u = document.createElement('button');
+          r.className = 'fee-review__row'; v.className = 'fee-review__val';
+          v.appendChild(span('fee-review__old', f.fmt(f.saved) + ' → ')); v.appendChild(span('', f.fmt(norm(f.el))));
+          u.type = 'button'; u.className = 'btn btn--ghost btn--sm'; u.textContent = t('fees.review.undo'); u.setAttribute('aria-label', t('fees.review.undo') + ' ' + f.label());
+          u.addEventListener('click', function () {
+            f.el.value = f.saved;
+            var pk = f.el.getAttribute('data-pair');
+            if (pk) FIELDS.forEach(function (x) { if (x.th && x.el.getAttribute('data-th-pair') === pk) x.el.value = x.saved; });   // 門檻是跟著手續費重設的，一起還原
+            if (f.el.tagName === 'SELECT') f.el.dispatchEvent(new Event('change', { bubbles: true }));
+            paint(); renderReview();
+          });
+          r.appendChild(span('fee-review__label', f.label())); r.appendChild(v); r.appendChild(u); g.appendChild(r);
+        });
+        listEl.appendChild(g);
+      });
+      paintNote();
+    }
+    function closeReview() { if (review.hidden) return; review.hidden = true; document.body.classList.remove('is-modal-open'); saveBtnMain.focus(); }
+    saveBtnMain.addEventListener('click', function () {
+      var b = FIELDS.filter(function (f) { return shown(f) && bad(f); });
+      b.forEach(function (f) { markBad(f, true); });
+      if (b.length) {
+        showTab(b[0].topic);
+        var it = b[0].el.closest('.ztor-accordion__item');
+        if (it && it.getAttribute('data-state') !== 'open') it.querySelector('.ztor-accordion__trigger').click();
+        b[0].el.focus();
+        return;
+      }
+      setEff('now'); effDate.value = ''; renderReview();
+      review.hidden = false; document.body.classList.add('is-modal-open');
+      document.getElementById('fee-confirm').focus();
+    });
+    review.addEventListener('click', function (e) {
+      if (e.target === review || e.target.closest('[data-fee-close]')) { closeReview(); return; }
+      var r = e.target.closest('[data-eff]'); if (r) setEff(r.dataset.eff);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeReview(); });
+    document.getElementById('fee-confirm').addEventListener('click', function () {
+      var today = todayISO(), eff = effMode === 'later' ? effDate.value : today;
+      if (effMode === 'later' && !(eff > today)) { effErr.hidden = false; return; }
+      var c = changed();
+      /* 紀錄行先把前後的值定住；手續費改了、門檻跟著等於新手續費的，補註「隨手續費重設」（D543） */
+      var line = function (f) {
+        var a = f.saved, b = norm(f.el), pk = f.el.getAttribute('data-th-pair');
+        var reset = !!pk && c.some(function (x) { return x.el.getAttribute('data-pair') === pk && norm(x.el) === b; });
+        return function () { return f.label() + colon() + f.fmt(a) + ' → ' + f.fmt(b) + (reset ? t('fees.alert.th.reset') : ''); };
+      };
+      var ths = c.filter(function (f) { return f.th; }), rates = c.filter(function (f) { return !f.th; });
+      if (ths.length) addRow(['currency'], K('—'), today, function () { return topicText('currency'); }, ths.map(line));   // 門檻不是費率版本（D544）
+      if (rates.length) {
+        var tp = TOPICS.filter(function (k) { return rates.some(function (f) { return f.topic === k; }); });
+        addRow(tp, function () { return 'cfg-' + eff.slice(0, 7).replace('-', '.') + (eff > today ? ' · ' + t('fees.version.pending') : ''); }, eff + ' →', function () { return topicList(tp); }, rates.map(line));
+      }
+      c.forEach(function (f) { f.saved = norm(f.el); });
+      FIELDS.forEach(function (f) { if (f.th && !shown(f)) f.saved = norm(f.el); });   // 交付版藏起來的門檻也跟著手續費重設，存檔時一併記住
+      /* 立即生效時，例外清單與例外彈窗比較的預設費率也換成新值；排程的要到生效日才換 */
+      if (eff === today) {
+        c.forEach(function (f) {
+          if (!f.el.hasAttribute('data-general')) return;
+          f.el.setAttribute('data-general', f.saved);
+          LEAF[leafKeyOf(f.el.closest('tr'))].def = f.saved;
+        });
+        render();
+      }
+      closeReview(); paint();
+      if (window.ztorToast) window.ztorToast.show(eff > today && rates.length ? t('fees.saved.later').replace('{d}', eff) : t('fees.saved.now'), { tone: 'success' });
+    });
+    window.addEventListener('beforeunload', function (e) { if (changed().length) { e.preventDefault(); e.returnValue = ''; } });
+    paintRound(); relabel(); paint();
 
     /* 匯率告警設定彈窗（D542、D543，新決策修訂 D543；F7）：收件人名單，記憶體內示範、不走費率版本、不綁頁面的儲存鈕。
        逐配對門檻已移到 F6 表格第三欄（見上方「告警門檻」段），彈窗只留一行說明。
@@ -954,36 +1049,6 @@
         closeAlert();
       });
     }());
-
-    /* 三分頁切換：沿用 tabs 元件（切 active 態＋顯示對應 panel），並切換工具列右側動作鈕
-       （費率設定＝儲存、費率例外＝新增例外、版本歷史＝無）。 */
-    var toolbarActions = document.querySelectorAll('[data-toolbar-action]');
-    function syncToolbarAction(name) {
-      Array.prototype.forEach.call(toolbarActions, function (el) {
-        el.hidden = el.getAttribute('data-toolbar-action') !== name;
-      });
-      if (saveDD) saveDD.open = false;   // 切分頁時收合儲存下拉
-    }
-    var tablist = document.querySelector('[data-tabs]');
-    if (tablist) {
-      var tabBtns = tablist.querySelectorAll('.tabs__item'),
-          panels = document.querySelectorAll('.tab-panel[data-panel]');
-      tablist.addEventListener('click', function (e) {
-        var btn = e.target.closest('.tabs__item');
-        if (!btn || !btn.dataset.tab) return;
-        var name = btn.dataset.tab;
-        Array.prototype.forEach.call(tabBtns, function (b) {
-          var on = b.dataset.tab === name;
-          b.classList.toggle('tabs__item--active', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        Array.prototype.forEach.call(panels, function (p) {
-          p.classList.toggle('tab-panel--active', p.dataset.panel === name);
-        });
-        syncToolbarAction(name);
-      });
-      syncToolbarAction('settings');   // 初始＝費率設定
-    }
 
     render();
     i18n(excBody);

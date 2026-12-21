@@ -199,7 +199,7 @@
      .bmx.bmx--readonly[.bmx--cols3][.bmx--compact]   容器（窄螢幕自己橫向捲）
        .bmx__head               欄頭列（第一格空白，其餘放分級 badge）
          .bmx__cell
-       .bmx__row[--locked]      一列比較項目
+       .bmx__row[--locked|--group] 一列比較項目（--group＝分組列，只用在 .bmx--grouped）
          .bmx__label            列名（可帶 <small>；要放說明鈕時包 .bmx__labelrow）
          .bmx__cell[--wrap|--fluid]
            .bmx__read / .bmx__edit
@@ -267,6 +267,8 @@
 .bmx__edit { display: none; }
 .is-editing .bmx__read { display: none; }
 .is-editing .bmx__edit { display: flex; align-items: center; width: 100%; }
+/* 編輯中仍只能看的格子（沒有編輯面）照常顯示唯讀面（D595） */
+.is-editing .bmx__cell:not(:has(> .bmx__edit)) > .bmx__read { display: inline; }
 /* 兩面保留控制項高度（2026-11-16 使用者：「點擊編輯時，可修改的欄位都會因為換樣式而長高」，Q173）：
    「列高以較高的狀態為基準」原本只寫在 .bmx--readonly .bmx__cell，兩面搬到表格以外就沒有保留——
    單值列（.settings-row__value.bmx__cell，沒有說明時列高只剩一行字）與卡內大數字（.stat__value 內的兩面）
@@ -309,6 +311,7 @@
 .settings-row__value.bmx__cell:has(> .bmx__read) > .bmx__edit > .flex-row > :is(.input, .date-input) { width: auto; min-width: 0; flex: 0 1 auto; }
 .is-editing .settings-row__value.bmx__cell:has(> .bmx__read) > .bmx__read { display: block; visibility: hidden; }
 .is-editing .settings-row__value.bmx__cell:has(> .bmx__read) > .bmx__edit { visibility: visible; }
+.is-editing .settings-row__value.bmx__cell:not(:has(> .bmx__edit)) > .bmx__read { display: block; visibility: visible; }
 /* 編輯面不繼承大數字的 32px 字級與行高，否則輸入框外層會被撐成 40px、比唯讀面高。 */
 .stat__value > .bmx__edit { font-size: var(--fs-13); line-height: 1; letter-spacing: normal; }
 /* 大數字前面若有固定的前綴（例：「1 元基準幣別 =」），輸入框接在前綴後面同一行，不吃滿整格換到下一行。 */
@@ -326,3 +329,37 @@
   .bmx--readonly > .bmx__head,
   .bmx--readonly > .bmx__row { min-width: 560px; }
 }
+
+/* ── 變體：分組參數表 .bmx--grouped、一列比率 .bmx--rates（D595，2026-12-21）──
+   項目依類別分組、每組一列標頭（可帶一個設定值），欄是不同性質的參數，所以欄寬不等分。
+   比 .bmx--readonly 寬，外層一律包 .bmx-scroll，放不下時只捲這張表。 */
+.bmx-scroll { overflow-x: auto; margin: calc(-1 * var(--sp-4)); padding: var(--sp-4); }   /* 內縮外推同值：聚焦外框不被捲動區切掉 */
+.bmx--readonly.bmx--grouped {
+  --bmx-cols: minmax(148px, 1.3fr) minmax(124px, 1fr) 96px minmax(124px, 1fr) minmax(132px, 1fr) 92px;
+  min-width: 788px;
+  overflow: visible;
+}
+.bmx--readonly.bmx--rates { --bmx-cols: repeat(4, minmax(0, 1fr)); min-width: 520px; overflow: visible; }
+.bmx--readonly:is(.bmx--grouped, .bmx--rates) .bmx__head .bmx__cell { min-height: 0; gap: var(--sp-6); }
+/* 外層自己橫向捲，彈窗的吸頂表頭在這裡不成立，還原成一般表頭 */
+.payout-dialog .bmx-scroll .bmx__head { position: static; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.bmx--readonly.bmx--rates .bmx__row { padding-block: 0; border-bottom: 0; }
+.bmx--readonly.bmx--grouped .bmx__head { padding-inline: var(--sp-12); }
+.bmx--readonly.bmx--grouped .bmx__row { margin-inline: var(--sp-12); padding-block: var(--sp-8); }
+.bmx--readonly.bmx--grouped .bmx__row--group {
+  margin: var(--sp-12) 0 0;
+  padding: var(--sp-6) var(--sp-12);
+  border-bottom: 0;
+  border-radius: var(--radius-lg);
+  background: var(--ztu-film);
+}
+.bmx--readonly.bmx--grouped .bmx__row--group .bmx__label { font-size: var(--fs-14); color: var(--foreground); }
+.bmx--readonly.bmx--grouped .bmx__row--group .bmx__label small { display: inline; margin: 0 0 0 var(--sp-8); }
+.bmx--readonly.bmx--grouped .bmx__cell { flex-wrap: wrap; }
+/* 組尾的一行說明，例如之後才開放的項目 */
+.bmx__later { margin: 0 var(--sp-12); padding: var(--sp-8) 0; font-size: var(--fs-12); color: var(--muted-foreground); }
+/* 值的來源：跟隨全域／已自訂。「改回」只在編輯面出現 */
+.bmx__src { flex-basis: 100%; font-size: var(--fs-11); color: var(--muted-foreground); }
+.bmx__src--own { color: var(--primary); }
+.bmx__reset { display: none; padding: 0; border: 0; background: none; font: inherit; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.is-editing .bmx__reset:not([hidden]) { display: inline; }
