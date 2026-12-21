@@ -33,6 +33,12 @@
 <link rel="stylesheet" href="ds-components/link-field.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/layer-link.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/alert.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/stack.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/amount-field.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/radio-card.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/progress-stepper.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/progress-mark.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/progress-timeline.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/sortable.css?v=r2.2"><!-- 點欄名排序（js/table-sort.js）：門票表 -->
 <link rel="stylesheet" href="shared.css?v=r2.2">
 <style>
@@ -139,6 +145,20 @@
   /* 墓碑（2026-09-09，D253）：§2.6 退款 popup 的 .od-refund-branch／.od-refund-pick
      版面規則隨退款動作全面退場一起移除——平台不提供退款動作，作廢（§2.8）是唯一取消
      路徑，見 documents/decisions.md D253。 */
+  /* ── 包裹區塊與建立運單（D583、D584 · O44）── 只有這頁用的排版；元件本身不改 */
+  .od-pc { display:flex; flex-direction:column; gap: var(--sp-16); padding: var(--sp-16); }
+  .od-pc__head { display:flex; align-items:center; flex-wrap:wrap; gap: var(--sp-8); }
+  .od-pc__title { margin:0; font-size: var(--fs-14); font-weight: var(--fw-semibold); }
+  .od-pc__acts { display:flex; align-items:center; gap: var(--sp-8); margin-left:auto; }
+  .od-pc__ptl { --ptl-date: 44px; }
+  .od-lb__addr { line-height: var(--lh-relaxed); overflow-wrap:anywhere; }
+  .od-lb__weight { max-width: var(--w-220); }
+  #od-parcels .form-section__head .chip { flex:none; white-space:nowrap; }
+  /* 手機：交寄方式兩張卡改直排、文件名稱可折行（步驟條換行在 payout-modal.css） */
+  @media (max-width: 640px) {
+    #od-label-modal .radio-cards { grid-template-columns:minmax(0,1fr); }
+    #od-label-modal .data-list__title { white-space:normal; }
+  }
 </style>
 </head>
 <body>
@@ -233,6 +253,10 @@
                  改成整寬的一層入口（layer-link，見下方 data-od-earn-link）。這個 div 只剩已過期訂單的「不計收入」說明。 -->
             <div class="od-amt-foot" data-od-amt-note hidden></div>
           </section>
+          <!-- §2.5 包裹（D583、D584 · O44）：同一個出貨地址的寄送品項合成一個包裹，各自建立運單、各自追蹤。
+               內容由 js/order-parcels-ui.js 產生；沒有寄送品項、或訂單已過期時整區收起。
+               不含 O44 的版本照舊用頁首「標記出貨」＋ #od-ship-modal。 -->
+          <section class="form-section form-section--outlined" id="od-parcels" data-feat="O44" hidden></section>
           <!-- 2026-12-17 使用者：「移到下面變成一個 layer 的按鈕」——收入管理入口從卡內右下的小按鈕，改成卡片下方獨立一層的
                整寬入口（元件 layer-link，ds-specs/4.248）。已過期訂單不計收入，入口收起（D424 決定 1）。 -->
           <a class="layer-link" href="earnings.html" data-od-earn-link>
@@ -321,7 +345,7 @@
             </div>
           </section>
 
-          <!-- §2.4 買家資訊（Buyer info）-->
+          <!-- §2.4 買家資訊（Buyer info）。O44：收件資料改成分欄（D583），舊的一行地址＋國家城市留給不含 O44 的版本（data-feat-off） -->
           <section class="form-section form-section--outlined">
             <div class="form-section__head">
               <h3 class="form-section__title" data-i18n="od.buyer.title">Buyer info</h3>
@@ -331,6 +355,10 @@
               <div class="field__label" data-i18n="od.buyer.name">Buyer</div>
               <div class="field-readout"><span data-od-buyer-name>Mika L.</span> · <a class="card__link" href="fans-crm.html" data-feat="O17" data-i18n="od.buyer.fan">View fan record</a></div>
             </div>
+            <!-- 收件資料分欄（D583）：姓名、電話、國家、地址第 1／2 行、區或城市、州或地區、郵遞區號；粉絲沒填或該國沒有的欄位不顯示。
+                 分欄上線前的舊訂單照原樣顯示那一行，國家、城市寫「未提供」。列由 renderShipTo() 產生；唯讀屬性一律 kv（Q167） -->
+            <div class="field" data-feat="O44" data-od-shipto-new hidden></div>
+            <div data-feat-off="O44">
             <!-- 純數位訂單沒有寄送地址，整列收起（§2.5 純數位訂單無實體物流）-->
             <div class="field" data-od-shipto-field>
               <div class="field__label" data-i18n="od.buyer.ship-to">Ship to</div>
@@ -345,6 +373,7 @@
             <div class="field" data-od-shipto-field data-feat="O33">
               <div class="field__label" data-i18n="od.buyer.city">City</div>
               <div class="text-sub" style="font-size: var(--fs-13)" data-od-city></div>
+            </div>
             </div>
             <div class="field">
               <div class="field__label" data-i18n="od.buyer.contact">Contact</div>
@@ -476,6 +505,9 @@
   </div>
 </div>
 
+<!-- 建立運單流程（5.1.5.3.1.1）與「列印與交寄」的彈窗殼；內容由 js/order-parcels-ui.js 產生 -->
+<div class="payout-modal" id="od-label-modal" hidden></div>
+
 <div class="payout-modal" id="od-void-modal" hidden>
   <div class="payout-dialog payout-dialog--narrow" role="dialog" aria-modal="true" aria-labelledby="od-void-title">
     <div class="payout-dialog__head">
@@ -504,6 +536,8 @@
       <!-- D434（2026-10-16）撤銷含 bookyay 門票的組合包品項時多一條；D446（2026-10-19）改為跟 bookyay 一起成功或一起不撤（手動作廢退場）。
            原型不模擬 bookyay 撤銷失敗，送出一律成功（ASSUMPTIONS UIA-273）。 -->
       <div class="field__hint mt-8" data-od-void-effect="bky" hidden data-i18n="od.void.effect.bky">The tickets in this bundle are voided in bookyay at the same time. If any of them can't be voided there, nothing is voided.</div>
+      <!-- D584 · O44：品項所在包裹已建立運單——系統先取消運單；同包裹沒撤銷的品項要重新建立運單。內容帶變數，由 JS 填 -->
+      <div class="field__hint mt-8" data-od-void-effect="label" hidden></div>
       <!-- 整單撤銷專用（D414）：訂單轉已取消；單品撤銷時隱藏 -->
       <div class="field__hint mt-8" data-od-void-effect="whole-status" hidden data-i18n="od.void.whole.effect.status">The order becomes Cancelled.</div>
       <!-- 2026-10-15 目視檢查 C1：「請先在 Stripe 完成人工退款」與「撤銷不可逆」原本是兩行灰色 hint，跟效果預告同一個重量、讀不出是警告；
@@ -587,6 +621,7 @@
 <script src="js/events-store.js?v=r2.2"></script><!-- D411：門票訂單（活動交易明細）的資料來源 -->
 <script src="js/platform-fees.js?v=r2.2"></script><!-- D572：信用卡退單準備金與退款服務費率（金額拆解） -->
 <script src="js/orders-store.js?v=r2.2"></script>
+<script src="js/order-parcels.js?v=r2.2"></script><!-- D583–D586 · O44：包裹、運單與分欄地址 -->
 <script src="js/table-sort.js?v=r2.2"></script>
 <script src="js/demand-store.js?v=r2.2"></script><!-- D360 · O33：只用 countryName（國家名跟語言） -->
 <script>
@@ -641,6 +676,10 @@
     return '<span class="badge ' + b.cls + '"><span data-i18n="' + b.key + '">' + esc(b.text) + '</span></span>';
   };
 
+  /* O44（D583）：這張訂單有沒有走包裹流程。版本不含 O44、或沒有寄送品項時為 false，照舊整單標記出貨。 */
+  var P = window.ztorParcels;
+  var parcelsOn = function () { return !!P && P.enabled(order); };
+
   /* ── §2.1／§2.2 頁框與基本資料 ─────────────────────────────── */
   document.title = '#' + order.id + ' · Order detail · Ztor';
   $('[data-od-crumb-id]').textContent = '#' + order.id;
@@ -654,8 +693,19 @@
      付款軸的「已退款」、改以「已取消」表達——所以已取消現在畫在付款・結算軸（取代
      paid／unpaid／disputed），履約軸則因為不會再有履約動作而收起、以破折號佔位，
      兩軸仍不混用（PCR-001）。沒有全部作廢的訂單，兩軸都維持原值不變。 */
+  /* O44：訂單層取最慢的包裹，任何一個配送異常就顯示異常；兩個以上包裹附「已出貨 1／2 個包裹」；
+     混合訂單跟現場領取並排；全部送達且沒有待領取才是已完成（§2.2、D584）。 */
+  function parcelStatusHtml() {
+    var st = P.orderStage(order), pickup = order.fulfil.indexOf('pickup') >= 0, out = '';
+    if (!st) return pickup ? badge(S.fulfilBadge('pickup')) : '<span class="text-sub">—</span>';
+    if (order.pay === 'unpaid' || order.pay === 'expired') return '<span class="text-sub">—</span>';
+    out = badge(st.stage === 'delivered' && !pickup ? S.fulfilBadge('completed') : P.badge(st.stage));
+    if (st.total > 1 && st.shipped < st.total && st.shipped > 0) out += '<span class="text-sub" data-od-pc-frac="' + st.shipped + '/' + st.total + '"></span>';
+    if (pickup) out += badge(S.fulfilBadge('pickup'));
+    return out;
+  }
   function renderStatus() {
-    $('#od-fulfil-badges').innerHTML = order.cancelled
+    $('#od-fulfil-badges').innerHTML = !order.cancelled && parcelsOn() ? parcelStatusHtml() : order.cancelled
       ? '<span class="text-sub">—</span>'
       : (order.fulfil.length
         ? order.fulfil.map(function (v) { return badge(S.fulfilBadge(v)); }).join('')
@@ -684,6 +734,8 @@
     shipBtn.setAttribute('data-i18n-title', 'od.expired.why');
     shipBtn.setAttribute('title', T('od.expired.why', 'This order expired before payment — there is nothing to fulfil, void or resend.'));
   }
+  /* O44：有寄送品項的訂單改在下方「包裹」逐包裹建立運單，頁首的整單「標記出貨」只留給不含 O44 的版本；純數位、純取貨照舊 */
+  if (order.items.some(function (it) { return it.mode === 'ship' || (it.members || []).some(function (m) { return m.mode === 'ship'; }); })) shipBtn.setAttribute('data-feat-off', 'O44');
   /* D411：只有門票的訂單沒有出貨或取貨動作（電子門票付款當下就交付），主操作整顆收起 */
   if (order.kind === 'ticket') shipBtn.hidden = true;
 
@@ -696,7 +748,11 @@
   var shipStage = order.fulfil.indexOf('completed') >= 0 ? 'completed'
     : order.fulfil.indexOf('shipped') >= 0 ? 'shipped'
     : order.fulfil.indexOf('toship') >= 0 ? 'toship' : '';
-  var shipCell = function () {
+  var shipCell = function (i, m) {
+    if (parcelsOn() && order.pay !== 'unpaid') {
+      var pb = P.badge(P.stageOf(order, i, m));
+      if (pb) return badge({ cls: pb.cls + ' badge--inline', key: pb.key, text: pb.text });
+    }
     if (shipStage === 'completed') return badge({ cls: 'badge--success badge--inline', key: 'orders.status.completed', text: 'Completed' });
     if (shipStage === 'shipped') return badge({ cls: 'badge--neutral badge--inline', key: 'orders.status.shipped', text: 'Shipped' });
     if (shipStage === 'toship') return badge({ cls: 'badge--warning badge--inline', key: 'orders.status.toship', text: 'To ship' });
@@ -781,6 +837,7 @@
     /* D411：門票品項（直接買票）在活動詳情撤銷，本頁不放撤銷鈕；入口在 §2.3.4 門票資料 */
     if (st === 'voided' || st === 'elsewhere') return '';
     var why = st === 'expired' ? { key: 'od.expired.why', en: 'This order expired before payment — there is nothing to fulfil, void or resend.' }   /* D424：已過期 */
+      : st === 'redeemed' && it.mode === 'bundle' && !it.redeemed && parcelsOn() && P.shippedAny(order, i) ? { key: 'od.void.why.bundle-shipped', en: "An item in this bundle has shipped — can't be voided" }
       : st === 'redeemed' ? (it.redeemed ? { key: 'od.void.why.checkedin', en: "A ticket in this bundle has been checked in — can't be voided" } : (VOID_WHY_FULFILLED[it.mode] || VOID_WHY_FULFILLED.pickup))
       : (adminScope() ? null : VOID_WHY_ADMIN);
     /* 2026-12-17 使用者：「正式訂單詳情頁也改成三個點點」——品項列的撤銷收進 ⋯ 下拉（同訂單管理列表的列操作）。
@@ -815,12 +872,16 @@
     for (var k = 0; k < n; k++) out.push(it.voided ? 'void' : it.redeemed ? 'in' : 'valid');
     return out;
   }
-  var shipDone = function () { return shipStage === 'shipped' || shipStage === 'completed'; };
+  var shipDone = function (i, m) {
+    if (parcelsOn()) { var st = P.stageOf(order, i, m); return !!st && st !== 'toship' && st !== 'label'; }
+    return shipStage === 'shipped' || shipStage === 'completed';
+  };
+  var posOf = function (m, it) { return [order.items.indexOf(it), it.members ? it.members.indexOf(m) : null]; };   /* 成員在訂單裡的位置，查它在哪個包裹 */
   function memberDone(m, it) {
     if (m.mode === 'ticket') { var t = ticketsOf(it).filter(function (x) { return x !== 'void'; }); return t.length > 0 && t.every(function (x) { return x === 'in'; }); }
     if (m.mode === 'pickup') { var u = (m.units || []).filter(function (x) { return x.status !== 'void'; }); return u.length > 0 && u.every(function (x) { return x.status === 'done'; }); }
     if (m.mode === 'digital') return !!(order.delivery && order.delivery.on);
-    return shipDone();
+    return shipDone.apply(null, posOf(m, it));
   }
   var CANCELLED = function () { return badge({ cls: 'badge--error badge--inline', key: 'od.unit.status.void', text: 'Cancelled' }); };
   var TK_VOIDED = function () { return badge({ cls: 'badge--error badge--inline', key: 'od.tk.st.void', text: 'Voided' }); };
@@ -839,7 +900,7 @@
     if (m.mode === 'digital') return (order.delivery && order.delivery.on)
       ? badge({ cls: 'badge--success badge--inline', key: 'orders.status.completed', text: 'Completed' })
       : badge({ cls: 'badge--warning badge--inline', key: 'od.dig.pending', text: 'Not yet released' });
-    return shipCell();
+    return shipCell.apply(null, posOf(m, it));
   }
   /* 成員的去處按鈕放在小計欄（⋯ 那欄留給整個品項的操作）：門票→下方門票資料；現場領取→該場次（未設定→核銷與領點）；
      已出貨的寄送成員→出貨與履約彈窗看物流商與追蹤碼（2026-12-17 使用者：物流資訊不寫在狀態欄，改按鈕開彈窗） */
@@ -854,7 +915,7 @@
       var ss = S.sessionOf ? S.sessionOf(m) : null;
       return '<a class="btn btn--outline btn--sm" href="' + esc(ss ? ss.href : 'pickup.html') + '" data-i18n="od.bx.session.open">Open session</a>';
     }
-    if (m.mode !== 'digital' && shipDone() && !voided) return '<button class="btn btn--outline btn--sm" type="button" data-od-track data-i18n="od.bx.track">Track shipment</button>';
+    if (m.mode !== 'digital' && shipDone.apply(null, posOf(m, it)) && !voided) return '<button class="btn btn--outline btn--sm" type="button" data-od-track data-i18n="od.bx.track">Track shipment</button>';
     return '';
   }
   /* 領取碼直接列在成員底下（不再第二層展開）：「領取碼：」＋碼＋狀態徽章；超過 3 件先收起，按「再顯示」看全部 */
@@ -922,7 +983,10 @@
       mo.parentElement.remove();
       return;
     }
-    if (e.target.closest('[data-od-track]')) shipBtn.click();
+    if (e.target.closest('[data-od-track]')) {
+      if (parcelsOn()) document.getElementById('od-parcels').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      else shipBtn.click();
+    }
     var tkLink = e.target.closest('.od-items a[href="#od-tickets"]');
     if (tkLink) { var d = tkLink.closest('details'); if (d) d.open = false; }
   });
@@ -976,7 +1040,7 @@
           ? badge({ cls: 'badge--success badge--inline', key: 'orders.status.completed', text: 'Completed' })
           : badge({ cls: 'badge--warning badge--inline', key: 'od.dig.pending', text: 'Not yet released' });
       } else {
-        cellHtml = shipCell();
+        cellHtml = shipCell(i, null);
       }
 
       var catI18nKey = it.catKey === 'bundle' ? 'e-shop.cat.bundle' : it.catKey;
@@ -1076,14 +1140,22 @@
     if (!at && it.units && it.units.length) at = it.units[0].at;
     return at || '—';
   };
-  var dedOn = !window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S157');
+  /* 每次畫都重問：版本面板（devtools.js）在頁尾才載入，第一次畫的時候還不知道版本 */
+  var dedOn = function () { return !window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S157'); };
 
   function buildAmounts() {
     var DX = S.deductOf(order);
+    /* O44（D586〔產品待確認〕）：運費、預付關稅由 Ztor 留下，不計入淨額；用了免運時運單成本從淨額扣。
+       M 為 null＝不走包裹流程，金額照舊。換算只在本頁做，匯出與結算報表的口徑還沒跟上（ASSUMPTIONS UIA-364）。 */
+    var M = parcelsOn() && order.pay !== 'expired' ? P.money(order) : null;
+    var cents = function (c) { return (c < 0 ? '\u2212' : '') + '$' + (Math.abs(c) / 100).toFixed(2); };
+    var toZtor = ' <span class="od-amt-tag" data-i18n="od.amt.toztor">To Ztor</span>';
     var html = SPLIT;
     /* ── ② 買家付了多少 ── */
     html += amtRow('od.amt.goods', 'Goods', A.goods, false);
-    if (A.shipping) html += amtRow('od.amt.shipping', 'Shipping', A.shipping, false);
+    if (M && A.shipping) html += '<div class="od-amt"><span><span data-i18n="od.amt.shipping">Shipping</span>' + toZtor + '</span><span>' + esc(A.shipping) + '</span></div>';
+    else if (A.shipping) html += amtRow('od.amt.shipping', 'Shipping', A.shipping, false);
+    if (M && M.dutiesC) html += '<div class="od-amt"><span><span data-i18n="od.amt.duties">Prepaid duties</span>' + toZtor + '</span><span>' + cents(M.dutiesC) + '</span></div>';
     /* 粉絲分級折抵（D275）→ 優惠碼折抵（D274）→ 平台滿額折抵：資料缺席不產生。2026-12-17 起放在 ②：折抵讓買家少付，
        放這裡 ② 才加得起來（商品＋運費−折抵＋換匯手續費＝買家實付）；③ 的起點「訂單金額」已是折後，不再扣第二次。
        等級名跟著語系切換（D348）；優惠碼是每筆訂單的資料、不翻譯。 */
@@ -1126,11 +1198,15 @@
         '<span>' + esc(FX.paidBase) + '</span></div>';
     }
     html += '<div class="od-amt od-amt--total"' + (fxPaid ? ' data-od-creator-only' : '') + '>' +
-      '<span data-i18n="od.amt.order">Order amount</span><span>' + esc(DX.start) + '</span></div>';
+      '<span data-i18n="od.amt.order">Order amount</span><span>' + (M && M.dutiesC ? cents(DX.startC + M.dutiesC) : esc(DX.start)) + '</span></div>';
     html += SPLIT;
     /* ── ③ 你拿到多少 ── */
     var hasDisc = order.discount && (order.discount.tierAmount || order.discount.codeAmount || order.discount.thresholdAmount);
-    if (fxPaid) {
+    if (M && (M.shippingC || M.dutiesC)) {
+      /* ③ 從商品折後金額起算，淨額才跟上面加得起來（運費、關稅不是創作者的） */
+      html += '<div class="od-amt"><span class="od-amt__stack"><span data-i18n="od.amt.goodsnet">Product revenue</span>' +
+        (hasDisc ? '<span class="od-amt__hint" data-i18n="od.amt.goodsnet.hint">Goods − discounts</span>' : '') + '</span><span>' + cents(DX.startC - M.shippingC) + '</span></div>';
+    } else if (fxPaid) {
       html += '<div class="od-amt" data-od-admin-only><span class="od-amt__stack"><span data-i18n="od.amt.order">Order amount</span>' +
         (hasDisc ? '<span class="od-amt__hint" data-i18n="od.amt.order.hint.disc">Goods + shipping − discounts</span>' : '<span class="od-amt__hint" data-i18n="od.amt.order.hint">Goods + shipping</span>') +
         '</span><span>' + esc(DX.start) + '</span></div>';
@@ -1175,15 +1251,21 @@
     });
     html += '</div>' + amtRow('od.amt.payment', 'Payment fee · 2.4%', A.payment, true);
     /* D572：信用卡退單準備金（每筆預扣）與退款服務費（有撤銷品項才出現）；版本不含 S157 時兩列不出、淨額不扣這兩項。 */
-    var withDed = dedOn && DX.has;
+    var withDed = dedOn() && DX.has;
     if (withDed) {
       html += '<div class="od-amt" data-feat="S157"><span class="od-amt__neg"><span data-i18n="od.amt.reserve">Chargeback reserve</span> · ' + DX.reservePct + '%</span>' +
         '<span class="od-amt__neg">' + esc(DX.reserve) + '</span></div>';
       if (DX.refundC) html += '<div class="od-amt" data-feat="S157"><span class="od-amt__neg"><span data-i18n="od.amt.refundfee">Refund service fee</span> · ' + DX.refundPct + '%</span>' +
         '<span class="od-amt__neg">' + esc(DX.refund) + '</span></div>';
     }
+    if (M && M.free) {
+      html += '<div class="od-amt"><span class="od-amt__stack"><span data-i18n="od.amt.label">Label cost</span><span class="od-amt__hint" data-i18n="od.amt.label.hint">This order used free shipping</span></span>' +
+        (M.labelReady ? '<span>' + cents(-M.labelC) + '</span>' : '<span data-i18n="od.amt.label.tbd">Set when the label is created</span>') + '</div>';
+    }
+    var netText = withDed ? DX.net : (DX.voidLines.length ? DX.netBase : A.net);
+    if (M && (M.shippingC || M.labelC)) netText = cents((withDed ? DX.netC : DX.voidLines.length ? S.toCents(DX.netBase) * (DX.netBase.charAt(0) === '\u2212' ? -1 : 1) : S.toCents(A.net)) - M.shippingC - M.labelC);
     html += '<div class="od-amt od-amt--total od-amt--net"><span data-i18n="od.amt.net">Net to you</span><span data-od-net>' +
-      esc(withDed ? DX.net : (DX.voidLines.length ? DX.netBase : A.net)) + '</span></div>';
+      esc(netText) + '</span></div>';
     /* D424 決定 1：已過期訂單不計收入——只留「商品金額（＋運費）」說明這張單原本多少，淨額直接寫 0，底下一句說明；收入管理入口收起。 */
     if (order.pay === 'expired') {
       html = SPLIT + amtRow('od.amt.goods', 'Goods', A.goods, false) +
@@ -1335,6 +1417,24 @@
     $('[data-od-city]').innerHTML = city ? esc(city) : none;
   }
   renderBuyerPlace();
+  /* O44：收件資料分欄（§2.4）；沒有分欄資料的舊訂單照原本那一行 */
+  function renderShipTo() {
+    var box = $('[data-od-shipto-new]'), b = order.buyer, a = P && P.address(order);
+    box.hidden = !b.shipTo;
+    if (!b.shipTo) return;
+    var lang = String(document.documentElement.lang || 'en').indexOf('zh') === 0 ? 'zh' : 'en';
+    var none = '<span class="badge badge--neutral">' + esc(T('od.buyer.unprovided', 'Not provided')) + '</span>';
+    var cname = b.country ? (window.ztorDemand ? window.ztorDemand.countryName(b.country, lang) : b.country) : '';
+    var row = function (k, f, v, raw) { return v ? '<div class="kv"><span class="kv__k">' + esc(T(k, f)) + '</span><span class="kv__v">' + (raw ? v : esc(v)) + '</span></div>' : ''; };
+    var rows = a
+      ? row('od.ship.name', 'Full name', b.name) + row('od.ship.phone', 'Phone', a.phone) + row('od.buyer.country', 'Country', cname) +
+        row('od.ship.line1', 'Address line 1', a.line1) + row('od.ship.line2', 'Address line 2', a.line2) + row('od.ship.city', 'District or city', a.city) +
+        row('od.ship.region', 'State or region', a.region) + row('od.ship.post', 'Postcode', a.post)
+      : row('od.ship.address', 'Address', b.shipTo) + row('od.buyer.country', 'Country', cname ? esc(cname) : none, true) + row('od.buyer.city', 'City', b.city ? esc(b.city) : none, true);
+    box.innerHTML = '<div class="field__label">' + esc(T('od.buyer.ship-to', 'Ship to')) + '</div><div>' + rows + '</div>';
+  }
+  renderShipTo();
+  document.addEventListener('i18n:applied', renderShipTo);
   document.addEventListener('i18n:applied', renderBuyerPlace);
 
   /* ── §2.5 出貨與履約 popup：依訂單型態決定顯示哪一塊 ───────── */
@@ -1394,6 +1494,10 @@
       el.title = t; el.setAttribute('aria-label', t);
     });
     document.querySelectorAll('[data-od-show-more]').forEach(function (el) { el.textContent = T('od.bx.more', 'Show {n} more').replace('{n}', el.dataset.odN); });
+    document.querySelectorAll('[data-od-pc-frac]').forEach(function (el) {
+      var f = el.dataset.odPcFrac.split('/');
+      el.textContent = T('od.pc.frac', '{done} of {total} parcels shipped').replace('{done}', f[0]).replace('{total}', f[1]);
+    });
     document.querySelectorAll('[data-od-tk-voided]').forEach(function (el) { el.textContent = T('od.bx.tk.voided', '{n} voided').replace('{n}', el.dataset.odTkVoided); });
   }
   paint();
@@ -1401,7 +1505,7 @@
 
   /* 頁末的作廢彈窗（載在 sidebar.js 之後，才拿得到正式的 adminScope()）要能重畫品項表與
      頁首狀態列；order 一起交出去，確認時直接對同一個物件呼叫 store 的 voidItem()。 */
-  window.ztorOrderView = { items: renderItems, status: renderStatus, order: order };
+  window.ztorOrderView = { items: renderItems, status: renderStatus, paint: paint, order: order };
 })();
 </script>
 <script src="js/icons.js?v=r2.2"></script>
@@ -1411,6 +1515,8 @@
 <script src="js/reveal.js?v=r2.2"></script>
 <script src="js/toast.js?v=r2.2"></script>
 <script src="js/link-field.js?v=r2.2"></script>
+<script src="js/ztor-dialog.js?v=r2.2"></script>
+<script src="js/order-parcels-ui.js?v=r2.2"></script>
 <script>
   /* §2.2 標記出貨 popup（§2.5 出貨與履約內容）：
      - 頂部 Mark shipped 開窗；backdrop／Esc／Cancel 關窗（.is-modal-open 鎖背景捲動）。
@@ -1528,6 +1634,38 @@
     const titleEl = document.getElementById('od-void-title');
     const irrevEl = modal.querySelector('[data-od-void-irreversible]');
     const bkyEffect = modal.querySelector('[data-od-void-effect="bky"]');
+    const labelEffect = modal.querySelector('[data-od-void-effect="label"]');
+    const P = window.ztorParcels;
+    const parcelsOn = () => !!P && P.enabled(order);
+    /* D584 · O44：這次撤銷會牽動哪些已建立運單的包裹，以及同包裹裡沒被撤銷、要重新建立運單的品項 */
+    const labelled = list => !parcelsOn() ? [] : P.of(order).filter(p => p.stage === 'label' && P.items(order, p).some(x => list.includes(order.items[x.i])));
+    let effectList = [];
+    document.addEventListener('i18n:applied', () => { if (!modal.hidden) paintLabelEffect(effectList); });
+    function paintLabelEffect(list) {
+      if (!labelEffect) return;
+      effectList = list;
+      const ps = labelled(list);
+      labelEffect.hidden = !ps.length;
+      if (!ps.length) return;
+      const names = ps.map(p => window.ztorParcelUI.name(p)).join(', ');
+      const rest = [];
+      ps.forEach(p => P.items(order, p).forEach(x => { if (!list.includes(order.items[x.i])) rest.push(T(x.nameKey, x.name)); }));
+      labelEffect.textContent = T('od.void.effect.label', 'The label for {parcel} is cancelled first.').replace('{parcel}', names) +
+        (rest.length ? ' ' + T('od.void.effect.label.rest', 'These items go back to To ship and need a new label: {items}.').replace('{items}', rest.join(', ')) : '');
+    }
+    /* 先取消運單。物流商其實已收到時取消不了——說明並請執行者確認，確認才照樣撤銷，不確認就維持原狀（§2.8） */
+    async function clearLabels(list) {
+      const stuck = labelled(list).filter(p => p.collected);
+      if (stuck.length) {
+        const yes = await window.ztorDialog.confirm({
+          title: T('od.void.label.fail', 'The label can’t be cancelled'),
+          body: T('od.void.label.fail.body', 'The courier already has {parcel}, so it may be on its way to the buyer. Void anyway?').replace('{parcel}', stuck.map(p => window.ztorParcelUI.name(p)).join(', ')),
+          okLabel: T('od.void.label.fail.ok', 'Void anyway'), cancelLabel: T('od.void.label.fail.keep', 'Keep order as is'), danger: true });
+        if (!yes) return false;
+      }
+      labelled(list).filter(p => !p.collected).forEach(p => P.cancelLabel(order, p));
+      return true;
+    }
     const wholeStatusEl = modal.querySelector('[data-od-void-effect="whole-status"]');
     const wholeListEl = modal.querySelector('[data-od-void-wholelist]');
     let whole = false;
@@ -1590,6 +1728,7 @@
       if (stockEffect) { stockEffect.hidden = order.items.every(it => it.mode === 'digital'); setText(stockEffect, 'od.void.effect.stock', 'Stock goes back to the lock it was sold from, or to unlocked stock if that lock is gone.'); }
       /* D434：整單裡有 bookyay 活動的組合包品項時，同樣告知 ztor 會通知 bookyay 作廢那張票 */
       if (bkyEffect) bkyEffect.hidden = !(order.event && order.event.bky && order.items.some(it => it.mode === 'bundle'));
+      paintLabelEffect(order.items);
       if (reasonEl) reasonEl.value = '';
       clearPreset();
       open();
@@ -1628,32 +1767,41 @@
       }
       /* D434：bookyay 匯入活動的組合包品項（成員含 bookyay 門票）——撤銷後由 ztor 通知 bookyay 作廢那張票 */
       if (bkyEffect) bkyEffect.hidden = !(item.mode === 'bundle' && order.event && order.event.bky);
+      paintLabelEffect([item]);
       if (reasonEl) reasonEl.value = '';
       clearPreset();
       open();
     });
 
-    confirmBtn.addEventListener('click', () => {
-      if (whole) {
+    confirmBtn.addEventListener('click', async () => {
+      const isWhole = whole, item = target, reason = reasonEl ? reasonEl.value.trim() : '';
+      if (!isWhole && !item) return close();
+      const list = isWhole ? order.items : [item];
+      if (labelled(list).length) {
+        close();
+        if (!await clearLabels(list)) return;
+      }
+      if (isWhole) {
         /* 整單撤銷：每個品項各撤銷一次（原因套用到每個品項），訂單成為已取消；原型不呼叫金流、庫存由後端執行；D431 不寄信 */
-        const doneAll = S.voidWholeOrder(order, reasonEl ? reasonEl.value.trim() : '');
+        const doneAll = S.voidWholeOrder(order, reason);
         close();
         if (!doneAll) return;
         view.items();
         view.status();
+        if (window.ztorParcelUI) window.ztorParcelUI.render();
         if (window.odPaintDeduct) window.odPaintDeduct();
         if (window.renderWholeVoid) window.renderWholeVoid();
         if (window.applyI18n) window.applyI18n(document);
         if (window.ztorToast) window.ztorToast.show(T('od.void.whole.toast', 'Voided the whole order.'), { tone: 'success' });
         return;
       }
-      if (!target) return close();
-      const label = T(target.nameKey, target.name);
-      const done = S.voidItem(order, target, reasonEl ? reasonEl.value.trim() : '');
+      const label = T(item.nameKey, item.name);
+      const done = S.voidItem(order, item, reason);
       close();
       if (!done) return;
       view.items();
       view.status();
+      if (window.ztorParcelUI) window.ztorParcelUI.render();
       if (window.odPaintDeduct) window.odPaintDeduct();
       if (window.renderWholeVoid) window.renderWholeVoid();
       if (window.applyI18n) window.applyI18n(document);
@@ -1685,6 +1833,24 @@
         wholeBtn.removeAttribute('aria-disabled'); wholeBtn.removeAttribute('data-i18n-title'); wholeBtn.removeAttribute('title');
       }
     };
+
+    /* 包裹狀態變了（建立／取消運單）或版本切換：品項表、頁首狀態、金額、撤銷鈕一起重畫 */
+    const repaint = () => {
+      view.items(); view.status(); view.paint();
+      if (window.odPaintDeduct) window.odPaintDeduct();
+      window.renderWholeVoid();
+      if (window.ztorIcons) window.ztorIcons.applyIcons(document);
+      if (window.applyI18n) window.applyI18n(document);
+      if (window.ztorDevState && window.ztorDevState.regate) window.ztorDevState.regate();
+    };
+    if (window.ztorParcelUI) {
+      window.ztorParcelUI.mount(order, repaint);
+      document.addEventListener('DOMContentLoaded', () => {   /* devtools.js 這時才載好，才知道目前版本含不含 O44 */
+        const sync = () => { window.ztorParcelUI.render(); repaint(); };
+        sync();
+        if (window.ztorDevState) window.ztorDevState.on(sync);
+      });
+    }
 
     /* sidebar.js 已就緒 → 用正式的 adminScope() 再畫一次；切換代管對象時同理 */
     view.items();

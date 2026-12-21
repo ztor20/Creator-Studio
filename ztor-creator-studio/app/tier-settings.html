@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="ds-components/switch.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/card.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/input.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/benefit-matrix.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/amount-field.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/explainer.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/toast.css?v=r2.2">
@@ -68,6 +69,7 @@
     display: flex; align-items: center; gap: var(--sp-6);
   }
 </style>
+<script src="js/loyalty-settings.js?v=r2.2"></script><!-- 要早於 partials/loyalty-behaviours.js（內文原位載入） -->
 </head>
 <body>
 <div class="app">
@@ -232,83 +234,18 @@
 
           <!-- ============ Scoring · D347（spec 5.1.7.6 F3.1～F3.5）============
                與 fans-crm.html「粉絲分級設定 ▸ 計分設定」同一組內容（本頁是退出導覽的備份頁，
-               唯一真相在粉絲管理那邊）。各類行為的份量預設一律 1.0（推定，§8.29 第 17 項）；各購買品項的份量與
-               互動與推薦每 90 天最多得分掛 data-feat="S66"；全站活動、賽季加倍由 Admin 設定，只放一句說明（D569 起點數不衰減）。 -->
+               唯一真相在粉絲管理那邊），表由 partials/loyalty-behaviours.js 畫、全部唯讀（D595）。 -->
           <section class="settings-section" id="multipliers" hidden>
             <h2 class="settings-section__title" data-i18n="tier-settings.nav.multipliers">Scoring</h2>
             <div><!-- Q164（2026-11-09）：設定頁一律設定列，不包卡 -->
-            <h4 class="group-title" data-i18n="tier-settings.mult.title">Activity value</h4>
-            <div class="settings-row">
-              <div><div class="settings-row__label" data-i18n="tier-settings.mult.purchase">Purchases</div><div class="settings-row__hint" data-i18n="tier-settings.mult.purchase-hint">Shop orders, event tickets, project backing</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span>
-            </div>
-            <div class="settings-row">
-              <div><div class="settings-row__label" data-i18n="tier-settings.mult.event">Event check-ins</div><div class="settings-row__hint" data-i18n="tier-settings.mult.event-hint">Verified attendance</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span>
-            </div>
-            <div class="settings-row">
-              <div><div class="settings-row__label" data-i18n="tier-settings.mult.interact">Interactions</div><div class="settings-row__hint" data-i18n="tier-settings.mult.interact-hint">Comments, reactions, DMs, votes, likes, saves</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span>
-            </div>
-            <div class="settings-row">
-              <div><div class="settings-row__label" data-i18n="tier-settings.mult.referral">Referrals</div><div class="settings-row__hint" data-i18n="tier-settings.mult.referral-hint">New fans, tastemaker sales, invites to follow you</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="1.0" inputmode="decimal"><span class="amount-field__unit">×</span></span>
-            </div>
-            <div class="settings-row" style="border-bottom:0">
-              <div><div class="settings-row__label" data-i18n="tier-settings.ext">External platform signals</div><div class="settings-row__hint" data-i18n="tier-settings.ext-hint">Activity fans authorise from Spotify, YouTube and others</div></div>
-              <span class="badge badge--neutral" data-i18n="tier-settings.ext.badge">Not counted in this version</span>
-            </div>
-            <div data-feat="S66">
+            <h4 class="group-title" data-i18n="ploy.kc.title">Base rate by currency</h4>
+            <script src="partials/loyalty-behaviours.js?v=r2.2" data-part="rates" data-mode="view"></script>
             <div class="group-divider"></div>
-            <h4 class="group-title" data-i18n="tier-settings.weight.title">Purchase type value</h4>
-            <p class="group-desc" data-i18n="tier-settings.weight.desc">Purchases earn 10 points per 1 unit of base currency, multiplied by the value of what was bought. The amount is the list price converted to the base currency — tier discounts and promo codes aren’t deducted.</p>
-            <div class="settings-row" data-feat="S155" data-weight-row>
-              <div><div class="settings-row__label" data-i18n="tier-settings.weight.backing">Project backing</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.backing-hint">Co-create and pre-order</span> · <span data-weight-pts>15</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="1.5" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span>
-            </div>
-            <div class="settings-row" data-feat="S155" data-weight-row>
-              <div><div class="settings-row__label" data-i18n="tier-settings.weight.auction">Auction wins</div><div class="settings-row__hint"><span data-weight-pts>12.5</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="1.25" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span>
-            </div>
-            <div class="settings-row" data-weight-row>
-              <div><div class="settings-row__label" data-i18n="tier-settings.weight.ticket">Event tickets</div><div class="settings-row__hint"><span data-weight-pts>11</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="1.1" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span>
-            </div>
-            <div class="settings-row" data-weight-row>
-              <div><div class="settings-row__label" data-i18n="tier-settings.weight.shop">E-Shop products</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.shop-hint">Physical and digital, sold singly</span> · <span data-weight-pts>10</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="1.0" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span>
-            </div>
-            <div class="settings-row" data-feat="S155" style="border-bottom:0" data-weight-row>
-              <div><div class="settings-row__label" data-i18n="tier-settings.weight.rental">Paid film rentals</div><div class="settings-row__hint"><span data-i18n="tier-settings.weight.rental-hint">Counts on payment, no viewing needed</span> · <span data-weight-pts>8</span> <span data-i18n="tier-settings.weight.unit">pts / 1 unit of base currency</span></div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:120px"><input class="input amount-field__input" value="0.8" inputmode="decimal" data-weight-input><span class="amount-field__unit">×</span></span>
-            </div>
-            <p class="settings-row__hint" data-feat="S155"><em data-i18n="tier-settings.weight.tbc">Which value applies to paid premieres, bundles and digital film products is pending.</em></p>
-            <div class="group-divider"></div>
-            <h4 class="group-title" data-i18n="tier-settings.cap.title">Max points per 90 days</h4>
-            <p class="group-desc" data-i18n="tier-settings.cap.desc">Counted over a rolling 90 days. Activity past the cap earns no points.</p>
-            <div class="settings-row" data-feat="S153">
-              <div><div class="settings-row__label" data-i18n="tier-settings.cap.vote">Co-create votes</div><div class="settings-row__hint" data-i18n="tier-settings.cap.vote-hint">150 pts per vote</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:160px"><input class="input amount-field__input" value="10" inputmode="numeric"><span class="amount-field__unit" data-i18n="tier-settings.unit.votes">votes</span></span>
-            </div>
-            <!-- D569（2026-12-17）：按讚、收藏各自一個上限，預設各 90 天 750 點（舊值：兩者合計 1,500）。 -->
-            <div class="settings-row">
-              <div><div class="settings-row__label" data-i18n="tier-settings.cap.like">Likes</div><div class="settings-row__hint" data-i18n="tier-settings.cap.like-hint">5 pts per like</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:160px"><input class="input amount-field__input" value="750" inputmode="numeric"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span>
-            </div>
-            <div class="settings-row">
-              <div><div class="settings-row__label" data-i18n="tier-settings.cap.save">Saves</div><div class="settings-row__hint" data-i18n="tier-settings.cap.save-hint">10 pts per save, kept 7 days</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:160px"><input class="input amount-field__input" value="750" inputmode="numeric"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span>
-            </div>
-            <div class="settings-row" data-feat="S155">
-              <div><div class="settings-row__label" data-i18n="tier-settings.cap.taste">Tastemaker sales</div><div class="settings-row__hint" data-i18n="tier-settings.cap.taste-hint">50% of the buyer’s purchase points</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:160px"><input class="input amount-field__input" value="6000" inputmode="numeric"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span>
-            </div>
-            <div class="settings-row" style="border-bottom:0">
-              <div><div class="settings-row__label" data-i18n="tier-settings.cap.invite">Invites to follow you</div><div class="settings-row__hint" data-i18n="tier-settings.cap.invite-hint">400 pts per qualified friend</div></div>
-              <span class="amount-field amount-field--suffix" style="max-width:160px"><input class="input amount-field__input" value="10" inputmode="numeric"><span class="amount-field__unit" data-i18n="tier-settings.unit.people">people</span></span>
-            </div>
-            <p class="settings-row__hint"><em data-i18n="tier-settings.cap.tbc">Points and caps for comments, reactions, DMs and new-fan referrals are pending.</em></p>
-            </div>
+            <h4 class="group-title" data-i18n="loy.title">Behaviours and points</h4>
+            <p class="group-desc" data-i18n="loy.desc">Fan earns = points × category multiplier; purchases also × the currency rate, shown for TWD. Amounts use the list price before discounts.</p>
+            <script src="partials/loyalty-behaviours.js?v=r2.2" data-part="table" data-mode="view"></script>
+            <div><script src="partials/loyalty-behaviours.js?v=r2.2" data-part="hold" data-mode="view"></script></div>
+            <p class="settings-row__hint" data-i18n="loy.ext">Signals from other platforms, such as Spotify and YouTube, aren’t counted in this version.</p>
             <!-- D476 第 6 項：我的賽季加倍（與 fans-crm.html 分級設定「計分設定」分頁同一組；本頁是備份頁，唯一真相在那邊）。掛 S109（⚪）。 -->
             <div data-feat="S109">
             <div class="group-divider"></div>
@@ -376,7 +313,7 @@
 
             <h3 style="font-family:var(--font-ui);font-size: var(--fs-13);font-weight: var(--fw-regular);letter-spacing:0.4px;text-transform:uppercase;color:var(--muted-foreground);margin:24px 0 0" data-i18n="tier-settings.rules.history">Version history</h3>
             <div class="settings-row"><div><div class="settings-row__label">v3 · 2026/05/26 14:20 <span class="badge badge--success" data-i18n="fans.tiers.hist.current">Current</span></div><div class="text-sub" style="font-size:var(--fs-12)"><span data-i18n="fans.tiers.hist.by">By</span> Ivy Chen</div><div class="settings-row__hint"><div data-i18n="fans.tiers.hist.v3">Ranked Fans · Min. loyalty points: 400 → 500</div><div data-i18n="fans.tiers.hist.v3b">Private livestreams · Inner Circle: Off → On</div></div></div></div>
-            <div class="settings-row"><div><div class="settings-row__label">v2 · 2026/03/01 10:42</div><div class="text-sub" style="font-size:var(--fs-12)"><span data-i18n="fans.tiers.hist.by">By</span> Ivy Chen</div><div class="settings-row__hint"><div data-i18n="fans.tiers.hist.v2">Referrals activity value: 0.8× → 1.0×</div><div data-i18n="fans.tiers.hist.v2b">Merch discount · Inner Circle: 15% → 20%</div></div></div></div>
+            <div class="settings-row"><div><div class="settings-row__label">v2 · 2026/03/01 10:42</div><div class="text-sub" style="font-size:var(--fs-12)"><span data-i18n="fans.tiers.hist.by">By</span> Ivy Chen</div><div class="settings-row__hint"><div data-i18n="fans.tiers.hist.v2">Referral · category multiplier: 0.8× → 1.0×</div><div data-i18n="fans.tiers.hist.v2b">Merch discount · Inner Circle: 15% → 20%</div></div></div></div>
             <div class="settings-row" style="border-bottom:0"><div><div class="settings-row__label">v1 · 2026/01/12 16:08 <span class="badge" data-i18n="fans.tiers.hist.first">First version</span></div><div class="text-sub" style="font-size:var(--fs-12)"><span data-i18n="fans.tiers.hist.by">By</span> Leo Wang</div><div class="settings-row__hint" data-i18n="fans.tiers.hist.v1">Created the four tiers and their first thresholds.</div></div></div>
           </section>
 
@@ -402,7 +339,6 @@
 
 <script src="js/icons.js?v=r2.2"></script>
 <script src="js/i18n.js?v=r2.2"></script>
-<script src="js/loyalty-settings.js?v=r2.2"></script>
 <script src="partials/tier-explains.js?v=r2.2"></script><!-- 2026-11-09：兩則分級說明收成共用的一份 -->
 <script src="js/explainer.js?v=r2.2"></script>
 <script src="js/toast.js?v=r2.2"></script>
@@ -450,18 +386,6 @@
       sw.setAttribute('aria-checked', on ? 'true' : 'false');
     });
   });
-
-  /* 各購買品項的份量 → 每 1 元基準幣別換幾點（基礎比率 K_A 預設 10 × 品項份量，D498；幣別待確認、先用中性單位，D500） */
-  function syncWeightPts() {
-    document.querySelectorAll('[data-weight-row]').forEach(row => {
-      const inp = row.querySelector('[data-weight-input]'), out = row.querySelector('[data-weight-pts]');
-      if (!inp || !out) return;
-      const w = parseFloat(inp.value);
-      out.textContent = isFinite(w) ? String(Math.round(10 * w * 100) / 100) : '—';
-    });
-  }
-  document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-weight-input]')) syncWeightPts(); });
-  syncWeightPts();
 
   activate(requested());
   window.addEventListener('popstate', () => activate(requested()));

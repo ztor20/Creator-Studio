@@ -1320,6 +1320,8 @@
       if (productMembers().some(m => (products[m.productId] || {}).edition === 'limited')) notes += '<div class="field__hint field__hint--fact" data-i18n="cb.note.limited">' + esc(T('cb.note.limited', '')) + '</div>';
       if (productMembers().some(m => isMultiMember(products[m.productId]))) notes += '<div class="field__hint field__hint--fact" data-i18n="cb.note.variants">' + esc(T('cb.note.variants', '')) + '</div>';
       if (ticketMember()) notes += '<div class="field__hint field__hint--fact" data-i18n="cb.note.tickets">' + esc(T('cb.note.tickets', '')) + '</div>';
+      const parcels = window.ztorShipping && window.ztorDevState && window.ztorShipping.on() ? window.ztorShipping.bundle(productMembers().map(m => products[m.productId]).filter(Boolean)).parcels : 0;
+      if (parcels > 1) notes += '<div class="field__hint field__hint--fact" data-cb-parcels>' + esc(T('ps.bundle.parcels', '')).replace(/\{n\}/g, parcels) + '</div>';   /* D582 · O44 */
       notesEl.innerHTML = notes;
     }
     /* 組合物表：票券列與表頭／空狀態（商品列在 renderItems） */
@@ -2634,6 +2636,7 @@
 <!-- 素材格（[data-upload]）：點擊選檔、hover 替換／刪除，由共用元件產生。 -->
 <script src="partials/upload-tile.js?v=r2.2"></script>
 <script src="js/reveal.js?v=r2.2"></script>
+<script src="js/store-shipping.js?v=r2.2"></script><!-- D582 · O44：成員從幾個地址出貨 -->
 <script src="js/devtools.js?v=r2.2"></script>
 <!-- D471：共用「建立場次」彈窗＋組合包的核銷場次區（mountBundlePickup） -->
 <div data-pickup-modal-host></div>

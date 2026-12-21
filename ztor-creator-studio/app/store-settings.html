@@ -35,9 +35,11 @@
 <link rel="stylesheet" href="ds-components/form-section.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/profile-avatar-row.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/social-links.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/control-row.css?v=r2.2"><!-- 出貨地址的線框盒 .control-group--plain -->
 <link rel="stylesheet" href="ds-components/store-settings.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/payout-modal.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/toast.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/alert.css?v=r2.2"><!-- D581：出貨地址彈窗的提示 -->
 <link rel="stylesheet" href="ds-components/fan-store.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/sortable.css?v=r2.2"><!-- 點欄名排序（js/table-sort.js）：尺寸指南、優惠碼兩張表 -->
 <link rel="stylesheet" href="shared.css?v=r2.2">
@@ -179,7 +181,8 @@
             </div>
           </section>
           <section class="settings-section" id="sec-selling" data-editable data-mode="view" hidden>
-            <div><!-- Q164（2026-11-09）：設定頁一律設定列，不包卡——原本的 .card 外殼拿掉，列直接坐在 .settings-section 裡 -->
+            <!-- 2026-12-21（Q181，修訂 Q164）：設定列坐在一張 .form-section--outlined 上，跟同頁其他分頁一樣有底層；不加卡標題，分頁名就是標題 -->
+            <section class="form-section form-section--outlined">
 
             <div class="settings-row" style="align-items:start">
               <div>
@@ -192,8 +195,10 @@
                    隨本則退場：站上只有一份幣別值域，不在頁面各留一份。 -->
               <div class="field-readout" data-currency-readout>—</div>
             </div>
-            </div>
             <!-- 出貨預設＝S06（🔵 Next），同樣是 D184 改版掉的閘；幣別那張卡不屬 S06，留著 -->
+            <!-- 2026-12-21（D581，5.1.5.5 F5）：出貨地址清單、寄送國家、備貨天數、免運門檻由 partials/store-shipping-settings.js 畫，掛 O44；不含 O44 的版本維持下面 S06 的單一地址欄 -->
+            <div data-ship-settings data-feat="O44"></div>
+            <div data-feat-off="O44">
             <div data-feat="S06">
 
             <div class="settings-row" style="align-items:start">
@@ -214,6 +219,8 @@
               </span>
             </div>
             </div>
+            </div>
+            </section>
           </section>
           <section class="settings-section" id="sec-specs" hidden>
             <div><!-- Q164（2026-11-09）：設定頁一律設定列，不包卡——原本的 .card 外殼拿掉，列直接坐在 .settings-section 裡 -->
@@ -861,6 +868,11 @@
 <script src="js/toast.js?v=r2.2"></script>
 <script src="js/size-guides-store.js?v=r2.2"></script>
 <script src="partials/size-guide-modal.js?v=r2.2"></script>
+<script src="js/orders-store.js?v=r2.2"></script><!-- D581：出貨地址能不能刪，要看還有沒有未完成的包裹 -->
+<script src="js/order-parcels.js?v=r2.2"></script>
+<script src="js/ztor-dialog.js?v=r2.2"></script>
+<script src="js/store-shipping.js?v=r2.2"></script>
+<script src="partials/store-shipping-settings.js?v=r2.2"></script>
 <script>
   /* Store settings page · spec 5.1.5.5 (D035 IA). Storefront identity is
      always on top; product display / payment / shipping switch as tabs;
@@ -1574,10 +1586,12 @@ function ssSetMode(editing, silent) {
     label.setAttribute('data-i18n', key);
     label.textContent = (window.i18nT && window.i18nT(key)) || (editing ? 'Save changes' : 'Edit');
   }
+  if (ssActive === 'selling' && window.ssShipping) window.ssShipping.setEditing(editing);   /* D581：寄送國家、備貨天數、免運門檻 */
   if (!editing) { ssSnap = null; ssProfileSnap = null; }
 }
 document.querySelector('[data-ss-editmode]')?.addEventListener('click', () => {
   if (ssEditing()) {
+    if (ssActive === 'selling' && window.ssShipping) window.ssShipping.commit();
     ssSetMode(false);
     const key = ssActive === 'storefront' ? 'store-settings.sf.saved' : 'store-settings.selling.saved';
     if (window.ztorToast) window.ztorToast.show((window.i18nT && window.i18nT(key)) || 'Saved');

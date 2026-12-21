@@ -1,5 +1,15 @@
 # Ztor Creator Studio · R 2.1 BUILD-SPEC
 
+> **2026-12-21 · D595 忠誠點數行為表（UI-CHANGES 六百六十五、ASSUMPTIONS UIA-367）**：沒有新元件，Benefit matrix 加分組變體 `.bmx--grouped`（§4.93）。內容由 `partials/loyalty-behaviours.js` 用 `<script data-part data-mode>` 原位插入，`admin`／`artist`／`view` 三種模式；`js/loyalty-settings.js` 要早於它載入，所以三頁都放在 `<head>`。Admin 模式的輸入框照舊掛 `data-ploy*`，走原本的儲存確認與修改紀錄；藝人模式以 `defaultValue`＝全域值判斷跟隨或自訂。下方舊條目提到的三段清單（各類行為的份量、`data-weight-*`、每 90 天上限）以本條為準。
+
+> **2026-12-21 · D580–D584 寄送設定、商品寄送資料、訂單列表（UI-CHANGES 六百六十四、ASSUMPTIONS UIA-366）**：商店的寄送設定只有一份，在 `js/store-shipping.js`；商品的寄送資料存 `product.shipping`。商品欄位由 `partials/product-shipping.js` 畫，建立商品與商品詳情共用；商店設定那一段由 `partials/store-shipping-settings.js` 畫、只有那頁用。訂單列表先照原樣畫，再由 `syncParcels()` 用 `ztorParcels.view()` 覆寫履約那幾格——版本切換、換語言、換出貨地址都重跑這一支。版本閘 O44：新的用 `data-feat`，舊的出貨地與物流欄位用 `data-feat-off`。
+
+> **2026-12-21 · D594 平台費率設定依主題分頁（UI-CHANGES 六百六十二、ASSUMPTIONS UIA-365）**：分頁元件加一個變體 `.tabs__item-dot`（§4.15），沒有新元件。頁面腳本用 `reg()` 把每個欄位登記進 `FIELDS`（主題、名稱、值的寫法、已存的值），分頁圓點、儲存鈕、確認彈窗與操作紀錄都讀這一份——**之後在這頁加欄位，一定要 `reg()`**，否則改了不會亮圓點、也不會進確認清單。確認彈窗是 5.1.8 第 1 類（620px），只有這頁用的版面 `.fee-review*`、`.fee-eff`、`.fee-sum` 留在頁面 `<style>`。交付版藏起來的欄位（`.ztd-ver-hidden`）不列入變更與檢查。
+
+> **2026-12-21 · D583–D586 包裹與建立運單（UI-CHANGES 六百六十一、ASSUMPTIONS UIA-364）**：沒有新元件。資料與規則在 `js/order-parcels.js`、畫面在 `js/order-parcels-ui.js`，整段用 `T()` 畫、`i18n:applied` 時重畫。包裹卡＝`card--muted`＋`kv`＋`data-list`＋`.linkf`＋`.ptl`；彈窗是 pattern 5.1.8 第 1 類「填寫送出」＋`payout-dialog__head--steps`；步驟 3 從包裹卡再打開時是同一個彈窗、不放步驟條。`.od-pc*`、`.od-lb__*` 只有這頁用。Progress timeline 因此由頁面專用升為一般元件。版本閘：新區塊 `data-feat="O44"`，頁首「標記出貨」與舊收件三列用 `data-feat-off="O44"`；`devtools.js` 在頁尾才載入，所以 DOMContentLoaded 後與切版本時整頁重畫一次。
+
+> **2026-12-21 · D593 平台費率設定的進位規則（UI-CHANGES 六百六十、ASSUMPTIONS UIA-363）**：沒有新元件。沿用換匯手續費區塊的版型（`form-section--outlined`＋`.fee-tree__panel`＋`.ztor-table`），格內下拉是 `.select`（`js/zselect.js` 接手）；範例欄由頁面腳本 `paintRound()` 算。JS 找下拉一律用 `select[data-round-cur]`，因為自製下拉的觸發鈕會複製原下拉的 class。
+
 > **2026-12-17 · D576 訂單詳情組合包展開（UI-CHANGES 五百九十七，定稿在 `lab-order-bundle.html`）**：沒有新元件，只有這一頁用，樣式留在 `order-detail.html` 的 `<style>`（`.od-bx*`、`.od-frac`）。組合包整組包在 `.od-bx`（subgrid，接 `.od-items` 欄軌），底色畫在 `::before` 內縮 8，開合只換底色；收合不用 `hidden`（全站 `[hidden]` 是 `display:none !important`，面板就不算進欄寬），改 `.od-bx:not(.is-open) > .od-bx__panel` 高度 0＋`visibility:hidden`，面板裡的按鈕與徽章照樣撐欄寬，展開前後欄位不動。組合包把手改用頁內 `[data-od-bx]` 切 `.is-open`，不走 row-disclosure（單售的現場領取品項仍走 row-disclosure）。成員線框 `--border-soft`、領取碼上方的細線用絕對定位＋`grid-column: 1 / 5` 只畫到出貨狀態欄。出貨狀態欄固定 `calc(var(--sp-32) * 4)`、小計欄下限 `calc(var(--sp-32) * 3)`。下拉沿用 `.dropdown`；查看物流開既有的出貨與履約彈窗。
 
 > **2026-11-19 · D541 bookyay 帶入的活動持續同步（UI-CHANGES 五百四十八）**：沒有新元件。主視覺鎖定沿用相簿：第一格畫成沒有 `data-upload` 的靜態已填格（不增強＝沒有替換／刪除），容器掛 `data-gallery-kv-locked` 讓 `initGalleryKv` 不長星形鈕（Upload tile §4.7b 的新容器屬性）；來源標記一律用既有 `.field-source`＋`markBkySource`／`lockField`，欄位外框 `.is-source-locked`。封面照沿用 `.upload-assets--fill`＋`.upload-tile--portrait[data-upload]`，單格。顯示設定鎖定沿用 `.switch--locked`＋`aria-disabled`（同條款及細則），標題字包進 span 讓切語言不洗掉標記。「待上架」用既有 `.badge.badge--warning`，排在「隱藏」徽章後面；門票彈窗只換顯示列的說明句，不另加區塊。儀表板待處理事項沿用 issue-panel，`issueCard` 多讀 `feat` 掛 `data-feat`。
