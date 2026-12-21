@@ -427,6 +427,8 @@
           <div class="field__hint field__hint--fact mt-8" data-bd-ticket-note hidden data-i18n="bd.members.ticket-note">Ticket members draw from the tier's own pool — each set sold takes its tickets from the tier. Every ticket gets its own QR and checks in on its own.</div>
         </section>
 
+        <!-- D582 · O44：物流成員來自兩個以上出貨地址時，提醒會拆成幾個包裹（同建立組合包） -->
+        <p class="field__hint field__hint--fact" data-feat="O44" data-bd-parcels hidden></p>
         <!-- 取貨與核銷（spec 5.1.5.9 §2.6）：只在組合含現場 QR 領取成員時顯示；規則本體在
              5.1.5.4-建立組合流程.md §4 F9，本頁只呈現。空狀態（無 QR 成員）整區不顯示（§6.1）。
              放在「商品」節之後——這裡先確定組合有哪些成員，取貨與核銷是這些成員的延伸資訊。 -->
@@ -1146,6 +1148,13 @@
        （各成員沿用自己商品的場次），也可改用組合包自己的一個場次（寫回組合記錄的 pickupSession；null＝繼承）。
        畫面與互動是 partials/pickup-session-modal.js 的 mountBundlePickup（建立組合包同一支）；開關與選單跟著設定分頁的兩段式編輯。 */
     let bdPickupApi = null;
+    function renderBdParcels() {
+      const p = document.querySelector('[data-bd-parcels]'), S = window.ztorShipping;
+      if (!p || !S) return;
+      const n = S.bundle(((bundle && bundle.memberItems) || []).map(item => window.ztorGetProduct ? window.ztorGetProduct(item.id) : null).filter(Boolean)).parcels;
+      p.hidden = n < 2;
+      p.textContent = T('ps.bundle.parcels', '').replace(/\{n\}/g, n);
+    }
     function renderBdPickup() {
       const sec = document.querySelector('[data-bd-pickup]');
       const host = document.querySelector('[data-bd-pickup-list]');
@@ -1186,6 +1195,8 @@
     }
     renderBdPickup();
     document.addEventListener('ztor:lang-changed', renderBdPickup);
+    renderBdParcels();
+    document.addEventListener('i18n:applied', renderBdParcels);
 
     /* 詳情頁示範狀態欄位（2026-09-11 改資料驅動；欄位定義見 js/products-store.js 檔頭）：
        沒有種子（default persona 或查不到 id）就全部空狀態。 */
@@ -3267,6 +3278,7 @@
     window.bdActivateTab = name => activate(name, true);
   })();
 </script>
+<script src="js/store-shipping.js?v=r2.2"></script><!-- D582 · O44：成員從幾個地址出貨 -->
 <script src="js/devtools.js?v=r2.2"></script>
 <!-- 下架／封存／重新上架確認彈窗（2026-09-18 · D284／D288／D289）：借 leave-dialog 的殼——下架＝確認；封存＝確認；
      重新上架＝有已下架成員時列出「會一起重新上架的成員」（.leave-dialog__list）＋主鈕「一併重新上架」；

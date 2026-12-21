@@ -78,6 +78,7 @@ document.write(String.raw`  <aside class="toc">
     <a class="toc__link toc__link--sub" href="design-system-components-forms.html#social-links">Social links 📄</a>
     <a class="toc__link toc__link--sub" href="design-system-components-forms.html#notification-matrix">Notification matrix 📄</a>
     <a class="toc__link toc__link--sub" href="design-system-components-forms.html#work-fields">Work fields</a>
+    <a class="toc__link toc__link--sub" href="design-system-components-forms.html#product-shipping">Product shipping fields</a>
     <a class="toc__link toc__link--sub" href="design-system-components-forms.html#film-picker">Film picker</a>
     <div class="toc__subgroup"><span data-en>Selection controls</span><span data-zh>選擇控件</span></div>
     <a class="toc__link toc__link--sub" href="design-system-components-basic.html#selection-card">Selection card</a>
@@ -122,7 +123,7 @@ document.write(String.raw`  <aside class="toc">
     <a class="toc__link toc__link--sub" href="design-system-components-lists.html#vault-list">Vault list 📄</a>
     <a class="toc__link toc__link--sub" href="design-system-components-lists.html#price-ladder">Price ladder 📄</a>
     <a class="toc__link toc__link--sub" href="design-system-components-lists.html#member-table">Member table 📄</a>
-    <a class="toc__link toc__link--sub" href="design-system-components-lists.html#progress-timeline">Progress timeline 📄</a>
+    <a class="toc__link toc__link--sub" href="design-system-components-lists.html#progress-timeline">Progress timeline</a>
     <a class="toc__link toc__link--sub" href="design-system-components-lists.html#step-list">Step list 📄</a>
     <a class="toc__link toc__link--sub" href="design-system-components-lists.html#session-list">Session list 📄</a>
     <a class="toc__link toc__link--sub" href="design-system-components-lists.html#quick-result-list">Quick result list 📄</a>

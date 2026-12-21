@@ -636,6 +636,7 @@
             <span class="variant-cell--lockqty" data-i18n="cp.var.col.lock">On sale</span>
             <span data-i18n="cp.var.col.sku">SKU</span>
             <span data-i18n="cp.var.col.cost">Cost</span>
+            <span class="variant-cell--weight" data-i18n="ps.kg.ph">Weight (KG)</span>
             <span></span>
           </div>
           <div id="cp-var-rows"></div>
@@ -652,6 +653,10 @@
       <div class="form-section__head">
         <h3 class="form-section__title" data-i18n="cp.ship.title">Shipping details</h3>
       </div>
+      <!-- 2026-12-21（D582，F15；O44）：出貨地址、重量、尺寸必填，分類與各選項重量選填；欄位由 partials/product-shipping.js 畫。
+           不含 O44 的版本維持下面原本的一組（只有重量必填、寄件地手打）。 -->
+      <div data-cp-ps-details data-feat="O44"></div>
+      <div data-feat-off="O44">
       <div class="field">
         <div class="field__label"><span data-i18n="cp.delivery.weight">Weight</span> <span class="field__req" data-cp-weight-req>*</span></div>
         <div class="field__hint" data-cp-weight-hint data-i18n="cp.ship.weight.hint">Required for shipping.</div>
@@ -687,6 +692,16 @@
           </div>
         </div>
       </div>
+      </div>
+    </section>
+
+    <!-- §4.1 F16 海關資料（僅實體；步驟 1）· D582 · O44：勾了物流配送、而且寄送國家有出貨國以外的地方才必填 -->
+    <section class="form-section form-section--outlined" data-form-step="1" data-cp-show="physical" data-cp-customs-sec data-feat="O44">
+      <div class="form-section__head">
+        <h3 class="form-section__title" data-i18n="ps.customs.title">Customs details</h3>
+        <p class="form-section__sub" data-i18n="ps.customs.sub">Needed when an order goes to another country.</p>
+      </div>
+      <div data-cp-ps-customs></div>
     </section>
 
     <!-- §4.5 共用商品設定（兩型）· spec 5.1.5.2 §4.5 / D064。
@@ -895,10 +910,15 @@
         <label class="control-row control-row--check">
           <span>
             <span class="control-row__main" data-i18n="cp.delivery.shipping">Shipping</span>
-            <span class="control-row__sub" data-i18n="cp.delivery.subsidy">Closed Beta: the platform subsidizes shipping fees.</span>
+            <span class="control-row__sub" data-feat-off="O44" data-i18n="cp.delivery.subsidy">Closed Beta: the platform subsidizes shipping fees.</span>
           </span>
           <span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="cp-dl-ship" checked><span class="zcheck__box"></span></span>
         </label>
+        <!-- D582 · O44：寄送國家跟著物流配送；商店還沒有完整的出貨地址時不能勾物流配送，直接給去設定的連結 -->
+        <div class="control-group__body" data-feat="O44" data-cp-ps-body>
+          <div data-cp-ps-countries></div>
+          <p class="field__error" data-cp-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#selling" data-i18n="ps.noaddr.link">Open store settings</a></p>
+        </div>
         <label class="control-row control-row--check">
           <span>
             <span class="control-row__main" data-i18n="cp.delivery.qr">QR code pickup</span>
@@ -1129,6 +1149,8 @@
 <script src="js/purchase-conds.js?v=r2.2"></script><!-- D463（最終版 S105）：七種購買條件（與門票、組合包同一份） -->
 <script src="js/discount-codes-store.js?v=r2.2"></script><!-- D458：優惠碼端資料（商品端選碼寫回碼的特定商品範圍） -->
 <script src="js/code-picker.js?v=r2.2"></script>
+<script src="js/store-shipping.js?v=r2.2"></script><!-- D581／D582 · O44：出貨地址、寄送國家與商品寄送資料 -->
+<script src="partials/product-shipping.js?v=r2.2"></script>
 <script>
 /* 建立商品流程互動 · spec 5.1.5.2 §3-4 + §4.5 + §5.2.4/§5.2.5
    類型切換、多規格 Variations、庫存版本 Edition、取貨方式、每人限購、
@@ -1153,6 +1175,7 @@
   const fLock = document.getElementById('cp-lock-qty');
   /* 「限量商品」開關（上限數量）只剩數位商品用；實體改用不限量／限量標籤／鎖定庫存三開關（2026-10-30） */
   const isLimited = () => state.edition === 'limited' && state.type === 'digital';
+  let cpShip = null;   /* D582 · O44：寄送資料欄位（partials/product-shipping.js） */
   const fShipWeight = document.getElementById('cp-ship-weight');
   /* 限購（D398；D427 起只剩每人總限購）：開關打開才算；那一欄是 1 以上的整數就算填好（D428 定案，5.1.5.2 §4.6） */
   const PL = window.ztorPurchaseLimits;
@@ -1440,6 +1463,7 @@
         + `<input class="input variant-cell--lockqty" data-vk="${esc(key)}" data-vf="lock" value="${esc(d.lock || '')}" placeholder="0">`
         + `<input class="input" data-vk="${esc(key)}" data-vf="sku" value="${esc(d.sku || '')}" placeholder="SKU">`
         + `<span class="amount-field amount-field--readonly amount-field--code"><span class="amount-field__unit">${esc(window.ztorCurrency ? window.ztorCurrency.CREATOR : 'TWD')}</span><input class="input amount-field__input" data-vk="${esc(key)}" data-vf="cost" value="${esc(d.cost || '')}" placeholder="0.00"></span>`
+        + `<input class="input variant-cell--weight" inputmode="decimal" data-vk="${esc(key)}" data-vf="weight" value="${esc(d.weight || '')}" placeholder="${esc(cpShip ? cpShip.get().kg || '0.0' : '0.0')}" aria-label="${esc(T('ps.kg.ph', 'Weight (KG)') + ' · ' + key)}">`
         + `<button class="variant-row__remove" type="button" data-vexclude="${esc(key)}" aria-label="Exclude variant"><i data-lucide="x" class="ztor-icon"></i></button>`;
       rowsHost.appendChild(row);
     });
@@ -1506,10 +1530,12 @@
   function shippingOk() {
     return has(fShipWeight);
   }
+  /* D582（O44）：F15／F16／寄送國家由共用欄位管；版本不含 O44 時走上面舊的一組 */
+  function cpShipOn() { return !!cpShip && !!window.ztorDevState && !!window.ztorDevState.featInVersion && window.ztorDevState.featInVersion('O44'); }
   /* D310 商品側：每一項多帶 id／labelKey／step——全頁畫面的「發布前檢核」要可點跳回表單的對應區段
      （step 是本頁區段代號，見 CP_STEP 與 cpSectionOf），項目與擋關條件本身不變（spec §4.6 就緒檢查）。
      tooltip（renderReadiness）照舊只讀 k。 */
-  const CP_STEP = { info: 1, media: 2, variations: 3, price: 4, stock: 5, specs: 6, delivery: 7, limits: 8, file: 9, returns: 10, conds: 11, ship: 12 };   /* 11＝D463 購買條件（最終版 S105，第二步）；D470：7＝取貨方式（第二步）、12＝物流資料（第一步） */
+  const CP_STEP = { info: 1, media: 2, variations: 3, price: 4, stock: 5, specs: 6, delivery: 7, limits: 8, file: 9, returns: 10, conds: 11, ship: 12, customs: 13 };   /* 11＝D463 購買條件（最終版 S105，第二步）；D470：7＝取貨方式（第二步）、12＝物流資料（第一步） */
   /* 就緒項「列在第幾步」：預設＝它對到的那一節所在的步驟；listStep 可覆寫（D470：重量欄在第一步，
      必填條件看第二步的勾選，所以列在第二步、點了跳回第一步的欄位）。 */
   function checkStep(c) { if (c.listStep) return c.listStep; const t = cpSectionOf(c.step).target; return t ? cpStepOf(t) : 1; }
@@ -1529,7 +1555,11 @@
       a.push({ id: 'specs', labelKey: 'cp.qc.specs', step: CP_STEP.specs, k: 'Specifications', done: () => specCount() >= 1 });   /* D466：硬性必填（進第三步時擋），所在的「商品資訊」節在本頁大綱裡跟著算必填 */
       /* D470（5.1.5.2 §4.6〔推導〕）：取貨方式至少勾一種；勾了物流配送要有重量。兩項都列在第二步、進入第三步時擋 */
       a.push({ id: 'delivery', labelKey: 'cp.qc.delivery', step: CP_STEP.delivery, k: 'Delivery method', done: () => state.ship || state.qr });
-      if (state.ship) a.push({ id: 'weight', labelKey: 'cp.qc.weight', step: CP_STEP.ship, listStep: 2, k: 'Shipping weight', done: () => shippingOk() });
+      if (state.ship && cpShipOn()) {
+        a.push({ id: 'countries', labelKey: 'ship.to.title', step: CP_STEP.delivery, k: 'Ships to', done: () => cpShip.okCountries() });
+        a.push({ id: 'shipping', labelKey: 'ps.qc.basics', step: CP_STEP.ship, listStep: 2, k: 'Ship-from address, weight and size', done: () => cpShip.okBasics() });
+        if (cpShip.needCustoms()) a.push({ id: 'customs', labelKey: 'ps.customs.title', step: CP_STEP.customs, listStep: 2, k: 'Customs details', done: () => cpShip.okCustoms() });
+      } else if (state.ship) a.push({ id: 'weight', labelKey: 'cp.qc.weight', step: CP_STEP.ship, listStep: 2, k: 'Shipping weight', done: () => shippingOk() });
       if (!cpUni() && state.limitOn) a.push({ id: 'limit', labelKey: 'cp.qc.limit', step: CP_STEP.limits, k: 'Purchase limit', done: () => limitOk() });
       if (cpUni() && cpCondsAny()) a.push({ id: 'conds', labelKey: 'pc.qc', step: CP_STEP.conds, k: 'Purchase conditions', done: () => cpCondsOk() });   /* D463（S105）：限購併進購買條件，加了就要填完整 */
       return a;
@@ -1707,6 +1737,7 @@
         /* D570：只在勾了現場 QR 領取、S156 在版本內時才算數 */
         collectAddr: state.qr && (!window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S156')) && !!(document.getElementById('cp-collect-addr') || {}).checked
       } : {}),
+      ...(state.type === 'physical' && cpShipOn() ? { shipping: Object.assign(cpShip.get(), cpShip.get().perVariant ? { variantKg: Object.fromEntries(currentCombos().map(k => [k, (varData[k] || {}).weight || ''])) } : {}) } : {}),   /* D582 */
       pool: { total: poolTotal, locks: { single: null, bundles: {} } }
     };
   }
@@ -1974,7 +2005,8 @@
       case CP_STEP.stock: return { target: sec(q('#cp-edition')) };
       case CP_STEP.specs: { const r = q('#spec-rows'); return { target: r ? (r.closest('.field') || r) : null }; }
       case CP_STEP.delivery: return { target: sec(q('#cp-delivery')) };
-      case CP_STEP.ship: return { target: sec(q('#cp-ship-weight')), focus: q('#cp-ship-weight') };
+      case CP_STEP.ship: return { target: sec(q('#cp-ship-weight')), focus: q(cpShipOn() ? '[data-cp-ps-details] [data-ps="kg"]' : '#cp-ship-weight') };
+      case CP_STEP.customs: return { target: q('[data-cp-customs-sec]'), focus: q('[data-cp-ps-customs] [data-ps="desc"]') };
       case CP_STEP.returns: { const r = q('#cp-delivery-returns'); return { target: r ? (r.closest('.field') || r) : null, focus: r }; }
       case CP_STEP.limits: return { target: sec(q('#cp-limit-toggle')) };
       case CP_STEP.conds: return { target: q('[data-cp-conds-sec]') };
@@ -2323,7 +2355,38 @@
     if (req) req.hidden = !state.ship;
     const hint = document.querySelector('[data-cp-weight-hint]');
     if (hint) hint.hidden = state.ship;   /* 沒勾物流配送時才說明「物流配送時必填」；勾了就由＊表達 */
+    syncCpShip();
   }
+  /* D582（O44）：商店沒有完整的出貨地址就不能勾物流配送；寄送國家只在勾了物流配送時出現；
+     「不同選項重量不同」開著才有重量欄（表格掛 --weight）。 */
+  function syncCpShip() {
+    if (!cpShip) return;
+    const on = cpShipOn(), ready = window.ztorShipping.ready(), cb = document.getElementById('cp-dl-ship');
+    if (cb) {
+      cb.disabled = on && !ready;
+      if (on && !ready && cb.checked) { cb.checked = false; state.ship = false; const er = document.querySelector('[data-cp-delivery-err]'); if (er) er.hidden = state.qr; }
+    }
+    document.querySelector('[data-cp-ps-body]').hidden = !(state.ship || !ready);
+    document.querySelector('[data-cp-ps-countries]').hidden = !state.ship;
+    const tbl = document.getElementById('cp-var-table');
+    if (tbl) tbl.classList.toggle('variant-table--weight', on && !!cpShip.get().perVariant);
+    cpShip.paintState();
+  }
+  document.addEventListener('ztor:devstate-changed', () => { syncDelivery(); refresh(); });
+  window.addEventListener('load', () => { syncDelivery(); refresh(); });
+  cpShip = window.ZTOR_PARTIALS.mountProductShipping({
+    details: document.querySelector('[data-cp-ps-details]'), customs: document.querySelector('[data-cp-ps-customs]'),
+    countries: document.querySelector('[data-cp-ps-countries]'), shipNote: document.querySelector('[data-cp-ps-noaddr]'),
+    multi: () => state.varMode === 'multiple', ship: () => state.ship,
+    /* 多選項沒有單一售價：申報價值先帶最低的一格（呈現假設） */
+    price: () => {
+      if (state.varMode !== 'multiple') return fPrice ? fPrice.value : 0;
+      const l = currentCombos().map(k => Number((varData[k] || {}).price) || 0).filter(Boolean);
+      return l.length ? Math.min(...l) : 0;
+    },
+    onChange: k => { if (k === 'kg' && cpShip && cpShip.get().perVariant) renderVariants(); syncCpShip(); refresh(); }
+  });
+  window.addEventListener(window.ztorShipping.EVENT, () => { syncCpShip(); refresh(); });
   [['cp-dl-ship', 'ship'], ['cp-dl-qr', 'qr']].forEach(([id, k]) => {
     const cb = document.getElementById(id);
     if (!cb) return;

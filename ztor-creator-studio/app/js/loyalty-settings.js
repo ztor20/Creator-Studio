@@ -12,6 +12,7 @@
 
    API（window.ztorLoyalty）：
      get()            → 目前生效的設定（已儲存值蓋在預設值上），欄位見 DEFAULTS
+                        （cat 四類整類倍數、win 計算天數、hold 邀請扣回期間：2026-12-21，D595）
      DEFAULTS         → 規格預設值（唯讀）
      raw()            → 已儲存的原始資料 { values, names, switches }
      save(raw)        → 寫入原始資料，廣播 ztor:loyalty-changed
@@ -43,6 +44,10 @@
     pts: Object.freeze({ b1: 150, b4: 5, b5: 10, b3: 400 }),   /* 共創投票、按讚、收藏、邀請追蹤 */
     /* D569（2026-12-17）：按讚、收藏各自一個上限（滾動視窗內最多幾點），預設各 750（暫定，Admin 可改）；舊值：兩者合計 1,500。 */
     cap: Object.freeze({ b4: 750, b5: 750, b3: 4000 }),
+    /* D595（2026-12-21）：四類行為的整類倍數全域預設（藝人憑權限覆寫）、互動與推薦的計算天數、邀請朋友的扣回期間 */
+    cat: Object.freeze({ buy: 1, check: 1, int: 1, ref: 1 }),
+    win: Object.freeze({ b4: 90, b5: 90, b3: 90 }),
+    hold: Object.freeze({ b3: 14 }),
     topPct: Object.freeze([1, 10, 30]),       /* 核心圈／超級粉絲／上榜粉絲（累積） */
     sFloor: 500,                              /* 全域最低忠誠點數 */
     grace: 14,                                /* 降級緩衝天數 */
@@ -68,6 +73,14 @@
     ['cap.b4',     inputKey('ploy.ev.b4', 'ploy.ev.cap-max')],
     ['cap.b5',     inputKey('ploy.ev.b5', 'ploy.ev.cap-max')],
     ['cap.b3',     inputKey('ploy.ev.b3', 'ploy.ev.cap-max')],
+    ['win.b4',     inputKey('ploy.ev.b4', 'ploy.ev.cap-window')],
+    ['win.b5',     inputKey('ploy.ev.b5', 'ploy.ev.cap-window')],
+    ['win.b3',     inputKey('ploy.ev.b3', 'ploy.ev.cap-window')],
+    ['hold.b3',    inputKey('ploy.ev.b3', 'ploy.b3.hold-field')],
+    ['cat.buy',    inputKey('ploy.ev.cat.buy', 'ploy.ev.cat-mult')],
+    ['cat.check',  inputKey('ploy.ev.cat.check', 'ploy.ev.cat-mult')],
+    ['cat.int',    inputKey('ploy.ev.cat.int', 'ploy.ev.cat-mult')],
+    ['cat.ref',    inputKey('ploy.ev.cat.ref', 'ploy.ev.cat-mult')],
     ['topPct.0',   inputKey('fans.tier.inner', 'ploy.tier.col.top')],
     ['topPct.1',   inputKey('fans.tier.super', 'ploy.tier.col.top')],
     ['topPct.2',   inputKey('fans.tier.devoted', 'ploy.tier.col.top')],
@@ -98,6 +111,7 @@
       gamma: { a3: DEFAULTS.gamma.a3, a4: DEFAULTS.gamma.a4 },
       pts: { b1: DEFAULTS.pts.b1, b4: DEFAULTS.pts.b4, b5: DEFAULTS.pts.b5, b3: DEFAULTS.pts.b3 },
       cap: { b4: DEFAULTS.cap.b4, b5: DEFAULTS.cap.b5, b3: DEFAULTS.cap.b3 },
+      cat: Object.assign({}, DEFAULTS.cat), win: Object.assign({}, DEFAULTS.win), hold: Object.assign({}, DEFAULTS.hold),
       topPct: DEFAULTS.topPct.slice(),
       sFloor: DEFAULTS.sFloor, grace: DEFAULTS.grace, dormancy: DEFAULTS.dormancy,
       activeDays: DEFAULTS.activeDays, riskDays: DEFAULTS.riskDays, recentDays: DEFAULTS.recentDays,

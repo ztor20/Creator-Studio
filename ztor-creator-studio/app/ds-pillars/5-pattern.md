@@ -68,7 +68,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 - **2026-11-09 起**：本卡是 5.1.15 清單類型第 1 類「管理清單」的篩選規則。篩選控件改照 Q154——單選看筆數用 `.filter-tabs`、可複選用 `.chip-group`（上面 must 寫的「Single-select `Chip` group」以 Q154 為準）；列預設不可點（Q166）；篩選要真的改變清單（Q169）。見 5.1.15、5.1.18 T4。
 - **篩選下拉（2026-12-18 使用者裁決，STYLE-DECISIONS Q178）**：清單篩選列／工作列上的篩選下拉（標籤、時間、排序、狀態、類型…）一律外框 `.select.select--outline`（長得跟同列外框按鈕 `.btn--outline.btn--sm` 一樣），放在篩選列右側；不再用無邊框 `.select--bare`（Q33 在這個情境被取代）。
   - 擺位：工作列裡已經有分頁（底線 `.tabs`）時，下拉不擠進工作列，改放工作列下方新的一行 `.list-status-row.list-status-row--end`，靠右；那一行左邊有篩選膠囊（`.filter-tabs`）時下拉用 `margin-left:auto` 推到右側。工作列只有篩選、沒有分頁（`.list-toolbar--filters`，如訂單管理）時留在原位。
-  - 實例：粉絲詳情點數時間（`fan-detail.html`，工作列下一行靠右）、粉絲總覽標籤（`fans-crm.html`，第二排右側）、項目內容類別（`projects.html`）、IP 市場權利金與地區（`ip-market.html`）、需求看板分類／次分類／商品（`demand-board.html`，2026-12-18 由工作列搬到下一行）、訂單類型（`orders.html`）、收入稅務季度（`earnings.html`、`earnings-ztor.html`）。
+  - 實例：粉絲詳情點數時間（`fan-detail.html`，工作列下一行靠右）、粉絲總覽標籤（`fans-crm.html`，第二排右側）、項目內容類別（`projects.html`）、IP 市場權利金與地區（`ip-market.html`）、需求看板分類／次分類／商品（`demand-board.html`，2026-12-18 由工作列搬到下一行）、訂單類型與出貨地址（`orders.html`）、收入稅務季度（`earnings.html`、`earnings-ztor.html`）。
   - 不屬本條：表單欄位（`.select`）、卡片標題列的下拉、發文區的公開對象、登入頁語言選擇器。
 
 #### 5.1.4 Lifecycle states (Lifecycle / State) · `#pattern-lifecycle`
@@ -101,7 +101,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 - **must-not**: Never hand-roll a label/hint stack outside `.field`; never nest a second heading system inside a section; never mix card-wrapped and no-card sections in the same flow.
 - **_edge-cases**: `empty` → fields show placeholders, never pre-filled fake data; `error` → inline validation on the field, section stays open; `new-user` → first section carries a one-line explainer; `mobile` → `Form grid` collapses to single column; `offline` → draft-save locally（同 wizard）.
 
-- **實例**：create-product／-auction／-bundle／-event／-project／register-ip／admin-ip-bank-entry（見 must）· 影片上架欄位（Work fields §4.123：同一組十五個欄位用在共創後上架、建立項目直接發佈影片、作品上架後編輯三處，由 `partials/work-fields.js` 產生）。
+- **實例**：create-product（含 `partials/product-shipping.js` 的物流與海關資料，D582）／-auction／-bundle／-event／-project／register-ip／admin-ip-bank-entry（見 must）· 影片上架欄位（Work fields §4.123：同一組十五個欄位用在共創後上架、建立項目直接發佈影片、作品上架後編輯三處，由 `partials/work-fields.js` 產生）。
 
 #### 5.1.7 Settings page (Layout) · `#pattern-settings`
 
@@ -111,6 +111,8 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 - **must-not**: Never mix instant-apply and save-button rows in the same card; never put two controls in one row's right slot; never bury a destructive action mid-list.
 - **_edge-cases**: `empty` → hide the group, not an empty card; `error` → row-level inline `Alert --row`; `new-user` → defaults pre-selected, no forced tour; `mobile` → nav collapses above the cards; `offline` → toggles disabled with a stale banner.
 - **2026-11-09 起（Q164）**：設定頁的分段一律「設定列」——`.settings-section`＋列與分隔線，**不包卡**（上面 must 寫的「each group renders as a card」以 Q164 為準）；儲存方式（逐列即時或整段儲存）另看 Q138（仍待裁決）。設定列右欄的開關照 5.1.18 T1，生效時機跟著本頁（Q151）；設定列裡的分頁或篩選照 Q154。見 5.1.16 卡片類型（C 表單區段）。
+- **2026-12-21 起（Q181，修訂 Q164）**：商店設定「銷售預設」的設定列坐在一張 `.form-section--outlined` 上，全部的列共用一張、不逐組拆卡，也不加卡標題（分頁名就是標題）；出貨地址一個地址一個線框盒（`.control-group--plain`，5.1.16 第 2 層）。同頁其他分頁都有底層，設定列不直接貼在畫布上。
+- **實例補充（2026-12-21，D581）**：商店設定的寄送設定（`store-settings.html` 銷售預設分頁）——地址清單當下生效，寄送國家、備貨天數、免運門檻跟著頁面儲存。
 
 #### 5.1.8 Modal types 彈窗類型 (Interaction) · `#pattern-modal`
 
@@ -125,7 +127,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 
 | 類型 | 使用者在做什麼 | 外殼與寬度 | 內容順序 | 按鈕 | 實例 |
 |---|---|---|---|---|---|
-| 1 填寫送出 | 填一張小表單後送出 | 預設 620px（欄位多、要並排時用 `--wide` 880px） | 標題 → 欄位（Field system）→ 必要的費用或影響摘要 | 取消＋主動作（動詞，例「申請撥款」） | 申請撥款、補貨、補登收入、建立優惠碼、群發訊息、建立商品後發文、上傳資料檔、費率例外、匯率告警設定（admin-platform-fees.html，D543）、裁切圖片（Image crop，上傳格選圖後開，可疊在規格圖片彈窗上，D554） |
+| 1 填寫送出 | 填一張小表單後送出 | 預設 620px（欄位多、要並排時用 `--wide` 880px） | 標題 → 欄位（Field system）→ 必要的費用或影響摘要 | 取消＋主動作（動詞，例「申請撥款」） | 申請撥款、補貨、補登收入、建立優惠碼、群發訊息、建立商品後發文、上傳資料檔、費率例外、費率變更確認（admin-platform-fees.html，列出原值與新值、選生效時間，D594）、匯率告警設定（admin-platform-fees.html，D543）、裁切圖片（Image crop，上傳格選圖後開，可疊在規格圖片彈窗上，D554）、建立運單（order-detail.html，三步驟，標題列放步驟條，D583）、新增／編輯出貨地址（store-settings.html，D581） |
 | 2 確認後執行 | 確認一個可以復原的動作 | `--narrow` 460px | 做什麼 → 會發生什麼（可列出受影響項目） | 取消＋一般主鈕 `.btn--primary`；不用紅色（Q144） | 下架、封存、重新上架、登入語言確認 |
 | 3 破壞性確認 | 確認一個收不回來的動作 | `--narrow` 460px | 見 5.1.11 四段 | 取消＋紅色確認鈕（與入口同級） | 見 5.1.11 |
 | 4 匯出 | 確認筆數後下載檔案 | 預設 620px | 見 5.1.12 | 取消＋「匯出 N 筆」 | 見 5.1.12 |
@@ -170,6 +172,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 - **2026-10-15 補（目視檢查 C1，STYLE-DECISIONS Q134）**：確認鈕不得比入口弱——入口是 `.btn--ghost.btn--destructive` 時確認鈕照上面用 `.btn--destructive`（紅框）；入口已是淡紅底 `.btn--soft.btn--destructive`（Q 2026-09-11 清單列每列一顆的撤銷、訂單詳情頁首的整單撤銷）時，確認鈕用同一款淡紅底（同級）。**前置條件與不可逆兩段改用 `Alert --row`**（前置＝`--warning`、不可逆＝`--error`，放在原因欄上方），不再是兩行灰色 hint——它們是警告、不是說明。前置條件不適用時整條收起（例：免費訂單〔金額 0、不經金流〕不出現 Stripe 退款提醒）。首個消費者：`order-detail.html` `#od-void-modal`（單品與整單同一個視窗）。
 - **2026-10-15 全站套用（Q134）**：活動詳情的共用確認視窗（`event-detail.html` `openConfirm()`，`danger:true`）所有破壞性動作的確認鈕一律 `.btn--soft.btn--destructive`——撤銷全部剩餘票券、撤銷單張票、移除場次、捨棄變更（取消活動於 2026-10-20 D457 退場；下架可以復原，2026-11-09 起改用一般確認鈕，Q144）。同一個視窗服務多個入口，確認鈕取最強入口那一級（撤銷全部剩餘票券的淡紅底），任何入口都不會比它重。自帶視窗、入口是紅框、ghost、選單項或圖示鈕的頁面（刪除商品、刪除草稿、刪除 IP 等）維持紅框確認鈕：與入口同級，符合本規則。
 - **_edge-cases**: `empty` → 沒有可作廢對象時不開窗，入口本來就該停用；`error` → 失敗時彈窗留著、body 內用 `Alert --row` 說明，不要關窗吞掉；`new-user` → 不需要導覽，四段內容本身就是說明；`mobile` → 對話框滿寬，兩顆動作維持右對齊；`offline` → 確認鈕停用並說明原因。
+- **實例補充（2026-12-21，D581）**：刪除出貨地址（`store-settings.html`）——還有商品或未完成包裹在用、或是預設地址時，改成說明為什麼不能刪、只留一顆關閉。
 
 #### 5.1.12 Export confirm (Interaction) · `#pattern-export-confirm`
 
@@ -303,7 +306,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 - **must**:
   - 卡裡（含 hero、表單段）的數字一律 `.stat-row`，`.kpi` 只用在頁面層（Q162）。
   - 詳情頁的編輯段一律 `.form-section--outlined`（Q163）。
-  - 設定頁的分段一律「設定列」（`.settings-section`＋列與分隔線，不包卡）；儲存方式另看 Q138（待裁決）（Q164，見 5.1.7）。
+  - 設定頁的分段一律「設定列」（`.settings-section`＋列與分隔線，不包卡）；儲存方式另看 Q138（待裁決）（Q164，見 5.1.7）。例外：商店設定「銷售預設」的設定列坐在一張 `.form-section--outlined` 上（Q181）。
   - 整張可點的卡走 Q136 hover；不可點的卡不給 hover 與手指游標。
 - **should**: 卡頭說明用正式的 `.card__hint`／`.form-section__sub`，不借別支元件的說明 class；「查看全部」用 `<a class="card__link">`。
 - **must-not**: 同一頁的編輯段不混用 `.card` 與 `.form-section--outlined`；不在卡裡疊三層以上；不把預覽卡或身分卡塞進表單卡。

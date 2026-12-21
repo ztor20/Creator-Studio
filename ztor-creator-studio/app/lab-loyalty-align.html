@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>忠誠點數行為表對齊 · 設計探索 · Ztor Creator Studio</title>
+<script src="js/theme.js?v=r2.2"></script>
+<link rel="stylesheet" href="ds-components/_tokens.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/fonts.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/button.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/badge.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/switch.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/input.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/field-system.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/amount-field.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/card.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/card-group.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/page-intro.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/segmented.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/benefit-matrix.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/settings.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/toast.css?v=r2.2">
+<link rel="stylesheet" href="shared.css?v=r2.2">
+<style>
+  /* 設計探索（2026-12-21 使用者：「讓 Admin 和藝人看到的是一致的」→「照這個方案改 demo，我先看畫面」）。
+     Admin「平台忠誠點數設定 ▸ 賺分事件」與藝人「粉絲分級設定 ▸ 計分設定」共用同一張行為表：
+     兩個視角由同一支 render() 畫，分類、名稱、順序、欄位一定相同，差別只在 can()（誰能改哪一格）。
+     給分與上限的數值照 5.1.0.8 F9、5.1.7.6 F3；Admin 的類別倍數是提案，需求沒寫。示範只有中文、只存記憶體。 */
+  .lab { max-width: 1120px; margin: 0 auto; padding: var(--sp-24) var(--sp-20) var(--sp-48); }
+  .lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12) var(--sp-20); margin-bottom: var(--sp-24); }
+  .lab-bar__perm { display: inline-flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-13); color: var(--foreground-muted); }
+  .lab-bar__perm[hidden] { display: none; }
+  .lab-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-12); }
+  .lab-head__actions { display: flex; gap: var(--sp-8); }
+  .lab-scroll { overflow-x: auto; }
+  .lab-tbl.bmx--readonly { --bmx-cols: minmax(148px, 1.3fr) minmax(124px, 1fr) 96px minmax(124px, 1fr) minmax(132px, 1fr) 84px; min-width: 780px; }
+  .lab-rate.bmx--readonly { --bmx-cols: repeat(4, minmax(0, 1fr)); min-width: 520px; }
+  .lab-tbl .bmx__head .bmx__cell, .lab-rate .bmx__head .bmx__cell { min-height: 0; }
+  .lab-tbl.bmx--readonly .bmx__row { padding-block: var(--sp-8); }
+  .lab-rate.bmx--readonly .bmx__row { padding-block: 0; }
+  .lab-tbl.bmx--readonly .lab-cat { margin-top: var(--sp-12); padding: var(--sp-6) var(--sp-12); border-bottom: 0; border-radius: var(--radius-lg); background: var(--ztu-film); }
+  .lab-tbl.bmx--readonly .lab-cat .bmx__label { font-size: var(--fs-14); color: var(--foreground); }
+  .lab-tbl.bmx--readonly .lab-cat .bmx__label small { display: inline; margin: 0 0 0 var(--sp-8); }
+  .lab-item { margin-inline: var(--sp-12); }
+  .lab-tbl .bmx__head { padding-inline: var(--sp-12); }
+  .lab-later { margin: 0 var(--sp-12); padding: var(--sp-8) 0; font-size: var(--fs-12); color: var(--muted-foreground); }
+  .lab-tbl .bmx__cell { flex-wrap: wrap; }
+  .lab-src { flex-basis: 100%; font-size: var(--fs-11); color: var(--muted-foreground); }
+  .lab-src--own { color: var(--primary); }
+  .lab-reset { padding: 0; border: 0; background: none; font: inherit; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main class="lab">
+  <div class="lab-bar">
+    <div class="segmented" role="group" aria-label="看哪個畫面">
+      <button class="segmented__btn segmented__btn--active" type="button" data-view="admin" aria-pressed="true">Admin 看到的</button>
+      <button class="segmented__btn" type="button" data-view="artist" aria-pressed="false">藝人看到的</button>
+    </div>
+    <span class="lab-bar__perm" id="perm" hidden><span id="perm-label">這位藝人有編輯權限</span>
+      <span class="switch switch--on" role="switch" aria-checked="true" tabindex="0" aria-labelledby="perm-label" data-perm></span></span>
+    <span class="badge badge--neutral">Demo</span>
+  </div>
+  <div id="view"></div>
+</main>
+
+<script src="js/icons.js?v=r2.2"></script>
+<script src="js/toast.js?v=r2.2"></script>
+<script>
+(function () {
+  'use strict';
+  /* 兩個視角唯一的資料來源。pts：固定點數；mult：購買品項倍數 */
+  var CATS = [
+    { id: 'buy', name: '購買', later: '項目支持、拍賣成交、影片付費租賃', items: [
+      { id: 'ticket', name: '活動票券', type: 'mult' }, { id: 'shop', name: '電子商店商品', type: 'mult' }] },
+    { id: 'check', name: '活動報到', later: '活動到場報到', items: [] },
+    { id: 'int', name: '互動', later: '留言、回應、私訊、共創投票', items: [
+      { id: 'like', name: '按讚', type: 'pts' }, { id: 'save', name: '收藏', type: 'pts' }] },
+    { id: 'ref', name: '推薦', later: '帶進新粉絲、帶貨推薦', items: [
+      { id: 'invite', name: '邀請朋友追蹤', type: 'pts' }] },
+    { id: 'off', name: '線下', noMult: true, items: [{ id: 'scan', name: '線下掃碼領點', type: 'session' }] }
+  ];
+  var CUR = ['TWD', 'HKD', 'SGD', 'USD'];
+  var G = { 'cat.buy': 1, 'cat.check': 1, 'cat.int': 1, 'cat.ref': 1, 'val.ticket': 1.1, 'val.shop': 1,
+    'val.like': 5, 'val.save': 10, 'val.invite': 400, 'win.like': 90, 'win.save': 90, 'win.invite': 90,
+    'cap.like': 750, 'cap.save': 750, 'cap.invite': 4000, 'kc.TWD': 10, 'kc.HKD': 50, 'kc.SGD': 200, 'kc.USD': 300 };
+  var ON = { ticket: true, shop: true, like: true, save: true, invite: true, scan: true };
+  var OWN = { 'cat.int': 2 };                  /* 藝人已自訂的值；示範先放一格，看得到兩種狀態 */
+  var perm = true, view = 'admin', draft = { admin: null, artist: null };
+
+  var INT = /^(val\.(like|save|invite)|win\.|cap\.)/;
+  function artistCan(k) { return /^(cat\.|cap\.|val\.(ticket|shop)$)/.test(k); }
+  function can(k) { return view === 'admin' || (perm && artistCan(k)); }
+  function saved(k) { return view === 'artist' && k in OWN ? OWN[k] : G[k]; }
+  function raw(k) { var d = draft[view]; return d && k in d ? d[k] : saved(k); }
+  function valid(k, v) { return String(v).trim() !== '' && isFinite(v) && Number(v) >= (/^win\./.test(k) ? 1 : 0) && (!INT.test(k) || Number.isInteger(Number(v))); }
+  function num(k) { var v = raw(k); return valid(k, v) ? Number(v) : NaN; }
+  function fmt(n, d) { return isFinite(n) ? n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: Math.max(d || 0, 4) }) : '—'; }
+  function show(k, unit) { return fmt(num(k), unit === '×' ? 1 : 0) + ' ' + unit; }
+
+  /* 藝人頁：可覆寫的格子標「跟隨全域／已自訂」 */
+  function sourceHtml(k) {
+    if (view !== 'artist' || !artistCan(k)) return '';
+    var own = num(k) !== G[k], g = fmt(G[k], /^(cat|val)/.test(k) ? 1 : 0) + (/^cap/.test(k) ? ' 點' : ' ×');
+    if (!own) return '跟隨全域';
+    return '已自訂，全域為 ' + g + (draft.artist ? ' · <button type="button" class="lab-reset" data-reset="' + k + '">改回全域</button>' : '');
+  }
+  function cell(k, unit, label) {
+    var inner = draft[view] && can(k)
+      ? '<span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="' + (INT.test(k) ? 1 : 0.1) + '" value="' + (/^(cat|val\.(ticket|shop))/.test(k) && Number.isInteger(raw(k)) ? raw(k).toFixed(1) : raw(k)) + '" data-k="' + k + '" aria-label="' + label + '"><span class="amount-field__unit">' + unit + '</span></span>'
+      : '<span>' + show(k, unit) + '</span>';
+    var s = sourceHtml(k);
+    return '<span class="bmx__cell">' + inner + (s ? '<span class="lab-src' + (num(k) !== G[k] ? ' lab-src--own' : '') + '" data-src="' + k + '">' + s + '</span>' : '') + '</span>';
+  }
+  var NONE = '<span class="bmx__cell bmx__no">—</span>';
+  function text(t) { return '<span class="bmx__cell">' + t + '</span>'; }
+
+  /* 粉絲實得＝給分 × 類別倍數（購買再 × 幣別比率，示範用 TWD） */
+  function earned(cat, it) {
+    if (!ON[it.id]) return '暫停發分';
+    if (it.type === 'session') return '依場次設定';
+    var m = num('cat.' + cat.id), v = num('val.' + it.id);
+    if (it.type === 'mult') return '每 TWD 1 得 ' + fmt(Number((num('kc.TWD') * v * m).toFixed(4))) + ' 點';
+    return '每次 ' + fmt(Math.round(Number((v * m).toFixed(6)))) + ' 點';
+  }
+  function state(it) {
+    if (view === 'admin') return '<span class="switch' + (ON[it.id] ? ' switch--on' : '') + '" role="switch" tabindex="0" aria-checked="' + ON[it.id] + '" aria-label="' + it.name + '發分" data-on="' + it.id + '"></span>';
+    return '<span class="badge badge--' + (ON[it.id] ? 'success' : 'neutral') + '">' + (ON[it.id] ? '發分中' : '暫停發分') + '</span>';
+  }
+  function itemRow(cat, it) {
+    return '<div class="bmx__row lab-item"><span class="bmx__label">' + it.name + '</span>' +
+      (it.type === 'session' ? text('在場次設定') + NONE + NONE
+        : cell('val.' + it.id, it.type === 'mult' ? '×' : '點', it.name + '給分') +
+          (it.type === 'mult' ? NONE + text('無上限') : cell('win.' + it.id, '天', it.name + '計算天數') + cell('cap.' + it.id, '點', it.name + '上限'))) +
+      '<span class="bmx__cell" data-earned="' + cat.id + '.' + it.id + '">' + earned(cat, it) + '</span><span class="bmx__cell">' + state(it) + '</span></div>';
+  }
+  function catBlock(c) {
+    return '<div class="bmx__row lab-cat"><span class="bmx__label">' + c.name + (c.noMult ? '' : '<small>整類倍數</small>') + '</span>' +
+      (c.noMult ? text('不套用倍數') : cell('cat.' + c.id, '×', c.name + '整類倍數')) + '</div>' +
+      c.items.map(function (i) { return itemRow(c, i); }).join('') +
+      (c.later ? '<p class="lab-later">之後開放：' + c.later + '</p>' : '');
+  }
+  function changed() {
+    var d = draft[view] || {};
+    return Object.keys(d).filter(function (k) { return !valid(k, d[k]) || Number(d[k]) !== saved(k); });
+  }
+  function actions() {
+    if (view === 'artist' && !perm) return '';
+    if (!draft[view]) return '<button class="btn btn--outline" type="button" data-act="edit"><i data-lucide="pencil" class="ztor-icon"></i><span>編輯</span></button>';
+    return '<button class="btn btn--outline" type="button" data-act="cancel">取消</button><button class="btn btn--primary" type="button" data-act="save">儲存</button>';
+  }
+  function sync() {
+    var b = document.querySelector('[data-act="save"]');
+    if (b) { var c = changed(), d = draft[view]; b.disabled = !c.length || c.some(function (k) { return !valid(k, d[k]); }); }
+  }
+  function render() {
+    var a = view === 'admin';
+    document.getElementById('perm').hidden = a;
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      var on = b.dataset.view === view; b.classList.toggle('segmented__btn--active', on); b.setAttribute('aria-pressed', on);
+    });
+    document.getElementById('view').innerHTML =
+      '<div class="page-intro"><div><p class="text-sub">' + (a ? '平台忠誠點數設定' : '粉絲管理 / 粉絲分級設定') + '</p><h1 class="page-intro__title">' + (a ? '賺分事件' : '計分設定') + '</h1>' +
+      '<p class="page-intro__sub">' + (a ? '所有藝人的預設值。有編輯權限的藝人可以改整類倍數、購買倍數和上限。' : perm ? '預設跟隨 Ztor 的設定。你可以改整類倍數、購買倍數和上限，只影響之後的行為。' : '這些設定跟隨 Ztor，目前只能查看。') + '</p></div><div class="lab-head__actions">' + actions() + '</div></div>' +
+      '<section class="card"><h2 class="group-title">各幣別基礎比率</h2><p class="group-desc">粉絲每付 1 單位該幣別得幾點，再乘購買倍數。' + (a ? '' : '由 Ztor 設定。') + '</p>' +
+      '<div class="lab-scroll"><div class="bmx bmx--readonly lab-rate"><div class="bmx__head">' + CUR.map(function (c) { return '<span class="bmx__cell text-sub">' + c + (c === 'USD' ? '（示意值）' : '') + '</span>'; }).join('') + '</div><div class="bmx__row">' +
+      CUR.map(function (c) { return cell('kc.' + c, '點', c + ' 基礎比率'); }).join('') + '</div></div></div></section>' +
+      '<section class="card mt-16"><h2 class="group-title">行為與給分</h2><p class="group-desc">粉絲實得＝給分 × 整類倍數，購買再乘幣別比率。線下掃碼不套用倍數。</p>' +
+      '<div class="lab-scroll" tabindex="0" role="region" aria-label="行為與給分"><div class="bmx bmx--readonly lab-tbl"><div class="bmx__head"><span class="bmx__cell text-sub">行為</span><span class="bmx__cell text-sub">給分／倍數</span><span class="bmx__cell text-sub">計算天數</span><span class="bmx__cell text-sub">期間上限</span><span class="bmx__cell text-sub">粉絲實得</span><span class="bmx__cell text-sub">' + (a ? '發分' : '狀態') + '</span></div>' +
+      CATS.map(catBlock).join('') + '</div></div><p class="settings-row__hint">外部平台訊號（Spotify、YouTube 等）本版不計入。</p></section>';
+    if (window.ztorIcons && window.ztorIcons.render) window.ztorIcons.render();
+    else if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+    sync();
+  }
+  function refresh() {                        /* 打字時只更新算出來的字，不重畫輸入框 */
+    CATS.forEach(function (c) { c.items.forEach(function (i) { document.querySelector('[data-earned="' + c.id + '.' + i.id + '"]').textContent = earned(c, i); }); });
+    document.querySelectorAll('[data-src]').forEach(function (e) { var k = e.dataset.src; e.innerHTML = sourceHtml(k); e.classList.toggle('lab-src--own', num(k) !== G[k]); });
+    sync();
+  }
+  function toast(t) { if (window.ztorToast) window.ztorToast.show(t); }
+  function toggle(el) {
+    if (el.hasAttribute('data-perm')) { perm = !perm; if (!perm) { draft.artist = null; OWN = {}; } el.classList.toggle('switch--on', perm); el.setAttribute('aria-checked', perm); render(); return; }
+    var id = el.dataset.on; ON[id] = !ON[id]; render();
+    document.querySelector('[data-on="' + id + '"]').focus(); toast(ON[id] ? '已恢復發分' : '已暫停發分');
+  }
+  document.addEventListener('input', function (e) {
+    var k = e.target.dataset && e.target.dataset.k; if (!k) return;
+    draft[view][k] = e.target.value; e.target.setAttribute('aria-invalid', !valid(k, e.target.value)); refresh();
+  });
+  document.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && e.target.matches('.switch')) { e.preventDefault(); toggle(e.target); } });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-view],[data-act],[data-reset],.switch'); if (!t) return;
+    if (t.matches('.switch')) return toggle(t);
+    if (t.dataset.view) { view = t.dataset.view; return render(); }
+    if (t.dataset.reset) {
+      var k = t.dataset.reset, inp = document.querySelector('[data-k="' + k + '"]');
+      inp.value = draft.artist[k] = G[k]; inp.removeAttribute('aria-invalid'); refresh(); return inp.focus();
+    }
+    if (t.dataset.act === 'edit') draft[view] = {};
+    if (t.dataset.act === 'cancel') draft[view] = null;
+    if (t.dataset.act === 'save') {
+      changed().forEach(function (k) { var v = Number(draft[view][k]); if (view === 'admin') G[k] = v; else if (v === G[k]) delete OWN[k]; else OWN[k] = v; });
+      draft[view] = null; toast('已儲存');
+    }
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

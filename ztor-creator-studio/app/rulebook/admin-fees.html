@@ -161,58 +161,55 @@ table.map td:nth-child(2){width:22%}
 <body>
 <div class="wrap">
 <h1>平台費率設定</h1>
-<p class="lede">Admin 在這頁設定全平台的平台費率、支付費、信用卡退單準備金、退款服務費與換匯手續費，並可對個別創作者設不同的平台費率；換匯手續費依幣別配對各設一個百分比，沒有逐創作者的費率。平台費與支付費怎麼套進一筆交易的金額、由誰負擔，見優惠規則的<a href="promo-rules.html#s2-fees">平台費與支付費怎麼算</a>；換匯手續費見定價幣別的<a href="common-currency.html#swap-fee">換匯手續費</a>。</p>
+<p class="lede">Admin 在這頁設定全平台的平台費率、支付費、信用卡退單準備金、退款服務費與換匯手續費，並可替個別創作者設平台費的例外；換匯手續費依幣別配對各設一個百分比，沒有逐創作者的費率。平台費與支付費怎麼套進一筆交易的金額、由誰負擔，見優惠規則的<a href="promo-rules.html#s2-fees">平台費與支付費怎麼算</a>；換匯手續費見定價幣別的<a href="common-currency.html#swap-fee">換匯手續費</a>。</p>
 <div class="toc"></div>
 
 <h2 id="intro" class="no-num">概述</h2>
 <ul class="plain">
   <li>這頁是平台費率唯一的設定處，只有 Admin 能進入與修改，沒有權限時顯示無權限狀態</li>
   <li>創作者在商品細節、訂單與收入頁只看得到套用後的扣項，不能改；換匯手續費只有 Admin 看得到，創作者看不到</li>
-  <li>平台費分兩層：全平台的預設值，以及對個別創作者的覆寫；換匯手續費只有全平台一層，依幣別配對各設一個百分比</li>
+  <li>平台費分兩層：全平台的預設值，以及個別創作者的例外；換匯手續費只有全平台一層，依幣別配對各設一個百分比</li>
   <li>改了費率只對之後的交易生效，見<a href="#versioning">改費率只對之後生效</a></li>
 </ul>
 
 <h2 id="flow"><span class="n"></span>操作流程</h2>
-<p>Admin 先選要改全平台預設還是某位創作者的平台費覆寫，改完儲存成一個新版本。</p>
-<div class="dg" role="img" aria-label="平台費率設定流程圖：選設定模式；預設模式直接改預設費率，覆寫模式先選一位創作者再逐項覆寫或清除；儲存後產生新的費率版本，只對生效時間之後的交易生效">
-<div class="dg-hg" style="--dg-c:5">
-  <div class="dg-node q" style="grid-row:1/3;grid-column:1"><span class="s">1</span>要改哪一層？<small>設定模式</small></div>
-  <span class="dg-a" data-t="預設" style="grid-row:1;grid-column:2"></span>
-  <span class="dg-a" data-t="覆寫" style="grid-row:2;grid-column:2"></span>
-  <div class="dg-node" style="grid-row:1;grid-column:3"><span class="s">2</span>改預設費率<small>平台費、支付費、信用卡退單準備金、退款服務費與換匯手續費</small></div>
-  <div class="dg-node" style="grid-row:2;grid-column:3">選一位創作者<small>沒選不顯示可覆寫的費率</small></div>
-  <span class="dg-a" style="grid-row:1;grid-column:4/7"></span>
-  <span class="dg-a" style="grid-row:2;grid-column:4"></span>
-  <div class="dg-node" style="grid-row:2;grid-column:5">逐項覆寫或清除<small>其餘沿用預設</small></div>
-  <span class="dg-a" style="grid-row:2;grid-column:6"></span>
-  <div class="dg-node" style="grid-row:1/3;grid-column:7"><span class="s">3</span>儲存<small>產生新的費率版本</small></div>
-  <span class="dg-a" style="grid-row:1/3;grid-column:8"></span>
-  <div class="dg-node end" style="grid-row:1/3;grid-column:9"><span class="s">4</span>新費率生效<small>只對生效時間之後的交易</small></div>
-</div>
-</div>
-<p class="dg-cap">流程圖：由左往右走，上面一列改全平台預設，下面一列改某位創作者的平台費覆寫，兩條路在儲存合流；圓圈數字對應下方步驟清單的編號。</p>
-<ol class="plain">
-  <li>選設定模式
-    <ul class="plain">
-      <li>預設：改全平台的預設費率</li>
-      <li>覆寫：先選一位創作者，再逐項覆寫或清除，見<a href="#override">逐創作者覆寫</a></li>
-    </ul>
-  </li>
-  <li>改預設費率，欄位見<a href="#defaults">全平台的預設費率</a></li>
-  <li>儲存，見<a href="#save">儲存與版本歷史</a></li>
-  <li>新費率生效，見<a href="#versioning">改費率只對之後生效</a></li>
-</ol>
-<p class="note">依據：5.1.0.3 F2、F3、F4、情境；D041、D141。</p>
-
-<h2 id="defaults"><span class="n"></span>全平台的預設費率</h2>
-<p>頁面上方先選設定模式，預設與覆寫共用這一格：</p>
-<div class="tablewrap"><table class="fields">
-  <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
+<p>頁面分四個分頁。前三個分頁的修改用同一顆儲存一起送出，創作者的例外在自己的視窗儲存。</p>
+<div class="tablewrap"><table>
+  <thead><tr><th style="width:26%">分頁</th><th>內容</th></tr></thead>
   <tbody>
-    <tr><td>設定模式</td><td>—</td><td>二選一<br>預設（General）：設全平台的預設值<br>覆寫（Override）：對一位創作者設不同的平台費率，見<a href="#override">逐創作者覆寫</a></td></tr>
+    <tr><td>平台費</td><td><a href="#platform-fee">預設費率</a><br><a href="#override">個別創作者的例外</a></td></tr>
+    <tr><td>其他扣項</td><td><a href="#payment-fee">支付費</a><br><a href="#reserve-refund">信用卡退單準備金與退款服務費</a></td></tr>
+    <tr><td>幣別與換匯</td><td><a href="#swap-fee">換匯手續費</a><br><a href="#rounding">進位規則</a></td></tr>
+    <tr><td>操作紀錄</td><td><a href="#save">版本歷史</a></td></tr>
   </tbody>
 </table></div>
-<p>設定模式選預設時，Admin 在這裡設全平台通用的費率。平台費逐交易類型設定，見<a href="#platform-fee">平台費</a>；金流商的手續費另設一組，見<a href="#payment-fee">支付費</a>；從創作者收入扣的另外兩筆，見<a href="#reserve-refund">信用卡退單準備金與退款服務費</a>；向粉絲收的費用依幣別配對設定，見<a href="#swap-fee">換匯手續費</a>。</p>
+<div class="dg" role="img" aria-label="平台費率設定流程圖：改全平台設定時，先在前三個分頁修改，按儲存後確認變更清單並選生效時間；改某位創作者的例外時，選創作者、逐項覆寫後儲存例外；兩條路都產生新的費率版本，只對生效時間之後的交易生效">
+<div class="dg-hg" style="--dg-c:5">
+  <div class="dg-node q" style="grid-row:1/3;grid-column:1"><span class="s">1</span>要改給誰？</div>
+  <span class="dg-a" data-t="全平台" style="grid-row:1;grid-column:2"></span>
+  <span class="dg-a" data-t="某位創作者" style="grid-row:2;grid-column:2"></span>
+  <div class="dg-node" style="grid-row:1;grid-column:3"><span class="s">2</span>在前三個分頁修改<small>改過的分頁會標示</small></div>
+  <div class="dg-node" style="grid-row:2;grid-column:3">新增或編輯例外<small>先選創作者，只能改平台費</small></div>
+  <span class="dg-a" style="grid-row:1;grid-column:4"></span>
+  <span class="dg-a" style="grid-row:2;grid-column:4"></span>
+  <div class="dg-node" style="grid-row:1;grid-column:5"><span class="s">3</span>儲存並確認變更<small>核對清單，選生效時間</small></div>
+  <div class="dg-node" style="grid-row:2;grid-column:5">儲存例外<small>立即生效</small></div>
+  <span class="dg-a" style="grid-row:1;grid-column:6"></span>
+  <span class="dg-a" style="grid-row:2;grid-column:6"></span>
+  <div class="dg-node end" style="grid-row:1/3;grid-column:7"><span class="s">4</span>產生新的費率版本<small>只對生效時間之後的交易</small></div>
+</div>
+</div>
+<p class="dg-cap">流程圖：由左往右走，上面一列改全平台設定，下面一列改某位創作者的例外，兩條路都產生新的費率版本；圓圈數字對應下方步驟清單的編號。</p>
+<ol class="plain">
+  <li>決定改給誰：全平台，或某位創作者的例外，見<a href="#override">個別創作者的例外</a></li>
+  <li>在前三個分頁修改，欄位見<a href="#defaults">全平台的設定</a></li>
+  <li>按儲存，核對變更清單並選生效時間，見<a href="#save">儲存與版本歷史</a></li>
+  <li>新費率生效，見<a href="#versioning">改費率只對之後生效</a></li>
+</ol>
+<p class="note">依據：5.1.0.3 頁面定位、F2、F3、F4、情境；D041、D141、D594。</p>
+
+<h2 id="defaults"><span class="n"></span>全平台的設定</h2>
+<p>Admin 在前三個分頁設全平台通用的費率。平台費逐交易類型設定，見<a href="#platform-fee">平台費</a>；金流商的手續費另設一組，見<a href="#payment-fee">支付費</a>；從創作者收入扣的另外兩筆，見<a href="#reserve-refund">信用卡退單準備金與退款服務費</a>；向粉絲收的費用依幣別配對設定，見<a href="#swap-fee">換匯手續費</a>；金額的小數怎麼處理，見<a href="#rounding">進位規則</a>。</p>
 
 <h3 id="platform-fee">平台費</h3>
 <p>平台費是平台從每筆成交抽成的比例。費率分四個維度，每個維度展開成幾種交易類型，費率設在交易類型這一層。</p>
@@ -278,15 +275,31 @@ table.map td:nth-child(2){width:22%}
 <p>單日匯率波動大於門檻時，營運與財務會收到告警信；信只是提醒，不會自動改價格、手續費或匯率。Ops 看完信，可以在上表調高該配對的費率，新費率只對新訂單生效；匯率不能編輯。告警的範圍與觸發方式見定價幣別的<a href="common-currency.html#rate-alert">匯率告警</a>。</p>
 <p class="note">依據：5.1.0.3 頁面定位、F2、F6、F7；主規格 §7.3、§7.6、§7.15；D085、D139、D141、D169、D316、D455、D514、D517、D539、D540、D542、D543、D544、D545、D546。</p>
 
-<h2 id="override"><span class="n"></span>逐創作者覆寫</h2>
-<p>覆寫讓 Admin 對個別創作者給跟預設不同的平台費率，處理個別合約或優惠。換匯手續費不能覆寫，每個幣別配對全平台一個費率。怎麼設，見<a href="#override-edit">選創作者與覆寫</a>；誰設過覆寫，見<a href="#override-list">覆寫清單</a>。</p>
-
-<h3 id="override-edit">選創作者與覆寫</h3>
-<p>設定模式切到覆寫時出現。</p>
+<h3 id="rounding">進位規則</h3>
+<p>進位規則（Rounding rules）決定金額算出小數時，粉絲看到、實際付多少。四種幣別各設兩項，全平台同一組，沒有逐創作者的設定。</p>
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
-    <tr><td>選擇創作者</td><td>覆寫模式必選</td><td>沒選定之前，不顯示可覆寫的費率</td></tr>
+    <tr><td>換算後的售價</td><td>必填</td><td>三選一：無條件進位到整數、四捨五入到整數、四捨五入到兩位小數<br>四種幣別預設都是無條件進位到整數</td></tr>
+    <tr><td>套用優惠碼後</td><td>必填</td><td>同樣三選一<br>新台幣預設無條件進位到整數<br>港幣、新加坡幣、美元預設四捨五入到兩位小數</td></tr>
+  </tbody>
+</table></div>
+<ul class="plain">
+  <li>顯示的小數位跟著進位方式，粉絲看到的價格就是實際付的金額</li>
+  <li>跟費率共用儲存、生效時間與版本歷史，只影響之後的新訂單</li>
+  <li>計算順序與範例見定價幣別的<a href="common-currency.html#rounding">進位規則</a></li>
+</ul>
+<p class="note">依據：5.1.0.3 F8；主規格 §7.15「進位規則」；D593。</p>
+
+<h2 id="override"><span class="n"></span>個別創作者的例外</h2>
+<p>例外讓 Admin 對個別創作者給跟預設不同的平台費率，處理個別合約或優惠。例外只能改平台費，其他扣項、換匯手續費與進位規則全平台同一組。怎麼設，見<a href="#override-edit">選創作者與覆寫</a>；誰設過例外，見<a href="#override-list">例外清單</a>。</p>
+
+<h3 id="override-edit">選創作者與覆寫</h3>
+<p>在「平台費」分頁新增或編輯例外時出現。例外儲存後立即生效，不跟頁面的儲存一起送出。</p>
+<div class="tablewrap"><table class="fields">
+  <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
+  <tbody>
+    <tr><td>選擇創作者</td><td>新增時必選</td><td>沒選定之前不能儲存<br>編輯既有例外時，創作者固定、不能換</td></tr>
     <tr><td>各交易類型的覆寫值</td><td>選定創作者後</td><td>一次改一種交易類型，其餘自動沿用預設<br>不是整個維度套一個折扣</td></tr>
     <tr><td>沿用預設的標示</td><td>沒覆寫的交易類型</td><td>顯示沿用預設，並標出沿用的值<br>覆寫值與預設值在畫面上要分得出來</td></tr>
     <tr><td>清除覆寫</td><td>已覆寫的交易類型</td><td>回到沿用預設</td></tr>
@@ -304,36 +317,38 @@ table.map td:nth-child(2){width:22%}
 </div>
 <p class="dg-cap">示意圖（數字皆為假設）：實線是沒覆寫、沿用預設的交易類型，虛線是 Admin 覆寫過、自己一個值的交易類型；清除覆寫就回到實線。</p>
 
-<h3 id="override-list">覆寫清單</h3>
+<h3 id="override-list">例外清單</h3>
 <ul class="plain">
-  <li>列出目前哪些創作者設過覆寫、各自覆寫了哪些交易類型，供稽核與對帳</li>
+  <li>放在「平台費」分頁、預設費率之後</li>
+  <li>列出目前哪些創作者設過例外、各自覆寫了哪些交易類型，供稽核與對帳</li>
 </ul>
 
 <h4 id="override-states">覆寫的各種樣子</h4>
 <div class="tablewrap"><table>
   <thead><tr><th style="width:24%">狀態</th><th style="width:34%">什麼時候</th><th>畫面</th></tr></thead>
   <tbody>
-    <tr><td>還沒選創作者</td><td>設定模式是覆寫，尚未選創作者</td><td>不顯示可覆寫的費率</td></tr>
+    <tr><td>還沒選創作者</td><td>新增例外，尚未選創作者</td><td>不能儲存</td></tr>
     <tr><td>沿用預設</td><td>這位創作者沒有覆寫這種交易類型</td><td>顯示沿用預設，並標出沿用的值</td></tr>
     <tr><td>已覆寫</td><td>Admin 覆寫過這種交易類型</td><td>顯示覆寫值，跟預設值分得出來；可以清除覆寫</td></tr>
-    <tr><td>沒有任何創作者覆寫</td><td>覆寫清單是空的</td><td><span class="tag wait">尚待確認</span></td></tr>
+    <tr><td>沒有任何創作者有例外</td><td>例外清單是空的</td><td><span class="tag wait">尚待確認</span></td></tr>
     <tr><td>沒有版本歷史</td><td>還沒有儲存過任何費率</td><td><span class="tag wait">尚待確認</span></td></tr>
     <tr><td>非 Admin 進入</td><td>沒有 Admin 身分</td><td>顯示無權限狀態，不提供編輯</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.0.3 F3、F6；D141、D315、D517。</p>
+<p class="note">依據：5.1.0.3 F3、F6；D141、D315、D517、D594。</p>
 
 <h2 id="save"><span class="n"></span>儲存與版本歷史</h2>
-<p>預設與覆寫的修改都在這裡存成新版本，歷來的版本都查得到；時間軸圖見<a href="#versioning">改費率只對之後生效</a>。</p>
+<p>全平台設定與例外的修改都存成新版本，歷來的版本都查得到；時間軸圖見<a href="#versioning">改費率只對之後生效</a>。</p>
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
-    <tr><td>儲存</td><td>—</td><td>儲存預設或覆寫的修改，產生一個新的費率版本，見<a href="#versioning">改費率只對之後生效</a></td></tr>
-    <tr><td>生效時間（Effective From）</td><td>—</td><td>新費率只對這個時間之後的交易生效<br>怎麼設定見頁尾尚待確認</td></tr>
-    <tr><td>版本歷史（Version History）</td><td>—</td><td>列出歷來的費率版本與各自的生效區間<br>覆寫產生的版本看得出是哪位創作者、改了哪些交易類型</td></tr>
+    <tr><td>儲存</td><td>有修改時才能按</td><td>平台費預設、其他扣項、幣別與換匯三個分頁共用，一次送出所有修改<br>改過、還沒儲存的分頁會標示出來</td></tr>
+    <tr><td>確認變更</td><td>按儲存後出現</td><td>依分頁列出每一項的原值與新值<br>可以單獨還原某一項<br>有欄位不合規則時不會出現，先回到該欄位並說明原因</td></tr>
+    <tr><td>生效時間（Effective From）</td><td>—</td><td>在確認變更時二選一，預設立即生效<br>立即生效<br>指定日期：必須是今天之後<br>新費率只對這個時間之後的交易生效，見<a href="#versioning">改費率只對之後生效</a></td></tr>
+    <tr><td>版本歷史（Version History）</td><td>—</td><td>列出歷來的費率版本、生效區間、主題，以及每一項從什麼改成什麼<br>可以依主題篩選<br>例外產生的版本看得出是哪位創作者、改了哪些交易類型</td></tr>
   </tbody>
 </table></div>
-<p class="note">依據：5.1.0.3 F4、F6；D041、D514、D517。</p>
+<p class="note">依據：5.1.0.3 F4、F6；D041、D514、D517、D594。</p>
 
 <h2 id="rules"><span class="n"></span>費率怎麼生效</h2>
 <p>一筆交易在成交當下決定套哪個費率，之後改費率不會改到它。套哪一個值，見<a href="#resolve">一筆交易套用哪個費率</a>；改了之後影響哪些交易，見<a href="#versioning">改費率只對之後生效</a>。</p>
@@ -378,8 +393,8 @@ table.map td:nth-child(2){width:22%}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.0.3-平台費率設定.md</code>（v1.21）、<code>0-設計規格書.md</code>（v5.69）§4.1、§7.3、§7.6、§7.15</li>
-    <li>決策：D041、D085、D139、D141、D169、D253、D274、D278、D315、D316、D391、D455、D514、D517、D539、D540、D542、D543、D544、D545、D546、D572</li>
+    <li>規格：<code>5.1.0.3-平台費率設定.md</code>（v1.23）、<code>0-設計規格書.md</code>（v5.73）§4.1、§7.3、§7.6、§7.15</li>
+    <li>決策：D041、D085、D139、D141、D169、D253、D274、D278、D315、D316、D391、D455、D514、D517、D539、D540、D542、D543、D544、D545、D546、D572、D593、D594</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
@@ -394,7 +409,6 @@ table.map td:nth-child(2){width:22%}
     <li>一筆交易記下費率時，怎麼記實際套用的金流商</li>
     <li>退款服務費的比例</li>
     <li>信用卡退單準備金預扣之後，會不會、何時退還給創作者</li>
-    <li>生效時間怎麼設定（立即生效或指定日期）</li>
     <li>沒有任何創作者設過覆寫、還沒有版本歷史時的畫面</li>
     <li>頁面載入中、儲存失敗時怎麼顯示</li>
     <li>換匯手續費那部分產生的金流費由平台吸收，不算在創作者頭上（推導）</li>
@@ -405,7 +419,7 @@ table.map td:nth-child(2){width:22%}
     <li>匯率告警信的七項內容（含該配對的告警門檻，推導）、文案（含一天有多個配對時的主旨）與中文版</li>
     <li>換匯手續費要不要依匯率波動自動調整：還沒決定，本版不做</li>
   </ul>
-  <p class="k">最近同步：2026-12-17（D572 新增信用卡退單準備金（0.5%）與退款服務費兩個費率；對照 5.1.0.3 v1.21）</p>
+  <p class="k">最近同步：2026-12-21（D594 改成依主題分頁、儲存前確認變更；對照 5.1.0.3 v1.23）；2026-12-21（D593 新增進位規則；對照 5.1.0.3 v1.22）；2026-12-17（D572 新增信用卡退單準備金（0.5%）與退款服務費兩個費率；對照 5.1.0.3 v1.21）</p>
 </details>
 </div>
 </body>

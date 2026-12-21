@@ -12,6 +12,7 @@
        .tabs__item              (button, default style)
          <text>
          .tabs__item-count      (optional pill badge with number)
+         .tabs__item-dot        (optional dot: this tab has unsaved changes)
        .tabs__item--active      (foreground color + orange underline)
      .tab-panel                 (hidden by default)
        .tab-panel--active       (display: block)
@@ -48,6 +49,19 @@
   border-radius: var(--radius-pill);
   padding: 1px 7px;
 }
+/* 分頁裡有未儲存的變更（2026-12-21，首個消費者：admin-platform-fees.html）。
+   跨分頁共用一顆儲存時，讓人不必逐頁翻就知道改過哪幾頁；沒有變更時加 hidden。
+   圓點要有 role="img" 與 aria-label，不只靠顏色。 */
+.tabs__item-dot {
+  display: inline-block;
+  vertical-align: middle;
+  width: var(--sp-6);
+  height: var(--sp-6);
+  margin-left: var(--sp-6);
+  border-radius: 50%;
+  background: var(--primary);
+}
+.tabs__item-dot[hidden] { display: none; }
 /* Opt-in plain count: keep the label/count rhythm without a separate pill.
    計數色用最暗文字 token --muted-foreground（原 --foreground-muted 偏亮），讓計數更退後、
    不與標籤爭焦（2026-07-24 使用者反饋「顏色再深一點」）。 */

@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="ds-components/stack.css?v=r2.2"><!-- D557 搜尋建議清單 -->
 <link rel="stylesheet" href="ds-components/sortable.css?v=r2.2"><!-- 點欄名排序（js/table-sort.js） -->
 <link rel="stylesheet" href="shared.css?v=r2.2">
+<script src="js/loyalty-settings.js?v=r2.2"></script><!-- 要早於 partials/loyalty-behaviours.js（內文原位載入） -->
 </head>
 <body>
 <div class="app"><header class="app-topbar" id="sidebar"></header><main class="main"><div class="page">
@@ -93,106 +94,22 @@
 </div><!-- /.list-dock（薄殼：只包分頁列，sticky 掛在它自己，在 .page 裡移動） -->
 
 <!-- ===== 分頁 1：F9 賺分事件與事件開關（D498、D499）=====
-     事件為列、「給分／倍率｜滾動視窗｜上限｜開關」四欄，吃 .bmx--readonly 的四欄格線。購買類（A3、A4）只有倍率 γ、無上限；
-     互動與推薦（B1、B4、B5、B3）各有發分值與「滾動視窗 X 天內最多 Y」。按讚與收藏各自一個上限，預設各 750（D569，2026-12-17；舊值：暫用合計值 1,500）。
-     開關（D508）不在唯讀／編輯兩面裡：任何時候都能切、立即生效、當下記一筆；取消編輯不還原開關。 -->
+     行為依類別分組，欄是給分／倍數、計算天數、期間上限、粉絲實得、狀態。開關跟著編輯與儲存（D534）。 -->
 <div class="tab-panel tab-panel--active" data-panel="events" data-ploy-card="events">
-<!-- 基礎比率改成逐幣別表 K_c（2026-12-14，Loyalty P0 採納清單 A3；取代 D502 單一 K_A「每花 HK$1 得 10」）：
-     平台支援的每個幣別一列「每 1 單位該幣別得幾分」，再 × 品項倍率 γ；不做幣別之間的換算，金額以商品定價計。
-     只有平台 Admin 能改；創作者在分級設定的計分設定看到同一張表（唯讀）。USD 300 是示意值（UIA-348）。
-     舊值：一列「每花 {basesym}1 得 10 點」（data-ploy-label="ploy.ev.ka"）。 -->
+<!-- 兩張表都由 partials/loyalty-behaviours.js 畫，粉絲分級設定的計分設定用同一支（D595）；增減行為只改那一支。 -->
 <section class="card mt-16">
   <div class="card__head"><h3 class="card__title" data-i18n="ploy.kc.title">Base rate by currency</h3></div>
   <p class="settings-row__hint" style="margin:0" data-i18n="ploy.kc.desc">Points per 1 unit of the currency a fan pays in, then × the item multiplier. Each currency has its own rate — this isn’t an exchange rate.</p>
-  <div class="settings-row">
-    <div><div class="settings-row__label">TWD</div></div>
-    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="10" data-ploy data-ploy-kind="event" data-ploy-label="ploy.kc.title" data-ploy-field="ploy.kc.twd" data-ploy-unit="fans.unit.points" aria-label="TWD"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
-  </div>
-  <div class="settings-row">
-    <div><div class="settings-row__label">HKD</div></div>
-    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="50" data-ploy data-ploy-kind="event" data-ploy-label="ploy.kc.title" data-ploy-field="ploy.kc.hkd" data-ploy-unit="fans.unit.points" aria-label="HKD"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
-  </div>
-  <div class="settings-row">
-    <div><div class="settings-row__label">SGD</div></div>
-    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="200" data-ploy data-ploy-kind="event" data-ploy-label="ploy.kc.title" data-ploy-field="ploy.kc.sgd" data-ploy-unit="fans.unit.points" aria-label="SGD"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
-  </div>
-  <div class="settings-row" style="border-bottom:0">
-    <div><div class="settings-row__label">USD</div><div class="settings-row__hint"><span class="badge badge--neutral" data-i18n="ploy.kc.sample">Sample value</span></div></div>
-    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.5" value="300" data-ploy data-ploy-kind="event" data-ploy-label="ploy.kc.title" data-ploy-field="ploy.kc.usd" data-ploy-unit="fans.unit.points" aria-label="USD"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></div>
-  </div>
-  <p class="settings-row__hint" style="margin:0"><em data-i18n="ploy.kc.tbc">What happens when a currency has no rate, and which currency counts when the order and the fan’s account differ, are still to be confirmed.</em></p>
+  <div class="mt-16"><script src="partials/loyalty-behaviours.js?v=r2.2" data-part="rates" data-mode="admin"></script></div>
+  <p class="settings-row__hint mt-8" style="margin-bottom:0"><em data-i18n="ploy.kc.tbc">What happens when a currency has no rate, and which currency counts when the order and the fan’s account differ, are still to be confirmed.</em></p>
 </section>
 <section class="card mt-16">
-
-
-  <div class="bmx bmx--readonly mt-16">
-    <div class="bmx__head">
-      <span></span>
-      <span class="bmx__cell text-sub" data-i18n="ploy.ev.col.rate">Points / multiplier</span>
-      <span class="bmx__cell text-sub" data-i18n="ploy.ev.cap-window">Rolling window</span>
-      <span class="bmx__cell text-sub" data-i18n="ploy.ev.col.cap">Cap</span>
-      <span class="bmx__cell text-sub" data-i18n="ploy.ev.col.on">On</span>
-    </div>
-    <!-- 購買類：只有倍率，沒有視窗與上限 -->
-    <div class="bmx__row" data-ploy-ev="ploy.ev.a3">
-      <span class="bmx__label"><span data-i18n="ploy.ev.a3">Event tickets</span><small><span data-i18n="ploy.ev.cat.buy">Purchase</span></small></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.1" value="1.1" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.a3" data-ploy-field="ploy.ev.col.points" data-ploy-unit="×"><span class="amount-field__unit">×</span></span></span></span>
-      <span class="bmx__cell bmx__no">—</span>
-      <span class="bmx__cell text-sub" data-i18n="ploy.ev.nocap">No cap</span>
-      <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.a3" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.a3" aria-label="Event tickets" data-i18n-aria-label="ploy.ev.a3"></div></span></span>
-    </div>
-    <div class="bmx__row" data-ploy-ev="ploy.ev.a4">
-      <span class="bmx__label"><span data-i18n="ploy.ev.a4">E-Shop products</span><small><span data-i18n="ploy.ev.cat.buy">Purchase</span></small></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="decimal" min="0" step="0.1" value="1.0" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.a4" data-ploy-field="ploy.ev.col.points" data-ploy-unit="×"><span class="amount-field__unit">×</span></span></span></span>
-      <span class="bmx__cell bmx__no">—</span>
-      <span class="bmx__cell text-sub" data-i18n="ploy.ev.nocap">No cap</span>
-      <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.a4" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.a4" aria-label="E-Shop products" data-i18n-aria-label="ploy.ev.a4"></div></span></span>
-    </div>
-    <!-- 互動與推薦：每次給分＋X 天內最多 Y -->
-    <!-- 2026-12-14（採納清單 A2）：B1 共創投票延到 P2——release2.4 收起（S153 ⚪），最終版保留 -->
-    <div class="bmx__row" data-ploy-ev="ploy.ev.b1" data-feat="S153">
-      <span class="bmx__label"><span data-i18n="ploy.ev.b1">Co-create vote</span><small><span data-i18n="ploy.ev.cat.int">Interaction</span></small></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="150" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b1" data-ploy-field="ploy.ev.col.points" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="1" value="90" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b1" data-ploy-field="ploy.ev.cap-window" data-ploy-unit="ploy.unit.days"><span class="amount-field__unit" data-i18n="ploy.unit.days">days</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="10" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b1" data-ploy-field="ploy.ev.cap-max" data-ploy-unit="ploy.unit.votes"><span class="amount-field__unit" data-i18n="ploy.unit.votes">votes</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.b1" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.b1" aria-label="Co-create vote" data-i18n-aria-label="ploy.ev.b1"></div></span></span>
-    </div>
-    <div class="bmx__row" data-ploy-ev="ploy.ev.b4">
-      <span class="bmx__label"><span data-i18n="ploy.ev.b4">Like</span><small><span data-i18n="ploy.ev.cat.int">Interaction</span></small></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="5" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b4" data-ploy-field="ploy.ev.col.points" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="1" value="90" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b4" data-ploy-field="ploy.ev.cap-window" data-ploy-unit="ploy.unit.days"><span class="amount-field__unit" data-i18n="ploy.unit.days">days</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="750" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b4" data-ploy-field="ploy.ev.cap-max" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.b4" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.b4" aria-label="Like" data-i18n-aria-label="ploy.ev.b4"></div></span></span>
-    </div>
-    <div class="bmx__row" data-ploy-ev="ploy.ev.b5">
-      <span class="bmx__label"><span data-i18n="ploy.ev.b5">Save</span><small><span data-i18n="ploy.ev.cat.int">Interaction</span></small></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="10" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b5" data-ploy-field="ploy.ev.col.points" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="1" value="90" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b5" data-ploy-field="ploy.ev.cap-window" data-ploy-unit="ploy.unit.days"><span class="amount-field__unit" data-i18n="ploy.unit.days">days</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="750" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b5" data-ploy-field="ploy.ev.cap-max" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.b5" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.b5" aria-label="Save" data-i18n-aria-label="ploy.ev.b5"></div></span></span>
-    </div>
-    <div class="bmx__row" data-ploy-ev="ploy.ev.b3">
-      <span class="bmx__label"><span data-i18n="ploy.ev.b3">Invite to follow</span><small><span data-i18n="ploy.ev.cat.ref">Referral</span></small></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="400" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.ev.col.points" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="1" value="90" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.ev.cap-window" data-ploy-unit="ploy.unit.days"><span class="amount-field__unit" data-i18n="ploy.unit.days">days</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="4000" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.ev.cap-max" data-ploy-unit="fans.unit.points"><span class="amount-field__unit" data-i18n="fans.unit.points">pts</span></span></span></span>
-      <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.b3" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.b3" aria-label="Invite to follow" data-i18n-aria-label="ploy.ev.b3"></div></span></span>
-    </div>
-    <!-- D499 A6 線下掃碼領點（S143）：只有開關；點數、名額、有效期在商品與場次設定（說明見表下兩行）。 -->
-    <div class="bmx__row" data-ploy-ev="ploy.ev.a6" data-feat="S143">
-      <span class="bmx__label"><span data-i18n="ploy.ev.a6">Offline scan to earn</span><small><span data-i18n="ploy.ev.cat.off">Offline</span></small></span>
-      <span class="bmx__cell text-sub" data-i18n="ploy.ev.a6-short">Set per session</span>
-      <span class="bmx__cell bmx__no">—</span>
-      <span class="bmx__cell bmx__no">—</span>
-      <span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="ploy.ev.a6" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="ploy.ev.a6" aria-label="Offline scan to earn" data-i18n-aria-label="ploy.ev.a6"></div></span></span>
-    </div>
-  </div>
-  <!-- 2026-12-14（採納清單 B3）：邀請朋友的留存規則。上限改成「每位藝人 90 天 4,000 點」（舊值：10 位）；
-       朋友追蹤未滿這個天數就取消、或被邀者封號，這筆點數沖銷。每位被邀帳號、每位藝人一生只發一次；自己邀自己不給分。 -->
-  <div class="settings-row mt-16" style="border-bottom:0">
-    <div><div class="settings-row__label" data-i18n="ploy.b3.hold">Invite: points reversed if the friend leaves within</div><div class="settings-row__hint" data-i18n="ploy.b3.hold-hint">Also reversed if the friend’s account is banned. One reward per invited account per creator, never re-earned; inviting yourself earns nothing.</div></div>
-    <div class="settings-row__value bmx__cell bmx__cell--fluid"><span class="bmx__read"></span><span class="bmx__edit"><span class="amount-field amount-field--suffix" style="width:128px"><input class="input amount-field__input" type="number" inputmode="numeric" min="0" value="14" data-ploy data-ploy-kind="event" data-ploy-label="ploy.ev.b3" data-ploy-field="ploy.b3.hold-field" data-ploy-unit="ploy.unit.days"><span class="amount-field__unit" data-i18n="ploy.unit.days">days</span></span></span></div>
-  </div>
+  <div class="card__head"><h3 class="card__title" data-i18n="loy.title">Behaviours and points</h3></div>
+  <p class="settings-row__hint" style="margin:0" data-i18n="loy.desc">Fan earns = points × category multiplier; purchases also × the currency rate, shown for TWD. Amounts use the list price before discounts.</p>
+  <p class="settings-row__hint mt-8" style="margin-bottom:0" data-i18n="loy.desc-admin">These are the defaults for every creator. Creators with permission can change category multipliers, purchase multipliers and caps.</p>
+  <div class="mt-16"><script src="partials/loyalty-behaviours.js?v=r2.2" data-part="table" data-mode="admin"></script></div>
+  <p class="settings-row__hint" data-i18n="loy.ext">Signals from other platforms, such as Spotify and YouTube, aren’t counted in this version.</p>
+  <div><script src="partials/loyalty-behaviours.js?v=r2.2" data-part="hold" data-mode="admin"></script></div>
 </section>
 </div>
 
@@ -589,7 +506,6 @@
 <script src="js/icons.js?v=r2.2"></script>
 <script src="js/sticky-dock.js?v=r2.2"></script>
 <script src="js/i18n.js?v=r2.2"></script>
-<script src="js/loyalty-settings.js?v=r2.2"></script>
 <script src="partials/date-input.js?v=r2.2"></script>
 <script src="js/toast.js?v=r2.2"></script>
 <script src="js/sidebar.js?v=r2.2"></script>
@@ -618,6 +534,7 @@
     function valText(v, unit) {
       if (v === undefined || v === null || v === '') return '—';
       if (typeof v === 'object' && v.key) return t(v.key);
+      if (unit === '×' && String(v).trim() !== '' && Number.isInteger(Number(v))) return Number(v).toFixed(1) + unit;   /* 倍數一律留一位小數，跟表格相同 */
       return fmtNum(v) + unitText(unit);
     }
 
@@ -835,6 +752,7 @@
           if (badge) badge.textContent = inp.getAttribute('data-saved');
         }
       });
+      if (window.ztorLoyaltyTable) window.ztorLoyaltyTable.paint();   /* 行為與給分表的唯讀面、粉絲實得 */
     }
     /* 分級顯示名稱：沒改過的名稱跟著介面語言顯示預設名（fans.tier.*）；改過並儲存的保留原字（UIA-325）。 */
     function syncNames() {
@@ -947,6 +865,7 @@
       card._ploy.cancel = (function () {
         own.forEach(function (i) { i.value = i.getAttribute('data-saved'); });
         Array.prototype.forEach.call(card.querySelectorAll('[data-ploy-switch]'), function (sw) { setStopped(sw, swSaved(sw)); });
+        if (window.ztorLoyaltyTable) { window.ztorLoyaltyTable.clearErr(card); window.ztorLoyaltyTable.paint(card); }
         setEditing(false);
       });
       /* 這次改了哪些項目（還沒寫入）：留空視為沒改 */
@@ -987,6 +906,7 @@
       };
       /* 按「儲存」：沒改就直接收起；有改先跳確認彈窗列出修改項目（D533） */
       card._ploy.save = function (after) {
+        if (window.ztorLoyaltyTable && !window.ztorLoyaltyTable.validate(card)) return;
         var rows = card._ploy.diff();
         if (!rows.length) { card._ploy.commit(rows); toast(t('ploy.unchanged', 'Nothing has changed since the last save.')); if (after) after(); return; }
         openConfirm({
@@ -1036,6 +956,7 @@
       function flip() {
         if (!sw.closest('.is-editing')) return;   /* 只在編輯模式能切（D534） */
         setStopped(sw, !sw.classList.contains('switch--on'));
+        if (window.ztorLoyaltyTable) window.ztorLoyaltyTable.paint();
       }
       sw.addEventListener('click', flip);
       sw.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
