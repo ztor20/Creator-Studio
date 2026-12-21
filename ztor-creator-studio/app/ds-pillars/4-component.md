@@ -312,7 +312,7 @@ Rows are split by source ownership. `ds-components/` rows are independently impo
 | [Quick result list](../ds-specs/4.122-quick-result-list.md) | 🟡 molecule | 📄 頁面專用：建立活動（create-event.html） | 批次設定產生結果的唯讀預覽，一列一項，可依場次分組 | [quick-result-list.css](../ds-components/quick-result-list.css) |
 | [Size chart editor](../ds-specs/4.115-size-chart-editor.md) | 🟠 organism | ✓ App | 兩個維度都能增減的尺寸表編輯器，商店與商品的尺寸指南共用 | [size-chart-editor.css](../ds-components/size-chart-editor.css) |
 | [Source import](../ds-specs/4.120-source-import.md) | 🟠 organism | 📄 頁面專用：建立活動（create-event.html） | 從外部平台搜尋一筆紀錄帶入表單的一頁式閘門，可略過或帶入 | [source-import.css](../ds-components/source-import.css) |
-| [Venue map](../ds-specs/4.228-venue-map.md) | 🟡 molecule | ✓ App | 依完整地址自動產生的活動地點地圖，定位針不能手動拖動 | [venue-map.css](../ds-components/venue-map.css) |
+| [Venue map](../ds-specs/4.228-venue-map.md) | 🟡 molecule | ✓ App | 依場地名稱自動搜尋位置的活動地點地圖，位置不能手動調整 | [venue-map.css](../ds-components/venue-map.css) |
 
 ### 4.2+ 未進總表的規格檔
 
