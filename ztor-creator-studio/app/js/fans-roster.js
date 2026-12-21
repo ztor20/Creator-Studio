@@ -105,7 +105,7 @@
   function at(s) { var m = s.split(/[\/ :]/); return new Date(+m[0], +m[1] - 1, +m[2], +m[3], +m[4]).getTime(); }
 
   /* 第 1 位（林詩涵，粉絲詳情原本的示範對象）：P0 明細合計 874。
-     掛 S118 的是最終版才有的事件（每日簽到、留言、分享、項目支持、推薦 N 位新粉絲、帶購票金額的報到…），
+     掛 S118 的是最終版才有的事件（每日簽到、留言、分享、項目支持、帶購票金額的報到…），
      release2.4 不顯示；最終版看得到時也算進總數（D569：點數不衰減，總數＝看得到的明細加總）。 */
   var L1 = [
     e('A6', 'a6a', ago(0, '18:42'), { pts: 2, sub: 'a6a-sub', feat: 'O43' }),
@@ -135,12 +135,10 @@
     e('X', 's09', at('2026/09/28 12:30'), { pts: 8, feat: 'S118', cat: 'interact' }),
     e('X', 's05', at('2026/09/06 19:10'), { pts: 60, feat: 'S118', cat: 'event' }),
     e('X', 's10', at('2026/09/02 22:15'), { pts: 12, feat: 'S118', cat: 'interact' }),
-    e('X', 's11', at('2026/08/05 09:40'), { pts: 50, feat: 'S118', cat: 'referral' }),
     e('X', 's06', at('2026/07/19 14:20'), { pts: 65, amount: 25, feat: 'S118', cat: 'event' }),
-    e('X', 's12', at('2026/04/28 17:55'), { pts: 150, feat: 'S118', cat: 'referral' }),
     e('X', 'event1', at('2026/04/12 19:30'), { pts: 210, amount: 60, feat: 'S118', cat: 'event' }),
-    e('X', 'project1', at('2026/03/02 11:20'), { pts: 200, amount: 200, feat: 'S118', cat: 'purchase' }),
-    e('X', 'referral1', at('2026/02/20 16:08'), { pts: 100, feat: 'S118', cat: 'referral' })
+    e('X', 'project1', at('2026/03/02 11:20'), { pts: 200, amount: 200, feat: 'S118', cat: 'purchase' })
+    /* 2026-12-21：舊的「推薦 N 位新粉絲」三筆已拿掉（每位 50 點的舊寫法），推薦分類只留 B3 邀請朋友每人 +400。 */
   ];
   L1.forEach(function (x) { if (x.code === 'ADJ') x.title = 'fan-detail.pts.adjust-title'; });
 
