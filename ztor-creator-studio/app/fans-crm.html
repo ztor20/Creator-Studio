@@ -24,6 +24,8 @@
 <link rel="stylesheet" href="ds-components/kpi.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/data-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/product-list.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/table.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/admin-ip-bank-table.css?v=r2.2"><!-- .admin-table-wrap：分級設定「變更歷史」分頁的表格外框，同平台忠誠點數設定 -->
 <link rel="stylesheet" href="ds-components/sortable.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/alert.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/card.css?v=r2.2">
@@ -158,6 +160,9 @@
   @media (max-width: 1080px) { .fans-tier-row { grid-template-columns: minmax(0, 1fr); } }
   /* release2.4：右欄 Who's who 掛 S118 收起時，分級設定改單欄，不留空的右欄。 */
   .fans-tier-row:has(> .ztd-ver-hidden) { grid-template-columns: minmax(0, 1fr); }
+  /* 2026-12-21 變更歷史分頁：粉絲組成跟紀錄無關，收起右欄讓表格用整寬（切回其他分頁再出現）。 */
+  .fans-tier-row:has([data-tier-panel="history"].tab-panel--active) { grid-template-columns: minmax(0, 1fr); }
+  .fans-tier-row:has([data-tier-panel="history"].tab-panel--active) > :not(.fans-tier-stack) { display: none; }
   /* 2026-11-02 D497：分級判定順序的三步驟（只此一處，留頁內）。 */
   /* A4（2026-12-14）：「跟隨全域／已自訂」小標，坐在設定列標籤下方 */
   .fans-tier-ovr { margin-top: var(--sp-4); align-self: flex-start; width: fit-content; }
@@ -875,6 +880,8 @@
           <button class="tabs__item tabs__item--active" type="button" role="tab" aria-selected="true" data-tier-tab="gates" data-i18n="fans.tiers.title">Organise your fan circle</button>
           <button class="tabs__item" type="button" role="tab" aria-selected="false" data-tier-tab="mult" data-feat="S119" data-i18n="tier-settings.nav.multipliers">Scoring</button>
           <button class="tabs__item" type="button" role="tab" aria-selected="false" data-tier-tab="rules" data-i18n="fans.tiers.rules">Rules</button>
+          <!-- 2026-12-21 使用者「變更歷史要變成一個分頁」：原本是卡頭的按鈕、另開彈窗，改成第四個分頁。 -->
+          <button class="tabs__item" type="button" role="tab" aria-selected="false" data-tier-tab="history" data-feat="S119" data-i18n="fans.tiers.history">Change history</button>
         </nav>
 
         <!-- 兩種狀態：預設唯讀、按「編輯」就地變成可編輯（2026-08-01 使用者裁示，
@@ -886,9 +893,6 @@
             <p class="settings-row__hint" style="margin:0" data-i18n="fans.tiers.sub" data-feat="S119">Each tier's gates and what it unlocks. Going down the ladder, both the conditions and the benefits ease off.</p>
             <p class="settings-row__hint" style="margin:0" data-i18n="fans.tiers.sub-p0" data-feat-off="S119">The gates a fan must clear for each tier.</p>
             <div class="flex-row">
-              <button class="btn btn--ghost btn--sm" type="button" data-tier-open="history" data-feat="S119">
-                <i data-lucide="history" class="ztor-icon"></i><span data-i18n="fans.tiers.history">Change history</span>
-              </button>
               <!-- 兩個狀態各自的按鈕群，不是同一顆鈕來回切（2026-08-01 使用者裁示：
                    除了儲存還要有取消，取消不落地）。閒置只有一顆「編輯」；
                    編輯態換成「取消」＋「儲存」兩顆——取消要能回到進入編輯之前
@@ -1074,6 +1078,36 @@
         </div>
         </div><!-- /.tab-panel -->
 
+        <!-- 變更歷史分頁（2026-12-21 使用者「要變成一個分頁，開啟後的內容也要重新規劃排版」）：版型比照平台忠誠點數設定的
+             「修改紀錄」——說明＋分頁篩選、一張表一個改動一列（時間、操作者、項目、原值、新值、生效）。
+             生效照 fans.tiers.effective 的規則：門檻（前 % 名、最低忠誠點數門檻）下一次每週重算起、計分設定之後的事件起、權益立即。
+             資料：下方 tierHist 示範列＋各分頁按儲存時 logHistory() 逐項加在最上面。 -->
+        <div class="tab-panel" role="tabpanel" data-tier-panel="history" data-feat="S119">
+        <section class="card">
+          <div class="card__head card__head--wrap">
+            <p class="settings-row__hint" style="margin:0" data-i18n="fans.tiers.hist.sub">Every save on any tab adds one row per changed value.</p>
+            <select class="select" style="width:var(--w-220)" aria-label="Tab" data-i18n-aria-label="fans.tiers.hist.filter" data-tier-hist-filter>
+              <option value="all" data-i18n="ploy.log.all">All</option>
+              <option value="gates" data-i18n="fans.tiers.title">Organise your fan circle</option>
+              <option value="mult" data-i18n="tier-settings.nav.multipliers">Scoring</option>
+            </select>
+          </div>
+          <div class="admin-table-wrap admin-table-wrap--fluid">
+            <table class="ztor-table">
+              <thead><tr>
+                <th data-i18n="ploy.log.col.when">Time</th>
+                <th data-i18n="ploy.log.col.by">By</th>
+                <th data-i18n="ploy.log.col.item">Setting</th>
+                <th data-i18n="ploy.log.col.from">From</th>
+                <th data-i18n="ploy.log.col.to">To</th>
+                <th data-i18n="ploy.log.col.status">Takes effect</th>
+              </tr></thead>
+              <tbody data-tier-hist-body></tbody>
+            </table>
+          </div>
+        </section>
+        </div><!-- /.tab-panel -->
+
       </div>
 
       <!-- 粉絲組成：分級的結果，人數是算出來的，所以沒有編輯鈕。
@@ -1115,38 +1149,6 @@
   </section>
 </div>
 
-<!-- ── 變更歷史（唯讀）── 來源是原本「規則與版本」那段的 version history。 -->
-<!-- 2026-11-03 活躍粉絲卡的彈窗：粉絲組成（圓餅、各級人數、洞察行）。內容每次打開時從分級設定彈窗右欄複製，數字永遠同一份；S133 -->
-<div class="payout-modal" data-compose-modal hidden>
-  <section class="payout-dialog" role="dialog" aria-modal="true" aria-labelledby="compose-title">
-    <div class="payout-dialog__head">
-      <h2 class="payout-dialog__title" id="compose-title" data-i18n="fans.who.title">Who's who</h2>
-      <button class="btn btn--icon" type="button" aria-label="Close" data-compose-close><i data-lucide="x" class="ztor-icon"></i></button>
-    </div>
-    <div class="payout-dialog__body">
-      <p class="text-sub" style="font-size:var(--fs-12);margin:0 0 var(--sp-16)" data-compose-sub></p>
-      <div data-compose-body></div>
-    </div>
-  </section>
-</div>
-
-<div class="payout-modal" data-tier-modal="history" hidden>
-  <section class="payout-dialog" role="dialog" aria-modal="true" aria-labelledby="tier-hist-title">
-    <div class="payout-dialog__head">
-      <h2 class="payout-dialog__title" id="tier-hist-title" data-i18n="fans.tiers.history">Change history</h2>
-      <button class="btn btn--icon" type="button" aria-label="Close" data-tier-close><i data-lucide="x" class="ztor-icon"></i></button>
-    </div>
-    <div class="payout-dialog__body">
-      <p class="settings-row__hint" style="margin:0 0 var(--sp-12)" data-i18n="fans.tiers.history-sub">Each save creates an immutable version. Revenue and badges already earned under an old version are never rewritten, so this record is read-only.</p>
-      <div class="settings-row"><div><div class="settings-row__label">v3 · 2026/05/26 14:20 <span class="badge badge--success" data-i18n="fans.tiers.hist.current">Current</span></div><div class="text-sub" style="font-size:var(--fs-12)"><span data-i18n="fans.tiers.hist.by">By</span> Ivy Chen</div><div class="settings-row__hint"><div data-i18n="fans.tiers.hist.v3">Ranked Fans · Min. loyalty points: 400 → 500</div><div data-i18n="fans.tiers.hist.v3b">Private livestreams · Inner Circle: Off → On</div></div></div><div class="settings-row__value" data-i18n="fans.tiers.hist.v3-n">Re-tiered 34 fans</div></div>
-      <div class="settings-row"><div><div class="settings-row__label">v2 · 2026/03/01 10:42</div><div class="text-sub" style="font-size:var(--fs-12)"><span data-i18n="fans.tiers.hist.by">By</span> Ivy Chen</div><div class="settings-row__hint"><div data-i18n="fans.tiers.hist.v2">Referrals activity value: 0.8× → 1.0×</div><div data-i18n="fans.tiers.hist.v2b">Merch discount · Inner Circle: 15% → 20%</div></div></div><div class="settings-row__value" data-i18n="fans.tiers.hist.v2-n">Re-tiered 112 fans</div></div>
-      <div class="settings-row" style="border-bottom:0"><div><div class="settings-row__label">v1 · 2026/01/12 16:08 <span class="badge" data-i18n="fans.tiers.hist.first">First version</span></div><div class="text-sub" style="font-size:var(--fs-12)"><span data-i18n="fans.tiers.hist.by">By</span> Leo Wang</div><div class="settings-row__hint" data-i18n="fans.tiers.hist.v1">Created the four tiers and their first thresholds.</div></div><div class="settings-row__value">—</div></div>
-    </div>
-    <div class="payout-dialog__foot">
-      <button class="btn btn--outline" type="button" data-tier-close data-i18n="tier-settings.explain.close">Close</button>
-    </div>
-  </section>
-</div>
 
 
 
@@ -1931,6 +1933,95 @@
 
   const cardSnaps = new WeakMap();
 
+  /* 變更歷史（2026-12-21 使用者「其他 tab 中的變更都要有記錄」→ 同日改成第四個分頁）：任何分頁按「儲存」，
+     每個改了的值在變更歷史分頁的表格最上面各加一列（時間、操作者、項目、原值、新值、生效）。
+     比的是唯讀那一面儲存前後的字，所以開關、數字、日期都一樣算；規則分頁沒有可改的值，不會產生紀錄。 */
+  const histT = (k, fb) => (window.i18nT ? window.i18nT(k) : null) || fb;
+  const tierHist = [
+    { when: '2026/05/26 14:20', by: 'Ivy Chen', tab: 'gates', item: () => histT('tier-settings.gate.toppct', 'Top %') + ' · ' + histT('fans.tier.devoted', 'Ranked Fans'), from: '25%', to: '30%', st: 'recompute' },
+    { when: '2026/05/26 14:20', by: 'Ivy Chen', tab: 'gates', item: () => histT('ben.item.livestream', 'Private livestreams') + ' · ' + histT('tier-settings.tier.inner', 'Inner Circle'), from: '—', to: '✓', st: 'now' },
+    { when: '2026/03/01 10:42', by: 'Ivy Chen', tab: 'mult', item: () => histT('tier-settings.mult.referral', 'Referrals'), from: '0.8 ×', to: '1.0 ×', st: 'event' },
+    { when: '2026/03/01 10:42', by: 'Ivy Chen', tab: 'gates', item: () => histT('ben.item.discount', 'Merch discount') + ' · ' + histT('tier-settings.tier.inner', 'Inner Circle'), from: '15%', to: '20%', st: 'now' },
+    { when: '2026/01/12 16:08', by: 'Leo Wang', tab: 'gates', item: () => histT('fans.tiers.hist.initial', 'Tiers created'), from: '—', to: '—', st: 'recompute' }
+  ];
+  const HIST_ST = { event: ['ploy.log.st.applied', 'badge--neutral'], recompute: ['ploy.log.st.pending', 'badge--warning'], now: ['ploy.log.st.now', 'badge--info'] };
+  const histBody = document.querySelector('[data-tier-hist-body]');
+  const histFilter = document.querySelector('[data-tier-hist-filter]');
+  function renderHist() {
+    if (!histBody) return;
+    const f = histFilter ? histFilter.value : 'all';
+    histBody.innerHTML = '';
+    const rows = tierHist.filter(r => f === 'all' || r.tab === f);
+    if (!rows.length) {
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = 6; td.className = 'text-sub'; td.textContent = histT('ploy.log.empty', 'No changes yet.');
+      tr.appendChild(td); histBody.appendChild(tr); return;
+    }
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      [r.when, r.by || histT('fans.tiers.hist.you', 'You'), typeof r.item === 'function' ? r.item() : r.item, r.from, r.to].forEach((txt, i) => {
+        const td = document.createElement('td');
+        if (i === 0) td.className = 'ztor-table__feature ztor-table__datecell';
+        else if (i === 3) td.className = 'text-sub';
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      const st = HIST_ST[r.st] || HIST_ST.event, c = document.createElement('td'), b = document.createElement('span');
+      b.className = 'badge ' + st[1]; b.textContent = histT(st[0], '');
+      c.appendChild(b); tr.appendChild(c); histBody.appendChild(tr);
+    });
+  }
+  if (histFilter) histFilter.addEventListener('change', renderHist);
+  renderHist();
+  document.addEventListener('i18n:applied', renderHist);
+
+  function readValues(card) {
+    return Array.from(card.querySelectorAll('.bmx__cell')).map(cell => {
+      const read = cell.querySelector(':scope > .bmx__read');
+      return read ? read.textContent.replace(/\s+/g, ' ').trim() : null;
+    });
+  }
+  function cellLabel(cell) {
+    /* 名稱只取標題字本身：拿掉「跟隨全域／已自訂」標記（[data-ovr]）、說明泡泡鈕與徽章，說明小字不算。 */
+    const txt = el => {
+      if (!el) return '';
+      const c = el.cloneNode(true);
+      c.querySelectorAll('[data-ovr], .badge, .explain-btn, .settings-row__hint').forEach(x => x.remove());
+      return c.textContent.replace(/\s+/g, ' ').trim();
+    };
+    const bmxRow = cell.closest('.bmx__row');
+    if (bmxRow) {
+      const labEl = bmxRow.querySelector('.bmx__label');
+      const inp = labEl && labEl.querySelector('input');
+      const name = inp ? inp.value : txt(labEl && (labEl.querySelector('.bmx__labelrow > [data-i18n]') || labEl.querySelector('[data-i18n]') || labEl));
+      const idx = Array.from(bmxRow.querySelectorAll(':scope > .bmx__cell')).indexOf(cell);
+      const headCell = table ? table.querySelector('.bmx__head') : null;
+      const col = headCell ? headCell.querySelectorAll(':scope > .bmx__cell')[idx] : null;
+      return name + (col ? ' · ' + (col.textContent.replace(/\s+/g, ' ').trim()) : '');
+    }
+    const row = cell.closest('.settings-row');
+    return txt(row && row.querySelector('.settings-row__label'));
+  }
+  function logHistory(card, before) {
+    const after = readValues(card);
+    const cells = Array.from(card.querySelectorAll('.bmx__cell'));
+    const panel = card.closest('[data-tier-panel]');
+    const tab = panel ? panel.getAttribute('data-tier-panel') : '';
+    const d = new Date(), p2 = n => String(n).padStart(2, '0');
+    const when = d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    const added = [];
+    cells.forEach((cell, i) => {
+      if (after[i] == null || after[i] === before[i]) return;
+      /* 生效：計分設定之後的事件起；門檻（帶說明鈕的前 % 名、最低忠誠點數門檻）下一次每週重算起；其餘權益立即。 */
+      const row = cell.closest('.bmx__row, .settings-row');
+      const st = tab === 'mult' ? 'event' : (row && (row.querySelector('.explain-btn') || row.hasAttribute('data-tier-floor')) ? 'recompute' : 'now');
+      added.push({ when, by: null, tab, item: cellLabel(cell), from: before[i] == null ? histT('fans.tiers.hist.added', 'New') : before[i], to: after[i], st });
+    });
+    if (!added.length) return;
+    tierHist.unshift(...added);
+    renderHist();
+  }
+
   /* 前 % 名三格（核心圈、超級粉絲、上榜粉絲）是否嚴格遞增。 */
   function topPctMonotonic() {
     if (!table) return true;
@@ -2056,7 +2147,9 @@
       const floorErr = card.querySelector('[data-tier-floor-err]');
       if (card === mainCard && !floorValid()) { if (floorErr) floorErr.hidden = false; return; }
       if (floorErr) floorErr.hidden = true;
+      const before = readValues(card);
       commit(card);
+      logHistory(card, before);
       countPerks();
       setEditing(card, false);
       paintOverride();
