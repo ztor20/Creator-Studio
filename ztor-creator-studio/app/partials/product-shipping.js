@@ -7,10 +7,10 @@
      details, customs, countries   三個掛載點（元素）
      shipNote                      沒有寄件地址時的提示位置（元素，選填）
      data                          起始資料（ztorShipping.blank() 或 ofProduct()）
-     flat                          true＝選填欄位直接攤開（商品詳情）；預設收在「顯示更多」（建立商品）
      multi() / price() / ship()    是否多選項／單件售價數字／有沒有勾物流配送
      onChange(key)
    }) → { get, set, paint, setReadonly, okBasics, okCustoms, okCountries, valid(show), needCustoms }
+   出貨地址選單最後一列「新增出貨地址」開 partials/ship-address-modal.js（與商店設定同一份表單與清單，D597）。
    每個輸入都帶 data-ps（商品詳情的快照靠它跳過這一組，改用 get／set 整組還原）。
    ============================================================ */
 (function () {
@@ -23,9 +23,6 @@
   var hint = function (k, t) { return '<div class="field__hint" data-i18n="' + k + '">' + t + '</div>'; };
   var err = function (key, k, t) { return '<p class="field__error" data-ps-err="' + key + '" hidden data-i18n="' + k + '">' + t + '</p>'; };
   var input = function (key, k, t, attrs) { return '<input class="input" data-ps="' + key + '" data-i18n-aria-label="' + k + '" aria-label="' + t + '" ' + (attrs || '') + '>'; };
-  var more = function (html, flat) {
-    return flat ? html : '<div class="field-more"><button class="btn btn--outline field-more__toggle" type="button" aria-expanded="false"><i data-lucide="chevron-down" class="ztor-icon field-more__icon"></i><span data-field-more-label data-i18n="field.show-more">Show more</span></button><div class="field-more__body" hidden>' + html + '</div></div>';
-  };
 
   window.ZTOR_PARTIALS.mountProductShipping = function (o) {
     var S = window.ztorShipping;
@@ -43,13 +40,13 @@
     o.details.innerHTML =
       '<div class="field">' + label('ps.from', 'Ships from', true) +
         hint('ps.from.hint', 'Items from another address go in a separate parcel, and fans pay shipping on each one.') +
-        '<select class="select" data-ps="from"></select>' + err('from', 'ps.from.err', 'Pick an address.') +
+        '<select class="select" data-ps="from" data-zselect-action-i18n="ps.from.add" data-zselect-action-label="Add ship-from address" data-zselect-action-icon="plus"></select>' + err('from', 'ps.from.err', 'Pick an address.') +
         '<p class="field__error" data-ps-nocourier hidden data-i18n="ship.from.nocourier">No courier can collect here yet, so products at this address can’t be shipped.</p></div>' +
       '<div class="field">' + label('ps.kg.ph', 'Weight (KG)', true) + input('kg', 'cp.delivery.weight', 'Weight', 'inputmode="decimal" placeholder="0.0" style="max-width:var(--w-220)"') + err('kg', 'ps.kg.err', 'Enter a weight above 0.') + '</div>' +
       '<div class="field">' + label('ps.dim', 'Length × width × height (CM)', true) + '<div class="form-grid form-grid--3">' +
         ['l', 'w', 'h'].map(function (k, i) { return input('dim' + i, 'cp.delivery.dim.' + k, k.toUpperCase() + ' (CM)', 'inputmode="decimal" placeholder="' + k.toUpperCase() + ' (CM)" data-i18n-placeholder="cp.delivery.dim.' + k + '"'); }).join('') +
         '</div>' + err('dim', 'ps.dim.err', 'Enter all three sides.') + '</div>' +
-      more(category + perVariant, o.flat);
+      category + perVariant;   /* 選填欄位也直接顯示（D597） */
 
     if (o.customs) o.customs.innerHTML =
       '<div class="field">' + label('ps.origin', 'Country of origin', true) + '<select class="select" data-ps="origin"></select>' + err('origin', 'ps.origin.err', 'Pick where it was made.') + '</div>' +
@@ -57,7 +54,7 @@
         input('desc', 'ps.desc', 'Item description', 'maxlength="200"') + err('desc', 'ps.desc.err', 'Describe the item in English.') + '</div>' +
       '<div class="field">' + label('ps.value', 'Declared value', true) + hint('ps.value.hint', 'Per item. Follows your price until you change it.') +
         '<span class="amount-field amount-field--readonly amount-field--code" style="max-width:var(--w-220)"><span class="amount-field__unit" data-currency-code>TWD</span>' + input('value', 'ps.value', 'Declared value', 'inputmode="decimal"').replace('class="input"', 'class="input amount-field__input"') + '</span>' + err('value', 'ps.value.err', 'Enter a value above 0.') + '</div>' +
-      more('<div class="field">' + label('ps.hs', 'HS code (optional)') + hint('ps.hs.hint', 'Leave blank if you don’t know it. The courier works it out from the description.') + input('hs', 'ps.hs', 'HS code', 'inputmode="numeric" maxlength="13" style="max-width:var(--w-220)"') + '</div>', o.flat);
+      '<div class="field">' + label('ps.hs', 'HS code (optional)') + hint('ps.hs.hint', 'Leave blank if you don’t know it. The courier works it out from the description.') + input('hs', 'ps.hs', 'HS code', 'inputmode="numeric" maxlength="13" style="max-width:var(--w-220)"') + '</div>';
 
     if (o.countries) o.countries.innerHTML =
       '<div class="field">' + label('ship.to.title', 'Ships to', true) + hint('ps.to.hint', 'Starts with every country in your store settings. Untick any this product shouldn’t go to.') +
@@ -109,6 +106,8 @@
     function paint() {
       var s = S.read();
       options(f('from'), s.addresses.map(function (a) { return [a.id, S.nameOf(a) + ' · ' + S.country(a.cc) + (a.id === s.defaultId ? ' · ' + T('ship.from.default', 'Default') : '')]; }), d.from && S.get(d.from) ? '' : T('ps.from.ph', 'Select an address'), d.from);
+      /* 選單最後一列「新增出貨地址」（D597）；滿 5 個就不出現 */
+      if (s.addresses.length < S.MAX) f('from').setAttribute('data-zselect-action', 'new-address'); else f('from').removeAttribute('data-zselect-action');
       if (o.customs) options(f('origin'), S.ORIGINS.map(function (c) { return [c, S.country(c)]; }), T('ps.origin.ph', 'Select a country'), d.origin);
       ['kg', 'category', 'desc', 'hs'].forEach(function (k) { var x = f(k); if (x) x.value = d[k] == null ? '' : d[k]; });
       [0, 1, 2].forEach(function (i) { f('dim' + i).value = d.dim[i]; });
@@ -143,7 +142,10 @@
       if (window.applyI18n) window.applyI18n(h);
       if (window.ztorIcons) window.ztorIcons.applyIcons(h);
     });
-    if (window.ZtorFieldMore) hosts.forEach(function (h) { window.ZtorFieldMore.mount(h); });
+    f('from').addEventListener('zselect:action', function (e) {
+      if (!e.detail || e.detail.action !== 'new-address') return;
+      window.ZTOR_PARTIALS.openShipAddress(null, { onSaved: function (a) { d.from = a.id; paint(); changed('from'); } });
+    });
     paint();
     document.addEventListener('i18n:applied', paint);
     window.addEventListener(S.EVENT, paint);
@@ -151,7 +153,15 @@
       get: function () { return JSON.parse(JSON.stringify(d)); },
       set: function (v) { d = JSON.parse(JSON.stringify(v)); shown = false; paint(); if (o.onChange) o.onChange('*'); },
       paint: paint, paintState: paintState, needCustoms: needCustoms,
-      setReadonly: function (ro) { var b = q('[data-ps-countries]'); if (b) b.inert = ro; },
+      setReadonly: function (ro) {   /* 欄位比頁面的唯讀設定晚畫上去，所以自己停用，鍵盤也打不開 */
+        hosts.forEach(function (h) {
+          h.querySelectorAll('input').forEach(function (x) { x.readOnly = ro; });
+          h.querySelectorAll('select').forEach(function (x) { x.disabled = ro; });
+        });
+        var b = q('[data-ps-countries]'), sw = f('perVariant');
+        if (b) b.inert = ro;
+        if (sw) sw.tabIndex = ro ? -1 : 0;
+      },
       okBasics: function () { return check.from() && check.kg() && check.dim(); },
       okCustoms: function () { return !needCustoms() || customsKeys.every(function (k) { return check[k](); }); },
       okCountries: check.countries,

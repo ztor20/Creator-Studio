@@ -2,7 +2,7 @@
 
 > **2026-12-21 · D595 忠誠點數行為表（UI-CHANGES 六百六十五、ASSUMPTIONS UIA-367）**：沒有新元件，Benefit matrix 加分組變體 `.bmx--grouped`（§4.93）。內容由 `partials/loyalty-behaviours.js` 用 `<script data-part data-mode>` 原位插入，`admin`／`artist`／`view` 三種模式；`js/loyalty-settings.js` 要早於它載入，所以三頁都放在 `<head>`。Admin 模式的輸入框照舊掛 `data-ploy*`，走原本的儲存確認與修改紀錄；藝人模式以 `defaultValue`＝全域值判斷跟隨或自訂。下方舊條目提到的三段清單（各類行為的份量、`data-weight-*`、每 90 天上限）以本條為準。
 
-> **2026-12-21 · D580–D584 寄送設定、商品寄送資料、訂單列表（UI-CHANGES 六百六十四、ASSUMPTIONS UIA-366）**：商店的寄送設定只有一份，在 `js/store-shipping.js`；商品的寄送資料存 `product.shipping`。商品欄位由 `partials/product-shipping.js` 畫，建立商品與商品詳情共用；商店設定那一段由 `partials/store-shipping-settings.js` 畫、只有那頁用。訂單列表先照原樣畫，再由 `syncParcels()` 用 `ztorParcels.view()` 覆寫履約那幾格——版本切換、換語言、換出貨地址都重跑這一支。版本閘 O44：新的用 `data-feat`，舊的出貨地與物流欄位用 `data-feat-off`。
+> **2026-12-21 · D580–D584 寄送設定、商品寄送資料、訂單列表（UI-CHANGES 六百六十四、ASSUMPTIONS UIA-366）**：商店的寄送設定只有一份，在 `js/store-shipping.js`；商品的寄送資料存 `product.shipping`。商品欄位由 `partials/product-shipping.js` 畫，建立商品與商品詳情共用；商店設定那一段由 `partials/store-shipping-settings.js` 畫、只有那頁用；新增／編輯出貨地址的彈窗是 `partials/ship-address-modal.js`，三頁共用（D597，UI-CHANGES 六百六十八）。訂單列表先照原樣畫，再由 `syncParcels()` 用 `ztorParcels.view()` 覆寫履約那幾格——版本切換、換語言、換出貨地址都重跑這一支。版本閘 O44：新的用 `data-feat`，舊的出貨地與物流欄位用 `data-feat-off`。
 
 > **2026-12-21 · D594 平台費率設定依主題分頁（UI-CHANGES 六百六十二、ASSUMPTIONS UIA-365）**：分頁元件加一個變體 `.tabs__item-dot`（§4.15），沒有新元件。頁面腳本用 `reg()` 把每個欄位登記進 `FIELDS`（主題、名稱、值的寫法、已存的值），分頁圓點、儲存鈕、確認彈窗與操作紀錄都讀這一份——**之後在這頁加欄位，一定要 `reg()`**，否則改了不會亮圓點、也不會進確認清單。確認彈窗是 5.1.8 第 1 類（620px），只有這頁用的版面 `.fee-review*`、`.fee-eff`、`.fee-sum` 留在頁面 `<style>`。交付版藏起來的欄位（`.ztd-ver-hidden`）不列入變更與檢查。
 

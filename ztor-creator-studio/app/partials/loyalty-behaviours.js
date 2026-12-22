@@ -6,7 +6,7 @@
    用法（原位插入，script 放在要出現的位置）：
      <script src="partials/loyalty-behaviours.js" data-part="rates|table|hold" data-mode="admin|artist|view"></script>
      admin ＝每格都有編輯面，輸入框掛 data-ploy*，沿用平台忠誠點數設定的儲存確認與修改紀錄
-     artist＝只有整類倍數、購買倍數、上限有編輯面，格子標「跟隨全域／已自訂」；全域值讀 js/loyalty-settings.js
+     artist＝只有整類倍數、購買倍數有編輯面（期間上限只有 Admin 能改，D598），格子標「跟隨全域／已自訂」；全域值讀 js/loyalty-settings.js
      view  ＝全部唯讀（退出導覽的 tier-settings.html）
    API（window.ztorLoyaltyTable）：
      paint(root)        依目前的值重畫唯讀面、粉絲實得、來源小字
@@ -38,7 +38,7 @@
       gamma: { field: 'ploy.ev.col.points', unit: '×', step: '0.01', own: true },
       pts:   { field: 'ploy.ev.col.points', unit: 'fans.unit.points', step: '1' },
       win:   { field: 'ploy.ev.cap-window', unit: 'ploy.unit.days', step: '1', min: 1 },
-      cap:   { field: 'ploy.ev.cap-max',    unit: 'fans.unit.points', step: '1', own: true },
+      cap:   { field: 'ploy.ev.cap-max',    unit: 'fans.unit.points', step: '1' },
       KC:    { field: '',                   unit: 'fans.unit.points', step: '0.01' },
       hold:  { field: 'ploy.b3.hold-field', unit: 'ploy.unit.days', step: '1' }
     };
@@ -78,7 +78,7 @@
         (it.type === 'session' ? plain('ploy.ev.a6-short', 'Set per session') + none + none
           : it.type === 'mult' ? cell(mode, 'gamma.' + it.id, key) + none + plain('ploy.ev.nocap', 'No cap')
           : cell(mode, 'pts.' + it.id, key) + cell(mode, 'win.' + it.id, key) + cell(mode, 'cap.' + it.id, key)) +
-        '<span class="bmx__cell" data-loy-earn></span>' +
+        '<span class="bmx__cell"><span data-loy-earn></span><small class="bmx__math" data-loy-math></small></span>' +
         (mode === 'admin'
           ? '<span class="bmx__cell"><span class="bmx__read"><span class="badge badge--success" data-ploy-sw-badge="' + key + '" data-i18n="ploy.ev.badge-on">Earning</span></span><span class="bmx__edit"><div class="switch switch--on" role="switch" aria-checked="true" tabindex="0" data-ploy-switch="' + key + '" aria-label="' + it.name + '" data-i18n-aria-label="' + key + '"></div></span></span>'
           : '<span class="bmx__cell"><span class="badge badge--success" data-loy-state data-i18n="ploy.ev.badge-on">Earning</span></span>') + '</div>';
@@ -95,7 +95,7 @@
           tag('span', 'loy.col.cap', 'Cap in that period', 'bmx__cell text-sub') + tag('span', 'loy.col.earn', 'Fan earns', 'bmx__cell text-sub') + tag('span', 'loy.col.state', 'Status', 'bmx__cell text-sub') + '</div>' +
           CATS.map(function (c) {
             var feat = c.feat ? ' data-feat="' + c.feat + '"' : '';
-            return '<div class="bmx__row bmx__row--group"' + feat + '><span class="bmx__label">' + tag('span', c.key, c.name) + (c.noMult ? '' : tag('small', 'ploy.ev.cat-mult', 'Category multiplier')) + '</span>' +
+            return '<div class="bmx__row bmx__row--group"' + feat + '><span class="bmx__label">' + tag('span', c.key, c.name) + (c.noMult ? '' : c.items.length ? tag('small', 'loy.cat-hint', 'Category multiplier, applied to every item below') : tag('small', 'ploy.ev.cat-mult', 'Category multiplier')) + '</span>' +
               (c.noMult ? plain('loy.nomult', 'No multiplier') : cell(mode, 'cat.' + c.id, c.key)) + '</div>' +
               c.items.map(function (i) { return itemRow(mode, c, i); }).join('') +
               (c.later ? '<p class="bmx__later">' + tag('span', 'loy.later', 'Coming later:') + ' ' + tag('span', c.later[0], c.later[1]) + '</p>' : '');
@@ -134,7 +134,8 @@
         each(r.querySelectorAll('[data-loy-item]'), function (row) {
           var id = row.getAttribute('data-loy-item'), type = row.getAttribute('data-loy-type'), sw = row.querySelector('[data-ploy-switch]');
           var on = sw ? sw.classList.contains('switch--on') : s.switches['ploy.ev.' + id] !== false;
-          var m = now['cat.' + row.getAttribute('data-loy-cat')], out = row.querySelector('[data-loy-earn]'), n, key;
+          var cat = row.getAttribute('data-loy-cat'), m = now['cat.' + cat], out = row.querySelector('[data-loy-earn]'), math = row.querySelector('[data-loy-math]'), n, key;
+          math.textContent = '';
           if (!on) out.textContent = T('ploy.ev.stopped', 'Stopped');
           else if (type === 'session') out.textContent = T('loy.earn.session', 'Depends on the session');
           else {
@@ -142,6 +143,12 @@
             n = type === 'mult' ? Number((s.KC.TWD * now['gamma.' + id] * m).toFixed(4)) : Math.round(Number((now['pts.' + id] * m).toFixed(6)));
             key = type === 'mult' ? T('loy.earn.per', '{n} pts per TWD 1') : T('loy.earn.each', '{n} pts each time');
             out.textContent = isFinite(n) ? key.replace('{n}', n.toLocaleString('en-US', { maximumFractionDigits: 4 })) : '—';
+            /* 算式寫出整類倍數乘在哪：購買＝幣別比率 × 品項倍數 × 整類倍數；其他＝給分 × 整類倍數 */
+            if (isFinite(n)) {
+              var num = function (v, x) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: x ? 1 : 0, maximumFractionDigits: 4 }); };
+              math.textContent = (type === 'mult' ? num(s.KC.TWD) + ' × ' + num(now['gamma.' + id], 1) : num(now['pts.' + id])) +
+                ' × ' + T('ploy.ev.cat.' + cat) + ' ' + num(m, 1);
+            }
           }
           var b = row.querySelector('[data-loy-state]');
           if (b) {
