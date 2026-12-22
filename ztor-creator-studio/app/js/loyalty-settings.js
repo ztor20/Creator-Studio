@@ -12,7 +12,7 @@
 
    API（window.ztorLoyalty）：
      get()            → 目前生效的設定（已儲存值蓋在預設值上），欄位見 DEFAULTS
-                        （cat 四類整類倍數、win 計算天數、hold 邀請扣回期間：2026-12-21，D595）
+                        （cat 四類整類倍數、win 計算天數、hold 邀請扣回期間：2026-12-21，D595；ben 分級權益：2026-12-22，D599）
      DEFAULTS         → 規格預設值（唯讀）
      raw()            → 已儲存的原始資料 { values, names, switches }
      save(raw)        → 寫入原始資料，廣播 ztor:loyalty-changed
@@ -49,6 +49,21 @@
     win: Object.freeze({ b4: 90, b5: 90, b3: 90 }),
     hold: Object.freeze({ b3: 14 }),
     topPct: Object.freeze([1, 10, 30]),       /* 核心圈／超級粉絲／上榜粉絲（累積） */
+    /* D599（2026-12-22）：分級權益的全域預設（Admin 在平台忠誠點數設定「分級」分頁設，創作者憑權限覆寫）。
+       數值類 null＝這一級沒有；開關類 true／false。示範值沿用粉絲管理分級設定原本寫死的那份。 */
+    ben: Object.freeze({
+      early:      Object.freeze({ inner: 7,    super: 3,     devoted: 1,     fan: null }),
+      discount:   Object.freeze({ inner: 20,   super: 10,    devoted: 5,     fan: null }),
+      auction:    Object.freeze({ inner: true, super: false, devoted: false, fan: false }),
+      vipshop:    Object.freeze({ inner: true, super: true,  devoted: false, fan: false }),
+      vault:      Object.freeze({ inner: true, super: true,  devoted: false, fan: false }),
+      bdayvoice:  Object.freeze({ inner: true, super: true,  devoted: false, fan: false }),
+      bdayvideo:  Object.freeze({ inner: true, super: false, devoted: false, fan: false }),
+      demos:      Object.freeze({ inner: true, super: true,  devoted: false, fan: false }),
+      bts:        Object.freeze({ inner: true, super: true,  devoted: false, fan: false }),
+      livestream: Object.freeze({ inner: true, super: false, devoted: false, fan: false })
+    }),
+    BEN_VALUE: Object.freeze(['early', 'discount']),   /* 數值類權益（其餘是開關） */
     sFloor: 500,                              /* 全域最低忠誠點數 */
     grace: 14,                                /* 降級緩衝天數 */
     dormancy: 90,                             /* 多久沒有行為就往下掉一階（最終版 S132，流失風險小字的 M） */
@@ -84,6 +99,12 @@
     ['topPct.0',   inputKey('fans.tier.inner', 'ploy.tier.col.top')],
     ['topPct.1',   inputKey('fans.tier.super', 'ploy.tier.col.top')],
     ['topPct.2',   inputKey('fans.tier.devoted', 'ploy.tier.col.top')],
+    ['ben.early.inner',      inputKey('ben.item.early', 'fans.tier.inner')],
+    ['ben.early.super',      inputKey('ben.item.early', 'fans.tier.super')],
+    ['ben.early.devoted',    inputKey('ben.item.early', 'fans.tier.devoted')],
+    ['ben.discount.inner',   inputKey('ben.item.discount', 'fans.tier.inner')],
+    ['ben.discount.super',   inputKey('ben.item.discount', 'fans.tier.super')],
+    ['ben.discount.devoted', inputKey('ben.item.discount', 'fans.tier.devoted')],
     ['sFloor',     inputKey('ploy.tier.floor')],
     ['grace',      inputKey('ploy.decay.grace')],
     ['dormancy',   inputKey('ploy.decay.active')],
@@ -113,6 +134,7 @@
       cap: { b4: DEFAULTS.cap.b4, b5: DEFAULTS.cap.b5, b3: DEFAULTS.cap.b3 },
       cat: Object.assign({}, DEFAULTS.cat), win: Object.assign({}, DEFAULTS.win), hold: Object.assign({}, DEFAULTS.hold),
       topPct: DEFAULTS.topPct.slice(),
+      ben: (function () { var o = {}; Object.keys(DEFAULTS.ben).forEach(function (k) { o[k] = Object.assign({}, DEFAULTS.ben[k]); }); return o; })(),
       sFloor: DEFAULTS.sFloor, grace: DEFAULTS.grace, dormancy: DEFAULTS.dormancy,
       activeDays: DEFAULTS.activeDays, riskDays: DEFAULTS.riskDays, recentDays: DEFAULTS.recentDays,
       names: {}, switches: {}
@@ -121,13 +143,18 @@
       if (!(m[1] in v)) return;
       var path = m[0].split('.');
       if (path.length === 1) out[path[0]] = num(v[m[1]], out[path[0]]);
+      else if (path.length === 3) { var n3 = num(v[m[1]], out[path[0]][path[1]][path[2]]); out[path[0]][path[1]][path[2]] = n3 > 0 ? n3 : null; }   /* 權益數值 0＝這一級沒有 */
       else out[path[0]][path[1]] = num(v[m[1]], out[path[0]][path[1]]);
     });
     ['inner', 'super', 'devoted', 'fan'].forEach(function (k) {
       var n = r.names[k];
       if (typeof n === 'string' && n.trim()) out.names[k] = n.trim();
     });
-    Object.keys(r.switches).forEach(function (k) { out.switches[k] = !!r.switches[k]; });
+    Object.keys(r.switches).forEach(function (k) {
+      out.switches[k] = !!r.switches[k];
+      var b = k.split('.');   /* 權益開關存成 ben.<權益>.<分級> */
+      if (b[0] === 'ben' && out.ben[b[1]] && b[2] in out.ben[b[1]]) out.ben[b[1]][b[2]] = !!r.switches[k];
+    });
     out.KA = out.KC.TWD;
     return out;
   }
@@ -161,13 +188,25 @@
   document.addEventListener('ztor:loyalty-changed', function () { cache = null; });
   window.addEventListener('storage', function (e) { if (e.key === KEY) { cache = null; broadcast(); } });
 
+  /* 粉絲管理的分級設定可能有創作者自訂的前 % 名與門檻：頁面把目前生效的值放在 window.ztorTierLocal（{ topPct, sFloor }），
+     說明文字裡的數字優先跟著它，沒有就用平台值（D599）。 */
+  var POOL = 1283;   /* 說明泡泡「前 % 名」範例的進排名人數 */
+  function cut(p, i) { var c = Math.round(POOL * p / 100); return i === 0 ? Math.max(1, c) : c; }
   function token(k) {
-    var s = cur();
+    var s = cur(), loc = window.ztorTierLocal || {};
+    var top = loc.topPct || s.topPct, floor = loc.sFloor != null ? loc.sFloor : s.sFloor;
+    var c = [cut(top[0], 0), cut(top[1], 1), cut(top[2], 2)];
     switch (k) {
-      case 'floor': return s.sFloor.toLocaleString('en-US');
-      case 'p1': return String(s.topPct[0]);
-      case 'p2': return String(s.topPct[1]);
-      case 'p3': return String(s.topPct[2]);
+      case 'floor': return floor.toLocaleString('en-US');
+      case 'p1': return String(top[0]);
+      case 'p2': return String(top[1]);
+      case 'p3': return String(top[2]);
+      case 'c1': case 'c2': case 'c3': return c[+k.slice(1) - 1].toLocaleString('en-US');
+      case 'n1': return c[0].toLocaleString('en-US');
+      case 'n2': return Math.max(0, c[1] - c[0]).toLocaleString('en-US');
+      case 'n3': return Math.max(0, c[2] - c[1]).toLocaleString('en-US');
+      case 'nrest': return Math.max(0, POOL - c[2]).toLocaleString('en-US');
+      case 'egpts': return Math.round(floor * 0.24).toLocaleString('en-US');   /* 「為什麼還要有點數下限」範例：低於門檻的點數 */
       case 'active': return String(s.activeDays);
       case 'risk': return String(s.riskDays);
       case 'recent': return String(s.recentDays);
