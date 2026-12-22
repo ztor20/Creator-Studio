@@ -149,7 +149,7 @@
     'fg.earn.total-v': { en: 'Points keep adding up and don’t shrink over time', zh: '點數一路累加，不會隨時間減少' },
     'fg.earn.recompute': { en: 'Points and tiers', zh: '入帳與升降級' },
     'fg.earn.recompute-v': { en: 'Points land instantly. Tiers are recomputed once a week, and that’s when fans move up or down; a drop first waits out a grace countdown', zh: '點數即時入帳；分級每週重算一次，升級與降級都在那時判定；降級先倒數緩衝天數' },   // D569（舊：達標即時升級、降級每週重算）
-    'fg.earn.note': { en: 'Figures marked default are where everyone starts. Category multipliers, purchase multipliers and caps can be adjusted in tier settings. Ztor sets points per currency and platform activities. You turn on season multipliers; Ztor sets the grace period before a tier drops and how long until a fan goes dormant.', zh: '標「預設」的數字是一開始的設定。整類倍數、購買倍數和期間上限，可在分級設定調整；各幣別換幾點、全站活動由 Ztor 設定。賽季加倍由你開啟，降級緩衝與沉睡天數由 Ztor 設定。' },   // 2026-12-15 D559 第 1 題；2026-12-16 D568 補賽季加倍、降級緩衝與沉睡天數
+    'fg.earn.note': { en: 'Figures marked default are where everyone starts. Category and purchase multipliers can be adjusted in tier settings. Ztor sets points per currency, caps and platform activities. You turn on season multipliers; Ztor sets the grace period before a tier drops and how long until a fan goes dormant.', zh: '標「預設」的數字是一開始的設定。整類倍數和購買倍數，可在分級設定調整；各幣別換幾點、期間上限、全站活動由 Ztor 設定。賽季加倍由你開啟，降級緩衝與沉睡天數由 Ztor 設定。' },   // 2026-12-15 D559 第 1 題；2026-12-16 D568 補賽季加倍、降級緩衝與沉睡天數
     'fg.earn.settings': { en: 'Open tier settings', zh: '前往分級設定' },   // 2026-12-15 D559：連到 fans-crm.html?tier=settings
     'nav.brandcmp':     { en: 'Fan campaigns', zh: '粉絲活動' },
     'nav.brandcmp-sub': { en: 'Brand collabs your fans unlock', zh: '由粉絲掃碼解鎖的品牌合作' },
@@ -510,8 +510,8 @@
     /* D595：行為與給分表（partials/loyalty-behaviours.js，Admin 與藝人共用） */
     'loy.title': { en: 'Behaviours and points', zh: '行為與給分' },
     'loy.desc': { en: 'Fan earns = points × category multiplier; purchases also × the currency rate, shown for TWD. Amounts use the list price before discounts.', zh: '粉絲實得＝給分 × 整類倍數，購買再乘幣別比率（以 TWD 計）。金額以商品定價計，不扣折扣。' },
-    'loy.desc-admin': { en: 'These are the defaults for every creator. Creators with permission can change category multipliers, purchase multipliers and caps.', zh: '這是所有藝人的預設值。有編輯權限的藝人可以改整類倍數、購買倍數和上限。' },
-    'loy.desc-artist': { en: 'You can change category multipliers, purchase multipliers and caps. Ztor sets the rest.', zh: '你可以改整類倍數、購買倍數和上限，其他由 Ztor 設定。' },
+    'loy.desc-admin': { en: 'These are the defaults for every creator. Creators with permission can change category and purchase multipliers.', zh: '這是所有藝人的預設值。有編輯權限的藝人可以改整類倍數和購買倍數。' },
+    'loy.desc-artist': { en: 'You can change category and purchase multipliers. Ztor sets the rest.', zh: '你可以改整類倍數和購買倍數，其他由 Ztor 設定。' },
     'loy.ext': { en: 'Signals from other platforms, such as Spotify and YouTube, aren’t counted in this version.', zh: '外部平台訊號（Spotify、YouTube 等）本版不計入。' },
     'loy.col.item': { en: 'Behaviour', zh: '行為' },
     'loy.col.points': { en: 'Points / multiplier', zh: '給分／倍數' },
@@ -528,6 +528,7 @@
     'loy.later.ref': { en: 'bringing in new fans, tastemaker sales', zh: '帶進新粉絲、帶貨推薦' },
     'loy.earn.each': { en: '{n} pts each time', zh: '每次 {n} 點' },
     'loy.earn.per': { en: '{n} pts per TWD 1', zh: '每 TWD 1 得 {n} 點' },
+    'loy.cat-hint': { en: 'Category multiplier, applied to every item below', zh: '整類倍數，乘進底下每一項' },
     'loy.earn.session': { en: 'Depends on the session', zh: '依場次設定' },
     'loy.src.own': { en: 'Customised, platform value {v}', zh: '已自訂，全域為 {v}' },
     'loy.src.reset': { en: 'Use platform value', zh: '改回全域' },
@@ -2830,7 +2831,7 @@
     'store-settings.cancel':         { en: 'Cancel',                               zh: '取消' },
     'store-settings.discard':        { en: 'Discard',                              zh: '放棄變更' },
     'store-settings.save':           { en: 'Save changes',                         zh: '儲存變更' },
-    'store-settings.selling.saved':  { en: 'Selling defaults saved',               zh: '銷售預設已儲存' },   /* 2026-09-11 分頁列右側的編輯／儲存 */
+    'store-settings.shipping.saved': { en: 'Shipping saved',                       zh: '物流已儲存' },   /* 2026-09-11 分頁列右側的編輯／儲存 */
     /* 店面分頁改欄位表單（2026-09-11 使用者：「全部改成欄位設定，像創建那樣；可編輯欄位參考粉絲端編輯個人檔案」） */
     'store-settings.sf.profile':       { en: 'Profile',                              zh: '個人檔案' },
     'store-settings.sf.profile.sub':   { en: 'The top of your fan page: photo, name, what you do, and a short bio.', zh: '粉絲頁最上面那一段：頭像、名字、身分、簡介。' },
@@ -2856,22 +2857,21 @@
     'social.xiaohongshu':              { en: 'Xiaohongshu',                          zh: '小紅書' },
     'social.website':                  { en: 'Website',                              zh: '個人網站' },
     'store-settings.group.basics':   { en: 'Shop basics',                          zh: '商店基本資料' },
-    'store-settings.group.payment':  { en: 'Payment',                              zh: '收款' },
-    'store-settings.group.shipping': { en: 'Shipping',                             zh: '出貨' },
+    'store-settings.group.payment':  { en: 'Payments',                             zh: '收款' },
+    'store-settings.group.shipping': { en: 'Shipping',                             zh: '物流' },
     'store-settings.group.currency': { en: 'Currency',                            zh: '幣別' },
     /* 幣別鎖成唯讀（2026-08-13 使用者裁示）：說明只寫「為什麼不能點」，不解釋改的管道——上游未定 */
     /* 墓碑 2026-09-23（D316）：'store-settings.currency.hint'（開店時設定，此處不可更改）——
        幣別在**建立創作者帳號**時設定、不是開店時，而且誰都不能改；改用共用的
        'currency.contact-support'（與設定頁同一句）。 */
 
-    /* F7 尺寸指南設定（spec 5.1.5.5 F7 / D171、D211）。2026-08-20 使用者指示由「商品規格」
+    /* F7 尺寸指南（spec 5.1.5.5 F7 / D171、D211）。2026-08-20 使用者指示由「商品規格」
        改名——D211 之後這一組就只有尺寸指南一件事，叫商品規格會讓人以為還管別的。
        底下的標籤不重述分頁名（Q44）。 */
-    'store-settings.group.specs':        { en: 'Size guides',            zh: '尺寸指南設定' },
+    'store-settings.group.specs':        { en: 'Size guides',            zh: '尺寸指南' },
     'store-settings.crumb.self':       { en: 'Store settings',   zh: '商店設定' },
     'store-settings.h1':               { en: 'Store settings',   zh: '商店設定' },
     'store-settings.sub':              { en: 'How your shop looks, how you get paid, how you ship, and what discounts you hand out.', zh: '粉絲看到的店長什麼樣、怎麼收錢、怎麼出貨，還有折扣怎麼給。' },
-    'store-settings.group.selling':    { en: 'Selling defaults', zh: '銷售預設' },
     'store-settings.group.storefront': { en: 'Storefront',       zh: '店面' },
     'store-settings.storefront.sub':   { en: 'What fans see. Swap the images, edit the words, right here.', zh: '粉絲看到的樣子。點圖換圖、點字改字。' },
     'store-settings.group.codes':      { en: 'Discount codes',   zh: '優惠碼' },
@@ -3159,8 +3159,10 @@
     'store-settings.field.url':      { en: 'Shop URL',                             zh: '商店網址' },
     'store-settings.field.url.hint': { en: 'This is the public address fans use to reach your shop.', zh: '粉絲用來進入你商店的公開網址。' },
     'store-settings.stripe.title':   { en: 'Stripe connected',                     zh: 'Stripe 已連接' },
+    'store-settings.stripe.group':   { en: 'Payout account',                       zh: '收款帳戶' },
+    'store-settings.stripe.meta':    { en: 'Payouts every Monday to ****4242',     zh: '每週一出款到 ****4242' },
     'store-settings.stripe.active':  { en: 'Active',                               zh: '生效中' },
-    'store-settings.stripe.hint':    { en: 'Payout schedule and currency follow Earnings. Manage the connection there.', zh: '出款排程與幣別以收入管理為準，連接設定請於該頁管理。' },
+    'store-settings.stripe.hint':    { en: 'Payout schedule follows Earnings. Manage the connection there.', zh: '出款排程以收入管理為準，連接設定請於該頁管理。' },
     'store-settings.field.shipfrom': { en: 'Ships from',                           zh: '出貨地址' },
     'store-settings.field.shipfrom.ph':   { en: 'Default sender address for physical items', zh: '實體商品的預設寄出地址' },
     'store-settings.field.shipfrom.hint': { en: 'Default sender address for physical items. Digital items are unaffected.', zh: '實體商品的預設寄出地；數位商品不適用。' },
@@ -8521,6 +8523,8 @@
     'ps.to.hint': { en: 'Starts with every country in your store settings. Untick any this product shouldn’t go to.', zh: '預設是商店設定裡的所有國家，取消勾選就不寄到那裡。' },
     'ps.to.err': { en: 'Tick at least one country.', zh: '至少勾一個國家。' },
     'ps.noaddr': { en: 'Add a ship-from address before offering shipping.', zh: '要先有出貨地址，才能勾物流配送。' },
+    'ps.from.add': { en: 'Add ship-from address', zh: '新增出貨地址' },   /* D597：出貨地址選單最後一列 */
+    'ship.from.new-title': { en: 'Add ship-from address', zh: '新增出貨地址' },
     'ps.noaddr.link': { en: 'Open store settings', zh: '前往商店設定' },
     'ps.new-orders': { en: 'Changes apply to new orders only.', zh: '修改只影響新訂單。' },
     'ps.qc.basics': { en: 'Ship-from address, weight and size', zh: '出貨地址、重量與尺寸' },

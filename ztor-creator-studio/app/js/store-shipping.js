@@ -70,6 +70,10 @@
     try { window.dispatchEvent(new CustomEvent(EVT)); } catch (e) {}
     return s;
   }
+  /* 別的瀏覽器分頁改了商店設定，這一頁也跟著重畫 */
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'ztor.storeShipping.' + persona()) try { window.dispatchEvent(new CustomEvent(EVT)); } catch (x) {}
+  });
   function set(patch) { return write(Object.assign(read(), patch)); }
 
   var trim = function (v) { return String(v == null ? '' : v).trim(); };

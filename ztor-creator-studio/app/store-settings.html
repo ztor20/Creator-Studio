@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="ds-components/tabs.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/settings.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/stack.css?v=r2.2">
-<!-- F7 尺寸指南設定（D171、D212 改名）：範本清單借 admin 表格＋kebab，範本編輯借 segmented／spec-row，尺寸表為新元件 -->
+<!-- F7 尺寸指南（D171、D212 改名）：範本清單借 admin 表格＋kebab，範本編輯借 segmented／spec-row，尺寸表為新元件 -->
 <link rel="stylesheet" href="ds-components/field-system.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/segmented.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/radio-card.css?v=r2.2">
@@ -94,13 +94,13 @@
               <!-- 收款＝S05（🔵 Next）：D184 改版時把版本閘弄丟了，Phase 1 因此看得到。
                    分頁被藏掉時 devtools 會自動改點第一個看得見的分頁。 -->
               <div class="tabs__item tabs__item--active" role="tab" aria-selected="true" data-sec="storefront" data-i18n="store-settings.group.storefront">Storefront</div>
-              <div class="tabs__item" role="tab" aria-selected="false" data-sec="payment" data-feat="S05" data-i18n="store-settings.group.payment">Payment</div>
-              <div class="tabs__item" role="tab" aria-selected="false" data-sec="selling" data-i18n="store-settings.group.selling">Selling defaults</div>
+              <div class="tabs__item" role="tab" aria-selected="false" data-sec="payment" data-feat="S05" data-i18n="store-settings.group.payment">Payments</div>
+              <div class="tabs__item" role="tab" aria-selected="false" data-sec="shipping" data-feat="S06" data-i18n="store-settings.group.shipping">Shipping</div>
               <div class="tabs__item" role="tab" aria-selected="false" data-sec="specs" data-i18n="store-settings.group.specs">Size guides</div>
               <div class="tabs__item" role="tab" aria-selected="false" data-sec="codes" data-i18n="store-settings.group.codes">Discount codes</div>
             </nav>
             <!-- 與商品詳情「設定」分頁同一套（product-detail.html [data-pd-editmode]）：一顆「編輯」切成編輯態、
-                 同一顆變「儲存變更」，旁邊多一顆取消。只在有欄位要改的分頁（店面、銷售預設）出現（data-ss-edit-actions）。 -->
+                 同一顆變「儲存變更」，旁邊多一顆取消。只在有欄位要改的分頁（店面、物流）出現（data-ss-edit-actions）。 -->
             <div class="list-toolbar__actions" data-ss-edit-actions>
               <button class="btn btn--ghost" type="button" data-ss-edit-cancel hidden data-i18n="payout.cancel">Cancel</button>
               <button class="btn btn--outline" type="button" data-ss-editmode aria-pressed="false">
@@ -167,23 +167,24 @@
             </div>
           </section>
           <section class="settings-section" id="sec-payment" data-feat="S05" hidden>
-            <div><!-- Q164（2026-11-09）：設定頁一律設定列，不包卡——原本的 .card 外殼拿掉，列直接坐在 .settings-section 裡 -->
-
-            <div class="ss-status" style="margin-top:2px">
-              <span class="ss-status__icon"><i data-lucide="landmark" class="ztor-icon"></i></span>
-              <span class="ss-status__main">
-                <span class="ss-status__title" data-i18n="store-settings.stripe.title">Stripe connected</span>
-                <span class="ss-status__meta">Payouts every Monday to ****4242</span>
-              </span>
-              <span class="badge badge--success"><span data-i18n="store-settings.stripe.active">Active</span></span>
-            </div>
-            <p class="settings-row__hint" style="margin-top:10px" data-i18n="store-settings.stripe.hint">Payout schedule and currency follow Earnings. Manage the connection there.</p>
-            </div>
-          </section>
-          <section class="settings-section" id="sec-selling" data-editable data-mode="view" hidden>
-            <!-- 2026-12-21（Q181，修訂 Q164）：設定列坐在一張 .form-section--outlined 上，跟同頁其他分頁一樣有底層；不加卡標題，分頁名就是標題 -->
+            <!-- D596、Q181：收款的內容坐在一張 .form-section--outlined 上，跟同頁其他分頁一樣有底層；幣別由原本的「銷售預設」移來 -->
             <section class="form-section form-section--outlined">
 
+            <!-- 收款帳戶自己一段：標題＋說明在上、帳戶盒在下，段落之間一條線，跟物流的出貨地址同一種（.ss-group） -->
+            <div class="ss-group">
+              <div>
+                <div class="settings-row__label" data-i18n="store-settings.stripe.group">Payout account</div>
+                <div class="settings-row__hint" data-i18n="store-settings.stripe.hint">Payout schedule follows Earnings. Manage the connection there.</div>
+              </div>
+              <div class="ss-status">
+                <span class="ss-status__icon"><i data-lucide="landmark" class="ztor-icon"></i></span>
+                <span class="ss-status__main">
+                  <span class="ss-status__title" data-i18n="store-settings.stripe.title">Stripe connected</span>
+                  <span class="ss-status__meta" data-i18n="store-settings.stripe.meta">Payouts every Monday to ****4242</span>
+                </span>
+                <span class="badge badge--success"><span data-i18n="store-settings.stripe.active">Active</span></span>
+              </div>
+            </div>
             <div class="settings-row" style="align-items:start">
               <div>
                 <div class="settings-row__label" data-i18n="store-settings.field.currency">Currency</div>
@@ -195,7 +196,13 @@
                    隨本則退場：站上只有一份幣別值域，不在頁面各留一份。 -->
               <div class="field-readout" data-currency-readout>—</div>
             </div>
-            <!-- 出貨預設＝S06（🔵 Next），同樣是 D184 改版掉的閘；幣別那張卡不屬 S06，留著 -->
+            </section>
+          </section>
+          <section class="settings-section" id="sec-shipping" data-feat="S06" data-editable data-mode="view" hidden>
+            <!-- 物流（D596，原「銷售預設」）。2026-12-21（Q181，修訂 Q164）：設定列坐在一張 .form-section--outlined 上，跟同頁其他分頁一樣有底層；不加卡標題，分頁名就是標題 -->
+            <section class="form-section form-section--outlined">
+
+            <!-- 物流整個分頁＝S06（🔵 Next）；幣別已移到收款（D596） -->
             <!-- 2026-12-21（D581，5.1.5.5 F5）：出貨地址清單、寄送國家、備貨天數、免運門檻由 partials/store-shipping-settings.js 畫，掛 O44；不含 O44 的版本維持下面 S06 的單一地址欄 -->
             <div data-ship-settings data-feat="O44"></div>
             <div data-feat-off="O44">
@@ -872,6 +879,7 @@
 <script src="js/order-parcels.js?v=r2.2"></script>
 <script src="js/ztor-dialog.js?v=r2.2"></script>
 <script src="js/store-shipping.js?v=r2.2"></script>
+<script src="partials/ship-address-modal.js?v=r2.2"></script>
 <script src="partials/store-shipping-settings.js?v=r2.2"></script>
 <script>
   /* Store settings page · spec 5.1.5.5 (D035 IA). Storefront identity is
@@ -886,7 +894,7 @@
 
     /* F3 商品陳列拖曳排序已移至電子商店 5.1.5 F4 末段（D083），本頁不再處理。 */
 
-    /* ── F7 尺寸指南設定（spec 5.1.5.5 F7 / D171、D211、D212）· demo 互動，無後端 ────────
+    /* ── F7 尺寸指南（spec 5.1.5.5 F7 / D171、D211、D212）· demo 互動，無後端 ────────
        清單留在頁面上；編輯器住在 partials/size-guide-modal.js，與建立商品的
        「商品專屬尺寸指南」共用同一份（D211）。這一段只管清單：新增／編輯／複製／刪除。
        資料不落地：儲存一律關閉彈窗（同其他三組設定）。 */
@@ -1551,15 +1559,15 @@ document.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click',
     x.setAttribute('aria-selected', String(on));
   });
   document.querySelectorAll('.settings-section').forEach(sec => { sec.hidden = sec.id !== 'sec-' + b.dataset.sec; });
-  /* 分頁列右側的編輯鈕屬於「有欄位要改」的分頁（店面、銷售預設）；換分頁時若還在編輯，視同取消 */
+  /* 分頁列右側的編輯鈕屬於「有欄位要改」的分頁（店面、物流）；換分頁時若還在編輯，視同取消 */
   const acts = document.querySelector('[data-ss-edit-actions]');
   if (acts) { if (ssEditing()) ssSetMode(false, true); acts.hidden = !SS_EDITABLE[b.dataset.sec]; ssActive = b.dataset.sec; }
 }));
 
-/* 兩段式編輯（2026-09-11，比照商品詳情設定分頁）：店面與銷售預設兩個分頁都用，預設唯讀（readonly，幾何不動、
+/* 兩段式編輯（2026-09-11，比照商品詳情設定分頁）：店面與物流兩個分頁都用，預設唯讀（readonly，幾何不動、
    只拿掉可打字的訊號），按「編輯」放開欄位、同一顆變「儲存變更」、旁邊出現「取消」；取消還原進入編輯前的值。
    店面的資料在 store-profile-store（編輯中即時寫入、預覽跟著變），取消＝把進入編輯前的整份快照放回去。 */
-const SS_EDITABLE = { storefront: 'sec-storefront', selling: 'sec-selling' };
+const SS_EDITABLE = { storefront: 'sec-storefront', shipping: 'sec-shipping' };
 let ssActive = 'storefront';
 let ssSnap = null, ssProfileSnap = null;
 function ssSec() { return document.getElementById(SS_EDITABLE[ssActive] || ''); }
@@ -1586,14 +1594,14 @@ function ssSetMode(editing, silent) {
     label.setAttribute('data-i18n', key);
     label.textContent = (window.i18nT && window.i18nT(key)) || (editing ? 'Save changes' : 'Edit');
   }
-  if (ssActive === 'selling' && window.ssShipping) window.ssShipping.setEditing(editing);   /* D581：寄送國家、備貨天數、免運門檻 */
+  if (ssActive === 'shipping' && window.ssShipping) window.ssShipping.setEditing(editing);   /* D581：寄送國家、備貨天數、免運門檻 */
   if (!editing) { ssSnap = null; ssProfileSnap = null; }
 }
 document.querySelector('[data-ss-editmode]')?.addEventListener('click', () => {
   if (ssEditing()) {
-    if (ssActive === 'selling' && window.ssShipping) window.ssShipping.commit();
+    if (ssActive === 'shipping' && window.ssShipping) window.ssShipping.commit();
     ssSetMode(false);
-    const key = ssActive === 'storefront' ? 'store-settings.sf.saved' : 'store-settings.selling.saved';
+    const key = ssActive === 'storefront' ? 'store-settings.sf.saved' : 'store-settings.shipping.saved';
     if (window.ztorToast) window.ztorToast.show((window.i18nT && window.i18nT(key)) || 'Saved');
   } else ssSetMode(true);
 });
@@ -1624,7 +1632,8 @@ ssSetMode(false);
 /* 從別頁指定分頁進來（2026-09-10）：建立商品的「尚未設定尺寸指南」那一列會連到
    store-settings.html#specs，落地就要停在該分頁，不然使用者還要自己找。 */
 (function openFromHash() {
-  const want = (location.hash || '').replace('#', '');
+  let want = (location.hash || '').replace('#', '');
+  if (want === 'selling') want = 'shipping';   /* 舊錨點（D596 改名前） */
   if (!want) return;
   const tab = document.querySelector('[data-sec="' + want + '"]');
   if (tab) tab.click();
