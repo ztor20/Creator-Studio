@@ -184,7 +184,6 @@
       <div class="bmx__row"><span class="bmx__label" data-i18n="ben.item.livestream">Private livestreams</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true" data-ploy-switch="ben.livestream.inner" data-default-on="1" data-ploy-label="ben.item.livestream" data-ploy-field="fans.tier.inner" data-ploy-onoff="ben.on|ben.off" data-i18n-aria-label="fans.tier.inner" aria-label="inner"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false" data-ploy-switch="ben.livestream.super" data-default-on="0" data-ploy-label="ben.item.livestream" data-ploy-field="fans.tier.super" data-ploy-onoff="ben.on|ben.off" data-i18n-aria-label="fans.tier.super" aria-label="super"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false" data-ploy-switch="ben.livestream.devoted" data-default-on="0" data-ploy-label="ben.item.livestream" data-ploy-field="fans.tier.devoted" data-ploy-onoff="ben.on|ben.off" data-i18n-aria-label="fans.tier.devoted" aria-label="devoted"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false" data-ploy-switch="ben.livestream.fan" data-default-on="0" data-ploy-label="ben.item.livestream" data-ploy-field="fans.tier.fan" data-ploy-onoff="ben.on|ben.off" data-i18n-aria-label="fans.tier.fan" aria-label="fan"></button></span></span></div>
   </div>
 </section>
-<p class="field__error mt-8" role="alert" data-ploy-tier-err hidden></p>
 </div>
 
 <!-- ===== 分頁 3：F11 粉絲管理 KPI 視窗（D498）=====
@@ -807,7 +806,8 @@
     function openConfirm(o) {
       document.getElementById('ploy-cf-title').textContent = o.title;
       document.getElementById('ploy-cf-body').innerHTML = o.body;
-      document.getElementById('ploy-cf-cancel').textContent = o.cancel;
+      var cancel = document.getElementById('ploy-cf-cancel');
+      cancel.hidden = !!o.notice; cancel.textContent = o.cancel || '';
       var alt = document.getElementById('ploy-cf-alt');
       alt.hidden = !o.alt; alt.textContent = o.alt || '';
       document.getElementById('ploy-cf-ok').textContent = o.ok;
@@ -822,6 +822,8 @@
       if (e.target.closest('#ploy-cf-ok')) { var k = cfOk; closeConfirm(); if (k) k(); }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cf.hidden) closeConfirm(); });
+    /* 標紅的格子改過就取消標紅（D599 儲存前檢查） */
+    document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('input[data-ploy][aria-invalid]')) e.target.removeAttribute('aria-invalid'); });
     /* 離開未存（D533）：有沒存的修改時先問；三選一＝繼續編輯（關窗）／放棄修改／儲存。go＝確定離開後要做的事 */
     function guardLeave(cards, go) {
       var dirty = cards.filter(function (c) { return c && c._ploy && c._ploy.diff().length; });
@@ -866,23 +868,33 @@
     var top = document.querySelector('[data-ploy-top]');
     var topIdle = top.querySelector('[data-idle]'), topBusy = top.querySelector('[data-busy]');
     /* 分級分頁儲存前檢查（D599，跟粉絲管理分級設定同一套）：前 % 名介於 0 到 100 且逐級放寬；
-       最低忠誠點數門檻是 0 以上的整數；權益數值是 0 以上的整數、折扣不超過 100。留空視為沒改，不擋。 */
+       最低忠誠點數門檻是 0 以上的整數；權益數值是 0 以上的整數、折扣不超過 100。留空視為沒改，不擋。
+       沒過：填錯的格子標紅（aria-invalid），再跳 5.1.8 第 7 類「提示告知」彈窗列出要改哪幾項（使用者 2026-12-22 指定用彈窗）。 */
     function tierValid(card) {
-      var err = card.querySelector('[data-ploy-tier-err]') || document.querySelector('[data-ploy-tier-err]');
       if (card.getAttribute('data-ploy-card') !== 'tiers') return true;
       function val(inp) { var v = inp.value.trim(); return v === '' ? inp.getAttribute('data-saved') : v; }
-      var top = inputs.filter(function (i) { return i.getAttribute('data-ploy-field') === 'ploy.tier.col.top'; }).map(function (i) { return Number(val(i)); });
+      function bad(list) { list.forEach(function (i) { i.setAttribute('aria-invalid', 'true'); }); }
+      inputs.forEach(function (i) { if (card.contains(i)) i.removeAttribute('aria-invalid'); });
+      var topIn = inputs.filter(function (i) { return i.getAttribute('data-ploy-field') === 'ploy.tier.col.top'; });
+      var top = topIn.map(function (i) { return Number(val(i)); });
       var floor = inputs.filter(function (i) { return i.getAttribute('data-ploy-label') === 'ploy.tier.floor'; })[0];
       var bens = inputs.filter(function (i) { return i.hasAttribute('data-ploy-ben'); });
-      var msg = null;
-      if (top.length === 3 && !(top.every(function (n) { return isFinite(n) && n > 0 && n <= 100; }) && top[0] < top[1] && top[1] < top[2])) msg = ['tier-settings.err.mono', 'Top % must widen down the ladder.'];
-      else if (floor && !/^\d+$/.test(String(val(floor)))) msg = ['tier-settings.err.floor', 'Enter a whole number, 0 or more.'];
-      else if (bens.some(function (i) { var v = String(val(i)); return !/^\d+$/.test(v) || (i.max && Number(v) > Number(i.max)); })) msg = ['ploy.ben.err', 'Benefits take whole numbers, 0 or more. 0 means the tier doesn’t get it; a discount can’t go over 100%.'];
-      if (err) {
-        err.hidden = !msg;
-        if (msg) { err.setAttribute('data-i18n', msg[0]); err.textContent = t(msg[0], msg[1]); }
+      var msgs = [];
+      if (top.length === 3 && !(top.every(function (n) { return isFinite(n) && n > 0 && n <= 100; }) && top[0] < top[1] && top[1] < top[2])) {
+        bad(topIn); msgs.push(t('tier-settings.err.mono', 'Top % must widen down the ladder.'));
       }
-      return !msg;
+      if (floor && !/^\d+$/.test(String(val(floor)))) { bad([floor]); msgs.push(t('tier-settings.err.floor', 'Enter a whole number, 0 or more.')); }
+      var badBen = bens.filter(function (i) { var v = String(val(i)); return !/^\d+$/.test(v) || (i.max && Number(v) > Number(i.max)); });
+      if (badBen.length) { bad(badBen); msgs.push(t('ploy.ben.err', 'Benefits take whole numbers, 0 or more. 0 means the tier doesn’t get it; a discount can’t go over 100%.')); }
+      if (!msgs.length) return true;
+      openConfirm({
+        notice: true,
+        title: t('ploy.cf.invalid.title', 'Can’t save yet'),
+        body: '<p class="text-sub" style="margin:0 0 var(--sp-12)">' + escH(t('ploy.cf.invalid.lead', 'Fix the fields marked in red, then save again.')) + '</p>' +
+          '<ul style="margin:0;padding-left:var(--sp-20)">' + msgs.map(function (m) { return '<li>' + escH(m) + '</li>'; }).join('') + '</ul>',
+        ok: t('ploy.cf.invalid.ok', 'Got it')
+      });
+      return false;
     }
     function activeCard() {
       var panel = document.querySelector('.tab-panel.tab-panel--active');
@@ -913,7 +925,7 @@
         own.forEach(function (i) { i.value = i.getAttribute('data-saved'); });
         Array.prototype.forEach.call(card.querySelectorAll('[data-ploy-switch]'), function (sw) { setStopped(sw, swSaved(sw)); });
         if (window.ztorLoyaltyTable) { window.ztorLoyaltyTable.clearErr(card); window.ztorLoyaltyTable.paint(card); }
-        var te = card.querySelector('[data-ploy-tier-err]'); if (te) te.hidden = true;
+        own.forEach(function (i) { i.removeAttribute('aria-invalid'); });
         setEditing(false);
       });
       /* 這次改了哪些項目（還沒寫入）：留空視為沒改 */
