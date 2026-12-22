@@ -1017,7 +1017,7 @@
           <!-- D582 · O44：寄送國家跟著物流配送（同建立商品步驟 2） -->
           <div class="control-group__body" data-feat="O44" data-pd-ps-body>
             <div data-pd-ps-countries></div>
-            <p class="field__error" data-pd-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#selling" data-i18n="ps.noaddr.link">Open store settings</a></p>
+            <p class="field__error" data-pd-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#shipping" data-i18n="ps.noaddr.link">Open store settings</a></p>
           </div>
           <label class="control-row control-row--check">
             <span>
@@ -1058,7 +1058,7 @@
              重量只在勾了物流配送時標＊。 -->
         <div class="pd-subfields">
           <div class="group-title" data-i18n="cp.ship.title">Shipping details</div>
-          <!-- D582 · O44：同建立商品的 F15／F16（partials/product-shipping.js），選填欄位直接攤開；不含 O44 的版本維持原本一組 -->
+          <!-- D582 · O44：同建立商品的 F15／F16（partials/product-shipping.js）；不含 O44 的版本維持原本一組 -->
           <p class="field__hint mb-16" data-feat="O44" data-i18n="ps.new-orders">Changes apply to new orders only.</p>
           <div data-pd-ps-details data-feat="O44"></div>
           <div data-feat-off="O44">
@@ -4589,13 +4589,14 @@
   }];
 </script>
 <script src="js/store-shipping.js?v=r2.2"></script><!-- D582 · O44 -->
+<script src="partials/ship-address-modal.js?v=r2.2"></script><!-- D597：新增出貨地址的彈窗，與商店設定共用 -->
 <script src="partials/product-shipping.js?v=r2.2"></script>
 <script>
 (function () {
   var q = function (s) { return document.querySelector(s); }, p = window.pdProduct || null;
   window.pdShip = window.ZTOR_PARTIALS.mountProductShipping({
     details: q('[data-pd-ps-details]'), customs: q('[data-pd-ps-customs]'), countries: q('[data-pd-ps-countries]'), shipNote: q('[data-pd-ps-noaddr]'),
-    data: window.ztorShipping.ofProduct(p, p && p.id), flat: true,
+    data: window.ztorShipping.ofProduct(p, p && p.id),
     multi: function () { return !!(p && p.variant === 'multiple'); },
     ship: function () { return !window.pdDelivery || window.pdDelivery.get().ship; },
     price: function () { var e = q('[data-pd-edit-price]'); return (e && e.value) || (p && p.price) || 0; },

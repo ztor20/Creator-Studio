@@ -144,8 +144,8 @@ ID 起始 `S01…` ｜ 🟢 46 · 🔵 31 · 🟣 27 · ⚪ 42 · ⚫ 退場 6�
 | `S02` | 　篩選                             | Filter                                           | 🟢 release2.2 | ✅ built  |                                                           |
 | `S03` | 　商店設定                           | Store settings                                   | 🟢 release2.2 | ✅ built  |                                                           |
 | `S04` | 　　編輯封面 / 頭像 / 名稱 / 連結 / 描述 / 幣種 | Edit cover/avatar/name/URL/desc/currency         | 🟢 release2.2 | ✅ built  |                                                           |
-| `S05` | 　　付款設定                          | Payment settings                                 | 🔵 release2.3    | ✅ built  | Stripe status read-only; details TBD                      |
-| `S06` | 　　出貨設定（出貨地址、免運門檻）               | Shipping defaults (address, free-ship threshold) | 🔵 release2.3    | ✅ built  | config fields only — no carrier integration               |
+| `S05` | 　　收款（金流狀態、幣別）                  | Payments (Stripe status, currency)               | 🔵 release2.3    | ✅ built  | Stripe status read-only; details TBD                      |
+| `S06` | 　　物流（出貨地址、免運門檻）                 | Shipping (address, free-ship threshold)          | 🔵 release2.3    | ✅ built  | config fields only — no carrier integration               |
 | `S07` | 　　粉絲預覽視角                        | See-as-fan preview                               | 🟢 release2.2 | ✅ built  |                                                           |
 | `S08` | 　商店預覽頁面                         | Store preview                                    | 🟢 release2.2 | ✅ built  |                                                           |
 |       | **　建立 商品 / 組合 / 拍賣**            | Create product / bundle / auction                |            |          |                                                           |
@@ -344,7 +344,7 @@ ID 起始 `O01…` ｜ 🟢 26 · 🔵 14 · ⚪ 2 · ⚫ 退場 2（2026-11-05 
 | `O18` | 　　退款 | Refund | ⚫ 退場 | 🟡 gap | 2026-09-09（D253）已退場——平台不提供任何退款動作，取消訂單品項的唯一路徑改為 O31 作廢 |
 | `O19` | 　　標記出貨 / 履約 | Mark shipped / fulfillment | 🟢 release2.2 | ✅ built |  |
 | `O20` | 　　　物流配送（物流商 / 追蹤碼 / 標記出貨） | Logistics (manual) | 🟢 release2.2 | ✅ built | manual entry — no carrier API |
-| `O44` | 　　　寄送：商店出貨地址與寄送設定、商品寄送與海關資料、訂單列表的包裹欄位、包裹與建立運單（逐包裹建立運單三步驟、列印與交寄、取消運單、時間軸；收件資料分欄；運費與關稅歸 Ztor；撤銷連動取消運單） | Shipping settings, parcels & labels | ⚪ TBD | ✅ built | D580–D586；`store-settings.html`、`create-product.html`、`product-detail.html`、`create-bundle.html`、`bundle-detail.html`、`orders.html`、`js/store-shipping.js`、`partials/product-shipping.js`、`partials/store-shipping-settings.js`、`order-detail.html`、`js/order-parcels.js`、`js/order-parcels-ui.js`。含這個功能的版本，有寄送品項的訂單不再出現頁首「標記出貨」（O20，用 `data-feat-off` 收起） |
+| `O44` | 　　　寄送：商店出貨地址與寄送設定、商品寄送與海關資料、訂單列表的包裹欄位、包裹與建立運單（逐包裹建立運單三步驟、列印與交寄、取消運單、時間軸；收件資料分欄；運費與關稅歸 Ztor；撤銷連動取消運單） | Shipping settings, parcels & labels | ⚪ TBD | ✅ built | D580–D586、D597；`store-settings.html`、`create-product.html`、`product-detail.html`、`create-bundle.html`、`bundle-detail.html`、`orders.html`、`js/store-shipping.js`、`partials/product-shipping.js`、`partials/store-shipping-settings.js`、`partials/ship-address-modal.js`、`order-detail.html`、`js/order-parcels.js`、`js/order-parcels-ui.js`。含這個功能的版本，有寄送品項的訂單不再出現頁首「標記出貨」（O20，用 `data-feat-off` 收起） |
 | `O21` | 　　　QR 領取（二維碼 / 標記已領取） | QR pickup | 🟢 release2.2 | ✅ built |  |
 | `O22` | 　　　數位（下載） | Digital download | 🔵 release2.3 | ✅⬆ ahead | digital goods deferred |
 | `O23` | 　　退款與爭議（部分 / 整單退款） | Refund & dispute | ⚫ 退場 | 🟡 gap | 2026-09-09（D253）已退場——平台不提供任何退款動作 |
