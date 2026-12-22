@@ -165,8 +165,6 @@
   .fans-tier-row:has(:is([data-tier-panel="history"], [data-tier-panel="mult"]).tab-panel--active) { grid-template-columns: minmax(0, 1fr); }
   .fans-tier-row:has(:is([data-tier-panel="history"], [data-tier-panel="mult"]).tab-panel--active) > :not(.fans-tier-stack) { display: none; }
   /* 2026-11-02 D497：分級判定順序的三步驟（只此一處，留頁內）。 */
-  /* A4（2026-12-14）：「跟隨全域／已自訂」小標，坐在設定列標籤下方 */
-  .fans-tier-ovr { margin-top: var(--sp-4); align-self: flex-start; width: fit-content; }
   [data-tier-locked] { margin-bottom: var(--sp-16); }
   .fans-tier-order { margin: var(--sp-4) 0 0; padding-left: var(--sp-20); display: flex; flex-direction: column; gap: var(--sp-2); }
 
@@ -866,7 +864,7 @@
 
         <!-- 2026-12-14（Loyalty P0 採納清單 A4，修訂 D516）：分級設定＝平台忠誠點數設定的全域預設＋藝人憑權限覆寫。
              權限由 Admin 在平台忠誠點數設定的「創作者權限」分頁給（D557，整組一起給；Creator 詳情只唯讀顯示）；沒有權限時
-             編輯鈕不出現、這一條說明出現，所有值唯讀、跟隨全域。每個可覆寫的值旁標「跟隨全域／已自訂」（[data-ovr]，JS 畫）。 -->
+             編輯鈕不出現、這一條說明出現，所有值唯讀、跟隨全域。每個可覆寫的值底下各自標「跟隨全域／已自訂」（.bmx__src，JS 畫，D599）。 -->
         <div class="info-banner" data-tier-locked hidden>
           <i data-lucide="lock" class="ztor-icon info-banner__icon"></i>
           <span data-i18n="tier-settings.perm.locked">These settings follow Ztor’s platform defaults. Ztor decides which creators can change them.</span>
@@ -939,16 +937,16 @@
             <!-- 2026-11-02 D497 第 12 項：「最低忠誠點數」不再是每一級一格（舊值 800／650／500，可編輯）——
                  全站只有一個最低忠誠點數門檻（S_floor，預設 500，Admin 在平台忠誠點數設定），
                  移到表格下方一列（[data-tier-floor]），並補判定順序。D557 起有權限時可覆寫、設 0＝關閉門檻。 -->
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.early">Early access · merch &amp; tickets</span><span class="bmx__cell"><span class="bmx__read">7 <span data-i18n="fans.unit.days">d</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="7"><span class="amount-field__unit" data-i18n="fans.unit.days">d</span></span></span></span><span class="bmx__cell"><span class="bmx__read">3 <span data-i18n="fans.unit.days">d</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="3"><span class="amount-field__unit" data-i18n="fans.unit.days">d</span></span></span></span><span class="bmx__cell"><span class="bmx__read">1 <span data-i18n="fans.unit.days">d</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="1"><span class="amount-field__unit" data-i18n="fans.unit.days">d</span></span></span></span><span class="bmx__cell bmx__no">—</span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.discount">Merch discount</span><span class="bmx__cell"><span class="bmx__read">20%</span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="20"><span class="amount-field__unit">%</span></span></span></span><span class="bmx__cell"><span class="bmx__read">10%</span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="10"><span class="amount-field__unit">%</span></span></span></span><span class="bmx__cell"><span class="bmx__read">5%</span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="5"><span class="amount-field__unit">%</span></span></span></span><span class="bmx__cell bmx__no">—</span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.auction">VIP auction · creator’s personal items</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.vipshop">VIP e-shop</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.vault">Creator’s vault · VIP access</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.bdayvoice">Birthday voice message · yearly</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.bdayvideo">Birthday video message · yearly</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.demos">Demo tracks</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.bts">Behind the scenes</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
-            <div class="bmx__row" data-feat="S119"><span class="bmx__label" data-i18n="ben.item.livestream">Private livestreams</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="early"><span class="bmx__label" data-i18n="ben.item.early">Early access · merch &amp; tickets</span><span class="bmx__cell"><span class="bmx__read">7 <span data-i18n="fans.unit.days">d</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="7"><span class="amount-field__unit" data-i18n="fans.unit.days">d</span></span></span></span><span class="bmx__cell"><span class="bmx__read">3 <span data-i18n="fans.unit.days">d</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="3"><span class="amount-field__unit" data-i18n="fans.unit.days">d</span></span></span></span><span class="bmx__cell"><span class="bmx__read">1 <span data-i18n="fans.unit.days">d</span></span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="1"><span class="amount-field__unit" data-i18n="fans.unit.days">d</span></span></span></span><span class="bmx__cell bmx__no">—</span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="discount"><span class="bmx__label" data-i18n="ben.item.discount">Merch discount</span><span class="bmx__cell"><span class="bmx__read">20%</span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="20"><span class="amount-field__unit">%</span></span></span></span><span class="bmx__cell"><span class="bmx__read">10%</span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="10"><span class="amount-field__unit">%</span></span></span></span><span class="bmx__cell"><span class="bmx__read">5%</span><span class="bmx__edit"><span class="amount-field amount-field--suffix"><input class="input amount-field__input" inputmode="numeric" value="5"><span class="amount-field__unit">%</span></span></span></span><span class="bmx__cell bmx__no">—</span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="auction"><span class="bmx__label" data-i18n="ben.item.auction">VIP auction · creator’s personal items</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="vipshop"><span class="bmx__label" data-i18n="ben.item.vipshop">VIP e-shop</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="vault"><span class="bmx__label" data-i18n="ben.item.vault">Creator’s vault · VIP access</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="bdayvoice"><span class="bmx__label" data-i18n="ben.item.bdayvoice">Birthday voice message · yearly</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="bdayvideo"><span class="bmx__label" data-i18n="ben.item.bdayvideo">Birthday video message · yearly</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="demos"><span class="bmx__label" data-i18n="ben.item.demos">Demo tracks</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="bts"><span class="bmx__label" data-i18n="ben.item.bts">Behind the scenes</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
+            <div class="bmx__row" data-feat="S119" data-ben="livestream"><span class="bmx__label" data-i18n="ben.item.livestream">Private livestreams</span><span class="bmx__cell"><span class="bmx__read bmx__yes">✓</span><span class="bmx__edit"><button class="switch switch--on" type="button" role="switch" aria-checked="true"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__cell"><span class="bmx__read bmx__no">—</span><span class="bmx__edit"><button class="switch" type="button" role="switch" aria-checked="false"></button></span></span><span class="bmx__rowmenu"><details class="dropdown dropdown--left"><summary class="btn btn--icon btn--xs" aria-label="More actions" data-i18n-aria-label="e-shop.a.more"><i data-lucide="more-horizontal" class="ztor-icon"></i></summary><div class="dropdown__menu" role="menu"><button class="dropdown__item" type="button" role="menuitem" data-perk-dup><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="fans.tiers.duplicate">Duplicate</span></button><button class="dropdown__item dropdown__item--danger" type="button" role="menuitem" data-perk-del><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="ben.remove">Remove</span></button></div></details></span></div>
           </div>
 
           <p class="field__error" style="margin-top:var(--sp-8)" data-tier-mono-err hidden data-i18n="tier-settings.err.mono">Top % must widen down the ladder: Inner Circle &lt; Super Fans &lt; Ranked Fans.</p>
@@ -1896,7 +1894,9 @@
       if (input) {
         const unit = cell.querySelector('.amount-field__unit');
         const u = unit ? unit.textContent.trim() : '';
-        read.textContent = (u === '×' ? input.value : Number(input.value).toLocaleString('en-US')) + (u ? (u === '%' ? u : ' ' + u) : '');
+        const v = input.value.trim();
+        read.textContent = v === '' || (cell.closest('[data-ben]') && Number(v) === 0) ? '—'   /* 權益留空或 0＝這一級沒有 */
+          : (u === '×' ? v : Number(v).toLocaleString('en-US')) + (u ? (u === '%' ? u : ' ' + u) : '');
       } else if (sw) {
         const on = sw.classList.contains('switch--on');
         read.textContent = on ? '✓' : '—';
@@ -1958,11 +1958,11 @@
     });
   }
   function cellLabel(cell) {
-    /* 名稱只取標題字本身：拿掉「跟隨全域／已自訂」標記（[data-ovr]）、說明泡泡鈕與徽章，說明小字不算。 */
+    /* 名稱只取標題字本身：拿掉說明泡泡鈕與徽章，說明小字不算。 */
     const txt = el => {
       if (!el) return '';
       const c = el.cloneNode(true);
-      c.querySelectorAll('[data-ovr], .badge, .explain-btn, .settings-row__hint').forEach(x => x.remove());
+      c.querySelectorAll('.badge, .explain-btn, .settings-row__hint').forEach(x => x.remove());
       return c.textContent.replace(/\s+/g, ' ').trim();
     };
     if (cell.dataset.loyCell) return histT(cell.dataset.loyLabel) + ' · ' + histT(cell.dataset.loyField);
@@ -2030,30 +2030,114 @@
      權限：目前這位創作者（persona）在不在 ztorLoyalty.perms 清單上（D557：Admin 在平台忠誠點數設定的「創作者權限」分頁給）；示範預設只有周湯豪有。
      D557 起最低忠誠點數門檻（[data-tier-floor]）也是可覆寫的值。 */
   const T = (k, fb) => (window.i18nT && window.i18nT(k)) || fb || k;
-  function ovrRows() {
-    const rows = [];
-    const gate = table ? Array.from(table.querySelectorAll('.bmx__row')).find(r => r.querySelector('[data-i18n="tier-settings.gate.toppct"]')) : null;
-    if (gate) rows.push(gate);
-    const floor = document.querySelector('[data-tier-floor]');
-    if (floor) rows.push(floor);
-    return rows;
+  /* D599（2026-12-22）：前 % 名、最低忠誠點數門檻與分級權益，每一格各自標「跟隨全域」或「已自訂，全域為 X」，
+     編輯時已自訂的格子可「改回全域」——跟計分設定（partials/loyalty-behaviours.js）同一種寫法，取代原本整列一個標記。
+     全域值讀 js/loyalty-settings.js（Admin 在平台忠誠點數設定改）；載入時每一格先填全域值。
+     原型不存創作者的覆寫，重新整理就回到全域值（ASSUMPTIONS UIA-351）。 */
+  const TIER_KEYS = ['inner', 'super', 'devoted', 'fan'];
+  function ovrCells() {
+    const g = window.ztorLoyalty ? window.ztorLoyalty.get() : null;
+    if (!g || !table) return [];
+    const out = [];
+    const gate = Array.from(table.querySelectorAll('.bmx__row')).find(r => r.querySelector('[data-i18n="tier-settings.gate.toppct"]'));
+    if (gate) gate.querySelectorAll(':scope > .bmx__cell').forEach((c, i) => { if (i < 3 && c.querySelector('.bmx__edit')) out.push({ cell: c, g: g.topPct[i], unit: '%' }); });
+    const floor = document.querySelector('[data-tier-floor] .bmx__cell');
+    if (floor) out.push({ cell: floor, g: g.sFloor, unit: 'pts' });
+    table.querySelectorAll('[data-ben]').forEach(row => {
+      const ben = g.ben[row.getAttribute('data-ben')];
+      if (!ben) return;
+      row.querySelectorAll(':scope > .bmx__cell').forEach((c, i) => {
+        if (!c.querySelector('.bmx__edit')) return;
+        const u = c.querySelector('.amount-field__unit');
+        out.push({ cell: c, g: ben[TIER_KEYS[i]], unit: u ? (u.textContent.trim() === '%' ? '%' : 'd') : null });
+      });
+    });
+    return out;
+  }
+  function cellNow(c) {
+    const sw = c.cell.querySelector('.bmx__edit .switch');
+    if (sw) return sw.classList.contains('switch--on');
+    const v = c.cell.querySelector('.bmx__edit input').value.trim();
+    if (c.unit === 'd' || (c.unit === '%' && c.cell.closest('[data-ben]'))) return v === '' || Number(v) === 0 ? null : Number(v);
+    return v === '' ? NaN : Number(v);
+  }
+  function cellSet(c, v) {
+    const sw = c.cell.querySelector('.bmx__edit .switch');
+    if (sw) { sw.classList.toggle('switch--on', !!v); sw.setAttribute('aria-checked', v ? 'true' : 'false'); return; }
+    const inp = c.cell.querySelector('.bmx__edit input');
+    inp.value = v == null ? '' : String(v);
+  }
+  function globalText(c) {
+    if (typeof c.g === 'boolean') return T(c.g ? 'ben.on' : 'ben.off', c.g ? 'Included' : 'Not included');
+    if (c.g == null) return '—';
+    if (c.unit === '%') return c.g + '%';
+    return c.g.toLocaleString('en-US') + ' ' + (c.unit === 'pts' ? T('fans.unit.points', 'pts') : T('fans.unit.days', 'd'));
   }
   function paintOverride() {
-    ovrRows().forEach(r => {
-      const custom = Array.from(r.querySelectorAll('.bmx__edit input')).some(i => Number(i.value) !== Number(i.defaultValue));
-      let b = r.querySelector('[data-ovr]');
-      if (!b) {
-        b = document.createElement('span');
-        b.setAttribute('data-ovr', '');
-        const host = r.classList.contains('bmx__row') ? r.querySelector('.bmx__label') : (r.querySelector('.settings-row__label') || r.firstElementChild);
-        if (!host) return;
-        host.appendChild(b);
+    ovrCells().forEach(c => {
+      let src = c.cell.querySelector(':scope > .bmx__src');
+      if (!src) {
+        src = document.createElement('span');
+        src.className = 'bmx__src';
+        src.innerHTML = '<span data-ovr-src></span> <button class="bmx__reset" type="button" data-ovr-reset data-i18n="loy.src.reset">Use platform value</button>';
+        c.cell.appendChild(src);
       }
-      b.className = 'badge badge--neutral fans-tier-ovr';
-      b.setAttribute('data-i18n', custom ? 'tier-settings.ovr.custom' : 'tier-settings.ovr.global');
-      b.textContent = T(custom ? 'tier-settings.ovr.custom' : 'tier-settings.ovr.global', custom ? 'Customised' : 'Following platform');
+      const own = cellNow(c) !== c.g;
+      src.querySelector('[data-ovr-src]').textContent = own ? T('loy.src.own', 'Customised, platform value {v}').replace('{v}', globalText(c)) : T('tier-settings.ovr.global', 'Following platform');
+      src.classList.toggle('bmx__src--own', own);
+      const btn = src.querySelector('[data-ovr-reset]');
+      btn.hidden = !own;
+      btn.textContent = T('loy.src.reset', 'Use platform value');
     });
   }
+  /* 說明文字裡的數字（判定順序、說明泡泡）跟著目前生效的前 % 名與門檻（js/loyalty-settings.js 的 [[p1]]…[[floor]]） */
+  function publishLocal() {
+    const g = window.ztorLoyalty ? window.ztorLoyalty.get() : null;
+    if (!g) return;
+    const gate = table ? Array.from(table.querySelectorAll('.bmx__row')).find(r => r.querySelector('[data-i18n="tier-settings.gate.toppct"]')) : null;
+    const top = gate ? Array.from(gate.querySelectorAll('.bmx__edit input')).map(i => Number(i.value)) : [];
+    const fl = document.querySelector('[data-tier-floor-input]');
+    window.ztorTierLocal = { topPct: top.length === 3 && top.every(isFinite) ? top : g.topPct, sFloor: fl && /^\d+$/.test(fl.value.trim()) ? Number(fl.value) : g.sFloor };
+    if (window.applyI18n) window.applyI18n();
+  }
+  /* 載入：每一格填全域值；Admin 在別的分頁改了平台設定時，還在跟隨的格子一起換（編輯中先不動） */
+  let lastGlobals = new Map();
+  function fillGlobals() {
+    const editing = mainCard && mainCard.classList.contains('is-editing');
+    ovrCells().forEach(c => {
+      const was = lastGlobals.has(c.cell) ? lastGlobals.get(c.cell) : undefined;
+      const following = was === undefined || cellNow(c) === was;
+      if (!editing && following) {
+        cellSet(c, c.g);
+        const inp = c.cell.querySelector('.bmx__edit input');
+        if (inp) inp.defaultValue = inp.value;
+      }
+      lastGlobals.set(c.cell, c.g);
+    });
+    if (!editing && mainCard) { commit(mainCard); countPerks(); }
+    paintOverride();
+    if (!editing) publishLocal();
+  }
+  if (table) {
+    table.addEventListener('input', paintOverride);
+    table.addEventListener('click', e => {
+      const rs = e.target.closest('[data-ovr-reset]');
+      if (rs) {
+        const c = ovrCells().find(x => x.cell.contains(rs));
+        if (c) { cellSet(c, c.g); countPerks(); }
+      }
+      if (rs || e.target.closest('.switch')) setTimeout(paintOverride, 0);   /* 開關由 wireSwitches 切，等它切完再畫 */
+    });
+  }
+  const floorRow = document.querySelector('[data-tier-floor]');
+  if (floorRow) floorRow.addEventListener('click', e => {
+    const rs = e.target.closest('[data-ovr-reset]');
+    if (!rs) return;
+    const c = ovrCells().find(x => x.cell.contains(rs));
+    if (c) { cellSet(c, c.g); paintOverride(); }
+  });
+  if (floorRow) floorRow.addEventListener('input', paintOverride);
+  document.addEventListener('ztor:loyalty-changed', fillGlobals);
   function canEditTiers() {
     const id = typeof window.ztorPersonaId === 'function' ? window.ztorPersonaId() : null;
     /* D557：權限只有一份，在 js/loyalty-settings.js 的 perms（Admin 在平台忠誠點數設定「創作者權限」分頁加入／收回） */
@@ -2065,7 +2149,7 @@
     const note = document.querySelector('[data-tier-locked]');
     if (note) note.hidden = ok;
   }
-  paintOverride();
+  Promise.resolve().then(fillGlobals);   /* 等這段程式跑完（countPerks 用到的列在後面才宣告）再填 */
   paintPermission();
   document.addEventListener('i18n:applied', paintOverride);
 
@@ -2099,6 +2183,7 @@
       countPerks();
       setEditing(card, false);
       if (window.ztorLoyaltyTable) { window.ztorLoyaltyTable.clearErr(card); window.ztorLoyaltyTable.syncGlobals(card); }
+      paintOverride();
     });
     if (saveBtn) saveBtn.addEventListener('click', () => {
       /* 儲存前檢查（5.1.7.6 F2，D497）：只剩前 % 名要逐級放寬（核心圈 < 超級粉絲 < 上榜粉絲）；
@@ -2122,6 +2207,7 @@
       setEditing(card, false);
       if (window.ztorLoyaltyTable) window.ztorLoyaltyTable.syncGlobals(card);
       paintOverride();
+      if (card === mainCard) publishLocal();
     });
   });
 
@@ -2324,6 +2410,8 @@
        預設帶「名稱 副本」而不是留空——留空會讓 Enter 直接送出一個沒有名字的權益。 */
     const clone = row.cloneNode(true);
     clone.classList.add('bmx__row--added');
+    clone.removeAttribute('data-ben');   /* 複製出來的是創作者自己的權益，沒有全域值可跟（D599） */
+    clone.querySelectorAll('.bmx__src').forEach(e => e.remove());
     const label = clone.querySelector('.bmx__label');
     const base = row.querySelector('.bmx__label').textContent.trim();
     label.removeAttribute('data-i18n');
