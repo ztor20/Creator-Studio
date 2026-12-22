@@ -655,6 +655,9 @@
     /* D533：儲存確認與離開未存 */
     'ploy.cf.save.title': { en: 'Save these changes?', zh: '儲存這些修改？' },
     'ploy.cf.lead': { en: 'You changed these settings:', zh: '這次修改的項目：' },
+    'ploy.cf.invalid.title': { en: 'Can’t save yet', zh: '還不能儲存' },   // D599：分級分頁儲存前檢查沒過（5.1.8 第 7 類提示告知）
+    'ploy.cf.invalid.lead': { en: 'Fix the fields marked in red, then save again.', zh: '標紅的欄位改好後再儲存。' },
+    'ploy.cf.invalid.ok': { en: 'Got it', zh: '知道了' },
     'ploy.cf.leave.title': { en: 'Save your changes?', zh: '要儲存修改嗎？' },
     'ploy.cf.leave.keep': { en: 'Keep editing', zh: '繼續編輯' },
     'ploy.cf.leave.discard': { en: 'Discard changes', zh: '放棄修改' },

@@ -13,7 +13,7 @@ money input with a unit affix — normally a static read-only currency-code pref
 #### 2026-11-16 Q175：後綴單位排在輸入框右邊，不蓋在上面
 
 - 問題：`--suffix` 的單位原本是 absolute 蓋在輸入框上，輸入框只固定留 52px（`--readonly` 40px）。「%」放得下，「次／90 天」「則／天」「months」這種長單位會壓在數字上。
-- 規則：`.amount-field--suffix`（含 `--readonly`）一律 flex——輸入框吃剩下的寬、單位照自己的字寬（`white-space:nowrap`）。框（底色 `--ztu-film`、1px 邊、圓角、focus 環）在外層 `.amount-field`，輸入框本身透明；輸入框停用或唯讀時外層換停用底（`--disabled-field-bg`，Q133）。
+- 規則：`.amount-field--suffix`（含 `--readonly`）一律 flex——輸入框吃剩下的寬、單位照自己的字寬（`white-space:nowrap`）。框（底色 `--ztu-film`、1px 邊、圓角、focus 環）在外層 `.amount-field`，輸入框本身透明；輸入框停用或唯讀時外層換停用底（`--disabled-field-bg`，Q133）。輸入框標 `aria-invalid="true"` 時外層換成跟 `.input[aria-invalid]` 同一款紅框（Q149，2026-12-22 D599 補）。
 - 寬度：外層給的寬度要放得下「數字＋單位」；放不下時輸入框先縮（`min-width:0`），不會再重疊。表格裡（`.bmx--readonly`）的上限放寬到 168px，輸入文字靠左對齊唯讀值（§4.93）。
 - 前綴（`$`／幣別代碼）不在這次範圍，仍是 absolute＋固定內距。
 
