@@ -553,10 +553,10 @@
     'ploy.b3.hold-hint': { en: 'Also reversed if the friend’s account is banned. One reward per invited account per creator, never re-earned; inviting yourself earns nothing.', zh: '被邀的帳號被封號也扣回。每位被邀帳號、每位藝人一生只給一次，扣回後不補；自己邀自己不給分。' },
     'ploy.b3.hold-field': { en: 'Reversal window', zh: '扣回期間' },
     'tier-settings.rules.round-pool': { en: 'Only fans at or above the minimum points are ranked. Each cut-off is rounded to the nearest fan (.5 rounds up), and a tier holds the fans between two cut-offs. If anyone qualifies, the top fan is always Inner Circle.', zh: '只有達到最低忠誠點數的粉絲進排名。每條切線的人數四捨五入（.5 進位），各級人數＝相鄰兩條切線之差。只要有人達標，第 1 名一定是核心圈。' },
-    'tier-settings.rules.order-2-pool': { en: 'At or above it: the fan joins the ranking. Percentiles count only ranked fans — top 1% Inner Circle, top 10% Super Fans, top 30% Ranked Fans.', zh: '達到門檻：進入排名。百分比只在進排名的粉絲之間算——前 1% 核心圈、前 10% 超級粉絲、前 30% 上榜粉絲。' },
+    'tier-settings.rules.order-2-pool': { en: 'At or above it: the fan joins the ranking. Percentiles count only ranked fans — top [[p1|1]]% [[tier.inner|Inner Circle]], top [[p2|10]]% [[tier.super|Super Fans]], top [[p3|30]]% [[tier.devoted|Ranked Fans]].', zh: '達到門檻：進入排名。百分比只在進排名的粉絲之間算——前 [[p1|1]]% [[tier.inner|核心圈]]、前 [[p2|10]]% [[tier.super|超級粉絲]]、前 [[p3|30]]% [[tier.devoted|上榜粉絲]]。' },   // D599：數字跟著目前生效的前 % 名
     'tier-settings.explain.toppct.s1-pool': { en: 'Only fans at or above the minimum loyalty points join the ranking, highest points first.', zh: '只有達到最低忠誠點數的粉絲進排名，點數高的排前面。' },
     'tier-settings.explain.toppct.s2-pool': { en: 'Their rank becomes a percentile — rank ÷ fans in the ranking.', zh: '名次換成百分比——名次 ÷ 進排名的人數。' },
-    'tier-settings.explain.toppct.eg-pool': { en: 'With <strong>1,283 ranked fans</strong>, the cut-offs are 13, 128 and 385, so the tiers hold <strong>13 / 115 / 257</strong> fans and the other 898 stay Fan.', zh: '進排名的粉絲 <strong>1,283 位</strong>時，三條切線是 13、128、385，所以各級是 <strong>13／115／257 位</strong>，其餘 898 位是一般粉絲。' },
+    'tier-settings.explain.toppct.eg-pool': { en: 'With <strong>1,283 ranked fans</strong>, the cut-offs are [[c1|13]], [[c2|128]] and [[c3|385]], so the tiers hold <strong>[[n1|13]] / [[n2|115]] / [[n3|257]]</strong> fans and the other [[nrest|898]] stay Fan.', zh: '進排名的粉絲 <strong>1,283 位</strong>時，三條切線是 [[c1|13]]、[[c2|128]]、[[c3|385]]，所以各級是 <strong>[[n1|13]]／[[n2|115]]／[[n3|257]] 位</strong>，其餘 [[nrest|898]] 位是一般粉絲。' },   // D599：切線跟著目前生效的前 % 名算
     'tier-settings.rules.order-body-pool': { en: 'First the minimum loyalty points: below it, a fan is always [[tier.fan|Fan]] and isn’t ranked. Fans at or above it form the ranking, and percentiles count only them — top [[p1|1]]%, [[p2|10]]% or [[p3|30]]%. In the ranking but outside the top [[p3|30]]%, still [[tier.fan|Fan]].', zh: '先看最低忠誠點數門檻：低於門檻一律是[[tier.fan|一般粉絲]]、不進排名。達到門檻的粉絲才進排名，百分比只在他們之間算——前 [[p1|1]]%、[[p2|10]]%、[[p3|30]]%。進了排名但在前 [[p3|30]]% 以外，仍是[[tier.fan|一般粉絲]]。' },
     'tier-settings.kc.desc': { en: 'Set by Ztor for every creator, view only. Points per 1 unit of the currency a fan pays in, before the multipliers below.', zh: '由 Ztor 為所有創作者設定，僅可檢視。粉絲用哪個幣別付款，每 1 單位得幾分，再乘下面的倍數。' },
     'tier-settings.perm.locked': { en: 'These settings follow the platform defaults. To change them, contact Ztor.', zh: '目前跟隨平台設定，如需調整請聯絡平台。' },   // D557
@@ -630,6 +630,12 @@
     'ploy.tier.col.name': { en: 'Display name', zh: '顯示名稱' },
     'ploy.tier.col.top': { en: 'Top %', zh: '前 % 名' },
     'ploy.tier.rest': { en: 'Everyone else', zh: '其餘粉絲' },
+    /* D599（2026-12-22）：分級權益的全域預設 */
+    'ploy.ben.title': { en: 'Tier benefits', zh: '分級權益' },
+    'ploy.ben.sub': { en: 'The starting set for every creator. Creators with access can change their own.', zh: '每位創作者的起始設定；有權限的創作者可以改成自己的。' },
+    'ploy.ben.err': { en: 'Benefits take whole numbers, 0 or more. 0 means the tier doesn’t get it; a discount can’t go over 100%.', zh: '權益請填 0 以上的整數，0＝這一級沒有；折扣不能超過 100%。' },
+    'ben.on': { en: 'Included', zh: '有' },
+    'ben.off': { en: 'Not included', zh: '沒有' },
     'ploy.tier.floor': { en: 'Minimum loyalty points', zh: '最低忠誠點數門檻' },
     'ploy.tier.floor-hint': { en: 'One value for every tier. Below it a fan is always Fan and isn’t ranked. Set to 0 to turn it off', zh: '所有分級共用一個值；低於它一律是一般粉絲，不進排名；設 0＝關閉門檻' },   // D557
     'ploy.tier.recompute': { en: 'Tier recompute', zh: '分級重算' },
@@ -12682,8 +12688,8 @@
     'tier-settings.explain.toppct.round': { en: 'Seats are rounded down, but Inner Circle always has at least 1. Every fan still has to reach the minimum loyalty points.', zh: '名額無條件捨去，但核心圈至少 1 人；仍須達到最低忠誠點數門檻。' },   // 2026-11-02 D497：全站一個門檻（舊：仍須通過該級的最低忠誠點數）
     'tier-settings.explain.points.title': { en: 'Why there is also a points floor', zh: '為什麼還要有點數下限' },
     'tier-settings.explain.points.lead': { en: 'An <strong>absolute</strong> gate. A percentile always produces a top 1% — even in a tiny audience. The floor is what stops a tier being handed out to someone who has not earned it.', zh: '這是<strong>絕對</strong>門檻。百分位一定算得出「前 1%」——就算總共只有幾十個人也一樣。點數下限就是用來擋住「還沒真的達標卻被發了分級」。' },
-    'tier-settings.explain.points.eg': { en: 'A creator with <strong>40 fans</strong>: the top 1% is one person. If that fan has <strong>120 points</strong> — below the minimum of <strong>500</strong> — they stay a Fan and are not ranked. Inner Circle stays empty until someone genuinely reaches it.', zh: '一位創作者只有 <strong>40 位</strong>粉絲：前 1% 就是一個人。若這位粉絲只有 <strong>120 點</strong>，低於最低忠誠點數門檻 <strong>500</strong>，他仍是一般粉絲、不進排名。核心圈會一直空著，直到有人真的達標。' },   // 2026-11-02 D497 第 12 項：全站一個門檻（舊：核心圈的下限是 800）
-    'tier-settings.explain.points.rule': { en: 'There is one minimum for every tier. Reaching it only lets a fan into the ranking; their rank then decides the tier. Outside the top 30%, a fan above the minimum is still a Fan.', zh: '所有分級共用一個最低門檻。達到門檻只是取得進排名的資格，分到哪一級看名次；名次在前 30% 以外，即使達到門檻仍是一般粉絲。' },
+    'tier-settings.explain.points.eg': { en: 'A creator with <strong>40 fans</strong>: the top [[p1|1]]% is one person. If that fan has <strong>[[egpts|120]] points</strong> — below the minimum of <strong>[[floor|500]]</strong> — they stay a Fan and are not ranked. Inner Circle stays empty until someone genuinely reaches it.', zh: '一位創作者只有 <strong>40 位</strong>粉絲：前 [[p1|1]]% 就是一個人。若這位粉絲只有 <strong>[[egpts|120]] 點</strong>，低於最低忠誠點數門檻 <strong>[[floor|500]]</strong>，他仍是一般粉絲、不進排名。核心圈會一直空著，直到有人真的達標。' },   // 2026-11-02 D497 第 12 項：全站一個門檻（舊：核心圈的下限是 800）
+    'tier-settings.explain.points.rule': { en: 'There is one minimum for every tier. Reaching it only lets a fan into the ranking; their rank then decides the tier. Outside the top [[p3|30]]%, a fan above the minimum is still a Fan.', zh: '所有分級共用一個最低門檻。達到門檻只是取得進排名的資格，分到哪一級看名次；名次在前 [[p3|30]]% 以外，即使達到門檻仍是一般粉絲。' },
     'event.notfound.title':  { en: 'Event not found',  zh: '找不到這場活動' },
     'event.notfound.sub':    { en: 'This link may be out of date, or the event was removed. Go back to the list and pick one.', zh: '這個連結可能已經過期，或這場活動已被移除。回到活動列表重新選一場。' },
     'event.notfound.back':   { en: 'Back to events', zh: '回到活動列表' },
