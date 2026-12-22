@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="ds-components/spec-row.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/size-chart-editor.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/payout-modal.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/alert.css?v=r2.2"><!-- D597：新增出貨地址彈窗的提示 -->
 <link rel="stylesheet" href="ds-components/code-picker.css?v=r2.2"><!-- D458：優惠碼總開關打開後的選擇欄（js/code-picker.js） -->
 <link rel="stylesheet" href="ds-components/toast.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/field-system.css?v=r2.2">
@@ -647,13 +648,13 @@
 
     <!-- §4.1 F15 物流資料 Shipping details（僅實體；步驟 1）· spec 5.1.5.2 F15 / D470（2026-10-22）。
          取貨方式（F4）整區移到步驟 2「上架與販售」；這裡只留商品本身的物流資料——不管怎麼交付都一樣，組合包也可繼承。
-         只常駐重量，出貨分類／尺寸／寄件地收進「顯示更多」（D145，2026-07-21 使用者裁示；field-more.js 有值即展開）。
+         不含 O44 的舊版只常駐重量，出貨分類／尺寸／寄件地收進「顯示更多」（D145，2026-07-21 使用者裁示；field-more.js 有值即展開）。
          重量的必填條件看步驟 2 的勾選：勾了物流配送才標＊、才列入就緒檢查（進入步驟 3 時擋，D464 補充裁決一）。 -->
     <section class="form-section form-section--outlined" data-form-step="1" data-cp-show="physical" data-cp-ship-sec>
       <div class="form-section__head">
         <h3 class="form-section__title" data-i18n="cp.ship.title">Shipping details</h3>
       </div>
-      <!-- 2026-12-21（D582，F15；O44）：出貨地址、重量、尺寸必填，分類與各選項重量選填；欄位由 partials/product-shipping.js 畫。
+      <!-- 2026-12-21（D582，F15；O44）：出貨地址、重量、尺寸必填，分類與各選項重量選填、一樣直接顯示（D597）；欄位由 partials/product-shipping.js 畫。
            不含 O44 的版本維持下面原本的一組（只有重量必填、寄件地手打）。 -->
       <div data-cp-ps-details data-feat="O44"></div>
       <div data-feat-off="O44">
@@ -917,7 +918,7 @@
         <!-- D582 · O44：寄送國家跟著物流配送；商店還沒有完整的出貨地址時不能勾物流配送，直接給去設定的連結 -->
         <div class="control-group__body" data-feat="O44" data-cp-ps-body>
           <div data-cp-ps-countries></div>
-          <p class="field__error" data-cp-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#selling" data-i18n="ps.noaddr.link">Open store settings</a></p>
+          <p class="field__error" data-cp-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#shipping" data-i18n="ps.noaddr.link">Open store settings</a></p>
         </div>
         <label class="control-row control-row--check">
           <span>
@@ -1150,6 +1151,7 @@
 <script src="js/discount-codes-store.js?v=r2.2"></script><!-- D458：優惠碼端資料（商品端選碼寫回碼的特定商品範圍） -->
 <script src="js/code-picker.js?v=r2.2"></script>
 <script src="js/store-shipping.js?v=r2.2"></script><!-- D581／D582 · O44：出貨地址、寄送國家與商品寄送資料 -->
+<script src="partials/ship-address-modal.js?v=r2.2"></script><!-- D597：新增出貨地址的彈窗，與商店設定共用 -->
 <script src="partials/product-shipping.js?v=r2.2"></script>
 <script>
 /* 建立商品流程互動 · spec 5.1.5.2 §3-4 + §4.5 + §5.2.4/§5.2.5
