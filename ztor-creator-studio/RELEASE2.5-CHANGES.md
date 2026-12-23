@@ -1,0 +1,13 @@
+# RELEASE2.5-CHANGES — release2.5 改版紀錄
+
+這個分支是 Creator Studio 原型的 release2.5。寄送與訂單批量處理，目前開發版本。
+
+- 站台檔在 `app/`，版本鎖死在 release2.5（`app/js/devtools.js` 的 `RELEASE_LOCK`），功能範圍依 `tier:release2.2,release2.3,release2.4,release2.41,release2.5`。
+- 固定網址：https://ztor-cs-rel25.vercel.app
+- 版本標籤：`release2.5-vX.Y`
+
+## 版本
+
+### v1.0 · 2026-12-23
+
+- 從 main@0f9fd08 切出。
