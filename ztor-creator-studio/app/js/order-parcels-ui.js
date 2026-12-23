@@ -277,6 +277,8 @@
     modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('is-modal-open');
     var head = no === 'head' && document.getElementById('od-label-open');
     var btn = head ? (head.hidden ? host.querySelector('[data-pc].btn--primary') || host.querySelector('[data-pc]') : head) : host.querySelector('[data-pc="' + no + '"].btn--primary') || host.querySelector('[data-pc="' + no + '"]');
+    /* 出貨單都建完時頁首按鈕已收起；包裹卡若在沒打開的分頁裡也接不到焦點，改落在目前的分頁鈕 */
+    if (!btn || !btn.offsetParent) btn = document.querySelector('[role="tab"][data-od-tab-for][aria-selected="true"], [role="tab"][aria-controls^="od-"][aria-selected="true"]');
     if (btn) btn.focus();
   }
   function changed() { render(); onChange(); }
