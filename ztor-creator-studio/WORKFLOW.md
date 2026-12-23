@@ -155,7 +155,7 @@ flowchart TD
 - 目前開發版本：`release-ship.sh` 一次發 `main`、完整版、該版網址。
 - 已凍結版本：照下方流程逐筆搬。
 
-凍結分支版本鎖死、有自己的網址、只收明確要進去的修正。下表以 release2.2 為例；release2.3 同樣凍結（`ztor-cs-rel23.vercel.app`），release2.4 開發中（`ztor-cs-rel24.vercel.app`）。
+凍結分支版本鎖死、有自己的網址、只收明確要進去的修正。下表以 release2.2 為例；release2.3 同樣凍結（`ztor-cs-rel23.vercel.app`），release2.4 也已凍結（`ztor-cs-rel24.vercel.app`，2026-12-23）；開發中的是 release2.41（`ztor-cs-rel241.vercel.app`）與 release2.5（`ztor-cs-rel25.vercel.app`，目前開發版本）。
 
 | 項目 | release2.2（E-Shop） |
 |---|---|
@@ -198,7 +198,9 @@ flowchart TD
 
 - `🟢 release2.2`
 - `🔵 release2.3`
-- `🟣 release2.4`
+- `🟣 release2.4`（2026-12-23 凍結）
+- `🟡 release2.41`：忠誠點數掛到電子商店與活動
+- `🟠 release2.5`：寄送與訂單批量處理（目前開發版本）
 - `⚪ TBD`：未排定
 - `⚫ 退場`
 
