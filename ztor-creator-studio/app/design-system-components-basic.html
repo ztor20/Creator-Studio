@@ -1608,6 +1608,7 @@
   <p class="field-text">唯一不住在底部中央的 toast：給<strong>還在背景進行的工作</strong>用（首個角色＝訂單管理與活動交易明細的「匯出中」）。底部中央回答「剛按的那一下成功了沒」、看一眼就消失；進行中的工作會停留到完成，放中央會一直擋著清單最後幾列，所以放在視線邊緣當狀態指示器。完成時<strong>同一則</strong>原地換成成功圖示與「匯出完成」（上圖第二則是同一則的完成態），不另開一則；進行中點擊不會收起。spinner 沿用站上「獨立 spinner」畫法（2px 環、品牌橘缺口、.6s，STYLE-DECISIONS Q106 第一種），不新增第四種。呼叫：<code>ztorToast.show(text, { place: 'corner', tone: 'busy', hold: 0 })</code> 回傳 <code>update(text, { tone })</code>。手機寬仍靠右、外距 16px。</p>
   <p class="field-text">「畫面乾淨時 Save 按鈕自我停用」——已儲存卻仍亮著的 Save 是在說謊，狀態改由旁邊的時間戳承接安心感；未儲存變更用琥珀色而非紅色，因為此刻還沒有出錯。實際由 <code>js/toast.js</code>（<code>window.ztorToast.show(...)</code>）動態建立於 <code>&lt;body&gt;</code> 下。消費頁：<code>orders.html</code>、<code>event-detail.html</code>（右下角匯出中提示）、<code>media-vault.html</code>、<code>tier-settings.html</code>、<code>tier-benefits.html</code>。</p>
 
+  <p class="field-text">建立流程頁（有底部動作列 <code>.wizard__bottom</code>）的 toast 會抬到動作列上方，不壓在「取消／下一步」上（2026-12-22）。例：建立組合包加入不同出貨地點的成員時，跳出「這個組合包會從台北倉庫、香港倉庫分成 2 個包裹寄出，粉絲要付 2 筆運費。」</p>
   <p class="field-label">跨頁佇列 <code>queue()</code> <span class="field-note">(2026-07-30 新增)</span></p>
   <p class="sub__desc">有些確認發生在「按下去就換頁」的動作上（例：建立流程按發布 → 導向項目詳情頁）。<code>show()</code> 只活在當前頁，換頁那一刻就被丟掉；<code>queue()</code> 把訊息先存進 <code>sessionStorage</code>，換頁後由<em>下一個載入 <code>js/toast.js</code> 的頁面</em>在 DOM ready 時「先刪佇列再顯示」——所以中途重整不會把同一則提示再跳一次。任何頁面只要載入 <code>js/toast.js</code> 就自動具備接收能力，不必逐頁接線。</p>
   <div class="demo" style="flex-direction:column;align-items:flex-start;gap:8px;">

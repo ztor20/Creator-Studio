@@ -5,6 +5,7 @@
 <title>Create bundle · Ztor Creator Studio</title>
 <script src="js/theme.js?v=r2.2"></script>
 <link rel="stylesheet" href="ds-components/_tokens.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/toast.css?v=r2.2"><!-- D601：分包浮動通知 -->
 <link rel="stylesheet" href="ds-components/fonts.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/button.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/badge.css?v=r2.2">
@@ -631,6 +632,7 @@
 </div>
 
 <!-- D241：狀態與可售量的唯一推導層（spec §7.14）。必須早於下面的頁內 script。 -->
+<script src="js/toast.js?v=r2.2"></script><!-- D601：分包浮動通知 -->
 <script src="js/listing-state.js?v=r2.2"></script>
 <script src="js/lock-alloc.js?v=r2.2"></script><!-- 2026-10-21：指定鎖定項目清單（含多選項逐選項分配）三處共用 -->
 <script src="js/products-store.js?v=r2.2"></script>
@@ -1067,9 +1069,19 @@
     return '<i data-lucide="package" class="ztor-icon"></i>';
   }
   const leftText = n => n === Infinity ? T('cb.stock.unlimited', 'Unlimited') : T('cb.mt.left', '{n} left').replace('{n}', fmtInt(n));
+  function memberSubHTML(p, split) {
+    const bits = [esc(specText(p))];
+    if (p.edition === 'limited') bits.push('<span data-cb-limited title="' + esc(T('cb.limited.tip', '')) + '">' + esc(T('cp.edition.limited', 'Limited edition')) + '</span>');
+    const from = split ? window.ztorShipping.fromName(p) : '';
+    if (from) bits.push('<span data-cb-from>' + esc(from) + '</span>');
+    return bits.join(' · ');
+  }
   function renderItems() {
     if (!itemsTableEl) return;
     const ms = productMembers();
+    /* D600：成員列小字標出限量與出貨地點（取代清單下方的「含限量成員」說明）；出貨地點只在成員分成兩個以上包裹時標 */
+    const S = window.ztorShipping, shipOn = !!(S && window.ztorDevState && S.on());
+    const split = shipOn && S.bundle(ms.map(m => products[m.productId]).filter(Boolean)).parcels > 1;
     itemsTableEl.innerHTML = ms.map(m => {
       const p = products[m.productId] || { name: m.productId };
       const st = itemStock(p);
@@ -1079,7 +1091,7 @@
       return '<div class="member-table__row" data-cb-item="' + esc(m.productId) + '">' +
         '<span></span>' +
         '<div class="member-table__name"><span class="member-table__thumb">' + itemThumbHTML(p) + '</span>' +
-          '<span class="member-table__txt"><span class="member-table__t">' + nm + '</span><span class="member-table__s">' + esc(specText(p)) + '</span></span></div>' +
+          '<span class="member-table__txt"><span class="member-table__t">' + nm + '</span><span class="member-table__s">' + memberSubHTML(p, split) + '</span></span></div>' +
         '<span class="member-table__price">' + esc(itemPriceText(p)) + (sub ? '<span class="member-table__sub">' + sub + '</span>' : '') + '</span>' +
         '<span class="member-table__left">' + leftCell + '</span>' +
         '<span class="member-table__qty">' + qtyStepperHTML(m.qty || 1, m.productId) + '</span>' +
@@ -1309,21 +1321,32 @@
     if (rule && rule.classList.contains('lctl__rule')) rule.hidden = off;
     if (off && lockBody && !lockBody.hidden) { setLockOn(false); if (typeof syncBundleSw === 'function') syncBundleSw(); }
   }
+  /* D601（2026-12-22）：成員出貨地點不同時，用浮動通知（toast）一句話講完幾個出貨地點、幾個包裹、幾筆運費。
+     出貨地點組合變了才再跳一次；開頁時已是分包狀態不跳（地點已標在各成員列，D600）。 */
+  let parcelSig = null;
+  function notifyParcels() {
+    const S = window.ztorShipping;
+    const b = S && window.ztorDevState && S.on() ? S.bundle(productMembers().map(m => products[m.productId]).filter(Boolean)) : { parcels: 0, names: [] };
+    const sig = b.parcels > 1 ? b.names.slice().sort().join('|') : '';
+    const first = parcelSig === null;
+    if (sig === parcelSig) return;
+    parcelSig = sig;
+    if (first || !sig || !window.ztorToast) return;
+    window.ztorToast.show(T('ps.bundle.parcels', '').replace('{from}', b.names.join(T('ps.bundle.from.sep', '、'))).replace(/\{n\}/g, b.parcels), { hold: 6000 });
+  }
   function recompute() {
     syncEvLockGate();   // D551
     /* 可售套數＝ListingState.bundleQty() */
     refreshAlloc();
-    /* 相容性提示（顯示層）：限量成員、多選項成員、含票券 */
+    /* 相容性提示（顯示層）：清單下方只留含票券；限量與多選項標在成員列（D600），分包改浮動通知（D601） */
     renderCbPickup();   /* D471：取貨與核銷區跟著成員重畫 */
     if (notesEl) {
       let notes = '';
-      if (productMembers().some(m => (products[m.productId] || {}).edition === 'limited')) notes += '<div class="field__hint field__hint--fact" data-i18n="cb.note.limited">' + esc(T('cb.note.limited', '')) + '</div>';
-      if (productMembers().some(m => isMultiMember(products[m.productId]))) notes += '<div class="field__hint field__hint--fact" data-i18n="cb.note.variants">' + esc(T('cb.note.variants', '')) + '</div>';
+      /* D600：限量與多選項改由成員列小字表達（「限量」「選項 · 粉絲選」），這裡不再另寫說明 */
       if (ticketMember()) notes += '<div class="field__hint field__hint--fact" data-i18n="cb.note.tickets">' + esc(T('cb.note.tickets', '')) + '</div>';
-      const parcels = window.ztorShipping && window.ztorDevState && window.ztorShipping.on() ? window.ztorShipping.bundle(productMembers().map(m => products[m.productId]).filter(Boolean)).parcels : 0;
-      if (parcels > 1) notes += '<div class="field__hint field__hint--fact" data-cb-parcels>' + esc(T('ps.bundle.parcels', '')).replace(/\{n\}/g, parcels) + '</div>';   /* D582 · O44 */
       notesEl.innerHTML = notes;
     }
+    notifyParcels();   /* D601：分包改用浮動通知，不再寫在清單下方 */
     /* 組合物表：票券列與表頭／空狀態（商品列在 renderItems） */
     renderTixRow();
     /* 價格階梯（2026-10-12 改版）：每一列右邊＝算到這一步的價；價格不是單一值時主價格下方加區間小字（D402） */

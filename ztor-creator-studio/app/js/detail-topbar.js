@@ -31,6 +31,7 @@
        hero,         頁首區塊——整個捲掉之後精簡列才出現
        mini,         精簡列的內容（縮圖＋名稱），黏住時顯示
        crumb,        麵包屑，黏住時隱藏
+       canDock       選配：回傳 false 時不收編分頁列（窄畫面放不下）
        onStick       選配：第一次黏住時填縮圖與名稱（各頁資料來源不同）
      })
      ZtorDetailTopbar.resync()   分頁切換或內容重排後呼叫，重新判定收編
@@ -132,6 +133,7 @@
         else bar.parentElement.style.removeProperty('--detail-bar-h');
       }
       if (gone && typeof o.onStick === 'function') o.onStick();
+      fit();
     }
 
     /* ── Dock：收編分頁工具列 ── */
@@ -141,7 +143,13 @@
     function activeToolbar() {
       var panel = document.querySelector('.tab-panel--active');
       if (!panel) return null;
-      return panel.querySelector('.list-toolbar[data-dock-source]') || panel.querySelector('[data-nav] > .list-toolbar');
+      return panel.querySelector('.list-toolbar[data-dock-source]') || panel.querySelector('[data-nav] > .list-toolbar') || pageToolbar();
+    }
+    /* 分頁列放在各分頁外面、整頁共用一條的頁（訂單詳情，2026-12-23）：標 [data-dock-source]，收起時不收編 */
+    function pageToolbar() {
+      return [].filter.call(document.querySelectorAll('.list-toolbar[data-dock-source]'), function (t) {
+        return !t.hidden && !t.closest('.tab-panel');
+      })[0] || null;
     }
     function titleIcons() {
       bar.querySelectorAll('.btn[data-dock-icon]').forEach(function (b) {
@@ -174,6 +182,23 @@
       bar.classList.add('has-tabs');
       titleIcons();
       docked = tb;
+      fit();
+    }
+    /* 分頁放不下、或左邊的名稱被截斷時逐級收，夠了就停：
+       is-tight 次要動作（[data-dock-icon-narrow]）縮成圖示 → is-tighter 收起狀態旁的說明字 → is-tightest 主要按鈕也縮成圖示。
+       都收完還放不下，分頁才橫向捲 */
+    function fit() {
+      var steps = ['is-tight', 'is-tighter', 'is-tightest'];
+      bar.classList.remove.apply(bar.classList, steps);
+      if (!bar.querySelector('.btn[data-dock-icon-narrow]')) return;
+      var nm = mini.querySelector('.detail-topbar__name');
+      var over = function () { return (docked && tabsSlot.scrollWidth > tabsSlot.clientWidth) || (nm && nm.scrollWidth > nm.clientWidth); };
+      if (on) steps.every(function (c) { return over() && (bar.classList.add(c), true); });
+      /* 縮成圖示又沒有自己的 title（停用原因）時，把按鈕文字補成提示；放得下就拿掉 */
+      bar.querySelectorAll('.btn[data-dock-icon-narrow]').forEach(function (b) {
+        if (b.dataset.fitTitle && b.title === b.dataset.fitTitle) { b.removeAttribute('title'); delete b.dataset.fitTitle; }
+        if (bar.classList.contains(b.classList.contains('btn--primary') ? 'is-tightest' : 'is-tight') && !b.title) b.title = b.dataset.fitTitle = b.textContent.trim();
+      });
     }
     function undock() {
       if (!docked) return;
@@ -187,7 +212,7 @@
     }
     function syncDock() {
       if (!tabsSlot) return;
-      var tb = on ? activeToolbar() : null;
+      var tb = on && (!o.canDock || o.canDock()) ? activeToolbar() : null;
       if (tb) {
         if (docked && docked !== tb) undock();
         var barBottom = bar.getBoundingClientRect().bottom;
@@ -197,11 +222,12 @@
     function syncAll() { sync(); syncDock(); }
 
     (embed ? window : scroller).addEventListener('scroll', syncAll, { passive: true });
-    window.addEventListener('resize', function () { if (on) measure(); if (docked) measureId(docked); }, { passive: true });
+    window.addEventListener('resize', function () { if (on) measure(); if (docked) measureId(docked); if (o.canDock) syncDock(); fit(); }, { passive: true });
     var origOnStick = o.onStick;
     o.onStick = function () { if (typeof origOnStick === 'function') origOnStick(); titleIcons(); };
     syncAll();
     window.ZtorDetailTopbar.resync = syncAll;
+    window.ZtorDetailTopbar.fit = fit;
     window.ZtorDetailTopbar.isDocked = function () { return !!docked; };
   }
 

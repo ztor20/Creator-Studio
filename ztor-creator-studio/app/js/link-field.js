@@ -10,6 +10,7 @@
      [data-linkf]            連結列的根（.linkf）。互動由此往內找，消費頁不必給 id。
      [data-linkf-copy]       複製鈕。按下就把同一個 .linkf 內輸入框的值寫進剪貼簿，
                              按鈕文字暫時換成「已複製」，整列亮 1.6 秒（--copied）。
+     [data-linkf-value]      選配。沒有輸入框、值是純文字時標在值上（.kv__v--copy），複製它的文字。
      [data-linkf-reset]      重置鈕（選配）。本模組不決定新連結長什麼樣——它只發一顆
                              linkfield:reset 事件，由頁面（通常呼叫
                              ListingState.resetPrivateLink()）算出新值再寫回輸入框。
@@ -36,7 +37,9 @@
 
   function value(root) {
     var el = inputOf(root);
-    return el ? el.value : '';
+    if (el) return el.value;
+    var txt = root && root.querySelector('[data-linkf-value]');   /* 純文字值（.kv__v--copy） */
+    return txt ? txt.textContent : '';
   }
 
   function setValue(root, url) {
@@ -80,7 +83,9 @@
   function flash(root, btn) {
     root.classList.add('linkf--copied');
     announce(root, tr('link.copied', '已複製'));
-    var label = btn && (btn.querySelector('[data-linkf-copied]') || btn.querySelector('span') || btn);
+    /* 只有圖示的複製鈕沒有字可換：打勾由 CSS 依 .linkf--copied 切換（kv-list.css），這裡不動按鈕內容 */
+    var iconOnly = btn && btn.classList.contains('btn--icon');
+    var label = btn && !iconOnly && (btn.querySelector('[data-linkf-copied]') || btn.querySelector('span') || btn);
     var was = label ? label.textContent : null;
     var wasKey = label ? label.getAttribute('data-i18n') : null;
     if (label) {

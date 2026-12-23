@@ -1803,8 +1803,8 @@
     var T = function (k, fb) { return (window.i18nT && window.i18nT(k)) || fb; };
     var CUR = { '$': 'USD', 'NT$': 'TWD', 'HK$': 'HKD' };
     var H = function (k, fb) { return T('csv.h.' + k, fb); };
-    /* D580／D583 · O44：運費與預付關稅由 Ztor 代收，淨額不含；運單成本只有免運訂單才由創作者負擔。
-       一列加得起來：買家實付−運費−預付關稅−平台費−支付費−撤銷＋退回−準備金−退款服務費−運單成本＝淨額 */
+    /* D580／D583 · O44：運費與預付關稅由 Ztor 代收，淨額不含；出貨單成本只有免運訂單才由創作者負擔。
+       一列加得起來：買家實付−運費−預付關稅−平台費−支付費−撤銷＋退回−準備金−退款服務費−出貨單成本＝淨額 */
     var PC = window.ztorParcels, SH = window.ztorShipping, O44 = !!(PC && PC.view && SH && SH.on());
     var headers = [
       H('orderid', 'Order #'), H('orderdate', 'Order date'), H('ordertype', 'Order type'), H('source', 'Order source'),

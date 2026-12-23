@@ -2028,6 +2028,22 @@ html:not([data-embed]) .detail-topbar.is-stuck.has-tabs { min-height: calc(64px 
 .detail-topbar.is-stuck .btn[data-dock-icon]:not([aria-pressed="true"]) { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: var(--radius); }
 .detail-topbar.is-stuck .btn[data-dock-icon]:not([aria-pressed="true"]) > span { display: none; }
 .list-toolbar.is-docked { visibility: hidden; }
+/* 名稱旁帶狀態徽章（訂單詳情，2026-12-23）：徽章不縮不折，空間不夠時先截名稱 */
+.detail-topbar__status { flex: none; flex-wrap: nowrap; margin-left: var(--sp-6); }
+.detail-topbar__status .status-axes { flex-wrap: nowrap; }
+/* [data-dock-icon-narrow]：寬度夠時照樣圖示＋文字，窄畫面黏住時只留圖示。文字只是視覺隱藏，讀屏仍唸得到；
+   title 不動（停用原因寫在那裡）。 */
+@media (max-width: 720px) {
+  .detail-topbar.is-stuck .btn[data-dock-icon-narrow] { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: var(--radius); }
+  .detail-topbar.is-stuck .btn[data-dock-icon-narrow] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* 分頁放不下、或左邊的名稱被截斷時逐級收（由 js/detail-topbar.js 量）：
+   .is-tight 次要動作縮成圖示 → .is-tighter 收起狀態旁的說明字（包裹進度）→ .is-tightest 主要按鈕也縮成圖示 */
+.detail-topbar.is-stuck.is-tight .btn[data-dock-icon-narrow]:not(.btn--primary),
+.detail-topbar.is-stuck.is-tightest .btn[data-dock-icon-narrow] { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: var(--radius); }
+.detail-topbar.is-stuck.is-tight .btn[data-dock-icon-narrow]:not(.btn--primary) > span,
+.detail-topbar.is-stuck.is-tightest .btn[data-dock-icon-narrow] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.detail-topbar.is-stuck.is-tighter .detail-topbar__status .text-sub { display: none; }
 /* 有 dock 的頁面，分頁工具列不再自己 sticky（section-nav.css 那條只留給沒有頂列的頁） */
 /* 2026-10-27 改 static → relative：static 會讓 list-toolbar.css 的 z-index 失效，工具列裡的下拉（活動詳情的「⋯」）
    被下方卡片蓋住；relative 一樣不黏，但堆疊順序回來了。 */

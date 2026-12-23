@@ -166,8 +166,16 @@
     var from = ship.map(function (d) { return d.from; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
     return {
       parcels: from.length,
+      names: from.map(function (id) { return nameOf(get(id)) || id; }),   /* 出貨地點顯示名稱，分包通知列出（D601） */
       countries: ship.length ? ship.map(shipsTo).reduce(function (a, b) { return a.filter(function (c) { return b.indexOf(c) >= 0; }); }) : []
     };
+  }
+
+  /* 一件商品從哪個出貨地址出貨（顯示名稱）；不走物流配送的商品回空字串。組合物列在分包時標出（D600） */
+  function fromName(p) {
+    if (!p || !productIsShip(p)) return '';
+    var id = ofProduct(p, p.id).from;
+    return id ? (nameOf(get(id)) || id) : '';
   }
 
   /* 逾期：付款日起算超過 prep 個工作天（週一到週五）。date、now＝'YYYY-MM-DD…' */
@@ -190,6 +198,6 @@
     ready: function () { return read().addresses.some(function (a) { return !missing(a).length; }); },
     country: country, nameOf: nameOf, line: line,
     ofProduct: ofProduct, blank: blank, shipsTo: shipsTo, needCustoms: needCustoms,
-    bundle: bundle, overdue: overdue
+    bundle: bundle, fromName: fromName, overdue: overdue
   };
 })();

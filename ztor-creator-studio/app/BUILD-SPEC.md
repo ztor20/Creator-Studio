@@ -6,7 +6,7 @@
 
 > **2026-12-21 · D594 平台費率設定依主題分頁（UI-CHANGES 六百六十二、ASSUMPTIONS UIA-365）**：分頁元件加一個變體 `.tabs__item-dot`（§4.15），沒有新元件。頁面腳本用 `reg()` 把每個欄位登記進 `FIELDS`（主題、名稱、值的寫法、已存的值），分頁圓點、儲存鈕、確認彈窗與操作紀錄都讀這一份——**之後在這頁加欄位，一定要 `reg()`**，否則改了不會亮圓點、也不會進確認清單。確認彈窗是 5.1.8 第 1 類（620px），只有這頁用的版面 `.fee-review*`、`.fee-eff`、`.fee-sum` 留在頁面 `<style>`。交付版藏起來的欄位（`.ztd-ver-hidden`）不列入變更與檢查。
 
-> **2026-12-21 · D583–D586 包裹與建立運單（UI-CHANGES 六百六十一、ASSUMPTIONS UIA-364）**：沒有新元件。資料與規則在 `js/order-parcels.js`、畫面在 `js/order-parcels-ui.js`，整段用 `T()` 畫、`i18n:applied` 時重畫。包裹卡＝`card--muted`＋`kv`＋`data-list`＋`.linkf`＋`.ptl`；彈窗是 pattern 5.1.8 第 1 類「填寫送出」＋`payout-dialog__head--steps`；步驟 3 從包裹卡再打開時是同一個彈窗、不放步驟條。`.od-pc*`、`.od-lb__*` 只有這頁用。Progress timeline 因此由頁面專用升為一般元件。版本閘：新區塊 `data-feat="O44"`，頁首「標記出貨」與舊收件三列用 `data-feat-off="O44"`；`devtools.js` 在頁尾才載入，所以 DOMContentLoaded 後與切版本時整頁重畫一次。
+> **2026-12-21 · D583–D586 包裹與建立出貨單（UI-CHANGES 六百六十一、ASSUMPTIONS UIA-364）**：沒有新元件。資料與規則在 `js/order-parcels.js`、畫面在 `js/order-parcels-ui.js`，整段用 `T()` 畫、`i18n:applied` 時重畫。包裹卡＝`card--muted`＋`kv`＋`data-list`＋`.linkf`＋`.ptl`；彈窗是 pattern 5.1.8 第 1 類「填寫送出」＋`payout-dialog__head--steps`；步驟 3 從包裹卡再打開時是同一個彈窗、不放步驟條。`.od-pc*`、`.od-lb__*` 只有這頁用。Progress timeline 因此由頁面專用升為一般元件。版本閘：新區塊 `data-feat="O44"`，頁首「標記出貨」與舊收件三列用 `data-feat-off="O44"`；`devtools.js` 在頁尾才載入，所以 DOMContentLoaded 後與切版本時整頁重畫一次。
 
 > **2026-12-21 · D593 平台費率設定的進位規則（UI-CHANGES 六百六十、ASSUMPTIONS UIA-363）**：沒有新元件。沿用換匯手續費區塊的版型（`form-section--outlined`＋`.fee-tree__panel`＋`.ztor-table`），格內下拉是 `.select`（`js/zselect.js` 接手）；範例欄由頁面腳本 `paintRound()` 算。JS 找下拉一律用 `select[data-round-cur]`，因為自製下拉的觸發鈕會複製原下拉的 class。
 
@@ -310,7 +310,7 @@ R 2.1 的視覺取向：**highlighter-orange 沒有藏起來。** 它在 active 
         bundle-detail.html      · 組合商品細節頁         · 組合內容 + 銷售摘要 + 成員影響 + 三開關與鎖定庫存 ✓（spec 5.1.5.9 / §7.14 · D241；本表原缺此列，2026-09-03 補上）
         demand-board.html       · 需求看板（E-Shop ▾ 第四項，2026-10-05 · D360 · S68）· 適用對象 filter-tabs＋分類／次分類／商品下拉 · 三個摘要指標 · 市場需求表（國家→城市可展開，尺寸占比／建議生產量切換）· 右側選定市場面板 · 資料來源一行；頁面狀態 ?state=empty／no-region ✓（spec 5.1.5.16；整頁 data-page-feat="S68"）
         orders.html             · 訂單管理（E-Shop ▾） · F1 摘要 + F2 篩選 + F3 清單 ✓（spec 5.1.5.3）
-        order-detail.html       · 訂單詳情             · 品項/金額拆解 + 履約 + 退款爭議 + Earnings 對帳 ✓（spec 5.1.5.3.1；D111 品項層取貨狀態＋QR 分支改指核銷與領點）
+        order-detail.html       · 訂單詳情             · 上方懸浮列（返回＋編號＋狀態、分頁、頁面動作，UI-CHANGES 六百七十九）+ 三分頁 品項明細／物流狀態／門票資料（D602）+ 品項/金額拆解 + 履約 + 退款爭議 + Earnings 對帳 ✓（spec 5.1.5.3.1；D111 品項層取貨狀態＋QR 分支改指核銷與領點）
         pickup.html             · 核銷與領點（E-Shop ▾） · F1 頁首 + F2 摘要 + F3 清單工作列 + F4 取貨清單 ✓（spec 5.1.5.11 / D111，2026-07-06 拆頁見下）
         pickup-detail.html      · 場次詳情 · 場次基本資訊 + Scanner URL 與密碼 + 核銷紀錄 ✓（spec 5.1.5.15，2026-07-06 新增）
         pickup-roster.html      · 已刪除（2026-07-06 D121：5.1.5.13 整份退役，內容分配至 scanner.html F2 可核銷項目、pickup-detail.html F4 取貨/入場名單）
