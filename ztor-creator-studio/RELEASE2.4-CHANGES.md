@@ -1,6 +1,6 @@
 # RELEASE2.4-CHANGES — release2.4 改版紀錄
 
-這個分支是 Creator Studio 原型的 release2.4。粉絲管理與媒體庫，目前開發版本。
+這個分支是 Creator Studio 原型的 release2.4。粉絲管理與媒體庫。2026-12-23 起凍結，之後的改動由 release2.41、release2.5 承接；要進這一版的修正用 release-port.sh 逐筆搬。
 
 - 站台檔在 `app/`，版本鎖死在 release2.4（`app/js/devtools.js` 的 `RELEASE_LOCK`），功能範圍依 `tier:release2.2,release2.3,release2.4`。
 - 固定網址：https://ztor-cs-rel24.vercel.app
@@ -119,3 +119,7 @@
 - 2026-12-22 粉絲分級：分級權益全域預設與逐格標示跟隨全域（main PR #538）
 
 - 2026-12-22 平台分級分頁：儲存前檢查改用彈窗提示（main PR #540）
+
+### v1.1 · 2026-12-23
+
+- 凍結：版本面板改標「release2.4（凍結版）」。之後說「發版」不再自動搬進這一版。
