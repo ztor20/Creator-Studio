@@ -630,13 +630,23 @@ html[data-embed] .product-list__row:is(.product-list__row--link, [href]):hover {
   /* 2026-10-13（D411，5.1.5.3 F3）：加「付款時間＋付款方式」（同一格兩行）與「發貨時間」兩欄，8 欄 → 10 欄；
      欄序＝訂單編號 / 訂單內容 / 買家 / 金額 / 付款狀態 / 付款時間 / 出貨狀態 / 發貨時間 / 訂單日期 / actions。
      兩個時間欄寬 112＝「2026-06-09 21:05」一行不折；窄容器由外層 .product-list-scroll 橫向捲動。 */
-  grid-template-columns: 120px minmax(160px, 1.4fr) minmax(76px, 0.7fr) 84px 92px 112px minmax(120px, auto) 112px 92px 40px;
+  grid-template-columns: var(--pl-lead,) 120px minmax(160px, 1.4fr) minmax(76px, 0.7fr) 84px 92px 112px minmax(120px, auto) 112px 92px 40px;
 }
 /* --parcels（2026-12-21 · D583，O44）：疊在 --orders 上，「發貨時間」後面多「出貨地」「寄送地」兩欄，10 欄 → 12 欄 */
 .product-list--orders.product-list--parcels .product-list__head,
 .product-list--orders.product-list--parcels .product-list__row {
-  grid-template-columns: 120px minmax(160px, 1.4fr) minmax(76px, 0.7fr) 84px 92px 112px minmax(132px, auto) 112px 112px 84px 92px 40px;
+  grid-template-columns: var(--pl-lead,) 120px minmax(160px, 1.4fr) minmax(76px, 0.7fr) 84px 92px 112px minmax(132px, auto) 112px 112px 84px 92px 40px;
 }
+/* --select（2026-12-23 · D607，O45）：最前面多一欄勾選。沒掛時勾選格不顯示、欄位模板也不留空軌（--pl-lead 是空值）。
+   勾選格自己吃掉整格高度當點擊範圍，點它不會打開這一列（由頁面擋掉）。 */
+.product-list--select { --pl-lead: 24px; }
+.product-list__select { display: none; }
+.product-list--select .product-list__select { display: flex; align-self: stretch; }
+.product-list__select .zcheck { align-items: center; padding-right: var(--sp-8); }
+/* 已勾選的列墊一層薄膜，捲動時看得出選了哪些；hover 仍用浮起的玻璃 */
+.product-list--select .product-list__row:not(:hover):has(.product-list__select .zcheck__input:checked) { background: var(--ztu-film); border-radius: var(--radius-lg); }
+/* 表頭在窄螢幕收起，全選改放清單上方這一行 */
+.product-list__pickall { display: none; }
 .product-list--orders .product-list__paid { display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--fs-13); }
 /* 整列可點＝開啟訂單（互動元素 kebab／複製鈕另行 stopPropagation；比照 creators 列） */
 .product-list--orders .product-list__row { cursor: pointer; }
@@ -704,6 +714,12 @@ html[data-embed] .product-list__row:is(.product-list__row--link, [href]):hover {
   .product-list--pickup .product-list__price { grid-column: 1; padding-left: var(--sp-56); }
   /* 訂單編號＝堆疊卡的第一列識別；其餘欄依序堆在下方 */
   .product-list--orders .product-list__order-id { grid-row: 1; }
+  .product-list--orders.product-list--select .product-list__row { grid-template-columns: var(--pl-lead) minmax(0, 1fr) auto; }
+  .product-list--select .product-list__select { grid-column: 1; grid-row: 1; align-items: flex-start; }
+  .product-list--orders.product-list--select .product-list__cell { grid-column: 2; }
+  .product-list--select .product-list__actions { grid-column: 3; }
+  .product-list__pickall { display: flex; padding: 0 var(--sp-4) var(--sp-12); }
+  .product-list__pickall[hidden] { display: none; }
 }
 
 /* ============================================================

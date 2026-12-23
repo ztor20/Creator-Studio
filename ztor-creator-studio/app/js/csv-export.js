@@ -139,7 +139,7 @@
     m.querySelector('[data-csv-unit]').textContent = k.unit || T('csv.unit', 'orders');
     /* 這次匯出什麼：大字筆數＋單位；下一行寫「照目前的篩選結果」＋篩選條件（同紀錄列的寫法，上下讀法一致） */
     m.querySelector('[data-csv-filters]').textContent = n
-      ? T('csv.scope', 'Following your current filters — {filters}').replace('{filters}', filterText(k.filters))
+      ? (k.picked ? T('csv.scope.picked', 'Only the orders you selected') : T('csv.scope', 'Following your current filters — {filters}').replace('{filters}', filterText(k.filters)))   /* D607：k.picked＝只匯出勾選的 */
       : T('csv.none', 'No orders match your current filters, so there is nothing to export.');
     var shipWrap = m.querySelector('[data-csv-ship-wrap]');
     shipWrap.hidden = !k.withShip;

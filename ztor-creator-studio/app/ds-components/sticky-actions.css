@@ -89,3 +89,28 @@
   /* 窄螢幕按鈕平分一列，指頭好按；超過兩顆就換行 */
   .sticky-actions__inner > * { flex: 1 1 auto; justify-content: center; }
 }
+
+/* --bulk（2026-12-23 · D607）：清單批量編輯時的批量列（D608 起進入編輯就出現）。左邊 ✕ 離開、已選筆數、取消選取（沒勾時換成全選），右邊動作；沒勾時全部停用。
+   放不下所有動作，右邊改成一顆「處理」選單（往上開）。首個消費：訂單管理（js/orders-bulk.js）。 */
+.sticky-actions--bulk .sticky-actions__inner { justify-content: space-between; flex-wrap: nowrap; }
+.sticky-actions__lead,
+.sticky-actions__wide { display: flex; align-items: center; gap: var(--sp-8); }
+.sticky-actions__count { font-weight: var(--fw-medium); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sticky-actions__narrow { display: none; }
+/* 寬度看這一列自己（側欄會吃掉一截視窗）：放不下先拿掉全選（表頭也有）與按鈕圖示，再放不下才收成選單 */
+.sticky-actions--bulk { container-type: inline-size; }
+@container (max-width: 900px) {
+  .sticky-actions__all,
+  .sticky-actions__wide > .btn .ztor-icon:first-child { display: none; }
+  .sticky-actions__lead,
+  .sticky-actions__wide { gap: var(--sp-4); }   /* 英文按鈕較長，收緊才放得下 */
+  .sticky-actions__wide .btn { padding-inline: var(--sp-10); }
+}
+@container (max-width: 700px) {
+  .sticky-actions--bulk .sticky-actions__inner > * { flex: none; }
+  .sticky-actions__wide { display: none; }
+  .sticky-actions__narrow { display: inline-flex; }
+}
+/* 玻璃底改畫在 ::before：外層自己帶 backdrop-filter 時，裡面往上開的選單就模糊不到後面的清單，字會疊在一起 */
+.sticky-actions--bulk { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sticky-actions--bulk::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--float-glass); -webkit-backdrop-filter: blur(var(--float-blur)); backdrop-filter: blur(var(--float-blur)); }

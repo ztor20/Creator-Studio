@@ -296,7 +296,7 @@ Rows are split by source ownership. `ds-components/` rows are independently impo
 | [Perf rank](../ds-specs/4.103-perf-rank.md) | 🟡 molecule | ✓ App | 「表現排行」統一列語法，給 8–11 列的長排行榜用；`.rank-bar` 仍留給 4–6 列的佔比場景。詳見 §4.103 | [perf-rank.css](../ds-components/perf-rank.css) |
 | [Sortable](../ds-specs/4.104-sortable.md) | 🟡 molecule | ✓ App | 全站表格排序互動：欄位標題包成按鈕，靜止態與純文字標題一致 | [sortable.css](../ds-components/sortable.css) |
 | [Numeric stepper](../ds-specs/4.105-numeric-stepper.md) | 🟢 atom | ✓ App | 數字輸入框的上下增減鈕，取代原生 spin button | [stepper.css](../ds-components/stepper.css) |
-| [Sticky actions](../ds-specs/4.106-sticky-actions.md) | 🟡 molecule | ✓ App | 頂部 CTA 捲出畫面後在底部浮現複製版動作列；12 頁使用。詳見 §4.106 | [sticky-actions.css](../ds-components/sticky-actions.css) |
+| [Sticky actions](../ds-specs/4.106-sticky-actions.md) | 🟡 molecule | ✓ App | 頂部 CTA 捲出畫面後在底部浮現複製版動作列；`--bulk`＝清單批量編輯時的批量列（訂單管理）；13 頁使用。詳見 §4.106 | [sticky-actions.css](../ds-components/sticky-actions.css) |
 | [Vault item task](../ds-specs/4.229-vault-item-task.md) | 🟡 molecule | 📄 頁面專用：媒體庫（media-vault.html、media-vault-popup.html） | 媒體庫每件內容的任務小標與單件抽屜的任務設定區 | [vault-task.css](../ds-components/vault-task.css) |
 | [Vault overview](../ds-specs/4.230-vault-overview.md) | 🟡 molecule | ✝ 退場（2026-11-09） | 媒體庫「總覽」分頁的卡內版面：兩卡並排、檢視身分那一行、每件清單的名稱與小標欄、鑰匙三格、內容摘要兩組小表。詳見 §4.230 | [vault-overview.css](../ds-components/vault-overview.css) |
 | [Vault access](../ds-specs/4.231-vault-access.md) | 🟡 molecule | 📄 頁面專用：媒體庫（media-vault.html、media-vault-popup.html） | 媒體庫的存取權限分頁，顯示即時人數、各方法符合人數與分享連結 | [vault-access.css](../ds-components/vault-access.css) |

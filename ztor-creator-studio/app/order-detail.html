@@ -152,6 +152,7 @@
   .od-pc { display:flex; flex-direction:column; gap: var(--sp-16); padding: var(--sp-16); }
   .od-pc__head { display:flex; align-items:center; flex-wrap:wrap; gap: var(--sp-8); }
   .od-pc__title { margin:0; font-size: var(--fs-14); font-weight: var(--fw-semibold); }
+  .od-lb__mail { overflow-wrap:anywhere; white-space:normal; }
   .od-pc__acts { display:flex; align-items:center; gap: var(--sp-8); margin-left:auto; }
   .od-pc__ptl { --ptl-date: 44px; }
   .od-lb__addr { line-height: var(--lh-relaxed); overflow-wrap:anywhere; }
@@ -198,7 +199,7 @@
                停用與否由頁末 renderResend() 依 adminScope() 決定；按下開 #od-resend-modal 確認收件信箱 -->
           <!-- §2.8 整單撤銷（D414）：只有 Admin 代管態能按；創作者本人看得到但停用。停用原因寫在 title（同品項撤銷鈕）：
                有品項已完成履約／已撤銷、含門票品項、訂單已取消、非 Admin。狀態由頁末 renderWhole() 依 S.wholeVoidState() 與 adminScope() 決定 -->
-          <!-- 建立出貨單（D604 · O44）：有待出貨的包裹才出現；兩個以上先跳彈窗選包裹。顯隱與動作在 js/order-parcels-ui.js -->
+          <!-- 出貨單按鈕（D604、D605 · O44）：待出貨＝建立出貨單、已建立＝列印與交寄、已寄出＝出貨文件；兩個以上包裹先跳彈窗選。字、顯隱與動作在 js/order-parcels-ui.js -->
           <button class="btn btn--primary" type="button" id="od-label-open" data-dock-icon-narrow data-feat="O44" hidden><i data-lucide="truck" class="ztor-icon"></i><span data-i18n="od.pc.create">Create label</span></button>
           <button class="btn btn--soft btn--destructive" type="button" id="od-void-whole-open" data-dock-icon-narrow data-feat="O38"><i data-lucide="ban" class="ztor-icon"></i><span data-i18n="od.void.whole.btn">Void whole order</span></button>
           <button class="btn btn--outline" type="button" id="od-resend-open" data-dock-icon-narrow data-feat="O37"><i data-lucide="mail" class="ztor-icon"></i><span data-i18n="od.resend.btn">Resend order email</span></button>
@@ -1687,7 +1688,8 @@
       const rest = [];
       ps.forEach(p => P.items(order, p).forEach(x => { if (!list.includes(order.items[x.i])) rest.push(T(x.nameKey, x.name)); }));
       labelEffect.textContent = T('od.void.effect.label', 'The label for {parcel} is cancelled first.').replace('{parcel}', names) +
-        (rest.length ? ' ' + T('od.void.effect.label.rest', 'These items go back to To ship and need a new label: {items}.').replace('{items}', rest.join(', ')) : '');
+        (rest.length ? ' ' + T('od.void.effect.label.rest', 'These items go back to To ship and need a new label: {items}.').replace('{items}', rest.join(', ')) : '') +
+        (ps.some(p => p.mailedAt || p.mailing) ? ' ' + T('od.pc.cancel.mailed', 'The label already emailed stops working. Don’t use it.') : '');   /* D606 */
     }
     /* 先取消出貨單。物流商其實已收到時取消不了——說明並請執行者確認，確認才照樣撤銷，不確認就維持原狀（§2.8） */
     async function clearLabels(list) {

@@ -309,7 +309,7 @@ R 2.1 的視覺取向：**highlighter-orange 沒有藏起來。** 它在 active 
         create-bundle.html      · 建立套組 Create bundle · picker + 定價兩模式 ✓（spec 5.1.5.4）
         bundle-detail.html      · 組合商品細節頁         · 組合內容 + 銷售摘要 + 成員影響 + 三開關與鎖定庫存 ✓（spec 5.1.5.9 / §7.14 · D241；本表原缺此列，2026-09-03 補上）
         demand-board.html       · 需求看板（E-Shop ▾ 第四項，2026-10-05 · D360 · S68）· 適用對象 filter-tabs＋分類／次分類／商品下拉 · 三個摘要指標 · 市場需求表（國家→城市可展開，尺寸占比／建議生產量切換）· 右側選定市場面板 · 資料來源一行；頁面狀態 ?state=empty／no-region ✓（spec 5.1.5.16；整頁 data-page-feat="S68"）
-        orders.html             · 訂單管理（E-Shop ▾） · F1 摘要 + F2 篩選 + F3 清單 ✓（spec 5.1.5.3）
+        orders.html             · 訂單管理（E-Shop ▾） · F1 摘要 + F2 篩選 + F3 清單 + F5 批量處理（F2「批量編輯」進入，js/orders-bulk.js） ✓（spec 5.1.5.3）
         order-detail.html       · 訂單詳情             · 上方懸浮列（返回＋編號＋狀態、分頁、頁面動作，UI-CHANGES 六百七十九）+ 三分頁 品項明細／物流狀態／門票資料（D602）+ 品項/金額拆解 + 履約 + 退款爭議 + Earnings 對帳 ✓（spec 5.1.5.3.1；D111 品項層取貨狀態＋QR 分支改指核銷與領點）
         pickup.html             · 核銷與領點（E-Shop ▾） · F1 頁首 + F2 摘要 + F3 清單工作列 + F4 取貨清單 ✓（spec 5.1.5.11 / D111，2026-07-06 拆頁見下）
         pickup-detail.html      · 場次詳情 · 場次基本資訊 + Scanner URL 與密碼 + 核銷紀錄 ✓（spec 5.1.5.15，2026-07-06 新增）
