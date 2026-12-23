@@ -32,6 +32,10 @@
 <link rel="stylesheet" href="ds-components/data-list.css?v=r2.2"><!-- D424：匯出視窗下半部的匯出紀錄列（js/csv-export.js；獨立的 openLog 視窗已於 2026-11-09 退場） -->
 <link rel="stylesheet" href="ds-components/segmented.css?v=r2.2"><!-- D573：匯出視窗的檔案類型（.segmented.radio-cards，js/csv-export.js 動態建立） -->
 <link rel="stylesheet" href="ds-components/radio-card.css?v=r2.2">
+<!-- D607：批量處理（js/orders-bulk.js 動態建立批量列與確認彈窗） -->
+<link rel="stylesheet" href="ds-components/sticky-actions.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/alert.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/chip.css?v=r2.2">
 <link rel="stylesheet" href="shared.css?v=r2.2">
 <style>
   /* F2 工作列版型（對齊電子商店 F3 兩排式）：上排＝匯出＋收合搜尋靠右，下排＝狀態 filter-tabs 獨佔整列。
@@ -42,6 +46,10 @@
   .ord-status-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   /* F3 篩選無結果空狀態（§F3／§頁面狀態「查無符合的訂單」，與帳號層級 .when-empty 分流）*/
   .orders-noresult[hidden]{ display:none; }
+  /* D607 批量確認彈窗：各段用同一個間距，帳號信箱太長時換行 */
+  .ord-bulk { display: grid; gap: var(--sp-16); }
+  .ord-bulk > .field { margin-bottom: 0; }
+  .ord-bulk__mail { overflow-wrap: anywhere; }
 </style>
 <link rel="stylesheet" href="ds-components/detail-sheet.css?v=r2.2">
 </head>
@@ -108,6 +116,8 @@
             </label>
           </div>
           <button class="btn btn--outline" type="button" data-orders-export data-i18n="orders.btn.export">Export</button>
+          <!-- D608 · O45：進入批量編輯；編輯中同一顆改成「完成」、匯出收起（js/orders-bulk.js）。放最右邊，切換時位置不動 -->
+          <button class="btn btn--outline" type="button" data-orders-edit data-feat="O45">Bulk edit</button>
           <!-- 墓碑 2026-12-17（D573）：獨立的「匯出結算報表」鈕（[data-settle-export]，D572）退場——結算報表改成匯出視窗裡的第二種檔案類型（只有 Admin 看得到） -->
           <!-- 墓碑 2026-10-28：「匯出紀錄」鈕（[data-orders-export-log]，D424 決定 4）退場——使用者：「匯出紀錄可以在這（匯出視窗）查看，這裡就不用放」；紀錄改列在匯出視窗下半部（js/csv-export.js confirm） -->
           </div>
@@ -139,9 +149,12 @@
       </section>
 
       <!-- F3 · Order list · product-list（對齊電子商店 F4）· 列操作收進 kebab（⋯）-->
+      <!-- D607 · O45：窄螢幕表頭收起，全選放這裡 -->
+      <div class="product-list__pickall when-data" data-orders-pickall-row data-feat="O45" hidden><label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" data-orders-pickall><span class="zcheck__box"></span></span><span class="zcheck__label"></span></label></div>
       <div class="product-list-scroll">
         <section class="product-list product-list--orders when-data" role="table" aria-label="Orders" data-orders-list>
           <div class="product-list__head" role="row">
+            <div class="product-list__select" role="columnheader"><label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" data-orders-pickall aria-label="Select all matching orders" data-i18n-aria-label="orders.bulk.all.aria"><span class="zcheck__box"></span></span></label></div>
             <div role="columnheader" data-i18n="orders.col.orderid">Order #</div>
             <div role="columnheader" data-i18n="orders.col.items">Contents</div>
             <div role="columnheader" data-i18n="orders.col.customer">Customer</div>
@@ -212,7 +225,7 @@
       if (!list || !window.ztorOrders) return;
       const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const badge = b => '<span class="badge ' + b.cls + '"><span data-i18n="' + b.key + '">' + esc(b.text) + '</span></span>';
-      window.ztorOrders.list().forEach(o => {
+      const drawRow = (row, o) => {
         const href = 'order-detail.html?id=' + encodeURIComponent(o.id);
         /* D411：門票訂單的品項沒有 i18n key（名稱來自活動資料），寫成「活動名 · 票種 ×n」；電子商店品項照舊走 key */
         const lines = o.items.map(it =>
@@ -235,7 +248,6 @@
           : (o.fulfil.length
             ? o.fulfil.map(v => badge(window.ztorOrders.fulfilBadge(v))).join('')
             : '<span class="text-sub">—</span>');
-        const row = document.createElement('div');
         row.className = 'product-list__row product-list__row--link';
         row.setAttribute('role', 'row');
         row.setAttribute('data-order-row', '');
@@ -246,6 +258,7 @@
         row.setAttribute('data-order-types', window.ztorOrders.typesOf(o).join(' '));   /* D411 訂單類型 */
         if (o.pay === 'expired') row.setAttribute('data-feat', 'O40');                  /* D424：已過期列跟著版本閘 */
         row.innerHTML =
+          '<div class="product-list__select" role="cell"><label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" data-order-pick value="' + esc(o.id) + '" aria-label="#' + esc(o.id) + '"><span class="zcheck__box"></span></span></label></div>' +
           '<div class="product-list__cell product-list__order-id" role="cell">#' + esc(o.id) +
             '<button class="btn btn--icon btn--xs product-list__copy" type="button" data-copy="#' + esc(o.id) + '" aria-label="Copy order #" title="Copy order #" data-i18n-aria-label="orders.a.copy" data-i18n-title="orders.a.copy"><i data-lucide="copy" class="ztor-icon"></i></button></div>' +
           '<div class="product-list__cell product-list__items" role="cell">' + lines + '</div>' +
@@ -264,8 +277,9 @@
             '<button class="dropdown__item" type="button" role="menuitem"><i data-lucide="copy" class="ztor-icon"></i><span data-i18n="orders.a.copy">Copy order #</span></button>' +
             '<a class="dropdown__item" role="menuitem" href="earnings.html"><i data-lucide="banknote" class="ztor-icon"></i><span data-i18n="orders.a.earnings">View in Earnings</span></a>' +
           '</div></details></div>';
-        list.appendChild(row);
-      });
+      };
+      window.ztorOrders.list().forEach(o => { const row = document.createElement('div'); drawRow(row, o); list.appendChild(row); });
+      window.ztorOrdersDrawRow = drawRow;   /* D607：批量撤銷後重畫那幾列 */
     })();
 
     /* F1 摘要卡：與清單同吃一份資料（口徑寫在 orders-store.js 的 kpi()） */
@@ -304,7 +318,8 @@
        不含 O44 的版本 view() 回 null，還原成清單第一次畫的內容。 */
     const P = window.ztorParcels, SH = window.ztorShipping;
     const originSel = document.querySelector('[data-orders-origin]');
-    const base = new Map(allRows.map(r => [r, { status: r.dataset.orderStatus, fulfil: r.querySelector('.product-list__ship').innerHTML, shipped: r.querySelector('[data-cell-shipped]').innerHTML }]));
+    const baseOf = r => ({ status: r.dataset.orderStatus, fulfil: r.querySelector('.product-list__ship').innerHTML, shipped: r.querySelector('[data-cell-shipped]').innerHTML });
+    const base = new Map(allRows.map(r => [r, baseOf(r)]));
     const originOn = () => SH.on() && originSel ? originSel.value : '';
     function syncParcels() {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -377,6 +392,7 @@
       if (footer) footer.hidden = shown === 0;
       if (countEl) countEl.textContent = T('orders.footer.count', 'Showing {n} of {m} orders').replace('{n}', shown).replace('{m}', live.length);
       refreshCounts();
+      document.dispatchEvent(new Event('orders:filtered'));   /* D607：不在結果裡的訂單取消勾選 */
     }
     tabsNav.querySelectorAll('.filter-tabs__item').forEach(btn => btn.addEventListener('click', () => {
       tabsNav.querySelectorAll('.filter-tabs__item').forEach(b => {
@@ -403,8 +419,8 @@
        匯出視窗與 CSV 內容掛 O39（🔵 release2.3）；版本閘關閉（release2.2 預覽）時維持舊行為，只回報筆數。 */
     const exportBtn = document.querySelector('[data-orders-export]');
     /* D424 決定 4：匯出紀錄的「篩選條件」——存結構、顯示時才翻譯（js/csv-export.js filterText）。沒有任何篩選＝空陣列（顯示「沒有篩選」） */
-    const filterSummary = ship => {
-      const f = [];
+    const filterSummary = (ship, picked) => {
+      const f = picked ? [{ k: 'csv.log.f.picked', v: 'yes', vk: 'csv.log.f.picked.yes' }] : [];
       if (status !== 'all') f.push({ k: 'csv.log.f.status', v: status, vk: 'orders.status.' + status });
       const from = dFrom && dFrom.value, to = dTo && dTo.value;
       if (from || to) f.push({ k: 'orders.filter.date', v: (from || '…') + ' – ' + (to || '…') });
@@ -415,17 +431,18 @@
       if (ship) f.push({ k: 'csv.log.f.ship', v: 'yes', vk: 'csv.log.f.ship.yes' });
       return f;
     };
-    if (exportBtn) exportBtn.addEventListener('click', () => {
-      const ids = rows.filter(r => !r.hidden).map(r => r.dataset.orderId);
+    /* D607：picked＝勾選的訂單編號；沒給＝照目前篩選結果（工具列的「匯出」） */
+    const openExport = picked => {
+      const ids = picked || rows.filter(r => !r.hidden).map(r => r.dataset.orderId);
       const dev = window.ztorDevState;
       const csvOn = window.ztorCsv && window.ztorOrders && window.ztorOrders.exportTable && !(dev && dev.featOn && !dev.featOn('O39'));
       if (!csvOn) {
-        if (window.ztorToast) window.ztorToast.show(T('orders.export.toast', 'Exporting {n} orders that match your filters').replace('{n}', ids.length));
+        if (window.ztorToast) window.ztorToast.show((picked ? T('orders.export.toast.picked', 'Exporting selected orders ({n})') : T('orders.export.toast', 'Exporting {n} orders that match your filters')).replace('{n}', ids.length));
         return;
       }
       /* D572／D573：周邊結算報表——匯出視窗的第二種檔案類型，只有 Admin（含代管態）看得到；範圍只看訂單日期區間（不看其他篩選），
          已付款與已取消都列，只收商品與純商品組合包 */
-      const settleOn = window.ztorOrders.isAdminView() && window.ztorSettlement && window.ztorXlsx && !(dev && dev.featOn && !dev.featOn('S157'));
+      const settleOn = !picked && window.ztorOrders.isAdminView() && window.ztorSettlement && window.ztorXlsx && !(dev && dev.featOn && !dev.featOn('S157'));
       const sf = dFrom && dFrom.value, st = dTo && dTo.value;
       const sRange = (sf || st) ? (sf || '…') + ' – ' + (st || '…') : '';
       const sFilters = sRange ? [{ k: 'orders.filter.date', v: sRange }] : [];
@@ -447,19 +464,32 @@
         title: T('csv.orders.title', 'Export orders'),
         count: ids.length,
         withShip: true,
-        scope: 'orders', filters: filterSummary(false),   /* 2026-10-28：視窗上半部寫出這次的篩選條件、下半部列這個範圍的匯出紀錄 */
+        scope: 'orders', filters: filterSummary(false, picked), picked: !!picked,   /* 2026-10-28：視窗上半部寫出這次的篩選條件、下半部列這個範圍的匯出紀錄 */
         /* D424 決定 3：確認後右下角「匯出中…」約 1 秒 → 原地轉「匯出完成」並下載；同一刻寫一筆匯出紀錄（ztorCsv.run） */
         onExport: ship => {
           const list = ids.map(id => window.ztorOrders.get(id)).filter(Boolean);
           const name = window.ztorCsv.safeName(T('csv.file.orders', 'Orders')) + '_' +
             window.ztorCsv.fileRange(dFrom && dFrom.value, dTo && dTo.value) + '.xlsx';   /* D574：改 Excel */
           window.ztorCsv.run({
-            scope: 'orders', name: name, count: list.length, filters: filterSummary(ship),
+            scope: 'orders', name: name, count: list.length, filters: filterSummary(ship, picked),
             make: () => { const t = window.ztorOrders.exportTable(list, { ship: ship }); return window.ztorCsv.xlsx(t.headers, t.rows, 'Orders'); }
           });
         }
       });
-    });
+    };
+    if (exportBtn) exportBtn.addEventListener('click', () => openExport());
+    window.ztorOrdersPage = {   /* D607：給 js/orders-bulk.js */
+      visible: () => rows.filter(r => !r.hidden).map(r => r.dataset.orderId),
+      origin: originOn,
+      exportPicked: openExport,
+      refresh: ids => {
+        rows.filter(r => ids.includes(r.dataset.orderId)).forEach(r => { window.ztorOrdersDrawRow(r, window.ztorOrders.get(r.dataset.orderId)); base.set(r, baseOf(r)); });
+        if (window.ztorIcons) window.ztorIcons.applyIcons(document.querySelector('[data-orders-list]'));
+        if (window.applyI18n) window.applyI18n(document.querySelector('[data-orders-list]'));
+        if (window.ztorDevState && window.ztorDevState.regate) window.ztorDevState.regate();
+        redraw();
+      }
+    };
     /* 版本切換（devtools）收起／放出已過期列後重算清單與數量 */
     const redraw = () => {
       syncParcels();
@@ -510,21 +540,21 @@
        原本寫死成 'order-detail.html'，所以點哪一列看到的都是同一筆訂單。 */
     const list = document.querySelector('[data-orders-list]');
     if (list) list.addEventListener('click', e => {
-      if (e.target.closest('.dropdown') || e.target.closest('[data-copy]') || e.target.closest('a')) return;
+      if (e.target.closest('.dropdown') || e.target.closest('[data-copy]') || e.target.closest('a') || e.target.closest('.product-list__select')) return;
       const row = e.target.closest('[data-order-row]');
+      if (row && list.classList.contains('product-list--select')) return row.querySelector('[data-order-pick]').click();   /* D608：批量編輯中點一列＝勾選 */
       if (row) location.href = 'order-detail.html?id=' + encodeURIComponent(row.dataset.orderId || '');
     });
 
     /* 訂單編號旁的複製鈕：複製編號、短暫顯示「已複製」、阻止整列開啟 */
-    document.querySelectorAll('[data-copy]').forEach(btn => {
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const txt = btn.getAttribute('data-copy') || '';
-        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-        const prev = btn.getAttribute('title');
-        btn.setAttribute('title', T('orders.a.copied', 'Copied'));
-        window.setTimeout(() => btn.setAttribute('title', prev), 1200);
-      });
+    if (list) list.addEventListener('click', e => {   /* 委派：批量撤銷會重畫列（D607） */
+      const btn = e.target.closest('[data-copy]');
+      if (!btn) return;
+      const txt = btn.getAttribute('data-copy') || '';
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      const prev = btn.getAttribute('title');
+      btn.setAttribute('title', T('orders.a.copied', 'Copied'));
+      window.setTimeout(() => btn.setAttribute('title', prev), 1200);
     });
 
     redraw();
@@ -541,5 +571,6 @@
 <script src="partials/date-input.js?v=r2.2"></script>
 <script src="js/zselect.js?v=r2.2"></script>
 <script src="js/toast.js?v=r2.2"></script>
+<script src="js/orders-bulk.js?v=r2.2"></script><!-- D607、D608 · O45：批量編輯 -->
 </body>
 </html>

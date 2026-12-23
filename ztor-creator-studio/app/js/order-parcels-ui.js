@@ -5,7 +5,7 @@
    只服務 order-detail.html，元件全用既有的：
      包裹區塊＝card--muted ＋ kv ＋ data-list ＋ ptl（時間軸，軸點 pmark）
      建立出貨單＝pattern 5.1.8 第 1 類「填寫送出」：payout-dialog--wide ＋ __head--steps（標題列放三步驟）
-     選包裹＝pattern 5.1.8 第 9 類「選擇做法」（selection-card）：頁首按鈕按下時待出貨的包裹有兩個以上才出現
+     選包裹＝pattern 5.1.8 第 9 類「選擇做法」（selection-card）：頁首按鈕按下時可處理的包裹有兩個以上才出現
      出貨單與交寄（建好之後再打開）＝同一個彈窗的步驟 3，不放步驟條
      取消出貨單＝ztorDialog.confirm（5.1.11 破壞性確認）
    字都帶變數或依狀態換，整段用 T() 畫，換語言時（i18n:applied）整段重畫；重畫裡不可呼叫 applyI18n（會無限迴圈）。
@@ -98,13 +98,27 @@
       itemRows(p, !live) + '<div>' + facts + '</div>' +
       (p.tracking ? trackingField(p) : '') + timeline(p) + '</article>';
   }
-  /* 頁首「建立出貨單」（D604）：有待出貨的包裹才出現；未付款時停用並說明原因 */
-  var pending = function () { return P.enabled(order) && order.pay !== 'expired' ? P.of(order).filter(function (p) { return p.stage === 'toship'; }) : []; };
+  /* 頁首按鈕（D604、D605）：跟著包裹走到哪一步換字與動作，與包裹卡上的按鈕同一組字。
+     有待出貨 → 建立出貨單；都建好、還沒寄出 → 列印與交寄；都寄出了 → 出貨文件（次要樣式）。未付款時停用並說明原因 */
+  function headStep() {
+    var all = P.enabled(order) && order.pay !== 'expired' ? P.of(order) : [];
+    var at = function (st) { return all.filter(function (p) { return p.stage === st && P.items(order, p).length; }); };
+    var ship = at('toship'), label = at('label');
+    if (ship.length) return { act: 'create', list: ship, key: 'od.pc.create', text: 'Create label', icon: 'truck' };
+    if (label.length) return label.some(canArrange)
+      ? { act: 'docs', list: label, key: 'od.pc.docs-handover', text: 'Print & hand over', icon: 'file-text' }
+      : { act: 'docs', list: label, key: 'od.pc.docs', text: 'Documents', icon: 'file-text' };
+    return { act: 'docs', list: all, key: 'od.pc.docs', text: 'Documents', icon: 'file-text', quiet: true };
+  }
   function renderHead() {
     var b = document.getElementById('od-label-open'); if (!b) return;
-    var unpaid = order.pay === 'unpaid';
-    b.hidden = !pending().length; b.disabled = unpaid;
+    var h = headStep(), unpaid = order.pay === 'unpaid';
+    b.hidden = !h.list.length; b.disabled = unpaid;
+    b.classList.toggle('btn--primary', !h.quiet); b.classList.toggle('btn--outline', !!h.quiet);
+    b.innerHTML = icon(h.icon) + '<span data-i18n="' + h.key + '">' + esc(T(h.key, h.text)) + '</span>';
+    if (window.ztorIcons) window.ztorIcons.applyIcons(b);
     if (unpaid) b.title = T('od.pc.unpaid', 'You can create labels once the buyer has paid.'); else b.removeAttribute('title');
+    if (window.ZtorDetailTopbar && window.ZtorDetailTopbar.fit) window.ZtorDetailTopbar.fit();   /* 字長變了，懸浮列重量一次 */
   }
   function render() {
     if (!host) return;
@@ -151,9 +165,10 @@
   var errLine = function (id, on, text) { return '<div class="field__error" id="' + id + '"' + (on ? '' : ' hidden') + '>' + esc(text) + '</div>'; };
 
   function step0() {
-    return '<div class="selection-grid">' + pending().map(function (p) {
+    return '<div class="selection-grid">' + headStep().list.map(function (p) {
+      var b = P.badge(p.stage);
       return '<button class="selection-card" type="button" data-lb-pick="' + p.no + '"><span class="selection-card__title">' + esc(parcelName(p)) + '</span>' +
-        '<span class="selection-card__sub">' + esc(fill(T('od.lb.pick.from', 'Ships from {place}'), { place: originName(p) })) + '</span>' +
+        '<span class="selection-card__sub">' + esc(fill(T('od.lb.pick.from', 'Ships from {place}'), { place: originName(p) }) + (p.stage === 'toship' ? '' : ' · ' + T(b.key, b.text))) + '</span>' +
         P.items(order, p).map(function (x) { return '<span class="selection-card__sub">' + esc(itemName(x) + ' × ' + x.qty) + '</span>'; }).join('') + '</button>';
     }).join('') + '</div>';
   }
@@ -205,6 +220,34 @@
     return '<div class="data-list__row"><div class="data-list__row-main"><div class="data-list__body"><div class="data-list__title">' + esc(title) + '</div>' + (sub ? '<div class="data-list__meta">' + esc(sub) + '</div>' : '') + '</div></div>' +
       '<span class="od-pc__acts"><button class="btn btn--ghost btn--sm" type="button" data-lb-doc="print:' + id + '">' + esc(T('od.lb.print', 'Print')) + '</button><button class="btn btn--outline btn--sm" type="button" data-lb-doc="download:' + id + '">' + icon('download') + '<span>' + esc(T('od.lb.download', 'Download')) + '</span></button></span></div>';
   }
+  /* 寄到信箱（D606）：這個包裹的兩份文件一起寄。寄送中與結果記在包裹上，關掉彈窗再打開仍看得到；只換這一列，不動還沒存的交寄選擇 */
+  function mailRow(p) {
+    return '<div class="data-list__row" data-lb-mailrow><div class="data-list__row-main"><div class="data-list__body"><div class="data-list__title">' + esc(T('od.lb.mail', 'Account email')) + '</div>' +
+      '<div class="data-list__meta od-lb__mail">' + esc(P.accountEmail) + '</div>' +
+      '<div class="data-list__meta od-lb__mail">' + esc(p.mailedAt ? fill(T('od.lb.mail.sent', 'Sent {at}'), { at: p.mailedAt }) : T('od.lb.mail.what', 'Label and invoice in one email')) + '</div>' +
+      (p.mailFail ? '<div class="field__error" role="alert">' + esc(T('od.lb.mail.fail', 'Email not sent. Try again.')) + '</div>' : '') + '</div></div>' +
+      '<span class="od-pc__acts"><button class="btn btn--outline btn--sm" type="button" data-lb="mail"' + (p.mailing ? ' disabled aria-busy="true"' : '') + '>' + icon('mail') + '<span>' +
+      esc(p.mailing ? T('od.lb.mail.sending', 'Sending…') : p.mailedAt ? T('od.lb.mail.again', 'Send again') : T('od.lb.mail.send', 'Send by email')) + '</span></button></span></div>';
+  }
+  function redrawMail(p) {
+    var row = W && W.p === p && modal.querySelector('[data-lb-mailrow]'); if (!row) return;
+    var now = document.activeElement, keep = row.contains(now) || now === document.body;
+    row.outerHTML = mailRow(p);
+    if (window.ztorIcons) window.ztorIcons.applyIcons(modal);
+    if (keep) focusOn('[data-lb="mail"]');
+  }
+  function mail(p) {
+    if (p.mailing) return;
+    var label = p.events;   /* 每張出貨單各有一份紀錄；取消會換掉，重建後追蹤編號可能相同，所以不比編號 */
+    p.mailing = true; p.mailFail = false; redrawMail(p);
+    setTimeout(function () {
+      if (p.events !== label) return;   /* 寄送途中出貨單被取消：不留寄出紀錄 */
+      p.mailing = false;
+      p.mailFail = !P.mailDocs(order, p).ok;
+      redrawMail(p);
+      if (!p.mailFail) toast(fill(T('od.lb.toast.mail', 'Documents sent to {mail}.'), { mail: P.accountEmail }));
+    }, 900);
+  }
   function step3() {
     var p = W.p, c = P.courier(p.courier), papers = [['a4', 'A4'], ['4x6', '4 × 6 in']], way = '';
     if (p.stage === 'label') {
@@ -226,13 +269,13 @@
       section(T('od.pc.docs', 'Documents'), '<div class="segmented" role="radiogroup" aria-label="' + esc(T('od.lb.paper', 'Label paper size')) + '">' + papers.map(function (o) {
           var sel = W.paper === o[0];
           return '<button type="button" class="segmented__btn' + (sel ? ' segmented__btn--active' : '') + '" role="radio" aria-checked="' + sel + '" data-lb-paper="' + o[0] + '">' + o[1] + '</button>';
-        }).join('') + '</div>', '<div class="data-list">' + docRow(T('od.lb.label', 'Shipping label'), W.paper === 'a4' ? 'A4' : '4 × 6 in', 'label') + docRow(T('od.lb.invoice', 'Commercial invoice'), 'A4', 'invoice') + '</div>', trackingField(p)) + way;
+        }).join('') + '</div>', '<div class="data-list">' + docRow(T('od.lb.label', 'Shipping label'), W.paper === 'a4' ? 'A4' : '4 × 6 in', 'label') + docRow(T('od.lb.invoice', 'Commercial invoice'), 'A4', 'invoice') + mailRow(p) + '</div>', trackingField(p)) + way;
   }
   function draw(keep) {
     if (!W) return;
     var body = modal && modal.querySelector('.payout-dialog__body'), top = keep && body ? body.scrollTop : 0;
     var bare = W.docsOnly || W.step === 0;
-    var title = W.step === 0 ? T('od.lb.pick.title', 'Which parcel is this label for?') : W.docsOnly ? parcelName(W.p) : T('od.pc.create', 'Create label');
+    var title = W.step === 0 ? (headStep().act === 'create' ? T('od.lb.pick.title', 'Which parcel is this label for?') : T('od.lb.pick.docs', 'Which parcel do you want to open?')) : W.docsOnly ? parcelName(W.p) : T('od.pc.create', 'Create label');
     var quit = '<button class="btn btn--ghost btn--sm" type="button" data-lb="close">' + esc(T('dlg.cancel', 'Cancel')) + '</button>';
     var foot = W.step === 0 ? quit : W.step === 1
       ? (W.picked ? '<button class="btn btn--ghost btn--sm" type="button" data-lb="repick">' + esc(T('od.lb.back', 'Back')) + '</button>' : quit) + '<button class="btn btn--primary btn--sm" type="button" data-lb="next">' + esc(T('wiz.next', 'Next')) + '</button>'
@@ -250,8 +293,8 @@
   var focusOn = function (sel) { var el = modal.querySelector(sel); if (el) el.focus(); };
   function show() { modal.hidden = false; document.body.classList.add('is-modal-open'); }
   function openHead() {
-    var list = pending();
-    if (list.length === 1) openCreate(list[0], 'head'); else if (list.length) openPick();
+    var h = headStep();
+    if (h.list.length > 1) openPick(); else if (h.list.length) (h.act === 'create' ? openCreate : openDocs)(h.list[0], 'head');
   }
   function openPick(no) {
     W = { back: 'head', step: 0, errs: {} };
@@ -277,7 +320,7 @@
     modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('is-modal-open');
     var head = no === 'head' && document.getElementById('od-label-open');
     var btn = head ? (head.hidden ? host.querySelector('[data-pc].btn--primary') || host.querySelector('[data-pc]') : head) : host.querySelector('[data-pc="' + no + '"].btn--primary') || host.querySelector('[data-pc="' + no + '"]');
-    /* 出貨單都建完時頁首按鈕已收起；包裹卡若在沒打開的分頁裡也接不到焦點，改落在目前的分頁鈕 */
+    /* 頁首按鈕收起時（例：品項都撤銷）；包裹卡若在沒打開的分頁裡也接不到焦點，改落在目前的分頁鈕 */
     if (!btn || !btn.offsetParent) btn = document.querySelector('[role="tab"][data-od-tab-for][aria-selected="true"], [role="tab"][aria-controls^="od-"][aria-selected="true"]');
     if (btn) btn.focus();
   }
@@ -314,7 +357,8 @@
     var D = window.ztorDialog;
     D.confirm({
       title: fill(T('od.pc.cancel.title', 'Cancel the label for {parcel}?'), { parcel: parcelName(p) }),
-      body: T('od.pc.cancel.body', 'The parcel goes back to To ship and needs a new label.') + (p.pickup && p.pickup.type === 'pickup' ? '\n' + T('od.pc.cancel.pickup', 'The booked pickup is cancelled too.') : ''),
+      body: T('od.pc.cancel.body', 'The parcel goes back to To ship and needs a new label.') + (p.pickup && p.pickup.type === 'pickup' ? '\n' + T('od.pc.cancel.pickup', 'The booked pickup is cancelled too.') : '') +
+        (p.mailedAt || p.mailing ? '\n' + T('od.pc.cancel.mailed', 'The label already emailed stops working. Don’t use it.') : ''),
       okLabel: T('od.pc.cancel', 'Cancel label'), cancelLabel: T('od.pc.cancel.keep', 'Keep label'), danger: true
     }).then(function (yes) {
       if (!yes) return;
@@ -341,13 +385,13 @@
     var b = e.target.closest('[data-lb]');
     if (b) {
       var act = b.dataset.lb;
-      if (act === 'close') close(); else if (act === 'repick') openPick(W.p.no); else if (act === 'next') next(); else if (act === 'buy') buy(); else if (act === 'done') done();
+      if (act === 'close') close(); else if (act === 'repick') openPick(W.p.no); else if (act === 'next') next(); else if (act === 'buy') buy(); else if (act === 'done') done(); else if (act === 'mail') mail(W.p);
       else if (act === 'nopickup') { P.setPickup(W.p, null); setHandover(W.p); W.errs = {}; changed(); draw(true); focusOn('[data-lb-way]'); toast(T('od.lb.toast.nopickup', 'Pickup cancelled.')); }
       else if (act === 'back') { W.step = 1; W.errs = {}; draw(); focusOn('#od-lb-kg'); }
       return;
     }
     var pick = e.target.closest('[data-lb-pick]');
-    if (pick) { openCreate(byNo(pick.dataset.lbPick), 'head', true); return; }
+    if (pick) { (headStep().act === 'create' ? openCreate : openDocs)(byNo(pick.dataset.lbPick), 'head', true); return; }
     var paper = e.target.closest('[data-lb-paper]');
     if (paper) { W.paper = paper.dataset.lbPaper; draw(true); focusOn('[data-lb-paper="' + W.paper + '"]'); return; }
     var way = e.target.closest('[data-lb-way]');

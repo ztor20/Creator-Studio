@@ -105,6 +105,7 @@ html[data-embed] .list-toolbar {
   align-self: center;
   margin-left: auto;
   display: flex;
+  justify-content: flex-end;
   gap: var(--sp-12);
   align-items: center;
 }
@@ -112,6 +113,11 @@ html[data-embed] .list-toolbar {
    而是一組篩選控制項（日期區間、下拉）。tabs 自己有 14px 內距、所以殼層左邊只留 8px；篩選控制項沒有，
    左邊補成與右邊同樣的 --sp-20。左側群組垂直置中（殼層是 align-items:stretch，給 tabs 撐底線用）。 */
 .list-toolbar--filters { padding-inline: var(--sp-20); }
+/* 2026-12-23（D608）：多了「批量編輯」後，中等寬度一排放不下——動作群掉到第二排靠右，篩選不再被壓扁、日期不再斷成兩行。
+   放得下時跟原本一樣是 58px 一排。 */
+.list-toolbar--filters { height: auto; min-height: 58px; flex-wrap: wrap; align-items: center; column-gap: var(--sp-12); row-gap: var(--sp-8); padding-block: var(--sp-10); }
+.list-toolbar--filters .list-toolbar__filters { flex-wrap: wrap; }
+.list-toolbar--filters .date-range { flex-wrap: nowrap; }
 .list-toolbar__filters {
   flex: 0 1 auto;
   min-width: 0;
@@ -223,6 +229,10 @@ html[data-embed] .list-toolbar {
     justify-content: flex-end;
     flex-wrap: wrap;
   }
+  .list-toolbar--filters { flex-wrap: nowrap; align-items: stretch; }
+  .list-toolbar--filters .list-toolbar__filters { align-self: stretch; }
+  .list-toolbar--filters .list-toolbar__filters > .list-status-row__sep { display: none; }   /* 會換行，直線沒有兩側可以分 */
+  .list-toolbar--filters .list-toolbar__actions { margin-top: 0; }
 }
 
 /* ============================================================

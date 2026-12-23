@@ -19,12 +19,13 @@
      quote(parcel, w, d)       依重量尺寸報價
      buy(order, parcel, spec)  建立出貨單 → { ok } 或 { ok:false, code }
      cancelLabel(order, parcel)→ { ok } 或 { ok:false, code:'collected' }
+     mailDocs(order, parcel)   → { ok }：把出貨單與商業發票寄到藝人的帳號信箱（D606），成功時記 parcel.mailedAt
      setPickup(parcel, value)  { type:'pickup', slot } 或 { type:'dropoff' } 或 null
 
    示範情境（id → 看什麼）
      10485 兩個包裹、兩個出貨地　10482 一個已送達＋一個待出貨、原物流商停用要換　10489 組合成員也進包裹；第一次建立失敗、再試成功
      10479 出貨單已建立、已約收件，但物流商其實已收到（取消會失敗）　10476 收件電話被退
-     10490 用了免運，出貨單成本從淨額扣　10470 美國、配送異常、有預付關稅　10472 配送中＋現場領取　10477 已出貨、舊的一行地址
+     10490 用了免運，出貨單成本從淨額扣　10470 美國、配送異常、有預付關稅；第一次寄到信箱會失敗、再按成功　10472 配送中＋現場領取　10477 已出貨、舊的一行地址
    ============================================================ */
 (function () {
   'use strict';
@@ -109,7 +110,7 @@
     'ZT-10479': [{ from: 'tpe', courier: 'tcat', stage: 'label', tracking: '9021-4478-3627', cost: 4.0, collected: true,
       pickup: { type: 'pickup', slot: '2026-06-12 14:00–18:00' }, events: [['created', '2026-06-11 11:30']] }],
     'ZT-10476': [{ from: 'tpe', courier: 'tcat', fail: 'phone' }],
-    'ZT-10490': [{ from: 'tpe', courier: 'tcat' }],
+    'ZT-10490': [{ from: 'hkg', courier: 'sf', stage: 'label', tracking: '9021-4478-3704', cost: 5.2, events: [['created', '2026-06-12 09:40']] }],   /* D607：批量寄出貨單要有兩張已建立的、出自兩個地址 */
     'ZT-10472': [{ from: 'tpe', courier: 'tcat', stage: 'out', tracking: '9021-4478-3418', cost: 3.6,
       events: [['out', '2026-06-07 08:50'], ['depot', '2026-06-07 06:15'], ['picked', '2026-06-06 17:20'], ['created', '2026-06-06 10:02']] }],
     'ZT-10470': [{ from: 'tpe', courier: 'dhl', stage: 'exception', tracking: 'JD0140126390', cost: 14.5,
@@ -268,9 +269,20 @@
   function cancelLabel(order, p) {
     if (p.stage !== 'label') return { ok: false, code: 'collected' };
     if (p.collected) return { ok: false, code: 'collected' };
-    p.stage = 'toship'; p.tracking = ''; p.costC = 0; p.pickup = null; p.events = []; p.kg = 0; p.dim = null;
+    p.stage = 'toship'; p.mailedAt = ''; p.mailFail = p.mailing = false; p.tracking = ''; p.costC = 0; p.pickup = null; p.events = []; p.kg = 0; p.dim = null;
     return { ok: true };
   }
+
+  /* 寄到信箱（D606）：收件固定是藝人的帳號 Email（設定頁 F1，與 settings.html 同一筆示範值），Admin 代管時也一樣 */
+  var ACCOUNT_EMAIL = 'maya@九龍夜行.studio', mailFailed = {};
+  function mailDocs(order, p) {
+    if (order.id === 'ZT-10470' && !mailFailed[p.no]) { mailFailed[p.no] = true; return { ok: false }; }
+    p.mailedAt = NOW;
+    return { ok: true };
+  }
+
+  /* 批量寄（D607）：多個包裹的文件合成一封信，整封成功或整封沒寄 */
+  function mailBatch(ps) { ps.forEach(function (p) { p.mailedAt = NOW; p.mailFail = false; }); }
 
   /* 日期一律用示範的「現在」推；回 'YYYY-MM-DD' */
   function dayPlus(n) {
@@ -294,7 +306,7 @@
 
   window.ztorParcels = {
     enabled: enabled, of: of, items: items, stageOf: stageOf, shippedAny: shippedAny, parcelsOfItem: parcelsOfItem,
-    orderStage: orderStage, view: view, money: money, defaults: defaults, quote: quote, buy: buy, cancelLabel: cancelLabel,
+    orderStage: orderStage, view: view, money: money, defaults: defaults, quote: quote, buy: buy, cancelLabel: cancelLabel, mailDocs: mailDocs, mailBatch: mailBatch, accountEmail: ACCOUNT_EMAIL,
     setPickup: function (p, v) { p.pickup = v; },
     slots: slots, expected: expected,
     address: function (order) { return ADDRESS[order.id] || null; },
