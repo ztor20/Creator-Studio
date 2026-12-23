@@ -54,7 +54,10 @@ merge 一律由具 merge 權限的協作者在 GitHub 上操作。各協作者�
 - 功能表 tier（`app/feature-scope-map.md` 的 Tier 欄）：
   - `🟢 release2.2`：已交付
   - `🔵 release2.3`：活動（已凍結）
-  - `🟣 release2.4`：粉絲管理＋媒體庫（2026-10-23 起；目前開發版本）
+  - `🟣 release2.4`：粉絲管理＋媒體庫（2026-10-23 起；2026-12-23 凍結）
+  - `🟡 release2.41`：忠誠點數掛到電子商店與活動（2026-12-23 起；需求確認中）
+  - `🟠 release2.5`：寄送與訂單批量處理（2026-12-23 起；目前開發版本）
+  - 後面的版本包含前面的版本：release2.5 網址顯示 🟢🔵🟣🟡🟠 全部。
   - `⚪ TBD`：未排定
   - `⚫ 退場`
 - 新功能做出來就掛 `data-feat` 標記並登記在 `feature-scope-map.md`（預設 ⚪ 未排定），否則交付版網址會多顯示不在範圍的東西。
@@ -72,6 +75,7 @@ merge 一律由具 merge 權限的協作者在 GitHub 上操作。各協作者�
     - 選不同步 → 只標 release2.3（只改在 release2.3 與最終版）。
   - 改到 `🔵 release2.3` 的功能 → 標 release2.3（release2.3 凍結後同樣先問）。
   - 改到 `🟣 release2.4` 的功能 → 標 release2.4（release2.4 凍結後同樣先問）。
+  - 改到 `🟡 release2.41`、`🟠 release2.5` 的功能 → 標對應的 release 編號。
   - 只改 `⚪ TBD` 或沒掛功能標記的 → 不標。
 - `collab.sh` 開 PR 時讀這次新增條目的標籤，貼成 GitHub PR 標籤，PR 內文列出新增條目的標題。標到已凍結的交付版時，結尾提醒用 `release-port.sh` 搬。
 
