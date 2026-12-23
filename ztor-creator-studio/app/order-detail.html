@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>#ZT-10482 · Order detail · Ztor</title>
 <script src="js/theme.js?v=r2.2"></script>
+<script src="js/detail-topbar.js?v=r2.2"></script>
 <script src="js/row-disclosure.js?v=r2.2"></script>
 <link rel="stylesheet" href="ds-components/_tokens.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/fonts.css?v=r2.2">
@@ -21,10 +22,12 @@
 <link rel="stylesheet" href="ds-components/zselect.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/form-grid.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/segmented.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/tabs.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/list-toolbar.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/selection-card.css?v=r2.2"><!-- 分頁列（D602）：底線分頁坐在工作列殼裡，同商品詳情的設定分頁 -->
 <link rel="stylesheet" href="ds-components/status-axes.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/payout-modal.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/checkbox.css?v=r2.2">
-<link rel="stylesheet" href="ds-components/sticky-actions.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/field-system.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/kv-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/empty-stub.css?v=r2.2">
@@ -145,7 +148,7 @@
   /* 墓碑（2026-09-09，D253）：§2.6 退款 popup 的 .od-refund-branch／.od-refund-pick
      版面規則隨退款動作全面退場一起移除——平台不提供退款動作，作廢（§2.8）是唯一取消
      路徑，見 documents/decisions.md D253。 */
-  /* ── 包裹區塊與建立運單（D583、D584 · O44）── 只有這頁用的排版；元件本身不改 */
+  /* ── 包裹區塊與建立出貨單（D583、D584 · O44）── 只有這頁用的排版；元件本身不改 */
   .od-pc { display:flex; flex-direction:column; gap: var(--sp-16); padding: var(--sp-16); }
   .od-pc__head { display:flex; align-items:center; flex-wrap:wrap; gap: var(--sp-8); }
   .od-pc__title { margin:0; font-size: var(--fs-14); font-weight: var(--fw-semibold); }
@@ -170,11 +173,37 @@
 
       <!-- §2.1 導航與返回脈絡 -->
       <!-- §2.1：從活動詳情的交易明細打開（?from=event&ev=<活動>）時，返回鈕與麵包屑改回到該活動的交易明細（D411）；#625 從粉絲詳情消費紀錄打開（?from=fan&fan=&fname=）時回到該粉絲的消費紀錄；見頁末 renderBack -->
+      <!-- 頂列（2026-12-23 使用者：「改成像商品詳情或活動詳情下滑以後，上面懸浮的設計，並且要在懸浮左側放上訂單編號和訂單狀態」）：
+           麵包屑與頁面動作同一列；頁首捲掉後這一列浮在上方，左側換成訂單編號＋狀態，分頁列捲到底下時也收進來（js/detail-topbar.js）。
+           原本底部浮出的 sticky-actions 撤除，頁面動作只剩一個家。 -->
+      <div class="detail-topbar">
       <div class="page-crumb page-crumb--back">
         <a class="btn btn--icon-circle btn--sm page-crumb__back" href="orders.html" data-od-back aria-label="Back to previous level" data-i18n-aria-label="crumb.back" title="Back to previous level" data-i18n-title="crumb.back"><i data-lucide="chevron-left" class="ztor-icon"></i></a>
         <a href="e-shop.html" class="card__link" data-od-crumb-1 data-i18n="od.crumb.eshop">E-Shop</a> <span style="margin:0 6px">/</span>
         <a href="orders.html" class="card__link" data-od-crumb-2 data-i18n="od.crumb.orders">Order management</a> <span style="margin:0 6px">/</span>
         <span data-od-crumb-id>#ZT-10482</span>
+      </div>
+        <div class="detail-topbar__mini" data-od-mini hidden>
+          <span class="detail-topbar__name" data-od-mini-id></span>
+          <!-- 狀態＝頁首那一組徽章的複本，頁末腳本跟著頁首同步 -->
+          <span class="status-axes status-axes--split detail-topbar__status" data-od-mini-status></span>
+        </div>
+        <div class="detail-topbar__tabs" data-dock-tabs></div>
+        <div class="page-intro__actions">
+          <!-- 墓碑（2026-09-09，D253）：頁首 Refund 主操作退場——平台不提供任何退款動作，
+               取消訂單品項的唯一路徑是 §2.8 作廢（見下方品項列的作廢鈕）。 -->
+          <!-- 純數位訂單沒有出貨動作（§2.5「數位商品呈現下載／存取權限的交付狀態」）：
+               同一顆按鈕改叫「數位交付」、開的是唯讀的交付狀態彈窗 -->
+          <!-- §2.2 重寄訂單信（D411）：只有 Admin 代管態能按；創作者本人看得到但停用、title 說明要聯繫 Admin（同 §2.8 撤銷）。
+               停用與否由頁末 renderResend() 依 adminScope() 決定；按下開 #od-resend-modal 確認收件信箱 -->
+          <!-- §2.8 整單撤銷（D414）：只有 Admin 代管態能按；創作者本人看得到但停用。停用原因寫在 title（同品項撤銷鈕）：
+               有品項已完成履約／已撤銷、含門票品項、訂單已取消、非 Admin。狀態由頁末 renderWhole() 依 S.wholeVoidState() 與 adminScope() 決定 -->
+          <!-- 建立出貨單（D604 · O44）：有待出貨的包裹才出現；兩個以上先跳彈窗選包裹。顯隱與動作在 js/order-parcels-ui.js -->
+          <button class="btn btn--primary" type="button" id="od-label-open" data-dock-icon-narrow data-feat="O44" hidden><i data-lucide="truck" class="ztor-icon"></i><span data-i18n="od.pc.create">Create label</span></button>
+          <button class="btn btn--soft btn--destructive" type="button" id="od-void-whole-open" data-dock-icon-narrow data-feat="O38"><i data-lucide="ban" class="ztor-icon"></i><span data-i18n="od.void.whole.btn">Void whole order</span></button>
+          <button class="btn btn--outline" type="button" id="od-resend-open" data-dock-icon-narrow data-feat="O37"><i data-lucide="mail" class="ztor-icon"></i><span data-i18n="od.resend.btn">Resend order email</span></button>
+          <button class="btn btn--primary" id="od-ship-open" data-i18n="od.btn.ship">Mark shipped</button>
+        </div>
       </div>
 
       <!-- §2.2 訂單基本資料 -->
@@ -196,25 +225,23 @@
             <span class="status-axes" id="od-pay-badges"><span class="badge badge--success"><span data-i18n="orders.pay.paid">Paid</span></span></span>
           </div>
         </div>
-        <div class="page-intro__actions">
-          <!-- 墓碑（2026-09-09，D253）：頁首 Refund 主操作退場——平台不提供任何退款動作，
-               取消訂單品項的唯一路徑是 §2.8 作廢（見下方品項列的作廢鈕）。 -->
-          <!-- 純數位訂單沒有出貨動作（§2.5「數位商品呈現下載／存取權限的交付狀態」）：
-               同一顆按鈕改叫「數位交付」、開的是唯讀的交付狀態彈窗 -->
-          <!-- §2.2 重寄訂單信（D411）：只有 Admin 代管態能按；創作者本人看得到但停用、title 說明要聯繫 Admin（同 §2.8 撤銷）。
-               停用與否由頁末 renderResend() 依 adminScope() 決定；按下開 #od-resend-modal 確認收件信箱 -->
-          <!-- §2.8 整單撤銷（D414）：只有 Admin 代管態能按；創作者本人看得到但停用。停用原因寫在 title（同品項撤銷鈕）：
-               有品項已完成履約／已撤銷、含門票品項、訂單已取消、非 Admin。狀態由頁末 renderWhole() 依 S.wholeVoidState() 與 adminScope() 決定 -->
-          <button class="btn btn--soft btn--destructive" type="button" id="od-void-whole-open" data-feat="O38"><i data-lucide="ban" class="ztor-icon"></i><span data-i18n="od.void.whole.btn">Void whole order</span></button>
-          <button class="btn btn--outline" type="button" id="od-resend-open" data-feat="O37"><i data-lucide="mail" class="ztor-icon"></i><span data-i18n="od.resend.btn">Resend order email</span></button>
-          <button class="btn btn--primary" id="od-ship-open" data-i18n="od.btn.ship">Mark shipped</button>
-        </div>
       </div>
 
       <!-- §2.3 / §2.4 詳情兩欄（detail-rail 版型殼）：左主欄＝品項明細（含金額拆解），右欄＝買家資訊 -->
       <div class="detail-grid">
         <div class="detail-main">
 
+          <!-- §3 三個分頁（D602，2026-12-23 使用者裁決）：品項明細／物流狀態（包裹）／門票資料，右欄不屬於任何分頁、切換時都在。
+               沒有包裹或門票的訂單不出現那個分頁；只剩品項明細時整條收起。切換邏輯在頁末「訂單詳情分頁」。 -->
+          <div class="list-toolbar" data-od-tabs data-dock-source hidden>
+            <nav class="tabs tabs--underline-short tabs--underline-label" role="tablist" aria-label="Order sections" data-i18n-aria-label="od.tab.label">
+              <button type="button" class="tabs__item tabs__item--active" role="tab" id="od-tab-items" aria-controls="od-items" aria-selected="true"><span data-i18n="od.items.sub.items">Order items</span></button>
+              <button type="button" class="tabs__item" role="tab" id="od-tab-parcels" aria-controls="od-shipping" aria-selected="false" tabindex="-1" data-od-tab-for="od-parcels" data-hash="#shipping" hidden><span data-i18n="od.tab.shipping">Shipping</span></button>
+              <button type="button" class="tabs__item" role="tab" id="od-tab-tickets" aria-controls="od-ticketing" aria-selected="false" tabindex="-1" data-od-tab-for="od-tickets" data-hash="#tickets" hidden><span data-i18n="od.tk.title">Tickets</span></button>
+            </nav>
+          </div>
+
+          <div class="tab-panel tab-panel--active" id="od-items" role="tabpanel" aria-labelledby="od-tab-items">
           <!-- §2.3.1 品項明細（Order items）＋ §2.3.2 金額拆解合併於同區塊（B 反饋）：
                商品列表下接金額拆解，右下角常駐「在收入管理查看」入口（取代原 §2.3.3 收入對帳獨立區塊）。 -->
           <section class="form-section form-section--outlined">
@@ -223,7 +250,7 @@
                  與建立項目頁「預算分配」標題列右掛徽章同一個做法，不另立樣式。 -->
             <div class="form-section__head form-section__head--actions">
               <div class="form-section__head-titles">
-                <h3 class="form-section__title" data-i18n="od.items.sub.items">Order items</h3>
+                <h3 class="form-section__title" data-od-tab-title data-i18n="od.items.sub.items">Order items</h3>
                 <p class="form-section__sub" data-i18n="od.sec.items.sub">Quantities, fulfilment and amount breakdown.</p>
               </div>
               <span class="chip chip--static" data-od-count>2 items</span>
@@ -253,10 +280,6 @@
                  改成整寬的一層入口（layer-link，見下方 data-od-earn-link）。這個 div 只剩已過期訂單的「不計收入」說明。 -->
             <div class="od-amt-foot" data-od-amt-note hidden></div>
           </section>
-          <!-- §2.5 包裹（D583、D584 · O44）：同一個出貨地址的寄送品項合成一個包裹，各自建立運單、各自追蹤。
-               內容由 js/order-parcels-ui.js 產生；沒有寄送品項、或訂單已過期時整區收起。
-               不含 O44 的版本照舊用頁首「標記出貨」＋ #od-ship-modal。 -->
-          <section class="form-section form-section--outlined" id="od-parcels" data-feat="O44" hidden></section>
           <!-- 2026-12-17 使用者：「移到下面變成一個 layer 的按鈕」——收入管理入口從卡內右下的小按鈕，改成卡片下方獨立一層的
                整寬入口（元件 layer-link，ds-specs/4.248）。已過期訂單不計收入，入口收起（D424 決定 1）。 -->
           <a class="layer-link" href="earnings.html" data-od-earn-link>
@@ -264,14 +287,23 @@
             <span class="layer-link__body"><span class="layer-link__title" data-i18n="od.amt.cta.title">View in Earnings</span><span class="layer-link__hint" data-i18n="od.amt.cta.hint">Where this order's revenue is recorded and settled</span></span>
             <span class="layer-link__arrow"><i data-lucide="arrow-right" class="ztor-icon"></i></span>
           </a>
+          </div><!-- /品項明細 -->
 
+          <div class="tab-panel" id="od-shipping" role="tabpanel" aria-labelledby="od-tab-parcels">
+          <!-- §2.5 包裹（D583、D584 · O44）：同一個出貨地址的寄送品項合成一個包裹，各自建立出貨單、各自追蹤。
+               內容由 js/order-parcels-ui.js 產生；沒有寄送品項、或訂單已過期時整區收起。
+               不含 O44 的版本照舊用頁首「標記出貨」＋ #od-ship-modal。 -->
+          <section class="form-section form-section--outlined" id="od-parcels" data-feat="O44" hidden></section>
+          </div><!-- /物流狀態 -->
+
+          <div class="tab-panel" id="od-ticketing" role="tabpanel" aria-labelledby="od-tab-tickets">
           <!-- §2.3.4 門票資料（D411）：訂單含門票（直接買票，或組合包裡的門票成員）才出現。一張票一列：
                票券編號／活動與場次／票種（獨立票加標籤）／來源（直接購買或組合包名稱）／狀態。不顯示票券 QR。
                撤銷門票在活動詳情（bookyay 匯入的活動也是，撤銷會同步到 bookyay；D548），本區只給入口。列由 renderTickets() 產生。 -->
           <section class="form-section form-section--outlined" id="od-tickets" data-feat="O36" hidden>
             <div class="form-section__head form-section__head--actions">
               <div class="form-section__head-titles">
-                <h3 class="form-section__title" data-i18n="od.tk.title">Tickets</h3>
+                <h3 class="form-section__title" data-od-tab-title data-i18n="od.tk.title">Tickets</h3>
                 <p class="form-section__sub" data-i18n="od.tk.sub">Every ticket in this order. Ticket QR codes only show in the buyer's ztor account.</p>
               </div>
               <span class="chip chip--static" data-od-tk-count>—</span>
@@ -295,56 +327,12 @@
               <a class="btn btn--outline btn--sm" data-od-tk-goto href="events.html" data-i18n="od.tk.goto">Void tickets in the event →</a>
             </div>
           </section>
+          </div><!-- /門票資料 -->
 
         </div>
 
         <aside class="detail-rail">
-          <!-- §2.2 訂單資訊：承接原頁首副標的「建立於 <日期>」。日期擺在「下單時間」這個標籤底下，
-               「建立於」三個字就不必再寫一次。這裡只放規格 §2.2 已有的下單時間一列——
-               付款方式、發票、幣別之類的欄位規格沒有，不在此自行發明。 -->
-          <section class="form-section form-section--outlined">
-            <div class="form-section__head">
-              <h3 class="form-section__title" data-i18n="od.info.title">Order info</h3>
-            </div>
-            <!-- Q167（2026-11-09）：唯讀屬性一律 kv（原本是表單欄位 field＋field-readout，看起來像能編輯）。 -->
-            <div class="kv kv--lead"><span class="kv__k" data-i18n="od.info.placed">Placed</span><span class="kv__v" data-od-placed>2026-06-08</span></div>
-            <!-- §2.2 訂單類型與來源（D411）：類型由品項推導（商品／門票／組合包，可多個），來源目前只有 ztor 前台 -->
-            <div class="kv" data-feat="O36"><span class="kv__k" data-i18n="od.info.type">Order type</span><span class="kv__v status-axes" data-od-types>—</span></div>
-            <div class="kv" data-feat="O36"><span class="kv__k" data-i18n="od.info.source">Source</span><span class="kv__v" data-i18n="od.info.source.ztor">ztor storefront</span></div>
-            <!-- §2.2 重寄訂單信的寄送紀錄（D411）：寄出後留一筆（時間、執行的 Admin、收件信箱）；沒有紀錄時整列不出現 -->
-            <div class="field" data-feat="O37" data-od-mail-field hidden>
-              <div class="field__label" data-i18n="od.resend.log">Email resent</div>
-              <div class="text-sub" style="font-size: var(--fs-13)" data-od-mail-log></div>
-            </div>
-          </section>
-
-          <!-- §2.2.1 付款資訊（D411）：付款時間、金流商、付款方式、付款編號（可複製，共用 link-field）。創作者與 Admin 都看得到；
-               只顯示金流商回傳的識別資訊，不顯示卡號。未付款整區顯示「—」、不出現付款編號。 -->
-          <section class="form-section form-section--outlined" data-feat="O34">
-            <div class="form-section__head">
-              <h3 class="form-section__title" data-i18n="od.pay.title">Payment</h3>
-            </div>
-            <!-- Q167（2026-11-09）：唯讀屬性一律 kv（原本是 field＋field-readout）。付款編號那格有複製鈕，維持 link-field。 -->
-            <div class="kv kv--lead"><span class="kv__k" data-i18n="od.pay.at">Paid at</span><span class="kv__v" data-od-pay-at>—</span></div>
-            <div class="kv"><span class="kv__k" data-i18n="od.pay.provider">Payment provider</span><span class="kv__v" data-od-pay-provider>—</span></div>
-            <div class="kv"><span class="kv__k" data-i18n="od.pay.method">Payment method</span><span class="kv__v" data-od-pay-method>—</span></div>
-            <!-- 免費訂單（D414）：金額 0 不經金流，上面三格維持「—」、不出現付款編號，這裡補一句說明 -->
-            <p class="field__hint" data-od-pay-free hidden data-i18n="od.pay.free">Free order — no payment is taken.</p>
-            <!-- 已過期（D424 決定 1）：付款畫面倒數到期、訂單被捨棄——上面三格維持「—」、沒有付款編號，這裡說明為什麼是空的 -->
-            <p class="field__hint" data-od-pay-expired hidden data-i18n="od.pay.expired">Not paid before the payment deadline, so the order expired.</p>
-            <!-- 2026-10-15 目視檢查 C2：右欄約 300px，輸入框＋複製鈕同一列時付款編號最後一個字被切掉；
-                 改用既有窄欄變體 .linkf--stack（第一列編號獨佔滿寬、第二列複製鈕靠右），同商品／組合細節頁的非公開連結 -->
-            <div class="field" data-od-pay-id-field>
-              <div class="linkf linkf--stack" data-linkf>
-                <span class="linkf__label" data-i18n="od.pay.id">Payment ID</span>
-                <div class="linkf__row">
-                  <input class="input linkf__input" readonly value="" data-od-pay-id aria-label="Payment ID" data-i18n-aria-label="od.pay.id">
-                  <button class="btn btn--outline btn--sm linkf__act linkf__act--copy" type="button" data-linkf-copy><span data-i18n="link.copy">Copy</span></button>
-                </div>
-              </div>
-            </div>
-          </section>
-
+          <!-- 買家資訊排右欄第一張（2026-12-23 使用者裁決） -->
           <!-- §2.4 買家資訊（Buyer info）。O44：收件資料改成分欄（D583），舊的一行地址＋國家城市留給不含 O44 的版本（data-feat-off） -->
           <section class="form-section form-section--outlined">
             <div class="form-section__head">
@@ -378,6 +366,50 @@
             <div class="field">
               <div class="field__label" data-i18n="od.buyer.contact">Contact</div>
               <div class="text-sub" style="font-size: var(--fs-13)" data-od-contact>mika.l@example.com</div>
+            </div>
+          </section>
+
+          <!-- §2.2 訂單資訊：承接原頁首副標的「建立於 <日期>」。日期擺在「下單時間」這個標籤底下，
+               「建立於」三個字就不必再寫一次。這裡只放規格 §2.2 已有的下單時間一列——
+               付款方式、發票、幣別之類的欄位規格沒有，不在此自行發明。 -->
+          <section class="form-section form-section--outlined">
+            <div class="form-section__head">
+              <h3 class="form-section__title" data-i18n="od.info.title">Order info</h3>
+            </div>
+            <!-- Q167（2026-11-09）：唯讀屬性一律 kv（原本是表單欄位 field＋field-readout，看起來像能編輯）。 -->
+            <div class="kv kv--lead"><span class="kv__k" data-i18n="od.info.placed">Placed</span><span class="kv__v" data-od-placed>2026-06-08</span></div>
+            <!-- §2.2 訂單類型與來源（D411）：類型由品項推導（商品／門票／組合包，可多個），來源目前只有 ztor 前台 -->
+            <div class="kv" data-feat="O36"><span class="kv__k" data-i18n="od.info.type">Order type</span><span class="kv__v status-axes" data-od-types>—</span></div>
+            <div class="kv" data-feat="O36"><span class="kv__k" data-i18n="od.info.source">Source</span><span class="kv__v" data-i18n="od.info.source.ztor">ztor storefront</span></div>
+            <!-- §2.2 重寄訂單信的寄送紀錄（D411）：寄出後留一筆（時間、執行的 Admin、收件信箱）；沒有紀錄時整列不出現 -->
+            <div class="field" data-feat="O37" data-od-mail-field hidden>
+              <div class="field__label" data-i18n="od.resend.log">Email resent</div>
+              <div class="text-sub" style="font-size: var(--fs-13)" data-od-mail-log></div>
+            </div>
+          </section>
+
+          <!-- §2.2.1 付款資訊（D411）：付款時間、金流商、付款方式、付款編號（可複製，共用 link-field）。創作者與 Admin 都看得到；
+               只顯示金流商回傳的識別資訊，不顯示卡號。未付款整區顯示「—」、不出現付款編號。 -->
+          <section class="form-section form-section--outlined" data-feat="O34">
+            <div class="form-section__head">
+              <h3 class="form-section__title" data-i18n="od.pay.title">Payment</h3>
+            </div>
+            <!-- Q167（2026-11-09）：唯讀屬性一律 kv（原本是 field＋field-readout）。付款編號同樣是 kv，複製鈕是列尾圖示（2026-12-23）。 -->
+            <div class="kv kv--lead"><span class="kv__k" data-i18n="od.pay.at">Paid at</span><span class="kv__v" data-od-pay-at>—</span></div>
+            <div class="kv"><span class="kv__k" data-i18n="od.pay.provider">Payment provider</span><span class="kv__v" data-od-pay-provider>—</span></div>
+            <div class="kv"><span class="kv__k" data-i18n="od.pay.method">Payment method</span><span class="kv__v" data-od-pay-method>—</span></div>
+            <!-- 免費訂單（D414）：金額 0 不經金流，上面三格維持「—」、不出現付款編號，這裡補一句說明 -->
+            <p class="field__hint" data-od-pay-free hidden data-i18n="od.pay.free">Free order — no payment is taken.</p>
+            <!-- 已過期（D424 決定 1）：付款畫面倒數到期、訂單被捨棄——上面三格維持「—」、沒有付款編號，這裡說明為什麼是空的 -->
+            <p class="field__hint" data-od-pay-expired hidden data-i18n="od.pay.expired">Not paid before the payment deadline, so the order expired.</p>
+            <!-- 2026-12-23 使用者：「付款編號和付款方式用一樣的格式，複製按鈕只要用一個 icon 放最後面」——改 .kv ＋ .kv__v--copy（原 link-field 輸入框樣式）。
+                 欄寬不夠時省略中段、頭尾都留（目視檢查 C2：尾碼不能被切掉），滑過與複製都是完整編號；複製行為沿用 js/link-field.js。 -->
+            <div class="kv" data-linkf data-od-pay-id-field>
+              <span class="kv__k" data-i18n="od.pay.id">Payment ID</span>
+              <span class="kv__v kv__v--copy">
+                <span class="kv__full" data-linkf-value data-od-pay-id><span class="kv__clip"></span><span class="kv__tail"></span></span>
+                <button class="btn btn--icon btn--xs kv__copy" type="button" data-linkf-copy aria-label="Copy payment ID" title="Copy payment ID" data-i18n-aria-label="od.pay.copy" data-i18n-title="od.pay.copy"><i data-lucide="copy" class="ztor-icon"></i><i data-lucide="check" class="ztor-icon"></i></button>
+              </span>
             </div>
           </section>
         </aside>
@@ -505,7 +537,7 @@
   </div>
 </div>
 
-<!-- 建立運單流程（5.1.5.3.1.1）與「列印與交寄」的彈窗殼；內容由 js/order-parcels-ui.js 產生 -->
+<!-- 建立出貨單流程（5.1.5.3.1.1）與「列印與交寄」的彈窗殼；內容由 js/order-parcels-ui.js 產生 -->
 <div class="payout-modal" id="od-label-modal" hidden></div>
 
 <div class="payout-modal" id="od-void-modal" hidden>
@@ -536,7 +568,7 @@
       <!-- D434（2026-10-16）撤銷含 bookyay 門票的組合包品項時多一條；D446（2026-10-19）改為跟 bookyay 一起成功或一起不撤（手動作廢退場）。
            原型不模擬 bookyay 撤銷失敗，送出一律成功（ASSUMPTIONS UIA-273）。 -->
       <div class="field__hint mt-8" data-od-void-effect="bky" hidden data-i18n="od.void.effect.bky">The tickets in this bundle are voided in bookyay at the same time. If any of them can't be voided there, nothing is voided.</div>
-      <!-- D584 · O44：品項所在包裹已建立運單——系統先取消運單；同包裹沒撤銷的品項要重新建立運單。內容帶變數，由 JS 填 -->
+      <!-- D584 · O44：品項所在包裹已建立出貨單——系統先取消出貨單；同包裹沒撤銷的品項要重新建立出貨單。內容帶變數，由 JS 填 -->
       <div class="field__hint mt-8" data-od-void-effect="label" hidden></div>
       <!-- 整單撤銷專用（D414）：訂單轉已取消；單品撤銷時隱藏 -->
       <div class="field__hint mt-8" data-od-void-effect="whole-status" hidden data-i18n="od.void.whole.effect.status">The order becomes Cancelled.</div>
@@ -621,7 +653,7 @@
 <script src="js/events-store.js?v=r2.2"></script><!-- D411：門票訂單（活動交易明細）的資料來源 -->
 <script src="js/platform-fees.js?v=r2.2"></script><!-- D572：信用卡退單準備金與退款服務費率（金額拆解） -->
 <script src="js/orders-store.js?v=r2.2"></script>
-<script src="js/order-parcels.js?v=r2.2"></script><!-- D583–D586 · O44：包裹、運單與分欄地址 -->
+<script src="js/order-parcels.js?v=r2.2"></script><!-- D583–D586 · O44：包裹、出貨單與分欄地址 -->
 <script src="js/table-sort.js?v=r2.2"></script>
 <script src="js/demand-store.js?v=r2.2"></script><!-- D360 · O33：只用 countryName（國家名跟語言） -->
 <script>
@@ -734,7 +766,7 @@
     shipBtn.setAttribute('data-i18n-title', 'od.expired.why');
     shipBtn.setAttribute('title', T('od.expired.why', 'This order expired before payment — there is nothing to fulfil, void or resend.'));
   }
-  /* O44：有寄送品項的訂單改在下方「包裹」逐包裹建立運單，頁首的整單「標記出貨」只留給不含 O44 的版本；純數位、純取貨照舊 */
+  /* O44：有寄送品項的訂單改在下方「包裹」逐包裹建立出貨單，頁首的整單「標記出貨」只留給不含 O44 的版本；純數位、純取貨照舊 */
   if (order.items.some(function (it) { return it.mode === 'ship' || (it.members || []).some(function (m) { return m.mode === 'ship'; }); })) shipBtn.setAttribute('data-feat-off', 'O44');
   /* D411：只有門票的訂單沒有出貨或取貨動作（電子門票付款當下就交付），主操作整顆收起 */
   if (order.kind === 'ticket') shipBtn.hidden = true;
@@ -902,12 +934,12 @@
       : badge({ cls: 'badge--warning badge--inline', key: 'od.dig.pending', text: 'Not yet released' });
     return shipCell.apply(null, posOf(m, it));
   }
-  /* 成員的去處按鈕放在小計欄（⋯ 那欄留給整個品項的操作）：門票→下方門票資料；現場領取→該場次（未設定→核銷與領點）；
+  /* 成員的去處按鈕放在小計欄（⋯ 那欄留給整個品項的操作）：門票→「門票資料」分頁；現場領取→該場次（未設定→核銷與領點）；
      已出貨的寄送成員→出貨與履約彈窗看物流商與追蹤碼（2026-12-17 使用者：物流資訊不寫在狀態欄，改按鈕開彈窗） */
   function memberActionHtml(m, it) {
     if (order.pay === 'expired') return '';
     var voided = S.voidState(it, order) === 'voided';
-    if (m.mode === 'ticket') return '<a class="btn btn--outline btn--sm" href="#od-tickets" data-i18n="od.bx.tickets">View tickets</a>';
+    if (m.mode === 'ticket') return '<a class="btn btn--outline btn--sm" href="#tickets" data-i18n="od.bx.tickets">View tickets</a>';
     if (m.mode === 'pickup') {
       if (voided) return '';
       var a = S.unitSummary(m);
@@ -958,14 +990,14 @@
       esc(it.event.name) + '<i data-lucide="external-link" class="ztor-icon" aria-hidden="true"></i></a></div>' : '';
     return '<div class="od-bx__panel" id="od-bx-' + gid + '">' + head + '<div class="od-bx__mbox">' + members + '</div></div>';
   }
-  /* 直接買的門票：不展開（逐張資料在下方門票資料）；撤銷在活動詳情（D411、D548），⋯ 下拉只放「查看門票」與去哪裡撤 */
+  /* 直接買的門票：不展開（逐張資料在「門票資料」分頁）；撤銷在活動詳情（D411、D548），⋯ 下拉只放「查看門票」與去哪裡撤 */
   function ticketMenuHtml(it) {
     if (order.pay === 'expired') return '';
     var tk = ticketsOf(it), allVoid = tk.length > 0 && tk.every(function (x) { return x === 'void'; });
     var nk = (order.event && order.event.bky) ? 'od.tk.note.bky' : 'od.tk.note.event';
     return '<details class="dropdown od-item-menu"><summary class="btn btn--icon btn--xs" aria-label="More actions" title="More actions" data-i18n-aria-label="orders.a.more" data-i18n-title="orders.a.more"><i data-lucide="more-vertical" class="ztor-icon"></i></summary>' +
       '<div class="dropdown__menu" role="menu">' +
-      (allVoid ? '' : '<a class="dropdown__item" role="menuitem" href="#od-tickets"><i data-lucide="ticket" class="ztor-icon"></i><span data-i18n="od.bx.tickets">View tickets</span></a>') +
+      (allVoid ? '' : '<a class="dropdown__item" role="menuitem" href="#tickets"><i data-lucide="ticket" class="ztor-icon"></i><span data-i18n="od.bx.tickets">View tickets</span></a>') +
       '<div class="dropdown__note" data-i18n="' + nk + '">' + esc(T(nk, 'Ticket voiding happens in the event.')) + '</div>' +
       '</div></details>';
   }
@@ -984,10 +1016,10 @@
       return;
     }
     if (e.target.closest('[data-od-track]')) {
-      if (parcelsOn()) document.getElementById('od-parcels').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (parcelsOn()) location.hash = 'shipping';   /* D602：切到「物流狀態」分頁（頁末 hashchange） */
       else shipBtn.click();
     }
-    var tkLink = e.target.closest('.od-items a[href="#od-tickets"]');
+    var tkLink = e.target.closest('.od-items a[href="#tickets"]');
     if (tkLink) { var d = tkLink.closest('details'); if (d) d.open = false; }
   });
 
@@ -1145,7 +1177,7 @@
 
   function buildAmounts() {
     var DX = S.deductOf(order);
-    /* O44（D586〔產品待確認〕）：運費、預付關稅由 Ztor 留下，不計入淨額；用了免運時運單成本從淨額扣。
+    /* O44（D586〔產品待確認〕）：運費、預付關稅由 Ztor 留下，不計入淨額；用了免運時出貨單成本從淨額扣。
        M 為 null＝不走包裹流程，金額照舊。換算只在本頁做，匯出與結算報表的口徑還沒跟上（ASSUMPTIONS UIA-364）。 */
     var M = parcelsOn() && order.pay !== 'expired' ? P.money(order) : null;
     var cents = function (c) { return (c < 0 ? '\u2212' : '') + '$' + (Math.abs(c) / 100).toFixed(2); };
@@ -1355,7 +1387,12 @@
     $('[data-od-pay-id-field]').hidden = !pm;
     $('[data-od-pay-free]').hidden = !order.free || order.pay === 'expired';   /* D414：免費訂單，不經金流 */
     $('[data-od-pay-expired]').hidden = order.pay !== 'expired';               /* D424：付款期限內未付款，訂單已過期 */
-    if (pm) $('[data-od-pay-id]').value = pm.paymentId;
+    if (pm) {
+      var pid = $('[data-od-pay-id]');
+      pid.title = pm.paymentId;
+      pid.querySelector('.kv__clip').textContent = pm.paymentId.slice(0, -6);
+      pid.querySelector('.kv__tail').textContent = pm.paymentId.slice(-6);
+    }
   })();
 
   /* ── §2.3.4 門票資料（D411）── */
@@ -1397,7 +1434,7 @@
     go.hidden = onlyBundle || !evId;
     var nk = onlyBundle ? 'od.tk.note.bundle' : bky ? 'od.tk.note.bky' : 'od.tk.note.event';
     note.setAttribute('data-i18n', nk);
-    note.textContent = T(nk, onlyBundle ? 'These tickets came in a bundle — void the bundle item above.'
+    note.textContent = T(nk, onlyBundle ? 'These tickets came in a bundle. Void the bundle under Order items.'
       : bky ? 'Ticket voiding happens in the event, and syncs to bookyay.' : 'Ticket voiding happens in the event.');
   })();
 
@@ -1511,7 +1548,6 @@
 <script src="js/icons.js?v=r2.2"></script>
 <script src="js/i18n.js?v=r2.2"></script>
 <script src="js/sidebar.js?v=r2.2"></script>
-<script src="js/sticky-actions.js?v=r2.2"></script>
 <script src="js/reveal.js?v=r2.2"></script>
 <script src="js/toast.js?v=r2.2"></script>
 <script src="js/link-field.js?v=r2.2"></script>
@@ -1637,7 +1673,7 @@
     const labelEffect = modal.querySelector('[data-od-void-effect="label"]');
     const P = window.ztorParcels;
     const parcelsOn = () => !!P && P.enabled(order);
-    /* D584 · O44：這次撤銷會牽動哪些已建立運單的包裹，以及同包裹裡沒被撤銷、要重新建立運單的品項 */
+    /* D584 · O44：這次撤銷會牽動哪些已建立出貨單的包裹，以及同包裹裡沒被撤銷、要重新建立出貨單的品項 */
     const labelled = list => !parcelsOn() ? [] : P.of(order).filter(p => p.stage === 'label' && P.items(order, p).some(x => list.includes(order.items[x.i])));
     let effectList = [];
     document.addEventListener('i18n:applied', () => { if (!modal.hidden) paintLabelEffect(effectList); });
@@ -1653,7 +1689,7 @@
       labelEffect.textContent = T('od.void.effect.label', 'The label for {parcel} is cancelled first.').replace('{parcel}', names) +
         (rest.length ? ' ' + T('od.void.effect.label.rest', 'These items go back to To ship and need a new label: {items}.').replace('{items}', rest.join(', ')) : '');
     }
-    /* 先取消運單。物流商其實已收到時取消不了——說明並請執行者確認，確認才照樣撤銷，不確認就維持原狀（§2.8） */
+    /* 先取消出貨單。物流商其實已收到時取消不了——說明並請執行者確認，確認才照樣撤銷，不確認就維持原狀（§2.8） */
     async function clearLabels(list) {
       const stuck = labelled(list).filter(p => p.collected);
       if (stuck.length) {
@@ -1834,7 +1870,7 @@
       }
     };
 
-    /* 包裹狀態變了（建立／取消運單）或版本切換：品項表、頁首狀態、金額、撤銷鈕一起重畫 */
+    /* 包裹狀態變了（建立／取消出貨單）或版本切換：品項表、頁首狀態、金額、撤銷鈕一起重畫 */
     const repaint = () => {
       view.items(); view.status(); view.paint();
       if (window.odPaintDeduct) window.odPaintDeduct();
@@ -1928,5 +1964,84 @@
 </script>
 <script src="js/devtools.js?v=r2.2"></script>
 <script src="js/zselect.js?v=r2.2"></script>
+<script>
+/* ══ 上方懸浮列（2026-12-23）══ 頁首捲掉後浮出：返回鍵＋訂單編號＋狀態、分頁、頁面動作 */
+(function () {
+  'use strict';
+  var bar = document.querySelector('.detail-topbar'), hero = document.querySelector('.page-intro');
+  var src = hero && hero.querySelector('.status-axes--split');
+  if (!bar || !src || !window.ZtorDetailTopbar) return;
+  var id = bar.querySelector('[data-od-mini-id]'), st = bar.querySelector('[data-od-mini-status]');
+  function mirror() {
+    id.textContent = hero.querySelector('[data-od-title]').textContent;
+    st.replaceChildren.apply(st, [].map.call(src.children, function (c) {
+      var n = c.cloneNode(true); n.removeAttribute('id'); return n;
+    }));
+  }
+  mirror();
+  new MutationObserver(function () { mirror(); window.ZtorDetailTopbar.fit && window.ZtorDetailTopbar.fit(); }).observe(src, { childList: true, subtree: true, characterData: true });
+  window.ZtorDetailTopbar.init({
+    bar: bar, hero: hero, mini: bar.querySelector('[data-od-mini]'), crumb: bar.querySelector('.page-crumb'),
+    /* 窄畫面放不下分頁：分頁列照常捲走，懸浮列只留編號、狀態與動作 */
+    canDock: function () { return bar.clientWidth >= 760; }
+  });
+})();
+
+/* ══ 訂單詳情分頁（D602，規格 5.1.5.3.1 §3）══
+   分頁有沒有出現＝對應區塊有沒有內容：區塊自己用 [hidden] 收起（沒有包裹／門票），版本閘用 .ztd-ver-hidden 收起，
+   兩種都由 MutationObserver 接住，區塊那邊不必知道有分頁。停著的分頁消失就回品項明細。
+   網址：#shipping、#tickets，刻意不跟區塊的 id 同名——同名時瀏覽器開頁會自己捲到卡片、把分頁列捲出畫面。品項列的「查看物流」「查看門票」也只改網址。 */
+(function () {
+  'use strict';
+  var bar = document.querySelector('[data-od-tabs]');
+  if (!bar) return;   /* 查無此訂單 */
+  var nav = bar.querySelector('.tabs');   /* 頁首捲掉後會被收進上方懸浮列，事件掛在它自己身上才跟得過去 */
+  var tabs = [].slice.call(bar.querySelectorAll('[role="tab"]'));
+  var sectionOf = function (t) { return t.dataset.odTabFor ? document.getElementById(t.dataset.odTabFor) : null; };
+  var avail = function (t) { var s = sectionOf(t); return !s || !(s.hidden || s.classList.contains('ztd-ver-hidden')); };
+  var fromHash = function () { return tabs.filter(function (t) { return t.dataset.hash && t.dataset.hash === location.hash; })[0] || tabs[0]; };
+  function sync() {
+    var cur = fromHash();
+    if (!avail(cur)) cur = tabs[0];
+    tabs.forEach(function (t) {
+      var on = t === cur;
+      t.hidden = !avail(t);
+      t.classList.toggle('tabs__item--active', on);
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('tab-panel--active', on);
+    });
+    bar.hidden = tabs.filter(avail).length < 2;
+    /* 分頁名稱已經寫了「品項明細」「門票資料」，卡內同名標題只在沒有分頁列時出現 */
+    document.querySelectorAll('[data-od-tab-title]').forEach(function (h) { h.hidden = !bar.hidden; });
+    return cur;
+  }
+  function go(t) {
+    history.replaceState(null, '', t.dataset.hash || location.pathname + location.search);
+    sync();
+    /* 從懸浮列切分頁：新分頁從開頭看起，並停在懸浮列剛好還在的位置（頁首剛捲完），列不會在手底下消失 */
+    if (window.ZtorDetailTopbar && window.ZtorDetailTopbar.isDocked()) {
+      var sc = document.documentElement.hasAttribute('data-embed') ? document.scrollingElement : document.querySelector('main.main');
+      var hero = document.querySelector('.page-intro');
+      sc.scrollTop = hero.offsetTop + hero.offsetHeight + 1;
+    }
+  }
+  nav.addEventListener('click', function (e) { var t = e.target.closest('[role="tab"]'); if (t) go(t); });
+  nav.addEventListener('keydown', function (e) {
+    var list = tabs.filter(avail), i = list.indexOf(document.activeElement), n = list.length;
+    if (i < 0) return;
+    var j = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault(); go(list[j]); list[j].focus();
+  });
+  window.addEventListener('hashchange', function () {
+    var cur = sync();
+    if (!bar.hidden) { bar.scrollIntoView({ block: 'center' }); if (window.ZtorDetailTopbar) window.ZtorDetailTopbar.resync();   /* 先把分頁列還回原位再聚焦，否則搬動時焦點會掉 */ cur.focus({ preventScroll: true }); }
+  });
+  var mo = new MutationObserver(sync);
+  tabs.forEach(function (t) { var s = sectionOf(t); if (s) mo.observe(s, { attributes: true, attributeFilter: ['hidden', 'class'] }); });
+  sync();
+})();
+</script>
 </body>
 </html>

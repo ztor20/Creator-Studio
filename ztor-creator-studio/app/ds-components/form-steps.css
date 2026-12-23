@@ -15,6 +15,9 @@
      · 本頁大綱（section-outline.js）濾掉不佔版面的節，所以大綱自動只列目前這一步的節；
        切步驟時消費頁要呼叫一次 outline.refresh()（data-at 不是元件監看的 hidden／class）。
      · 沒設 data-at（編輯態、嵌入態不分步）＝全部顯示。
+     · 每一步的第一張卡與頂列的距離一律相同（2026-12-22，UI-CHANGES 六百七十四）：form-section.css 的卡間距
+       是「前面有可見的卡就加 24px」，但別步的卡是 display:none、不是 hidden，仍會被當成前面有卡，
+       於是第一張卡前面排著別步卡的步驟會多 24px。分步時改成只認同一步的卡。
      · 步驟條（progress-stepper）、上一步／下一步按鈕與擋關由消費頁負責，本元件只管顯隱。
 
    消費：create-product.html、create-bundle.html
@@ -24,4 +27,14 @@
 .form-steps[data-at="3"] > [data-form-step]:not([data-form-step="3"]),
 .form-steps[data-at="4"] > [data-form-step]:not([data-form-step="4"]) {
   display: none;
+}
+
+/* 分步時的卡間距：只有前面有「同一步」的可見卡才留 24px，每一步的第一張卡都貼齊內容欄頂端。
+   權重要高過 form-section.css 的 .form-section--outlined:not([hidden]) ~ .form-section--outlined:not([hidden])。 */
+.form-steps[data-at] > .form-section.form-section--outlined:not([hidden]) { margin-top: 0; }
+.form-steps[data-at="1"] > .form-section--outlined[data-form-step="1"]:not([hidden]) ~ .form-section--outlined[data-form-step="1"]:not([hidden]),
+.form-steps[data-at="2"] > .form-section--outlined[data-form-step="2"]:not([hidden]) ~ .form-section--outlined[data-form-step="2"]:not([hidden]),
+.form-steps[data-at="3"] > .form-section--outlined[data-form-step="3"]:not([hidden]) ~ .form-section--outlined[data-form-step="3"]:not([hidden]),
+.form-steps[data-at="4"] > .form-section--outlined[data-form-step="4"]:not([hidden]) ~ .form-section--outlined[data-form-step="4"]:not([hidden]) {
+  margin-top: var(--sp-24);
 }

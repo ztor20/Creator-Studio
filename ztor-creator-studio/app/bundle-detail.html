@@ -1151,9 +1151,27 @@
     function renderBdParcels() {
       const p = document.querySelector('[data-bd-parcels]'), S = window.ztorShipping;
       if (!p || !S) return;
-      const n = S.bundle(((bundle && bundle.memberItems) || []).map(item => window.ztorGetProduct ? window.ztorGetProduct(item.id) : null).filter(Boolean)).parcels;
+      const prods = ((bundle && bundle.memberItems) || []).map(item => window.ztorGetProduct ? window.ztorGetProduct(item.id) : null).filter(Boolean);
+      const b = S.bundle(prods), n = b.parcels;
       p.hidden = n < 2;
-      p.textContent = T('ps.bundle.parcels', '').replace(/\{n\}/g, n);
+      p.textContent = T('ps.bundle.parcels', '').replace('{from}', b.names.join(T('ps.bundle.from.sep', '、'))).replace(/\{n\}/g, n);   /* D601：一句話含出貨地點 */
+      /* D600：成員列小字標出限量與出貨地點（出貨地點只在分成兩個以上包裹時標），同建立組合包 */
+      document.querySelectorAll('#bd-members [data-bd-pid][data-bd-kind="product"]').forEach(row => {
+        const sub = row.querySelector('.member-table__s'); if (!sub) return;
+        sub.querySelectorAll('[data-bd-mark]').forEach(el => el.remove());
+        const prod = window.ztorGetProduct ? window.ztorGetProduct(row.getAttribute('data-bd-pid')) : null;
+        if (!prod) return;
+        const marks = [];
+        if (prod.edition === 'limited') marks.push(['limited', T('cp.edition.limited', 'Limited edition'), T('cb.limited.tip', '')]);
+        const from = n >= 2 ? S.fromName(prod) : '';
+        if (from) marks.push(['from', from, '']);
+        marks.forEach(([k, text, tip]) => {
+          const el = document.createElement('span');
+          el.setAttribute('data-bd-mark', k); if (tip) el.title = tip;
+          el.textContent = (sub.textContent.trim() ? ' · ' : '') + text;
+          sub.appendChild(el);
+        });
+      });
     }
     function renderBdPickup() {
       const sec = document.querySelector('[data-bd-pickup]');

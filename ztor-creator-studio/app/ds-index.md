@@ -161,7 +161,7 @@
 - `stat-row.css` — .stat-row, .stat, .stat-row--even, .stat__label, .stat__value ｜ 卡內大數字排（取代把 `.kpi` 塞進卡片；Q162 起卡、hero、表單段裡的數字一律用它；`--even` 等寬欄） ｜ 規格 `ds-specs/4.22h1-stat-row-meter-list-day-bars.md`
 - `state-check.css` — .state-checks, .state-check, .state-check--on, .state-check__mark, .state-checks--stack ｜ 唯讀的開關狀態排，以圓形勾選標記顯示各項目的開或關 ｜ 規格 `ds-specs/4.209-state-check.md`
 - `stepper.css` — .zstep, .zstep--nounit, .zstep__btns, .zstep__btn ｜ 數字輸入框的上下增減鈕，取代原生 spin button ｜ 規格 `ds-specs/4.105-numeric-stepper.md`
-- `sticky-actions.css` — .sticky-actions, .sticky-actions__inner, .main ｜ 頂部 CTA 捲出畫面後在底部浮現複製版動作列；全站消費最廣的元件之一（15 頁）。詳見 §4.106 ｜ 規格 `ds-specs/4.106-sticky-actions.md`
+- `sticky-actions.css` — .sticky-actions, .sticky-actions__inner, .main ｜ 頂部 CTA 捲出畫面後在底部浮現複製版動作列；12 頁使用。詳見 §4.106 ｜ 規格 `ds-specs/4.106-sticky-actions.md`
 - `stock-bar.css` — .stock-bar, .stock-bar__fill, .stock-bar__fill--low ｜ 5px 細長量條（庫存水位／用量比例），必與精確數字並列 ｜ 規格 `ds-specs/4.51-stock-bar.md`
 - `stock-history.css` — .shist__date, .shist__type, .shist__end, .shist__delta, .shist__child ｜ 庫存歷史紀錄，每筆補貨或鎖定一列，可展開看逐組合明細 ｜ 規格 `ds-specs/4.208-stock-history.md`
 - `switch.css` — .switch, .switch--on, .switch--locked ｜ 設定頁通知、商店顯示、自動撥款等二選一開關的切換控件 ｜ 規格 `ds-specs/4.6-switch.md`

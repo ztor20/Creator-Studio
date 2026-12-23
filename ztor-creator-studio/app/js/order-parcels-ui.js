@@ -1,12 +1,13 @@
 /* ============================================================
-   order-parcels-ui.js · 訂單詳情的包裹區塊與建立運單流程（畫面）
+   order-parcels-ui.js · 訂單詳情的包裹區塊與建立出貨單流程（畫面）
    規格 5.1.5.3.1 §2.5、5.1.5.3.1.1 F1–F8；資料與規則在 js/order-parcels.js。功能標記 O44。
    ------------------------------------------------------------
    只服務 order-detail.html，元件全用既有的：
      包裹區塊＝card--muted ＋ kv ＋ data-list ＋ ptl（時間軸，軸點 pmark）
-     建立運單＝pattern 5.1.8 第 1 類「填寫送出」：payout-dialog--wide ＋ __head--steps（標題列放三步驟）
-     運單與交寄（建好之後再打開）＝同一個彈窗的步驟 3，不放步驟條
-     取消運單＝ztorDialog.confirm（5.1.11 破壞性確認）
+     建立出貨單＝pattern 5.1.8 第 1 類「填寫送出」：payout-dialog--wide ＋ __head--steps（標題列放三步驟）
+     選包裹＝pattern 5.1.8 第 9 類「選擇做法」（selection-card）：頁首按鈕按下時待出貨的包裹有兩個以上才出現
+     出貨單與交寄（建好之後再打開）＝同一個彈窗的步驟 3，不放步驟條
+     取消出貨單＝ztorDialog.confirm（5.1.11 破壞性確認）
    字都帶變數或依狀態換，整段用 T() 畫，換語言時（i18n:applied）整段重畫；重畫裡不可呼叫 applyI18n（會無限迴圈）。
 
    window.ztorParcelUI
@@ -18,7 +19,7 @@
   var P = window.ztorParcels;
   if (!P) return;
   var order = null, onChange = function () {}, host = null, modal = null;
-  var W = null;   /* 開著的流程：{ p, step, kg, dim, start, errs, fail, busy, docsOnly, paper, ship, slot } */
+  var W = null;   /* 開著的流程：{ p, step（0＝選包裹）, picked, kg, dim, start, errs, fail, busy, docsOnly, paper, ship, slot } */
 
   var T = function (k, f) { return (window.i18nT && window.i18nT(k)) || f; };
   var fill = function (s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? '' : o[k]; }); };
@@ -97,8 +98,17 @@
       itemRows(p, !live) + '<div>' + facts + '</div>' +
       (p.tracking ? trackingField(p) : '') + timeline(p) + '</article>';
   }
+  /* 頁首「建立出貨單」（D604）：有待出貨的包裹才出現；未付款時停用並說明原因 */
+  var pending = function () { return P.enabled(order) && order.pay !== 'expired' ? P.of(order).filter(function (p) { return p.stage === 'toship'; }) : []; };
+  function renderHead() {
+    var b = document.getElementById('od-label-open'); if (!b) return;
+    var unpaid = order.pay === 'unpaid';
+    b.hidden = !pending().length; b.disabled = unpaid;
+    if (unpaid) b.title = T('od.pc.unpaid', 'You can create labels once the buyer has paid.'); else b.removeAttribute('title');
+  }
   function render() {
     if (!host) return;
+    renderHead();
     var show = P.enabled(order) && order.pay !== 'expired', list = show ? P.of(order) : [];
     host.hidden = !list.length;
     if (!list.length) { host.innerHTML = ''; return; }
@@ -113,7 +123,7 @@
   }
   var byNo = function (n) { return P.of(order).filter(function (p) { return String(p.no) === String(n); })[0]; };
 
-  /* ── 建立運單（5.1.5.3.1.1）── */
+  /* ── 建立出貨單（5.1.5.3.1.1）── */
   function stepper() {
     var names = [T('od.lb.step1', 'Check parcel'), T('od.lb.step2', 'Confirm'), T('od.lb.step3', 'Print & hand over')];
     return '<div class="progress-stepper progress-stepper--segmented" style="--steps:3;--at:' + W.step + ';--progress:' + Math.round((W.step - 1) / 3 * 100) + '%">' +
@@ -131,8 +141,7 @@
     return esc(usd(now)) + (now !== W.start ? '<span class="kv__sub">' + esc(fill(T('od.lb.cost.was', 'Was {amt} before your changes'), { amt: usd(W.start) })) + '</span>' : '');
   }
   function costNote() {
-    return free() ? alertBox('warning', 'info', T('od.lb.cost.free', 'This order used free shipping, so the label cost comes out of your net.'))
-      : '<p class="field__hint">' + esc(T('od.lb.cost.ztor', 'Ztor pays for the label from the shipping the buyer paid.')) + '</p>';
+    return free() ? alertBox('warning', 'info', T('od.lb.cost.free', 'This order used free shipping, so the label cost comes out of your net.')) : '';
   }
   function secHead(t) { return '<div class="form-section__head"><h3 class="form-section__title">' + esc(t) + '</h3></div>'; }
   /* 第一個參數是標題，其餘每個參數是一塊內容；塊與塊的間距由 --dense 的容器 gap 給 */
@@ -141,6 +150,13 @@
   };
   var errLine = function (id, on, text) { return '<div class="field__error" id="' + id + '"' + (on ? '' : ' hidden') + '>' + esc(text) + '</div>'; };
 
+  function step0() {
+    return '<div class="selection-grid">' + pending().map(function (p) {
+      return '<button class="selection-card" type="button" data-lb-pick="' + p.no + '"><span class="selection-card__title">' + esc(parcelName(p)) + '</span>' +
+        '<span class="selection-card__sub">' + esc(fill(T('od.lb.pick.from', 'Ships from {place}'), { place: originName(p) })) + '</span>' +
+        P.items(order, p).map(function (x) { return '<span class="selection-card__sub">' + esc(itemName(x) + ' × ' + x.qty) + '</span>'; }).join('') + '</button>';
+    }).join('') + '</div>';
+  }
   function step1() {
     var e = W.errs, DL = [T('od.lb.dim.l', 'Length'), T('od.lb.dim.w', 'Width'), T('od.lb.dim.h', 'Height')];
     return section(parcelName(W.p), itemRows(W.p)) +
@@ -155,7 +171,8 @@
           errLine('od-lb-dim-err', e.dim, T('od.lb.err.dims', 'Enter length, width and height above 0.')) +
           '<div class="field__hint">' + esc(T('od.lb.box.hint', 'Filled in from your products. Changes apply to this label only.')) + '</div></div>' +
       '</section>' +
-      section(T('od.lb.cost', 'Label cost'), kv(courierName(W.p.courier), '<span data-lb-cost>' + costHtml() + '</span>', true), costNote());
+      /* 只留金額（2026-12-23 使用者：「只需要有費用金額」）：標題右邊就是費用，物流商在步驟 2 看；免運才多一句「從淨額扣」 */
+      '<section class="form-section form-section--dense"><div class="form-section__head form-section__head--actions"><h3 class="form-section__title">' + esc(T('od.lb.cost', 'Label cost')) + '</h3><span class="kv__v" data-lb-cost>' + costHtml() + '</span></div>' + (costNote() && '<div>' + costNote() + '</div>') + '</section>';
   }
   function addressLines() {
     var b = order.buyer, a = P.address(order);
@@ -214,25 +231,35 @@
   function draw(keep) {
     if (!W) return;
     var body = modal && modal.querySelector('.payout-dialog__body'), top = keep && body ? body.scrollTop : 0;
-    var title = W.docsOnly ? parcelName(W.p) : T('od.pc.create', 'Create label');
-    var foot = W.step === 1
-      ? '<button class="btn btn--ghost btn--sm" type="button" data-lb="close">' + esc(T('dlg.cancel', 'Cancel')) + '</button><button class="btn btn--primary btn--sm" type="button" data-lb="next">' + esc(T('wiz.next', 'Next')) + '</button>'
+    var bare = W.docsOnly || W.step === 0;
+    var title = W.step === 0 ? T('od.lb.pick.title', 'Which parcel is this label for?') : W.docsOnly ? parcelName(W.p) : T('od.pc.create', 'Create label');
+    var quit = '<button class="btn btn--ghost btn--sm" type="button" data-lb="close">' + esc(T('dlg.cancel', 'Cancel')) + '</button>';
+    var foot = W.step === 0 ? quit : W.step === 1
+      ? (W.picked ? '<button class="btn btn--ghost btn--sm" type="button" data-lb="repick">' + esc(T('od.lb.back', 'Back')) + '</button>' : quit) + '<button class="btn btn--primary btn--sm" type="button" data-lb="next">' + esc(T('wiz.next', 'Next')) + '</button>'
       : W.step === 2
         ? '<button class="btn btn--ghost btn--sm" type="button" data-lb="back"' + (W.busy ? ' disabled' : '') + '>' + esc(T('od.lb.back', 'Back')) + '</button><button class="btn btn--primary btn--sm" type="button" data-lb="buy"' + (W.busy ? ' disabled aria-busy="true"' : '') + '>' + esc(W.busy ? T('od.lb.buying', 'Creating label…') : T('od.pc.create', 'Create label')) + '</button>'
         : '<button class="btn btn--primary btn--sm" type="button" data-lb="done">' + esc(T('od.lb.finish', 'Done')) + '</button>';
-    modal.innerHTML = '<div class="payout-dialog payout-dialog--wide" role="dialog" aria-modal="true" aria-labelledby="od-lb-title">' +
-      '<div class="payout-dialog__head' + (W.docsOnly ? '' : ' payout-dialog__head--steps') + '"><h3 class="payout-dialog__title" id="od-lb-title">' + esc(title) + '</h3>' + (W.docsOnly ? '' : stepper()) +
+    modal.innerHTML = '<div class="payout-dialog' + (W.step === 0 ? '' : ' payout-dialog--wide') + '" role="dialog" aria-modal="true" aria-labelledby="od-lb-title">' +
+      '<div class="payout-dialog__head' + (bare ? '' : ' payout-dialog__head--steps') + '"><h3 class="payout-dialog__title" id="od-lb-title">' + esc(title) + '</h3>' + (bare ? '' : stepper()) +
         '<button class="btn btn--icon btn--sm" type="button" data-lb="close" aria-label="' + esc(T('dlg.close', 'Close')) + '"' + (W.busy ? ' disabled' : '') + '>' + icon('x') + '</button></div>' +
-      '<div class="payout-dialog__body">' + (W.step === 1 ? step1() : W.step === 2 ? step2() : step3()) + '</div>' +
+      '<div class="payout-dialog__body">' + (W.step === 0 ? step0() : W.step === 1 ? step1() : W.step === 2 ? step2() : step3()) + '</div>' +
       '<div class="payout-dialog__foot"><span class="payout-dialog__foot-actions">' + foot + '</span></div></div>';
     if (window.ztorIcons) window.ztorIcons.applyIcons(modal);
     modal.querySelector('.payout-dialog__body').scrollTop = top;
   }
   var focusOn = function (sel) { var el = modal.querySelector(sel); if (el) el.focus(); };
   function show() { modal.hidden = false; document.body.classList.add('is-modal-open'); }
-  function openCreate(p, back) {
+  function openHead() {
+    var list = pending();
+    if (list.length === 1) openCreate(list[0], 'head'); else if (list.length) openPick();
+  }
+  function openPick(no) {
+    W = { back: 'head', step: 0, errs: {} };
+    draw(); show(); focusOn(no ? '[data-lb-pick="' + no + '"]' : '[data-lb-pick]');
+  }
+  function openCreate(p, back, picked) {
     var d = P.defaults(order, p);
-    W = { p: p, back: back, step: 1, kg: d.kg, dim: d.dim.slice(), kgText: String(d.kg), dimText: d.dim.map(String), start: P.quote(p, d.kg, d.dim), errs: {}, fail: '', busy: false, paper: 'a4', ship: '', slot: '' };
+    W = { p: p, back: back, picked: !!picked, step: 1, kg: d.kg, dim: d.dim.slice(), kgText: String(d.kg), dimText: d.dim.map(String), start: P.quote(p, d.kg, d.dim), errs: {}, fail: '', busy: false, paper: 'a4', ship: '', slot: '' };
     draw(); show(); focusOn('#od-lb-kg');
   }
   function setHandover(p) {
@@ -243,12 +270,13 @@
     W = { p: p, back: back, step: 3, docsOnly: true, errs: {}, paper: 'a4', ship: '', slot: '' };
     setHandover(p); draw(); show(); focusOn('[data-lb="done"]');
   }
-  /* 步驟 1、2 關掉＝不購買、草稿不留（F7）；步驟 3 關掉只是不存交寄方式，運單已經建好 */
+  /* 步驟 1、2 關掉＝不購買、草稿不留（F7）；步驟 3 關掉只是不存交寄方式，出貨單已經建好 */
   function close() {
     if (!W || W.busy) return;
     var no = W.back; W = null;
     modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('is-modal-open');
-    var btn = host.querySelector('[data-pc="' + no + '"].btn--primary') || host.querySelector('[data-pc="' + no + '"]');
+    var head = no === 'head' && document.getElementById('od-label-open');
+    var btn = head ? (head.hidden ? host.querySelector('[data-pc].btn--primary') || host.querySelector('[data-pc]') : head) : host.querySelector('[data-pc="' + no + '"].btn--primary') || host.querySelector('[data-pc="' + no + '"]');
     if (btn) btn.focus();
   }
   function changed() { render(); onChange(); }
@@ -297,6 +325,7 @@
   }
 
   document.addEventListener('click', function (e) {
+    if (order && e.target.closest('#od-label-open')) { openHead(); return; }
     var a = e.target.closest('[data-pc-act]');
     if (a && host && host.contains(a) && !a.disabled) {
       var p = byNo(a.dataset.pc); if (!p) return;
@@ -310,11 +339,13 @@
     var b = e.target.closest('[data-lb]');
     if (b) {
       var act = b.dataset.lb;
-      if (act === 'close') close(); else if (act === 'next') next(); else if (act === 'buy') buy(); else if (act === 'done') done();
+      if (act === 'close') close(); else if (act === 'repick') openPick(W.p.no); else if (act === 'next') next(); else if (act === 'buy') buy(); else if (act === 'done') done();
       else if (act === 'nopickup') { P.setPickup(W.p, null); setHandover(W.p); W.errs = {}; changed(); draw(true); focusOn('[data-lb-way]'); toast(T('od.lb.toast.nopickup', 'Pickup cancelled.')); }
       else if (act === 'back') { W.step = 1; W.errs = {}; draw(); focusOn('#od-lb-kg'); }
       return;
     }
+    var pick = e.target.closest('[data-lb-pick]');
+    if (pick) { openCreate(byNo(pick.dataset.lbPick), 'head', true); return; }
     var paper = e.target.closest('[data-lb-paper]');
     if (paper) { W.paper = paper.dataset.lbPaper; draw(true); focusOn('[data-lb-paper="' + W.paper + '"]'); return; }
     var way = e.target.closest('[data-lb-way]');

@@ -73,3 +73,20 @@
   font-weight: var(--fw-regular);
   overflow-wrap: anywhere;  /* 長值（網址、長地名）換行不撐破列；2026-11-09 Fact list 併入時帶來（Q140） */
 }
+
+/* 值後面帶一顆複製圖示（2026-12-23 使用者：「用一樣的格式，複製按鈕只要用一個 icon 放最後面」；首個消費者：訂單詳情付款編號）。
+   行為在 js/link-field.js：列掛 data-linkf、值掛 data-linkf-value、按鈕掛 data-linkf-copy。
+   值拆成 .kv__clip（前段，放不下時省略）＋ .kv__tail（尾碼，永遠看得到）；DOM 裡仍是完整的值。
+   按鈕 32px 的點擊範圍用負外距收進列高，圖示右緣對齊其他列的值。 */
+.kv__v--copy { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); min-width: 0; }
+.kv:has(> .kv__v--copy) { align-items: center; }
+.kv:has(> .kv__v--copy) > .kv__k { flex: none; }
+.kv__full { display: flex; min-width: 0; white-space: nowrap; }
+.kv__clip { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.kv__tail { flex: none; }
+.kv__copy { flex: none; margin-block: calc(var(--sp-8) * -1); margin-inline-end: calc(var(--sp-8) * -1); color: var(--muted-foreground); }
+.kv__copy.btn--icon .ztor-icon { width: var(--sp-16); height: var(--sp-16); }
+.kv__copy > .ztor-icon:last-child { display: none; }
+.linkf--copied .kv__copy { color: var(--status-success); }
+.linkf--copied .kv__copy > .ztor-icon:first-child { display: none; }
+.linkf--copied .kv__copy > .ztor-icon:last-child { display: block; }

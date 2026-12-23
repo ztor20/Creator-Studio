@@ -1,6 +1,6 @@
 /* ============================================================
    order-parcels.js · 訂單的寄送包裹（資料與規則，無畫面）
-   規格 5.1.5.3.1 §2.4／§2.5／§2.8、5.1.5.3.1.1（建立運單流程）、§7.2「包裹狀態」、§7.6「運費與運單成本」
+   規格 5.1.5.3.1 §2.4／§2.5／§2.8、5.1.5.3.1.1（建立出貨單流程）、§7.2「包裹狀態」、§7.6「運費與出貨單成本」
    （D580–D586）。功能標記 O44；版本不含 O44 時 enabled() 回 false，全站照舊（整單標記出貨）。
    ------------------------------------------------------------
    這支只回答「有哪些包裹、什麼狀態、能做什麼」，畫面在 js/order-parcels-ui.js。
@@ -9,7 +9,7 @@
 
    window.ztorParcels
      enabled(order)            版本含 O44、且這張訂單有寄送品項
-     of(order)                 包裹陣列（全部撤銷的包裹不列；硬撤銷、運單還在的照列）
+     of(order)                 包裹陣列（全部撤銷的包裹不列；硬撤銷、出貨單還在的照列）
      items(order, parcel)      這個包裹還要寄的品項 [{ i, m, src, name, nameKey, qty, variant }]
      stageOf(order, i, m)      第 i 個品項（組合成員 m）所在包裹的狀態
      shippedAny(order, i)      品項裡有任何一件已出貨（含之後）
@@ -17,14 +17,14 @@
      money(order)              { shippingC, dutiesC, labelC, labelReady, free }（分）
      address(order)            分欄地址；舊訂單沒有就回 null
      quote(parcel, w, d)       依重量尺寸報價
-     buy(order, parcel, spec)  建立運單 → { ok } 或 { ok:false, code }
+     buy(order, parcel, spec)  建立出貨單 → { ok } 或 { ok:false, code }
      cancelLabel(order, parcel)→ { ok } 或 { ok:false, code:'collected' }
      setPickup(parcel, value)  { type:'pickup', slot } 或 { type:'dropoff' } 或 null
 
    示範情境（id → 看什麼）
      10485 兩個包裹、兩個出貨地　10482 一個已送達＋一個待出貨、原物流商停用要換　10489 組合成員也進包裹；第一次建立失敗、再試成功
-     10479 運單已建立、已約收件，但物流商其實已收到（取消會失敗）　10476 收件電話被退
-     10490 用了免運，運單成本從淨額扣　10470 美國、配送異常、有預付關稅　10472 配送中＋現場領取　10477 已出貨、舊的一行地址
+     10479 出貨單已建立、已約收件，但物流商其實已收到（取消會失敗）　10476 收件電話被退
+     10490 用了免運，出貨單成本從淨額扣　10470 美國、配送異常、有預付關稅　10472 配送中＋現場領取　10477 已出貨、舊的一行地址
    ============================================================ */
 (function () {
   'use strict';
@@ -119,7 +119,7 @@
   };
   var DUTIES = { 'ZT-10470': 480 };            /* 粉絲結帳時預付的關稅（分） */
   var FREE = { 'ZT-10490': true };             /* 用了商店的免運門檻 */
-  var NOW = '2026-06-12 10:20';                /* 示範資料的「現在」：新建的運單與可約時段都從這裡起算 */
+  var NOW = '2026-06-12 10:20';                /* 示範資料的「現在」：新建的出貨單與可約時段都從這裡起算 */
 
   var cache = {};
 
@@ -173,7 +173,7 @@
                variant: src.snap ? src.snap.variant : '', inBundle: r.m == null ? null : it, goods: GOODS[src.nameKey] || GOODS_FALLBACK };
     });
   }
-  /* 包裹裡的品項都撤銷了就不再出現；運單沒取消成功的例外（箱子可能真的在路上，要看得到追蹤） */
+  /* 包裹裡的品項都撤銷了就不再出現；出貨單沒取消成功的例外（箱子可能真的在路上，要看得到追蹤） */
   function of(order) {
     return raw(order).filter(function (p) { return p.stage !== 'toship' || items(order, p).length; });
   }
@@ -251,7 +251,7 @@
     return { shippingC: S.toCents(order.amounts.shipping), dutiesC: DUTIES[order.id] || 0, free: free, labelC: labelC, labelReady: ready };
   }
 
-  /* 建立運單。真實系統從 Ztor 的預付餘額扣款；餘額不足對創作者只回「請稍後再試」（code: later） */
+  /* 建立出貨單。真實系統從 Ztor 的預付餘額扣款；餘額不足對創作者只回「請稍後再試」（code: later） */
   function buy(order, p, spec) {
     if (p.stage !== 'toship') return { ok: false, code: 'later' };
     if (spec.kg > COURIERS[p.courier].maxKg) return { ok: false, code: 'weight', max: COURIERS[p.courier].maxKg };
