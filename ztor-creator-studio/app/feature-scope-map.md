@@ -1,4 +1,4 @@
-# Ztor eShop · Feature Scope Map — release2.2／release2.3／release2.4
+# Ztor eShop · Feature Scope Map — release2.2／release2.3／release2.4／release2.41／release2.5
 
 > Creator Studio × eShop 完整功能盤點與版本切割。每個節點都歸入三個 tier 之一；非 release2.2 的項目也全部列出，供商務團隊排優先序。
 
@@ -13,7 +13,7 @@
 | Tier | 意義 |
 |---|---|
 | 🟢 release2.2（已交付） | 已交付開發的範圍（E-Shop），凍結在 monorepo 的 `release2.2` 分支（2026-09-23 切出，原名 `phase1`） |
-| 🔵 release2.3（下一版） | 下一期要交付的功能；標上去就會出現在面板的「release2.3」預覽 |
+| 🔵 release2.3（已凍結） | 下一期要交付的功能；標上去就會出現在面板的「release2.3」預覽 |
 | 🟣 release2.4（2026-12-23 凍結） | 粉絲管理＋媒體庫那一期（2026-10-23 建立，與 release2.3 並存）；標上去就會出現在面板的「release2.4」預覽，release2.3 預覽看不到 |
 | 🟡 release2.41 | 忠誠點數掛到電子商店與活動那一期（2026-12-23 建立，需求確認中）；面板的 release2.41 網址顯示 🟢🔵🟣🟡 |
 | 🟠 release2.5 | 寄送與訂單批量處理那一期（2026-12-23 建立）；release2.5 網址顯示 🟢🔵🟣🟡🟠，之後說「發版」預設進這一版 |
