@@ -621,15 +621,23 @@
       }).join('') + '</div>';
   }
 
-  /* [local-default] 本機預覽預設情境：周湯豪 · 有資料 · 多場活動 · Deck for Sony。
-     上游預設為 eventDay:'no-event' / version:'full'；此處為本機 clone 的在地覆寫，
+  /* [local-default] 預覽預設情境：周湯豪 · 有資料 · 多場活動 · 最終版。
+     2026-12-24 起版本預設改回最終版（原本預設 Deck for Sony，開原型就進 Sony 簡報版）；
      與 i18n.js 的 [local-default]（persona=nick、語言=en）成一組。 */
-  var DEFAULTS = { skipValidation: false, data: 'has-data', eventDay: 'multi-event', version: 'deck-for-sony', showFuture: false };
+  var DEFAULTS = { skipValidation: false, data: 'has-data', eventDay: 'multi-event', version: 'full', showFuture: false };
   var LS = 'ztor.devstate';
+  /* 舊預設留在瀏覽器記憶裡的 Deck for Sony 改回最終版，只做一次；之後手動選 Deck for Sony 照常記住 */
+  var LS_MIGRATE = 'ztor.devstate.default-full';
 
   function load() {
     var s = Object.assign({}, DEFAULTS);
     try { Object.assign(s, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+    try {
+      if (!localStorage.getItem(LS_MIGRATE)) {
+        if (s.version === 'deck-for-sony') s.version = 'full';
+        localStorage.setItem(LS_MIGRATE, '1');
+      }
+    } catch (e) {}
     var q = new URLSearchParams(location.search);
     if (q.has('data')) s.data = q.get('data');
     if (q.has('event')) s.eventDay = q.get('event');
