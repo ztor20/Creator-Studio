@@ -11,7 +11,7 @@
 交付版凍結：E-Shop 交付範圍凍結在 monorepo 的 `release2.2` 分支（原名 `phase1`，2026-10-07 改名 `release2.3`，2026-10-27 再改名 `release2.2`；GitHub 會把舊名稱自動轉到新名稱）。分支從 `main` 切出、只收明確要進 release2.2 的修正，每次升版記一筆到分支上的 `RELEASE2.2-CHANGES.md`。
 
 - 網址：`https://ztor-cs-release2-3.vercel.app`（舊網址 `https://ztor-cs-phase1.vercel.app` 保留繼續有效）。
-- 下一版是 release2.3：在 `main` 版本切換面板的「release2.3」確認範圍 → 從 `main` 切 `release2.3` 分支 → 開新網址。
+- 目前開發中的是 release2.5（寄送與訂單批量處理，說「發版」預設進這一版）與 release2.41（忠誠點數掛到電子商店與活動）；release2.2～2.4 已凍結。切新版本：在功能表標好 Tier → 從 `main` 切分支（`release-cut.sh`）→ 開新網址。
 - 每期輪替步驟與 `UI-CHANGES.md` 的交付版標籤規則見 [WORKFLOW.md](WORKFLOW.md) §5。
 
 `site/` 只保存 UI 呈現、設計系統與工程實作。所有版本都遵守同一條權威鏈：
