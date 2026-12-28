@@ -581,32 +581,44 @@
       <div class="mt-16" data-od-void-stripe>
         <div class="alert alert--row alert--warning" role="note">
           <span class="alert__icon"><i data-lucide="banknote" class="ztor-icon"></i></span>
-          <div class="alert__body"><div class="alert__title" data-i18n="od.void.stripe">Refund the buyer in Stripe first, using the amount due below — voiding moves no money and never calls Stripe.</div></div>
+          <div class="alert__body"><div class="alert__title" data-i18n="od.void.stripe">Refund the fan in Stripe first, using the amount due below — voiding moves no money and never calls Stripe.</div></div>
         </div>
       </div>
-      <!-- 費用由誰負擔（D611 第 1 項）：每項三選一，選項名就說得清楚 → .segmented（Pattern 5.1.18 T2）；下面一行 hint 寫這個選擇的結果。
+      <!-- 費用由誰負擔（D611 第 1 項）：每項三選一，用下拉 .select（2026-12-28 使用者裁決，STYLE-DECISIONS Q182）；下面一行 hint 寫這個選擇的結果。
            應退給粉絲（D611 第 3 項）用唯讀 .kv 列出組成；實際退款金額（第 4 項）預設帶入應退金額，可改成 Stripe 實際退的數字。
            免費訂單整段不出現（不經金流）。內容由頁末 JS 依品項與訂單產生。 -->
       <div class="mt-16" data-od-void-cost data-feat="S161" hidden>
         <div class="field__label" data-i18n="od.void.cost.title">Who covers the fees</div>
         <div class="field mt-8" data-od-void-cost-row="payment">
           <span class="field__label" data-i18n="od.void.cost.payment">Payment fee</span>
-          <div class="segmented" role="radiogroup" data-i18n-aria-label="od.void.cost.payment" aria-label="Payment fee" data-od-void-cost-seg="payment"></div>
+          <select class="select" data-i18n-aria-label="od.void.cost.payment" aria-label="Payment fee" data-od-void-cost-sel="payment">
+            <option value="artist" data-i18n="od.void.cost.who.artist">Creator</option>
+            <option value="fan" data-i18n="od.void.cost.who.fan">Fan</option>
+            <option value="ztor" data-i18n="od.void.cost.who.ztor">Ztor</option>
+          </select>
           <div class="field__hint" data-od-void-cost-hint="payment"></div>
         </div>
         <div class="field mt-8" data-od-void-cost-row="fx" hidden>
           <span class="field__label" data-i18n="od.void.cost.fx">Currency swap fee</span>
-          <div class="segmented" role="radiogroup" data-i18n-aria-label="od.void.cost.fx" aria-label="Currency swap fee" data-od-void-cost-seg="fx"></div>
+          <select class="select" data-i18n-aria-label="od.void.cost.fx" aria-label="Currency swap fee" data-od-void-cost-sel="fx">
+            <option value="artist" data-i18n="od.void.cost.who.artist">Creator</option>
+            <option value="fan" data-i18n="od.void.cost.who.fan">Fan</option>
+            <option value="ztor" data-i18n="od.void.cost.who.ztor">Ztor</option>
+          </select>
           <div class="field__hint" data-od-void-cost-hint="fx"></div>
         </div>
         <!-- 運費（D616）：運費以包裹為單位，只在這次撤銷讓某個包裹的品項全部撤銷、那幾包有運費時出現（單品撤銷到包裹最後一件、整單撤銷）；
              只撤銷包裹裡的部分品項不出現。O46 從 release2.4 起（D622）：沒有包裹資料時，寄送品項全部撤銷才出現 -->
         <div class="field mt-8" data-od-void-cost-row="shipping" data-feat="O46" hidden>
           <span class="field__label" data-i18n="od.void.cost.ship">Shipping</span>
-          <div class="segmented" role="radiogroup" data-i18n-aria-label="od.void.cost.ship" aria-label="Shipping" data-od-void-cost-seg="shipping"></div>
+          <select class="select" data-i18n-aria-label="od.void.cost.ship" aria-label="Shipping" data-od-void-cost-sel="shipping">
+            <option value="artist" data-i18n="od.void.cost.who.artist">Creator</option>
+            <option value="fan" data-i18n="od.void.cost.who.fan">Fan</option>
+            <option value="ztor" data-i18n="od.void.cost.who.ztor">Ztor</option>
+          </select>
           <div class="field__hint" data-od-void-cost-hint="shipping"></div>
         </div>
-        <div class="field__label mt-16" data-i18n="od.void.due.title" data-od-void-paid>Refund due to the buyer</div>
+        <div class="field__label mt-16" data-i18n="od.void.due.title" data-od-void-paid>Refund due to the fan</div>
         <div class="mt-8" data-od-void-due data-od-void-paid></div>
         <div class="field mt-16" data-od-void-paid>
           <label class="field__label" for="od-void-actual" data-i18n="od.void.actual.label">Amount refunded in Stripe</label>
@@ -906,7 +918,7 @@
     /* D620：待付款訂單撤銷＝直接取消，沒有費用負擔，不列這一行（voidCostOf 回 noMoney） */
     if (admin && !(c0 && c0.noMoney) && (!order.free || (c0 && c0.shipping))) {
       var c = c0;
-      var who2 = function (v) { return T('od.void.cost.who.' + v, v === 'artist' ? 'Creator' : v === 'fan' ? 'Buyer' : 'Ztor'); };
+      var who2 = function (v) { return T('od.void.cost.who.' + v, v === 'artist' ? 'Creator' : v === 'fan' ? 'Fan' : 'Ztor'); };
       var bits = order.free ? [] : [T('od.void.cost.payment', 'Payment fee') + ' ' + who2(c.payment)];
       if (c.fx) bits.push(T('od.void.cost.fx', 'Currency swap fee') + ' ' + who2(c.fx));
       if (c.shipping) bits.push(T('od.void.cost.ship', 'Shipping') + ' ' + who2(c.shipping));
@@ -1389,13 +1401,13 @@
         if (VS.labelBackC) vRow('od.amt.void.labelback', 'Free-shipping label cost returned', VS.labelBackC, null, null, null, NEW);
         var chargeAll = vt('fxChargeC') + (VS.shipChargeC || 0);
         if (isAdmin) {
-          if (vt('fxChargeC')) vRow('od.amt.void.fxcharge', 'Currency swap fee refunded to the buyer', -vt('fxChargeC'), null, null, null, NEW);
-          if (VS.shipChargeC) vRow('od.amt.void.shipcharge', 'Shipping refunded to the buyer', -VS.shipChargeC, null, null, null, NEW);
+          if (vt('fxChargeC')) vRow('od.amt.void.fxcharge', 'Currency swap fee refunded to the fan', -vt('fxChargeC'), null, null, null, NEW);
+          if (VS.shipChargeC) vRow('od.amt.void.shipcharge', 'Shipping refunded to the fan', -VS.shipChargeC, null, null, null, NEW);
         }
         /* 退給粉絲、但歸 Ztor 的錢（Ztor 吸收的運費、預付關稅）：看得出已退，創作者淨額不變所以寫 0 */
         var zBack = function (c, key, fb) { if (c) vRow(key, fb, 0, null, 'data-od-zback="' + esc(odMoney(c)) + '"', odMoney(0), NEW); };
-        zBack((VS.shipToFanC || 0) - (VS.shipChargeC || 0), 'od.amt.void.shipcharge', 'Shipping refunded to the buyer');
-        zBack(DX.dutiesBackC, 'od.amt.void.duties', 'Prepaid duties refunded to the buyer');
+        zBack((VS.shipToFanC || 0) - (VS.shipChargeC || 0), 'od.amt.void.shipcharge', 'Shipping refunded to the fan');
+        zBack(DX.dutiesBackC, 'od.amt.void.duties', 'Prepaid duties refunded to the fan');
         if (!isAdmin && chargeAll) vRow('od.amt.void.yourcost', 'Fees you cover for this void', -chargeAll, null, null, null, NEW);
         if (withDed && DX.refundC) vRow('od.amt.refundfee', 'Refund service fee', -DX.refundC, null, null, '\u2212' + odMoney(DX.refundC).replace(/^\u2212/, ''), NEW);
         if (withDed && DX.voidLines.some(function (l) { return l.q.refundWaived; })) vRow('od.amt.void.refundwaived', 'Refund service fee waived', 0, null, null, odMoney(0), NEW);
@@ -1860,18 +1872,16 @@
     const actualErr = document.getElementById('od-void-actual-err');
     const symEl = modal.querySelector('[data-od-void-actual-sym]');
     const changedEl = document.getElementById('od-void-actual-changed');
-    const WHO = ['artist', 'fan', 'ztor'];
-    const WHO_FB = { artist: 'Creator', fan: 'Buyer', ztor: 'Ztor' };
     const HINT_FB = {
-      payment: { artist: "The creator doesn't get the payment fee back. The buyer gets a full refund.",
-                 fan: "The payment fee goes back to the creator and comes out of the buyer's refund.",
-                 ztor: 'The payment fee goes back to the creator and the buyer gets a full refund — Ztor absorbs it. No refund service fee.' },
-      fx: { artist: "The buyer gets the swap fee back. It comes out of the creator's earnings at the order's locked rate.",
-            fan: "The buyer doesn't get the swap fee back.",
-            ztor: 'The buyer gets the swap fee back. Ztor absorbs it.' },
-      shipping: { artist: "Shipping is refunded to the buyer and comes out of the creator's earnings.",
+      payment: { artist: "The creator doesn't get the payment fee back. The fan gets a full refund.",
+                 fan: "The payment fee goes back to the creator and comes out of the fan's refund.",
+                 ztor: 'The payment fee goes back to the creator and the fan gets a full refund — Ztor absorbs it. No refund service fee.' },
+      fx: { artist: "The fan gets the swap fee back. It comes out of the creator's earnings at the order's locked rate.",
+            fan: "The fan doesn't get the swap fee back.",
+            ztor: 'The fan gets the swap fee back. Ztor absorbs it.' },
+      shipping: { artist: "Shipping is refunded to the fan and comes out of the creator's earnings.",
                   fan: "Shipping isn't refunded.",
-                  ztor: 'Shipping is refunded to the buyer. Ztor absorbs it.' }
+                  ztor: 'Shipping is refunded to the fan. Ztor absorbs it.' }
     };
     const HINT_KEY = { payment: 'od.void.cost.payment.', fx: 'od.void.cost.fx.', shipping: 'od.void.cost.ship.' };
     let cost = null, costItems = [], costShip = false, shipOf = null, actualTouched = false, actualDue = 0, quote = null;
@@ -1887,9 +1897,6 @@
       const sym = String(F.paid).replace(/[\d.,\s]+$/, '');
       return ratio ? '\u2248 ' + sym + Math.round(c / 100 * ratio).toLocaleString('en-US') : '';
     };
-    function segHtml(kind) {
-      return WHO.map(w => '<button class="segmented__btn' + (cost[kind] === w ? ' segmented__btn--active' : '') + '" type="button" role="radio" aria-checked="' + (cost[kind] === w) + '" data-od-void-who="' + w + '" data-i18n="od.void.cost.who.' + w + '">' + esc(T('od.void.cost.who.' + w, WHO_FB[w])) + '</button>').join('');
-    }
     function paintCost() {
       if (!costEl) return;
       ['payment', 'fx', 'shipping'].forEach(kind => {
@@ -1897,7 +1904,8 @@
         const on = cost[kind] != null && !(order.free && kind !== 'shipping');   /* 免費訂單只剩「運費」一選 */
         row.hidden = !on;
         if (!on) return;
-        modal.querySelector('[data-od-void-cost-seg="' + kind + '"]').innerHTML = segHtml(kind);
+        const sel = modal.querySelector('[data-od-void-cost-sel="' + kind + '"]');
+        if (sel.value !== cost[kind]) { sel.value = cost[kind]; if (sel.zselect) sel.zselect.sync(); }
         const h = modal.querySelector('[data-od-void-cost-hint="' + kind + '"]');
         h.setAttribute('data-i18n', HINT_KEY[kind] + cost[kind]);
         h.textContent = T(HINT_KEY[kind] + cost[kind], HINT_FB[kind][cost[kind]]);
@@ -1916,7 +1924,7 @@
       if (quote.fxToFanC) h += kv('od.void.due.fx', 'Currency swap fee', '+' + esc(money(quote.fxToFanC)));
       if (quote.shipToFanC) h += kv('od.void.due.ship', 'Shipping', '+' + esc(money(quote.shipToFanC)));
       if (quote.dutiesToFanC) h += kv('od.amt.duties', 'Prepaid duties', '+' + esc(money(quote.dutiesToFanC)));
-      if (quote.fanPaysPaymentC) h += kv('od.void.due.payfee', 'Payment fee paid by the buyer', esc(money(-quote.fanPaysPaymentC)));
+      if (quote.fanPaysPaymentC) h += kv('od.void.due.payfee', 'Payment fee paid by the fan', esc(money(-quote.fanPaysPaymentC)));
       h += kv('od.void.due.total', 'Refund due', '<strong>' + esc(money(quote.dueRefundC)) + '</strong>', false, payApprox(quote.dueRefundC));
       /* 給 Admin 看這份選擇對創作者的影響（D611 第 2 項固定處理＋第 1 項的選擇）；創作者看不到這個彈窗（撤銷只有 Admin 能做） */
       h += kv('od.void.due.artist', "Change to the creator's earnings", esc((quote.artistC > 0 ? '+' : '') + money(quote.artistC)), false,
@@ -1972,11 +1980,10 @@
       paintCost();
     }
     if (costEl) {
-      costEl.addEventListener('click', e => {
-        const b = e.target.closest && e.target.closest('[data-od-void-who]');
-        if (!b) return;
-        const seg = b.closest('[data-od-void-cost-seg]');
-        cost[seg.dataset.odVoidCostSeg] = b.dataset.odVoidWho;
+      costEl.addEventListener('change', e => {
+        const kind = e.target.dataset.odVoidCostSel;
+        if (!kind || !cost) return;
+        cost[kind] = e.target.value;
         paintCost();
       });
       actualEl.addEventListener('input', () => { actualTouched = true; if (quote) { actualDue = quote.dueRefundC; paintChanged(); } checkActual(); });
@@ -2014,7 +2021,7 @@
     };
     modal.querySelectorAll('[data-od-void-close]').forEach(el => el.addEventListener('click', close));
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !modal.hidden) close(); });
 
     /* 整單撤銷入口（D414）：撤銷對象列出全部品項；退款前置提醒、不可逆提醒、撤銷原因同單品；效果預告依全部品項合併 */
     const wholeBtn = document.getElementById('od-void-whole-open');

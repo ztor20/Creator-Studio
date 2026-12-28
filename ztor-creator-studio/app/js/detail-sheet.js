@@ -289,7 +289,8 @@
         }
       }
       /* 覆蓋層裡按 Esc 也要能關：事件在 iframe 文件上，外層收不到。 */
-      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+      /* 下拉選單打開時的 Esc 已由 zselect 處理（preventDefault），只收下拉、不關浮層（2026-12-28） */
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented) close(); });
 
       /* 覆蓋層裡「離開這一頁」的連結要帶著整個 app 走，不能只換 iframe 的內容。
          細節頁自己也有麵包屑（「Fans / Lin Shih-han」）與跨頁 CTA；點了如果只換
