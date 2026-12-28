@@ -576,11 +576,47 @@
       <!-- 2026-10-15 目視檢查 C1：「請先在 Stripe 完成人工退款」與「撤銷不可逆」原本是兩行灰色 hint，跟效果預告同一個重量、讀不出是警告；
            改用既有 .alert--row（同 event-detail #ed-bkysync），放在原因欄上方。前置條件（Stripe）在前、不可逆在後（Pattern 5.1.11 的四段順序）。
            免費訂單（order.free，金額 0、不經金流）不出現 Stripe 那則（UIA-261〔推導〕）。 -->
-      <div class="mt-16">
-        <div class="alert alert--row alert--warning" role="note" data-od-void-stripe>
+      <!-- D611（2026-12-28）：前置條件段＝Stripe 提醒＋下方的「費用由誰負擔」與應退金額——提醒寫「依下方應退金額先在 Stripe 退款」，
+           所以費用負擔接在提醒之後、不可逆之前（Pattern 5.1.11 四段裡都屬於前置條件，算出的金額就是 Stripe 要退的數字）。 -->
+      <div class="mt-16" data-od-void-stripe>
+        <div class="alert alert--row alert--warning" role="note">
           <span class="alert__icon"><i data-lucide="banknote" class="ztor-icon"></i></span>
-          <div class="alert__body"><div class="alert__title" data-i18n="od.void.stripe">Refund the buyer in Stripe first — voiding moves no money and never calls Stripe.</div></div>
+          <div class="alert__body"><div class="alert__title" data-i18n="od.void.stripe">Refund the buyer in Stripe first, using the amount due below — voiding moves no money and never calls Stripe.</div></div>
         </div>
+      </div>
+      <!-- 費用由誰負擔（D611 第 1 項）：每項三選一，選項名就說得清楚 → .segmented（Pattern 5.1.18 T2）；下面一行 hint 寫這個選擇的結果。
+           應退給粉絲（D611 第 3 項）用唯讀 .kv 列出組成；實際退款金額（第 4 項）預設帶入應退金額，可改成 Stripe 實際退的數字。
+           免費訂單整段不出現（不經金流）。內容由頁末 JS 依品項與訂單產生。 -->
+      <div class="mt-16" data-od-void-cost data-feat="S161" hidden>
+        <div class="field__label" data-i18n="od.void.cost.title">Who covers the fees</div>
+        <div class="field mt-8" data-od-void-cost-row="payment">
+          <span class="field__label" data-i18n="od.void.cost.payment">Payment fee</span>
+          <div class="segmented" role="radiogroup" data-i18n-aria-label="od.void.cost.payment" aria-label="Payment fee" data-od-void-cost-seg="payment"></div>
+          <div class="field__hint" data-od-void-cost-hint="payment"></div>
+        </div>
+        <div class="field mt-8" data-od-void-cost-row="fx" hidden>
+          <span class="field__label" data-i18n="od.void.cost.fx">Currency swap fee</span>
+          <div class="segmented" role="radiogroup" data-i18n-aria-label="od.void.cost.fx" aria-label="Currency swap fee" data-od-void-cost-seg="fx"></div>
+          <div class="field__hint" data-od-void-cost-hint="fx"></div>
+        </div>
+        <!-- 運費（D616）：運費以包裹為單位，只在這次撤銷讓某個包裹的品項全部撤銷、那幾包有運費時出現（單品撤銷到包裹最後一件、整單撤銷）；
+             只撤銷包裹裡的部分品項不出現。O46 從 release2.4 起（D622）：沒有包裹資料時，寄送品項全部撤銷才出現 -->
+        <div class="field mt-8" data-od-void-cost-row="shipping" data-feat="O46" hidden>
+          <span class="field__label" data-i18n="od.void.cost.ship">Shipping</span>
+          <div class="segmented" role="radiogroup" data-i18n-aria-label="od.void.cost.ship" aria-label="Shipping" data-od-void-cost-seg="shipping"></div>
+          <div class="field__hint" data-od-void-cost-hint="shipping"></div>
+        </div>
+        <div class="field__label mt-16" data-i18n="od.void.due.title" data-od-void-paid>Refund due to the buyer</div>
+        <div class="mt-8" data-od-void-due data-od-void-paid></div>
+        <div class="field mt-16" data-od-void-paid>
+          <label class="field__label" for="od-void-actual" data-i18n="od.void.actual.label">Amount refunded in Stripe</label>
+          <span class="amount-field"><span class="amount-field__unit"><span class="amount-field__sym" data-od-void-actual-sym>$</span></span><input class="input amount-field__input" id="od-void-actual" type="number" inputmode="decimal" min="0" step="0.01" aria-describedby="od-void-actual-hint od-void-actual-err"></span>
+          <div class="field__hint" id="od-void-actual-hint" data-i18n="od.void.actual.hint">Starts at the amount due. If Stripe refunded a different amount, enter that — it's kept for Ztor's reconciliation and doesn't change the creator's earnings.</div>
+          <div class="alert alert--row alert--warning mt-8" role="status" id="od-void-actual-changed" hidden><span class="alert__icon"><i data-lucide="alert-triangle" class="ztor-icon"></i></span><div class="alert__body"><div class="alert__title"></div></div></div>
+          <p class="field__error" id="od-void-actual-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="mt-16">
         <div class="alert alert--row alert--error" role="note">
           <span class="alert__icon"><i data-lucide="alert-triangle" class="ztor-icon"></i></span>
           <div class="alert__body"><div class="alert__title" data-od-void-irreversible data-i18n="od.void.irreversible">There's no undo — a voided item can't be reinstated.</div></div>
@@ -744,6 +780,18 @@
         ? order.fulfil.map(function (v) { return badge(S.fulfilBadge(v)); }).join('')
         : '<span class="text-sub">—</span>');
     $('#od-pay-badges').innerHTML = badge(S.payBadge(order.cancelled ? 'cancelled' : order.pay));
+    syncShipBtn();
+  }
+  /* 「標記出貨」能不能按：待付款、已過期、已取消（頁內撤銷後也算）都停用並在 title 寫原因；
+     純數位、純取貨的唯讀狀態彈窗不受已取消影響 */
+  function syncShipBtn() {
+    var b = $('#od-ship-open');
+    var why = order.pay === 'expired' ? ['od.expired.why', 'This order expired before payment — there is nothing to fulfil, void or resend.']
+      : order.cancelled && order.kind !== 'digital' && order.kind !== 'pickup' ? ['od.void.whole.why.cancelled', 'This order is already cancelled']
+      : order.pay === 'unpaid' ? ['orders.bulk.why.unpaid', 'Not paid yet'] : null;
+    b.disabled = !!why;
+    if (why) { b.setAttribute('aria-disabled', 'true'); b.setAttribute('data-i18n-title', why[0]); b.setAttribute('title', T(why[0], why[1])); }
+    else { b.removeAttribute('aria-disabled'); b.removeAttribute('data-i18n-title'); b.removeAttribute('title'); }
   }
   renderStatus();
 
@@ -759,14 +807,7 @@
     shipBtn.setAttribute('data-i18n', 'od.btn.pickup');
     shipBtn.textContent = 'Pickup status';
   }
-  if (order.pay === 'unpaid') shipBtn.disabled = true;
-  /* D424 決定 1：已過期訂單沒有付款、也不會履約——主操作停用，title 說明原因（同撤銷鈕的停用寫法，不做沉默停用） */
-  if (order.pay === 'expired') {
-    shipBtn.disabled = true;
-    shipBtn.setAttribute('aria-disabled', 'true');
-    shipBtn.setAttribute('data-i18n-title', 'od.expired.why');
-    shipBtn.setAttribute('title', T('od.expired.why', 'This order expired before payment — there is nothing to fulfil, void or resend.'));
-  }
+  /* 停用條件（待付款、已過期 D424、已取消）在 syncShipBtn()，跟著 renderStatus() 重跑 */
   /* O44：有寄送品項的訂單改在下方「包裹」逐包裹建立出貨單，頁首的整單「標記出貨」只留給不含 O44 的版本；純數位、純取貨照舊 */
   if (order.items.some(function (it) { return it.mode === 'ship' || (it.members || []).some(function (m) { return m.mode === 'ship'; }); })) shipBtn.setAttribute('data-feat-off', 'O44');
   /* D411：只有門票的訂單沒有出貨或取貨動作（電子門票付款當下就交付），主操作整顆收起 */
@@ -778,9 +819,13 @@
      取貨與數位品項則各自有自己的狀態、不受這條影響。
      2026-08-07：原本只判斷「有沒有 shipped」，所以已完成的訂單其物流品項會顯示
      「待出貨」，與頁首的「已完成」自相矛盾；改成依已完成 → 已出貨 → 待出貨逐級判斷。 */
-  var shipStage = order.fulfil.indexOf('completed') >= 0 ? 'completed'
-    : order.fulfil.indexOf('shipped') >= 0 ? 'shipped'
-    : order.fulfil.indexOf('toship') >= 0 ? 'toship' : '';
+  var shipStage = '';
+  function readShipStage() {   /* 頁內標記出貨後 fulfil 會變，重畫品項前重讀 */
+    shipStage = order.fulfil.indexOf('completed') >= 0 ? 'completed'
+      : order.fulfil.indexOf('shipped') >= 0 ? 'shipped'
+      : order.fulfil.indexOf('toship') >= 0 ? 'toship' : '';
+  }
+  readShipStage();
   var shipCell = function (i, m) {
     if (parcelsOn() && order.pay !== 'unpaid') {
       var pb = P.badge(P.stageOf(order, i, m));
@@ -853,8 +898,27 @@
     if (it.voidWhole) line += ' · ' + T('od.void.record.whole', 'Whole-order void');   /* D414：整單撤銷標註 */
     /* D465 決定 8：撤銷的量退回原本賣出的那個鎖定（示意；原鎖定已不在才回未鎖定） */
     if (it.lockFrom && it.mode !== 'digital') line += ' · ' + esc(lockBackText(S.returnTarget(it, order)));
-    if (it.voidReason) line += ' · ' + esc(it.voidReason);
-    return '<div class="data-list__meta">' + line + '</div>';
+    /* D611 第 6 項：撤銷原因、費用負擔選擇、實際退款金額只給 Admin 看；創作者只看到「何時、由 Admin 撤銷」與退回哪一格 */
+    var admin = !!(S.isAdminView && S.isAdminView());
+    if (admin && it.voidReason) line += ' · ' + esc(it.voidReason);
+    var out = '<div class="data-list__meta">' + line + '</div>';
+    var c0 = admin ? S.voidCostOf(it, order) : null;
+    /* D620：待付款訂單撤銷＝直接取消，沒有費用負擔，不列這一行（voidCostOf 回 noMoney） */
+    if (admin && !(c0 && c0.noMoney) && (!order.free || (c0 && c0.shipping))) {
+      var c = c0;
+      var who2 = function (v) { return T('od.void.cost.who.' + v, v === 'artist' ? 'Creator' : v === 'fan' ? 'Buyer' : 'Ztor'); };
+      var bits = order.free ? [] : [T('od.void.cost.payment', 'Payment fee') + ' ' + who2(c.payment)];
+      if (c.fx) bits.push(T('od.void.cost.fx', 'Currency swap fee') + ' ' + who2(c.fx));
+      if (c.shipping) bits.push(T('od.void.cost.ship', 'Shipping') + ' ' + who2(c.shipping));
+      if (c.refundWaived) bits.push(T('od.amt.void.refundwaived', 'Refund service fee waived'));
+      /* 整單撤銷的應退與實際退款是整張訂單的金額：只寫在第一個品項，其他品項不重複 */
+      var amtHere = !c.whole || order.items.filter(function (x) { return S.voidState(x, order) === 'voided' && S.voidCostOf(x, order).whole; })[0] === it;
+      if (c.dueRefund && amtHere) bits.push(T('od.void.rec.due', 'Due {amt}').replace('{amt}', esc(c.dueRefund)));
+      if (c.actualRefund && amtHere) bits.push(T('od.void.rec.actual', 'Refunded in Stripe {amt}').replace('{amt}', esc(c.actualRefund)));
+      if (c.preset) bits.push(T('od.void.rec.preset', 'Defaults (recorded before fee choices existed)'));
+      out += '<div class="data-list__meta" data-feat="S161">' + T('od.void.rec.cost', 'Fees: {list}').replace('{list}', bits.join(' · ')) + '</div>';
+    }
+    return out;
   };
   /* D465（2026-10-21）：撤銷時退回哪一格（依訂單品項記下的 lockFrom）。「賣出自」那一句 2026-12-17 起不在品項列顯示，函式已移除 */
   function lockBackText(rt) {
@@ -869,8 +933,11 @@
     var st = S.voidState(it, order);
     /* D411：門票品項（直接買票）在活動詳情撤銷，本頁不放撤銷鈕；入口在 §2.3.4 門票資料 */
     if (st === 'voided' || st === 'elsewhere') return '';
+    var pw = st === 'redeemed' && !it.redeemed && parcelsOn() ? P.blockWhy(order, i) : '';   /* D617：已出貨／物流商已收件／出貨單太舊，原因分開寫 */
     var why = st === 'expired' ? { key: 'od.expired.why', en: 'This order expired before payment — there is nothing to fulfil, void or resend.' }   /* D424：已過期 */
-      : st === 'redeemed' && it.mode === 'bundle' && !it.redeemed && parcelsOn() && P.shippedAny(order, i) ? { key: 'od.void.why.bundle-shipped', en: "An item in this bundle has shipped — can't be voided" }
+      : pw === 'collected' ? { key: 'od.void.why.collected', en: "Already collected by the courier — can't be voided" }
+      : pw === 'oldlabel' ? { key: 'od.void.why.oldlabel', en: "Label created over 6 months ago — can't be voided" }
+      : pw === 'shipped' && it.mode === 'bundle' ? { key: 'od.void.why.bundle-shipped', en: "An item in this bundle has shipped — can't be voided" }
       : st === 'redeemed' ? (it.redeemed ? { key: 'od.void.why.checkedin', en: "A ticket in this bundle has been checked in — can't be voided" } : (VOID_WHY_FULFILLED[it.mode] || VOID_WHY_FULFILLED.pickup))
       : (adminScope() ? null : VOID_WHY_ADMIN);
     /* 2026-12-17 使用者：「正式訂單詳情頁也改成三個點點」——品項列的撤銷收進 ⋯ 下拉（同訂單管理列表的列操作）。
@@ -1025,6 +1092,7 @@
   });
 
   function renderItems() {
+    readShipStage();
     [].slice.call(itemsHost.children).forEach(function (el) {
       if (!el.classList.contains('od-items__head')) el.remove();
     });
@@ -1178,15 +1246,23 @@
 
   function buildAmounts() {
     var DX = S.deductOf(order);
-    /* O44（D586〔產品待確認〕）：運費、預付關稅由 Ztor 留下，不計入淨額；用了免運時出貨單成本從淨額扣。
-       M 為 null＝不走包裹流程，金額照舊。換算只在本頁做，匯出與結算報表的口徑還沒跟上（ASSUMPTIONS UIA-364）。 */
+    /* D622（release2.4 起，O46）：粉絲付的運費歸 Ztor，不計入淨額，不看有沒有包裹資料。
+       O44（release2.5）：預付關稅同樣歸 Ztor；用了免運時出貨單成本從淨額扣。M 為 null＝不走包裹流程。
+       淨額一律取 deductOf 的 take／takeBase，匯出、結算報表同一個數字。 */
+    var shipZ = S.shipToZtor(order), unpaid = order.pay === 'unpaid';
     var M = parcelsOn() && order.pay !== 'expired' ? P.money(order) : null;
     var cents = function (c) { return (c < 0 ? '\u2212' : '') + '$' + (Math.abs(c) / 100).toFixed(2); };
+    /* 訂單幣別的金額格式（電子商店示範訂單沒寫 cur＝$、兩位小數；門票訂單 NT$ 整數） */
+    var odDec = order.dec != null ? order.dec : 2;
+    var odMoney = function (c) { return (c < 0 ? '\u2212' : '') + (order.cur || '$') + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: odDec, maximumFractionDigits: odDec }); };
+    var sgn = function (c) { return (c > 0 ? '+' : '') + odMoney(c); };
+    /* D611 第 7 項：免費訂單的費用寫 0；待付款寫「—」（已過期在下面整段換掉，同樣不列費用）。匯出照 D416 不變。 */
+    var feeText = function (str) { return order.pay === 'unpaid' ? '\u2014' : order.free ? odMoney(0) : str; };
     var toZtor = ' <span class="od-amt-tag" data-i18n="od.amt.toztor">To Ztor</span>';
     var html = SPLIT;
     /* ── ② 買家付了多少 ── */
     html += amtRow('od.amt.goods', 'Goods', A.goods, false);
-    if (M && A.shipping) html += '<div class="od-amt"><span><span data-i18n="od.amt.shipping">Shipping</span>' + toZtor + '</span><span>' + esc(A.shipping) + '</span></div>';
+    if (shipZ && A.shipping) html += '<div class="od-amt"><span><span data-i18n="od.amt.shipping">Shipping</span>' + toZtor + '</span><span>' + esc(A.shipping) + '</span></div>';
     else if (A.shipping) html += amtRow('od.amt.shipping', 'Shipping', A.shipping, false);
     if (M && M.dutiesC) html += '<div class="od-amt"><span><span data-i18n="od.amt.duties">Prepaid duties</span>' + toZtor + '</span><span>' + cents(M.dutiesC) + '</span></div>';
     /* 粉絲分級折抵（D275）→ 優惠碼折抵（D274）→ 平台滿額折抵：資料缺席不產生。2026-12-17 起放在 ②：折抵讓買家少付，
@@ -1235,34 +1311,14 @@
     html += SPLIT;
     /* ── ③ 你拿到多少 ── */
     var hasDisc = order.discount && (order.discount.tierAmount || order.discount.codeAmount || order.discount.thresholdAmount);
-    if (M && (M.shippingC || M.dutiesC)) {
+    if (DX.zShipC || (M && M.dutiesC)) {
       /* ③ 從商品折後金額起算，淨額才跟上面加得起來（運費、關稅不是創作者的） */
       html += '<div class="od-amt"><span class="od-amt__stack"><span data-i18n="od.amt.goodsnet">Product revenue</span>' +
-        (hasDisc ? '<span class="od-amt__hint" data-i18n="od.amt.goodsnet.hint">Goods − discounts</span>' : '') + '</span><span>' + cents(DX.startC - M.shippingC) + '</span></div>';
+        (hasDisc ? '<span class="od-amt__hint" data-i18n="od.amt.goodsnet.hint">Goods − discounts</span>' : '') + '</span><span>' + odMoney(DX.startC - DX.zShipC) + '</span></div>';
     } else if (fxPaid) {
       html += '<div class="od-amt" data-od-admin-only><span class="od-amt__stack"><span data-i18n="od.amt.order">Order amount</span>' +
         (hasDisc ? '<span class="od-amt__hint" data-i18n="od.amt.order.hint.disc">Goods + shipping − discounts</span>' : '<span class="od-amt__hint" data-i18n="od.amt.order.hint">Goods + shipping</span>') +
         '</span><span>' + esc(DX.start) + '</span></div>';
-    }
-    if (DX.voidLines.length) {
-      html += '<div class="rowdis__group rowdis__group--gutter rowdis__group--quiet">' +
-        '<div class="od-amt rowdis__head" data-rowdis-row="od-void-amt">' +
-          '<span><span data-i18n="od.amt.void">Voided</span> · ' + DX.voidLines.length + ' <span data-i18n="od.amt.void.items">item(s)</span></span>' +
-          '<span class="od-amt__amt">' + chev('od-void-amt') + esc(DX.feeBackC ? DX.voidNet : DX.void) + '</span>' +
-        '</div>';
-      DX.voidLines.forEach(function (l) {
-        var it = l.item;
-        html += '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-void-amt" hidden>' +
-          '<span class="od-amt__stack"><span' + (it.nameKey ? ' data-i18n="' + esc(it.nameKey) + '"' : '') + '>' + esc(it.name) + '</span>' +
-          '<span class="od-amt__hint" data-od-void-at="' + esc(voidAtOf(it)) + '" data-od-void-who="' + esc(it.voidedBy || 'admin') + '"></span></span>' +
-          '<span>' + esc(l.amt) + '</span></div>';
-      });
-      /* 撤銷那部分的平台費、支付費退回（同結算報表；§7.6 待確認第 2 項，ASSUMPTIONS UIA-357） */
-      if (DX.feeBackC) html += '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-void-amt" hidden>' +
-        '<span class="od-amt__stack"><span data-i18n="od.amt.void.feeback">Platform and payment fees returned</span>' +
-        '<span class="od-amt__hint" data-i18n="od.amt.void.feeback.hint">The fees on the voided part</span></span>' +
-        '<span>' + esc(DX.feeBack) + '</span></div>';
-      html += '</div>';
     }
     /* 平台費可展開（2026-09-29 D333，§2.3.2）：同一張單的品項可能落在不同費率葉節點，平台費是逐組算完再加總。
        母列只講合計——全部同一費率時附費率、不只一種時寫「多種費率」；展開後每個「葉節點＋費率」一列。
@@ -1273,36 +1329,108 @@
     html += '<div class="rowdis__group rowdis__group--gutter rowdis__group--quiet">' +
       '<div class="od-amt rowdis__head" data-rowdis-row="od-fee">' +
         '<span class="od-amt__neg"><span data-i18n="od.amt.platform">Platform fee</span>' + feeRateHtml + '</span>' +
-        '<span class="od-amt__amt od-amt__neg">' + chev('od-fee', 'O32') + esc(A.platform) + '</span>' +
+        '<span class="od-amt__amt od-amt__neg">' + chev('od-fee', 'O32') + esc(feeText(A.platform)) + '</span>' +
       '</div>';
     feeLines.forEach(function (l) {
       html += '<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-fee" data-feat="O32" hidden>' +
         '<span class="od-amt__stack">' +
           '<span><span data-i18n="' + esc(l.leafKey) + '">' + esc(l.leaf) + '</span> · ' + l.pct + '%</span>' +
           '<span class="od-amt__hint"><span data-i18n="od.amt.fee.base">Fee base</span> ' + esc(l.base) + '</span>' +
-        '</span><span>' + esc(l.fee) + '</span></div>';
+        '</span><span>' + esc(feeText(l.fee)) + '</span></div>';   /* 待付款寫「—」、免費寫 0，跟母列一致（D611 第 7 項） */
     });
-    html += '</div>' + amtRow('od.amt.payment', 'Payment fee · 2.4%', A.payment, true);
-    /* D572：信用卡退單準備金（每筆預扣）與退款服務費（有撤銷品項才出現）；版本不含 S157 時兩列不出、淨額不扣這兩項。 */
+    /* D610 第 4 項：支付費只寫創作者負擔的品項那部分；運費那部分歸 Ztor 付，有的話底下一行小字說明 */
+    html += '</div><div class="od-amt"><span class="od-amt__stack"><span class="od-amt__neg" data-i18n="od.amt.payment">Payment fee · 2.4%</span>' +
+      (DX.shipPaymentC && order.pay !== 'unpaid' ? '<span class="od-amt__hint" data-i18n="od.amt.payment.ship">The part on shipping is paid by Ztor</span>' : '') +
+      '</span><span class="od-amt__neg">' + esc(feeText(DX.payItems)) + '</span></div>';
+    /* D572：信用卡退單準備金（每筆預扣，D610 起是整張訂單的準備金，撤銷那幾列在下方撤銷群組退回）；版本不含 S157 時不出、淨額不扣。
+       D611 第 7 項：免費訂單寫 0、待付款寫「—」。 */
     var withDed = dedOn() && DX.has;
-    if (withDed) {
-      html += '<div class="od-amt" data-feat="S157"><span class="od-amt__neg"><span data-i18n="od.amt.reserve">Chargeback reserve</span> · ' + DX.reservePct + '%</span>' +
-        '<span class="od-amt__neg">' + esc(DX.reserve) + '</span></div>';
-      if (DX.refundC) html += '<div class="od-amt" data-feat="S157"><span class="od-amt__neg"><span data-i18n="od.amt.refundfee">Refund service fee</span> · ' + DX.refundPct + '%</span>' +
-        '<span class="od-amt__neg">' + esc(DX.refund) + '</span></div>';
+    var showRes = dedOn() && (DX.has || order.free || order.pay === 'unpaid');
+    if (showRes) {
+      html += '<div class="od-amt" data-feat="S157"><span class="od-amt__neg"><span data-i18n="od.amt.reserve">Chargeback reserve</span>' + (DX.reservePct ? ' · ' + DX.reservePct + '%' : '') + '</span>' +
+        '<span class="od-amt__neg">' + esc(feeText(DX.has ? DX.reserve : '')) + '</span></div>';
     }
+    /* 撤銷群組（D611 第 6 項）：每個撤銷品項沖回實付，再逐列寫出退回與照收的費用——平台費退回、準備金退回、
+       支付費退回或不退、藝人負擔的換匯手續費與運費、出貨單成本的退回或另收、退款服務費（或免收）。只寫金額結果，不寫是誰選的（誰負擔只給 Admin，在品項列的撤銷紀錄）。
+       換匯手續費只給 Admin 看（D539）：創作者身分不逐列寫「退給粉絲的換匯手續費」，改成一列「撤銷時由你負擔的費用」（換匯＋運費＋出貨單成本合計）。
+       版本閘（2026-12-28 驗收修正）：新口徑的結果列掛 data-feat="S161"；版本不含 S161 時 orders-store 用舊口徑（平台費、支付費都退回），
+       這裡畫舊的一列「平台費與支付費退回」（data-feat-off="S161"），header 合計跟著口徑走。 */
+    if (DX.voidLines.length) {
+      var vt = function (k) { return DX.voidLines.reduce(function (a, l) { return a + l.q[k]; }, 0); };
+      var keptPayC = DX.voidLines.reduce(function (a, l) { return a + (l.q.paymentBackC ? 0 : l.q.paymentC); }, 0);
+      var costOn = !window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S161');
+      var isAdmin = !!(S.isAdminView && S.isAdminView());
+      var VS = DX.voidShip || {};
+      var voidRows = [], voidSum = 0;
+      var vRow = function (key, fb, c, hintKey, hintFb, valText, gate) {
+        voidSum += c;
+        voidRows.push('<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-void-amt"' + (gate || '') + ' hidden>' +
+          '<span class="od-amt__stack"><span data-i18n="' + key + '">' + fb + '</span>' +
+          (hintKey ? '<span class="od-amt__hint" data-i18n="' + hintKey + '">' + hintFb + '</span>' : hintFb ? '<span class="od-amt__hint" ' + hintFb + '></span>' : '') + '</span>' +   /* 沒有 hintKey 時 hintFb 是 data 屬性，字由 paintFx() 填 */
+          '<span' + (c < 0 ? ' class="od-amt__neg"' : '') + '>' + esc(valText != null ? valText : sgn(c)) + '</span></div>');
+      };
+      DX.voidLines.forEach(function (l) {
+        var it = l.item;
+        voidSum -= l.c;
+        voidRows.push('<div class="od-amt od-amt--line rowdis__child" data-rowdis-child="od-void-amt" hidden>' +
+          '<span class="od-amt__stack"><span' + (it.nameKey ? ' data-i18n="' + esc(it.nameKey) + '"' : '') + '>' + esc(it.name) + '</span>' +
+          '<span class="od-amt__hint" data-od-void-at="' + esc(voidAtOf(it)) + '" data-od-void-who="' + esc(it.voidedBy || 'admin') + '"></span></span>' +
+          '<span>' + esc(unpaid ? '\u2014' : l.amt) + '</span></div>');
+      });
+      if (costOn) {
+        var NEW = ' data-feat="S161"';
+        if (vt('platformC')) vRow('od.amt.void.platback', 'Platform fee returned', vt('platformC'), null, null, null, NEW);
+        /* D625：釋出前撤銷＝準備金退回；釋出後才撤銷＝早就還了，寫已釋出、不再退第二次（淨額兩種相同） */
+        var resGone = DX.voidLines.reduce(function (a, l) { return a + (l.released ? l.q.reserveC : 0); }, 0);
+        if (withDed && vt('reserveC') - resGone) vRow('od.amt.void.resback', 'Chargeback reserve returned', vt('reserveC') - resGone, null, null, null, NEW);
+        if (withDed && resGone) vRow('od.amt.void.resreleased', 'Chargeback reserve already released', resGone, null, 'data-od-res-day="' + esc(DX.releaseDay) + '"', null, NEW);
+        if (vt('paymentBackC')) vRow('od.amt.void.payback', 'Payment fee returned', vt('paymentBackC'), null, null, null, NEW);
+        if (keptPayC) vRow('od.amt.void.paykept', 'Payment fee not returned', 0, 'od.amt.void.paykept.hint', 'Stays deducted above', odMoney(0), NEW);
+        if (VS.labelBackC) vRow('od.amt.void.labelback', 'Free-shipping label cost returned', VS.labelBackC, null, null, null, NEW);
+        var chargeAll = vt('fxChargeC') + (VS.shipChargeC || 0);
+        if (isAdmin) {
+          if (vt('fxChargeC')) vRow('od.amt.void.fxcharge', 'Currency swap fee refunded to the buyer', -vt('fxChargeC'), null, null, null, NEW);
+          if (VS.shipChargeC) vRow('od.amt.void.shipcharge', 'Shipping refunded to the buyer', -VS.shipChargeC, null, null, null, NEW);
+        }
+        /* 退給粉絲、但歸 Ztor 的錢（Ztor 吸收的運費、預付關稅）：看得出已退，創作者淨額不變所以寫 0 */
+        var zBack = function (c, key, fb) { if (c) vRow(key, fb, 0, null, 'data-od-zback="' + esc(odMoney(c)) + '"', odMoney(0), NEW); };
+        zBack((VS.shipToFanC || 0) - (VS.shipChargeC || 0), 'od.amt.void.shipcharge', 'Shipping refunded to the buyer');
+        zBack(DX.dutiesBackC, 'od.amt.void.duties', 'Prepaid duties refunded to the buyer');
+        if (!isAdmin && chargeAll) vRow('od.amt.void.yourcost', 'Fees you cover for this void', -chargeAll, null, null, null, NEW);
+        if (withDed && DX.refundC) vRow('od.amt.refundfee', 'Refund service fee', -DX.refundC, null, null, '\u2212' + odMoney(DX.refundC).replace(/^\u2212/, ''), NEW);
+        if (withDed && DX.voidLines.some(function (l) { return l.q.refundWaived; })) vRow('od.amt.void.refundwaived', 'Refund service fee waived', 0, null, null, odMoney(0), NEW);
+      } else {
+        /* 舊口徑（S161 之前）：撤銷那部分的平台費、支付費一起退回一列；準備金退回、退款服務費照 S157 */
+        var OLD = ' data-feat-off="S161"';
+        if (vt('platformC') + vt('paymentBackC')) vRow('od.amt.void.feeback', 'Platform and payment fees returned', vt('platformC') + vt('paymentBackC'), 'od.amt.void.feeback.hint', 'The fees on the voided part', null, OLD);
+        if (withDed && vt('reserveC')) vRow('od.amt.void.resback', 'Chargeback reserve returned', vt('reserveC'), null, null, null, OLD);
+        if (withDed && DX.refundC) vRow('od.amt.refundfee', 'Refund service fee', -DX.refundC, null, null, '\u2212' + odMoney(DX.refundC).replace(/^\u2212/, ''), OLD);
+      }
+      html += '<div class="rowdis__group rowdis__group--gutter rowdis__group--quiet">' +
+        '<div class="od-amt rowdis__head" data-rowdis-row="od-void-amt">' +
+          '<span><span data-i18n="od.amt.void">Voided</span> · ' + DX.voidLines.length + ' <span data-i18n="od.amt.void.items">item(s)</span></span>' +
+          '<span class="od-amt__amt">' + chev('od-void-amt') + esc(unpaid ? '\u2014' : sgn(voidSum)) + '</span>' +
+        '</div>' + voidRows.join('') + '</div>';
+    }
+
+    /* 免運出貨單成本（O47）：目前還向藝人收的金額；撤銷退回的在上面撤銷群組列「+退回」，所以這列寫原本扣的、淨額扣 keptC */
     if (M && M.free) {
       html += '<div class="od-amt"><span class="od-amt__stack"><span data-i18n="od.amt.label">Label cost</span><span class="od-amt__hint" data-i18n="od.amt.label.hint">This order used free shipping</span></span>' +
         (M.labelReady ? '<span>' + cents(-M.labelC) + '</span>' : '<span data-i18n="od.amt.label.tbd">Set when the label is created</span>') + '</div>';
     }
-    var netText = withDed ? DX.net : (DX.voidLines.length ? DX.netBase : A.net);
-    if (M && (M.shippingC || M.labelC)) netText = cents((withDed ? DX.netC : DX.voidLines.length ? S.toCents(DX.netBase) * (DX.netBase.charAt(0) === '\u2212' ? -1 : 1) : S.toCents(A.net)) - M.shippingC - M.labelC);
+    /* D610 第 4 項起淨額一律取 deductOf（已把運費那部分的支付費加回）；不含 S157 時用不扣準備金與退款服務費的口徑 */
+    var netText = unpaid ? '\u2014' : withDed ? DX.take : DX.takeBase;   /* 還沒付款沒有淨額，撤銷前後都寫「—」 */
     html += '<div class="od-amt od-amt--total od-amt--net"><span data-i18n="od.amt.net">Net to you</span><span data-od-net>' +
       esc(netText) + '</span></div>';
     /* D424 決定 1：已過期訂單不計收入——只留「商品金額（＋運費）」說明這張單原本多少，淨額直接寫 0，底下一句說明；收入管理入口收起。 */
     if (order.pay === 'expired') {
       html = SPLIT + amtRow('od.amt.goods', 'Goods', A.goods, false) +
         (A.shipping ? amtRow('od.amt.shipping', 'Shipping', A.shipping, false) : '') +
+        /* D611 第 7 項：已過期沒收到錢，費用一律寫「—」 */
+        ['od.amt.platform|Platform fee', 'od.amt.payment|Payment fee · 2.4%'].concat(dedOn() ? ['od.amt.reserve|Chargeback reserve'] : []).map(function (r) {
+          var kf = r.split('|');
+          return '<div class="od-amt"' + (kf[0] === 'od.amt.reserve' ? ' data-feat="S157"' : '') + '><span data-i18n="' + kf[0] + '">' + kf[1] + '</span><span>\u2014</span></div>';
+        }).join('') +
         '<div class="od-amt od-amt--total od-amt--net"><span data-i18n="od.amt.net">Net to you</span><span>' + esc(A.net) + '</span></div>';
       var amtFoot = document.querySelector('[data-od-amt-note]');
       if (amtFoot) { amtFoot.innerHTML = '<p class="field__hint" data-i18n="od.amt.expired">Expired orders don’t count toward revenue, and the reserved stock went back on sale.</p>'; amtFoot.hidden = false; }
@@ -1320,6 +1448,8 @@
       who = who === 'bookyay' ? 'bookyay' : tt(who === 'creator' ? 'od.void.record.creator' : 'od.void.record.admin', who === 'creator' ? 'Creator' : 'Admin');
       el.textContent = tt('od.void.record', 'Voided {date} · {who}').replace('{date}', el.dataset.odVoidAt).replace('{who}', who);
     });
+    amtHost.querySelectorAll('[data-od-res-day]').forEach(function (el) { el.textContent = tt('od.amt.void.resreleased.hint', 'Released on {date}, so it isn’t returned again').replace('{date}', el.dataset.odResDay); });
+    amtHost.querySelectorAll('[data-od-zback]').forEach(function (el) { el.textContent = tt('od.amt.void.zback', '{amt}. This went to Ztor, so your net doesn’t change.').replace('{amt}', el.dataset.odZback); });
     var F = order.fx; if (!F) return;
     var atEl = amtHost.querySelector('[data-od-swap-at]');
     if (atEl) atEl.textContent = tt('od.amt.swap.locked', 'Locked {at}').replace('{at}', F.at);
@@ -1347,7 +1477,7 @@
   renderAmounts();
   window.odPaintDeduct = renderAmounts;
   document.addEventListener('i18n:applied', paintFx);
-  document.addEventListener('ztor:creator-changed', syncAdminOnly);
+  document.addEventListener('ztor:creator-changed', renderAmounts);   /* 撤銷群組依身分畫不同的列（換匯手續費只給 Admin），切身分要重畫 */
 
   /* ── §2.1 返回脈絡（D411）：從活動詳情的交易明細打開（?from=event&ev=<活動>）→ 返回該活動的交易明細 ── */
   (function renderBack() {
@@ -1568,7 +1698,6 @@
     const carrier = document.getElementById('od-carrier');
     const other = modal.querySelector('[data-od-carrier-other]');
     const confirmBtn = document.getElementById('od-ship-confirm');
-    const badges = document.getElementById('od-fulfil-badges');
     const T = (k, fb) => (window.i18nT ? window.i18nT(k) : null) || fb;
 
     const open = () => {
@@ -1583,13 +1712,15 @@
     if (carrier && other) carrier.addEventListener('change', () => { other.hidden = carrier.value !== '__other__'; });
 
     confirmBtn.addEventListener('click', () => {
-      /* 混合訂單只有物流那一段被標記出貨，取貨徽章留著（§2.5：取貨要等 scanner 核銷）。 */
-      if (badges) {
-        const keep = [...badges.querySelectorAll('.badge')].filter(b => b.querySelector('[data-i18n="orders.status.pickup"]'));
-        badges.innerHTML = '<span class="badge badge--neutral"><span data-i18n="orders.status.shipped">' + T('orders.status.shipped', 'Shipped') + '</span></span>';
-        keep.forEach(b => badges.appendChild(b));
-      }
+      /* 混合訂單只有物流那一段被標記出貨，取貨徽章留著（§2.5：取貨要等 scanner 核銷）。
+         2026-12-28 起真的改訂單的履約狀態：之後的撤銷限制（D617）與結算報表狀態（D623）才會跟著變 */
+      const view = window.ztorOrderView, order = view && view.order;
       close();
+      if (!order || order.cancelled || order.fulfil.indexOf('toship') < 0) return;
+      order.fulfil = order.fulfil.map(f => f === 'toship' ? 'shipped' : f);
+      view.items(); view.status();
+      if (window.renderWholeVoid) window.renderWholeVoid();
+      if (window.applyI18n) window.applyI18n(document);
     });
   })();
 
@@ -1691,17 +1822,10 @@
         (rest.length ? ' ' + T('od.void.effect.label.rest', 'These items go back to To ship and need a new label: {items}.').replace('{items}', rest.join(', ')) : '') +
         (ps.some(p => p.mailedAt || p.mailing) ? ' ' + T('od.pc.cancel.mailed', 'The label already emailed stops working. Don’t use it.') : '');   /* D606 */
     }
-    /* 先取消出貨單。物流商其實已收到時取消不了——說明並請執行者確認，確認才照樣撤銷，不確認就維持原狀（§2.8） */
+    /* 先取消出貨單（D584、D586）。D617 起已出貨、物流商已收件的包裹不能撤銷（voidState 擋在前面），
+       所以這裡的出貨單一定取消得了；原本「取消不了，仍要撤銷嗎？」的確認退場 */
     async function clearLabels(list) {
-      const stuck = labelled(list).filter(p => p.collected);
-      if (stuck.length) {
-        const yes = await window.ztorDialog.confirm({
-          title: T('od.void.label.fail', 'The label can’t be cancelled'),
-          body: T('od.void.label.fail.body', 'The courier already has {parcel}, so it may be on its way to the buyer. Void anyway?').replace('{parcel}', stuck.map(p => window.ztorParcelUI.name(p)).join(', ')),
-          okLabel: T('od.void.label.fail.ok', 'Void anyway'), cancelLabel: T('od.void.label.fail.keep', 'Keep order as is'), danger: true });
-        if (!yes) return false;
-      }
-      labelled(list).filter(p => !p.collected).forEach(p => P.cancelLabel(order, p));
+      labelled(list).forEach(p => P.cancelLabel(order, p));
       return true;
     }
     const wholeStatusEl = modal.querySelector('[data-od-void-effect="whole-status"]');
@@ -1727,6 +1851,147 @@
       if (reasonEl) reasonEl.setAttribute('data-i18n-placeholder', w ? 'od.void.whole.reason.ph' : 'od.void.reason.ph');
       if (reasonEl) reasonEl.setAttribute('placeholder', T(w ? 'od.void.whole.reason.ph' : 'od.void.reason.ph', reasonEl.getAttribute('placeholder')));
     }
+    /* ── 費用由誰負擔＋應退給粉絲＋實際退款金額（D611，2026-12-28）──────────────
+       每項三選一（藝人／粉絲／Ztor），預設：支付手續費＝藝人、換匯手續費＝粉絲、運費＝Ztor（D622 定案）。
+       試算交給 orders-store 的 voidQuote()（與訂單詳情金額拆解、deductOf 同一套算式），這裡只負責畫面。 */
+    const costEl = modal.querySelector('[data-od-void-cost]');
+    const dueEl = modal.querySelector('[data-od-void-due]');
+    const actualEl = document.getElementById('od-void-actual');
+    const actualErr = document.getElementById('od-void-actual-err');
+    const symEl = modal.querySelector('[data-od-void-actual-sym]');
+    const changedEl = document.getElementById('od-void-actual-changed');
+    const WHO = ['artist', 'fan', 'ztor'];
+    const WHO_FB = { artist: 'Creator', fan: 'Buyer', ztor: 'Ztor' };
+    const HINT_FB = {
+      payment: { artist: "The creator doesn't get the payment fee back. The buyer gets a full refund.",
+                 fan: "The payment fee goes back to the creator and comes out of the buyer's refund.",
+                 ztor: 'The payment fee goes back to the creator and the buyer gets a full refund — Ztor absorbs it. No refund service fee.' },
+      fx: { artist: "The buyer gets the swap fee back. It comes out of the creator's earnings at the order's locked rate.",
+            fan: "The buyer doesn't get the swap fee back.",
+            ztor: 'The buyer gets the swap fee back. Ztor absorbs it.' },
+      shipping: { artist: "Shipping is refunded to the buyer and comes out of the creator's earnings.",
+                  fan: "Shipping isn't refunded.",
+                  ztor: 'Shipping is refunded to the buyer. Ztor absorbs it.' }
+    };
+    const HINT_KEY = { payment: 'od.void.cost.payment.', fx: 'od.void.cost.fx.', shipping: 'od.void.cost.ship.' };
+    let cost = null, costItems = [], costShip = false, shipOf = null, actualTouched = false, actualDue = 0, quote = null;
+    const dec = order.dec != null ? order.dec : 2;
+    const money = c => (c < 0 ? '\u2212' : '') + (order.cur || '$') + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const featOn = id => !window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion(id);
+    /* 跨幣別訂單：Stripe 退的是付款幣別，照訂單鎖定的匯率附一個參考換算（呈現假設，ASSUMPTIONS） */
+    const payApprox = c => {
+      const F = order.fx;
+      if (!F || !F.paidBase || !F.paid) return '';
+      const n = v => Number(String(v).replace(/[^0-9.]/g, '')) || 0;
+      const ratio = n(F.paidBase) ? n(F.paid) / n(F.paidBase) : 0;
+      const sym = String(F.paid).replace(/[\d.,\s]+$/, '');
+      return ratio ? '\u2248 ' + sym + Math.round(c / 100 * ratio).toLocaleString('en-US') : '';
+    };
+    function segHtml(kind) {
+      return WHO.map(w => '<button class="segmented__btn' + (cost[kind] === w ? ' segmented__btn--active' : '') + '" type="button" role="radio" aria-checked="' + (cost[kind] === w) + '" data-od-void-who="' + w + '" data-i18n="od.void.cost.who.' + w + '">' + esc(T('od.void.cost.who.' + w, WHO_FB[w])) + '</button>').join('');
+    }
+    function paintCost() {
+      if (!costEl) return;
+      ['payment', 'fx', 'shipping'].forEach(kind => {
+        const row = modal.querySelector('[data-od-void-cost-row="' + kind + '"]');
+        const on = cost[kind] != null && !(order.free && kind !== 'shipping');   /* 免費訂單只剩「運費」一選 */
+        row.hidden = !on;
+        if (!on) return;
+        modal.querySelector('[data-od-void-cost-seg="' + kind + '"]').innerHTML = segHtml(kind);
+        const h = modal.querySelector('[data-od-void-cost-hint="' + kind + '"]');
+        h.setAttribute('data-i18n', HINT_KEY[kind] + cost[kind]);
+        h.textContent = T(HINT_KEY[kind] + cost[kind], HINT_FB[kind][cost[kind]]);
+        /* D616：寫出退的是哪幾個包裹的運費（沒有包裹資料時是整單運費，不寫） */
+        if (kind === 'shipping' && shipOf && shipOf.parcels[0] !== 'all' && parcelsOn() && window.ztorParcelUI) {
+          const names = shipOf.parcels.map(no => window.ztorParcelUI.name(P.all(order).filter(p => p.no === no)[0])).join(', ');
+          h.removeAttribute('data-i18n');
+          h.textContent += ' ' + T('od.void.cost.ship.which', '{parcels}: {amt}').replace('{parcels}', names).replace('{amt}', money(shipOf.c));
+        }
+      });
+      quote = S.voidQuote(order, costItems, cost, { ship: costShip });
+      if (order.free) return;   /* 免費訂單不經金流：沒有應退與實際退款（D611 第 3、4 項） */
+      const kv = (k, fb, val, lead, sub) => '<div class="kv' + (lead ? ' kv--lead' : '') + '"><span class="kv__k"><span data-i18n="' + k + '">' + esc(T(k, fb)) + '</span>' +
+        (sub ? '<span class="kv__sub">' + esc(sub) + '</span>' : '') + '</span><span class="kv__v">' + val + '</span></div>';
+      let h = kv('od.void.due.paid', 'Voided items, as paid', esc(money(quote.paidC)), true);
+      if (quote.fxToFanC) h += kv('od.void.due.fx', 'Currency swap fee', '+' + esc(money(quote.fxToFanC)));
+      if (quote.shipToFanC) h += kv('od.void.due.ship', 'Shipping', '+' + esc(money(quote.shipToFanC)));
+      if (quote.dutiesToFanC) h += kv('od.amt.duties', 'Prepaid duties', '+' + esc(money(quote.dutiesToFanC)));
+      if (quote.fanPaysPaymentC) h += kv('od.void.due.payfee', 'Payment fee paid by the buyer', esc(money(-quote.fanPaysPaymentC)));
+      h += kv('od.void.due.total', 'Refund due', '<strong>' + esc(money(quote.dueRefundC)) + '</strong>', false, payApprox(quote.dueRefundC));
+      /* 給 Admin 看這份選擇對創作者的影響（D611 第 2 項固定處理＋第 1 項的選擇）；創作者看不到這個彈窗（撤銷只有 Admin 能做） */
+      h += kv('od.void.due.artist', "Change to the creator's earnings", esc((quote.artistC > 0 ? '+' : '') + money(quote.artistC)), false,
+        quote.refundWaived ? T('od.amt.void.refundwaived', 'Refund service fee waived') : T('od.void.due.artist.sub', 'Includes the refund service fee'));
+      dueEl.innerHTML = h;
+      /* 手動改過實際退款之後又換負擔方：不覆蓋填好的數字，但提醒應退金額變了 */
+      if (!actualTouched) { actualEl.value = (Math.min(quote.dueRefundC, quote.maxRefundC) / 100).toFixed(dec); actualDue = quote.dueRefundC; }
+      paintChanged();
+      checkActual();
+    }
+    function paintChanged() {
+      changedEl.hidden = !actualTouched || quote.dueRefundC === actualDue;
+      if (!changedEl.hidden) changedEl.querySelector('.alert__title').textContent = T('od.void.actual.changed', 'The refund due is now {amt}. Check the amount you entered.').replace('{amt}', money(quote.dueRefundC));
+    }
+    /* 實際退款金額：0 到「粉絲實付 − 這張訂單先前已登記的實際退款」之間（D611 第 4 項、複查第 2 項）；不合法時確認鈕停用並寫還能退多少 */
+    function checkActual() {
+      if (!quote || costEl.hidden || order.free || !featOn('S161')) { confirmBtn.disabled = false; return true; }   /* 版本不含 S161：整段被版本閘收起，不檢查 */
+      const v = actualEl.value === '' ? NaN : Math.round(Number(actualEl.value) * 100);
+      let msg = '';
+      if (!isFinite(v)) msg = T('od.void.actual.err.empty', 'Enter the amount refunded in Stripe.');
+      else if (v < 0) msg = T('od.void.actual.err.neg', "The refund can't be less than 0.");
+      else if (v > quote.maxRefundC) msg = T('od.void.actual.err.max', 'You can refund up to {amt} on this order.').replace('{amt}', money(quote.maxRefundC));
+      actualErr.hidden = !msg; actualErr.textContent = msg;
+      actualEl.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      confirmBtn.disabled = !!msg;
+      return !msg;
+    }
+    /* D620：待付款（還沒付款）的訂單撤銷＝直接取消訂單，沒有產生金流——不出現費用由誰負擔、應退與實際退款金額 */
+    const noMoney = () => !!(S.voidNoMoney && S.voidNoMoney(order));
+    function setupCost(items, isWhole) {
+      costItems = items; actualTouched = false;
+      if (noMoney()) {
+        cost = null; quote = null; shipOf = null; costShip = false;
+        if (costEl) costEl.hidden = true;
+        modal.querySelectorAll('[data-od-void-paid]').forEach(el => { el.hidden = true; });
+        confirmBtn.disabled = false;
+        return;
+      }
+      const A = order.amounts || {};
+      const hasFx = !!(order.fx && order.fx.swap && order.fx.swap.n > 0);
+      /* D616：運費以包裹為單位——這次撤銷讓某個包裹的品項全部撤銷（單品撤銷到最後一件、整單撤銷），那幾包有運費才出現「運費」一選；
+         D622：release2.4 沒有包裹資料，全部寄送品項都撤銷才出現 */
+      shipOf = featOn('O46') ? S.voidShipOf(order, items) : null;
+      costShip = !!shipOf && shipOf.c > 0;
+      cost = { payment: 'artist', fx: hasFx ? 'fan' : null, shipping: costShip ? 'ztor' : null };
+      if (!costEl) return;
+      /* 免費訂單不經金流：應退與實際退款不出現（D611 第 3、4 項）；有運費要處理時仍留「運費」一選 */
+      costEl.hidden = !!order.free && !costShip;
+      modal.querySelectorAll('[data-od-void-paid]').forEach(el => { el.hidden = !!order.free; });
+      if (symEl) symEl.textContent = order.cur || '$';
+      if (actualEl) actualEl.step = dec === 0 ? '1' : '0.01';
+      if (order.free && !costShip) { quote = null; confirmBtn.disabled = false; return; }
+      paintCost();
+    }
+    if (costEl) {
+      costEl.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('[data-od-void-who]');
+        if (!b) return;
+        const seg = b.closest('[data-od-void-cost-seg]');
+        cost[seg.dataset.odVoidCostSeg] = b.dataset.odVoidWho;
+        paintCost();
+      });
+      actualEl.addEventListener('input', () => { actualTouched = true; if (quote) { actualDue = quote.dueRefundC; paintChanged(); } checkActual(); });
+      document.addEventListener('i18n:applied', () => { if (!modal.hidden && cost && !order.free) paintCost(); });
+    }
+    /* 送出時寫進品項（整單撤銷每個品項帶同一份，應退與實際退款是整張訂單的金額） */
+    function costRecord(isWhole) {
+      if (!cost || !featOn('S161') || noMoney() || (order.free && !costShip)) return null;
+      const shipParcels = costShip ? shipOf.parcels.slice() : null;   /* D616：退了哪幾個包裹的運費，金額拆解與結算報表照這個算 */
+      if (order.free) return { payment: 'artist', fx: null, shipping: cost.shipping, shipParcels: shipParcels, refundWaived: false, dueRefund: '', actualRefund: '', whole: !!isWhole };
+      const actualC = Math.round(Number(actualEl.value) * 100);
+      return { payment: cost.payment, fx: cost.fx, shipping: cost.shipping, shipParcels: shipParcels, refundWaived: cost.payment === 'ztor',
+               dueRefund: money(quote.dueRefundC), actualRefund: money(actualC), dutiesC: quote.dutiesToFanC, whole: !!isWhole };
+    }
+
     /* 撤銷原因（D271）：chip 點了把該理由的當前語言文字灌進 textarea 並標 active；
        使用者自己改字就把 active 拿掉（帶入只是起手，最後以 textarea 內容為準）。 */
     const clearPreset = () => { if (presetHost) presetHost.querySelectorAll('.chip--active').forEach(c => c.classList.remove('chip--active')); };
@@ -1740,7 +2005,7 @@
 
     const open = () => {
       /* 免費訂單（D414：金額 0、不經金流）沒有款項可退，不出現 Stripe 退款提醒（UIA-261〔推導〕） */
-      if (stripeEl) stripeEl.hidden = !!order.free;
+      if (stripeEl) stripeEl.hidden = !!order.free || noMoney();   /* D620：待付款訂單沒收過錢，同樣不提醒 Stripe 退款〔推導〕 */
       modal.hidden = false; document.body.classList.add('is-modal-open');
     };
     const close = () => {
@@ -1769,6 +2034,7 @@
       paintLabelEffect(order.items);
       if (reasonEl) reasonEl.value = '';
       clearPreset();
+      setupCost(order.items, true);
       open();
     });
 
@@ -1808,12 +2074,15 @@
       paintLabelEffect([item]);
       if (reasonEl) reasonEl.value = '';
       clearPreset();
+      setupCost([item], false);
       open();
     });
 
     confirmBtn.addEventListener('click', async () => {
       const isWhole = whole, item = target, reason = reasonEl ? reasonEl.value.trim() : '';
       if (!isWhole && !item) return close();
+      if (!checkActual()) return;
+      const rec = costRecord(isWhole);
       const list = isWhole ? order.items : [item];
       if (labelled(list).length) {
         close();
@@ -1824,6 +2093,7 @@
         const doneAll = S.voidWholeOrder(order, reason);
         close();
         if (!doneAll) return;
+        if (rec) order.items.forEach(it => { it.voidCost = Object.assign({}, rec); });
         view.items();
         view.status();
         if (window.ztorParcelUI) window.ztorParcelUI.render();
@@ -1837,6 +2107,7 @@
       const done = S.voidItem(order, item, reason);
       close();
       if (!done) return;
+      if (rec) item.voidCost = rec;
       view.items();
       view.status();
       if (window.ztorParcelUI) window.ztorParcelUI.render();
@@ -1851,6 +2122,10 @@
     /* 整單撤銷鈕的可用／停用（D414）：品項本身的事實先於身分——有品項已完成履約／已撤銷、含門票、訂單已取消，
        不論誰看都停用並寫原因；只有這些都過了才輪到「需要 Admin 角色」。停用原因寫在 title（同品項撤銷鈕，不做沉默停用）。 */
     const WHOLE_WHY = {
+      shipped:   ['od.void.whole.why.shipped', "A parcel has shipped — this order can't be voided"],   /* D617 */
+      collected: ['od.void.whole.why.collected', "The courier has collected a parcel — this order can't be voided"],
+      oldlabel:  ['od.void.whole.why.oldlabel', "A label was created over 6 months ago — this order can't be voided"],   /* UIA-378〔推導〕 */
+      done:      ['od.void.whole.why.done', 'Nothing left to void on this order'],
       fulfilled: ['od.void.whole.why.fulfilled', 'An item is already fulfilled — void the items that can still be voided one by one'],
       ticket:    ['od.void.whole.why.ticket', 'This order has ticket items — void the tickets in the event detail'],
       voided:    ['od.void.whole.why.voided', 'An item is already voided — void the remaining items one by one'],
@@ -1950,9 +2225,7 @@
     document.getElementById('od-resend-confirm').addEventListener('click', () => {
       const v = to.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.hidden = false; to.focus(); return; }
-      const d = new Date();
-      const at = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') +
-        ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const at = window.ztorOrders.nowTw();   /* 台灣時間（D614） */
       (order.mailLog = order.mailLog || []).push({ at: at, by: 'admin', to: v });
       close();
       renderLog();

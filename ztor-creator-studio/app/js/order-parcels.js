@@ -21,10 +21,17 @@
      cancelLabel(order, parcel)→ { ok } 或 { ok:false, code:'collected' }
      mailDocs(order, parcel)   → { ok }：把出貨單與商業發票寄到藝人的帳號信箱（D606），成功時記 parcel.mailedAt
      setPickup(parcel, value)  { type:'pickup', slot } 或 { type:'dropoff' } 或 null
+     all(order)                全部包裹（含品項都撤銷、已不列出的；撤銷算運費用）
+     voidBlocked(order, i)     第 i 個品項有包裹到「已出貨」以後，或物流商已收件（D617：不能撤銷）
+     blockWhy(order, i)        擋住撤銷的原因 'shipped'｜'collected'｜'oldlabel'｜''
+     dutySplit(order)          { 包裹編號: 預付關稅（分） }
+     shipSplit(order)          { 包裹編號: 運費（分） }：有逐包裹運費就用，只有整單運費時依各包裹運費報價比例拆（D616〔推導〕）
+     bill(parcel)              { cur, c, dec }：出貨單成本在物流商帳單上的幣別與金額（D618；p.costC 是 Ztor 換匯後實際扣款的藝人幣別金額）
+     parcel.adjust             物流商事後加收 { billC, costC, at, reason } 或 null（D619；示範 10482、10470，只進物流對帳表）
 
    示範情境（id → 看什麼）
      10485 兩個包裹、兩個出貨地　10482 一個已送達＋一個待出貨、原物流商停用要換　10489 組合成員也進包裹；第一次建立失敗、再試成功
-     10479 出貨單已建立、已約收件，但物流商其實已收到（取消會失敗）　10476 收件電話被退
+     10479 出貨單已建立、已約收件，但物流商其實已收到（取消出貨單會失敗；D617 起撤銷比照已出貨、停用）　10476 收件電話被退
      10490 用了免運，出貨單成本從淨額扣　10470 美國、配送異常、有預付關稅；第一次寄到信箱會失敗、再按成功　10472 配送中＋現場領取　10477 已出貨、舊的一行地址
    ============================================================ */
 (function () {
@@ -48,13 +55,14 @@
     hkg: { id: 'hkg', key: 'od.pc.origin.hkg', name: 'Hong Kong warehouse', contact: 'Chan Ka-ho', phone: '+852 2555 0186', address: 'Unit 7, 11/F, 28 Kwai Cheong Rd, Kwai Chung, Hong Kong' }
   };
 
-  /* 物流商：base＝起價、step＝每多 0.5 kg；pickup／dropoff＝有沒有提供；maxKg＝單件上限 */
+  /* 物流商：base＝起價、step＝每多 0.5 kg（藝人幣別報價）；pickup／dropoff＝有沒有提供；maxKg＝單件上限；
+     cur＝物流商帳單的幣別（D618，示範值：台灣的物流商 TWD、香港的 HKD、DHL USD） */
   var COURIERS = {
-    tcat:   { name: 'T-Cat', service: 'Home Delivery', base: 3.6, step: 0.4, pickup: { fee: 0 }, dropoff: true, maxKg: 20, days: [1, 2] },
-    sf:     { name: 'SF Express', service: 'Standard Express', base: 6.2, step: 1.1, pickup: { fee: 0 }, dropoff: true, maxKg: 30, days: [2, 4] },
-    hkpost: { name: 'Hongkong Post', service: 'e-Express', base: 5.4, step: 0.9, pickup: null, dropoff: true, maxKg: 20, days: [4, 7] },
-    dhl:    { name: 'DHL', service: 'Express Worldwide', base: 14.5, step: 3.2, pickup: { fee: 3 }, dropoff: true, maxKg: 30, days: [3, 5] },
-    cpost:  { name: 'Chunghwa Post', service: 'Registered Parcel', base: 2.9, step: 0.3, pickup: null, dropoff: false, maxKg: 20, days: [2, 3] }
+    tcat:   { name: 'T-Cat', service: 'Home Delivery', base: 3.6, step: 0.4, pickup: { fee: 0 }, dropoff: true, maxKg: 20, cur: 'TWD', days: [1, 2] },
+    sf:     { name: 'SF Express', service: 'Standard Express', base: 6.2, step: 1.1, pickup: { fee: 0 }, dropoff: true, maxKg: 30, cur: 'HKD', days: [2, 4] },
+    hkpost: { name: 'Hongkong Post', service: 'e-Express', base: 5.4, step: 0.9, pickup: null, dropoff: true, maxKg: 20, cur: 'HKD', days: [4, 7] },
+    dhl:    { name: 'DHL', service: 'Express Worldwide', base: 14.5, step: 3.2, pickup: { fee: 3 }, dropoff: true, maxKg: 30, cur: 'USD', days: [3, 5] },
+    cpost:  { name: 'Chunghwa Post', service: 'Registered Parcel', base: 2.9, step: 0.3, pickup: null, dropoff: false, maxKg: 20, cur: 'TWD', days: [2, 3] }
   };
 
   /* 商品的寄送資料（建立商品 F15：重量、尺寸、海關資料），以品名 key 對應；尺寸 長×寬×高 cm */
@@ -103,21 +111,28 @@
     'ZT-10489': [{ from: 'tpe', courier: 'tcat', fail: 'later' }],
     'ZT-10485': [{ from: 'tpe', courier: 'tcat', pick: ['0', '2'] }, { from: 'hkg', courier: 'sf' }],
     'ZT-10482': [
-      { from: 'tpe', courier: 'tcat', pick: ['0'], stage: 'delivered', tracking: '9021-4478-3502', cost: 3.6,
+      { from: 'tpe', courier: 'tcat', pick: ['0'], stage: 'delivered', tracking: '9021-4478-3502', cost: 3.6, bill: 115,
+        adjust: { bill: 40, cost: 1.27, at: '2026-06-11 09:30', reason: 'oversize' },   /* D619：送達後的事後加收（示範：訂單 6/8，加收 6/11） */
         events: [['done', '2026-06-10 14:22'], ['out', '2026-06-10 09:05'], ['picked', '2026-06-09 16:40'], ['created', '2026-06-09 10:12']] },
       { from: 'hkg', courier: 'hkpost', was: 'sf' }
     ],
-    'ZT-10479': [{ from: 'tpe', courier: 'tcat', stage: 'label', tracking: '9021-4478-3627', cost: 4.0, collected: true,
+    'ZT-10479': [{ from: 'tpe', courier: 'tcat', stage: 'label', tracking: '9021-4478-3627', cost: 4.0, bill: 125, collected: true,
       pickup: { type: 'pickup', slot: '2026-06-12 14:00–18:00' }, events: [['created', '2026-06-11 11:30']] }],
     'ZT-10476': [{ from: 'tpe', courier: 'tcat', fail: 'phone' }],
-    'ZT-10490': [{ from: 'hkg', courier: 'sf', stage: 'label', tracking: '9021-4478-3704', cost: 5.2, events: [['created', '2026-06-12 09:40']] }],   /* D607：批量寄出貨單要有兩張已建立的、出自兩個地址 */
-    'ZT-10472': [{ from: 'tpe', courier: 'tcat', stage: 'out', tracking: '9021-4478-3418', cost: 3.6,
+    'ZT-10490': [{ from: 'hkg', courier: 'sf', stage: 'label', tracking: '9021-4478-3704', cost: 5.2, bill: 40.5, events: [['created', '2026-06-12 09:40']] }],   /* D607：批量寄出貨單要有兩張已建立的、出自兩個地址 */
+    'ZT-10472': [{ from: 'tpe', courier: 'tcat', stage: 'out', tracking: '9021-4478-3418', cost: 3.6, bill: 115,
       events: [['out', '2026-06-07 08:50'], ['depot', '2026-06-07 06:15'], ['picked', '2026-06-06 17:20'], ['created', '2026-06-06 10:02']] }],
-    'ZT-10470': [{ from: 'tpe', courier: 'dhl', stage: 'exception', tracking: 'JD0140126390', cost: 14.5,
+    'ZT-10470': [{ from: 'tpe', courier: 'dhl', stage: 'exception', tracking: 'JD0140126390', cost: 14.5, bill: 14.5,
+      adjust: { bill: 6.2, cost: 6.2, at: '2026-06-09 08:00', reason: 'weight' },   /* D619：重量不符的事後加收（同幣別） */
       events: [['nobody', '2026-06-11 15:36', true], ['out', '2026-06-11 09:10'], ['customs', '2026-06-10 13:44'], ['arrUs', '2026-06-09 22:18'], ['leftTw', '2026-06-08 23:55'], ['picked', '2026-06-08 16:05'], ['created', '2026-06-08 11:20']] }],
-    'ZT-10477': [{ from: 'tpe', courier: 'dhl', stage: 'shipped', tracking: 'JD0140126548', cost: 14.5,
+    'ZT-10477': [{ from: 'tpe', courier: 'dhl', stage: 'shipped', tracking: 'JD0140126548', cost: 14.5, bill: 14.5,
       events: [['picked', '2026-06-08 15:30'], ['created', '2026-06-08 10:41']] }]
   };
+  /* 包裹示範的 cost＝Ztor 換匯後實際扣款（藝人幣別），bill＝物流商帳單金額（物流商幣別，D618 示範值）；
+     adjust＝物流商事後加收（D619：bill 物流商幣別、cost 換匯後實際支付、at 加收日期），只進物流對帳表；
+     ship＝這個包裹的運費（藝人幣別），沒寫就依運費報價比例從整單運費拆（D616） */
+  var FX_DEMO = { TWD: 31.5, HKD: 7.8, USD: 1 };   /* 1 USD 換多少；只用在原型新建的出貨單推一個帳單金額（示範） */
+  var CUR_DEC = { TWD: 0 };
   var DUTIES = { 'ZT-10470': 480 };            /* 粉絲結帳時預付的關稅（分） */
   var FREE = { 'ZT-10490': true };             /* 用了商店的免運門檻 */
   var NOW = '2026-06-12 10:20';                /* 示範資料的「現在」：新建的出貨單與可約時段都從這裡起算 */
@@ -151,6 +166,9 @@
       return {
         no: n + 1, refs: mine, from: ORIGINS[s.from], courier: s.courier, was: s.was || null,
         stage: s.stage || 'toship', tracking: s.tracking || '', costC: s.cost ? Math.round(s.cost * 100) : 0,
+        billC: s.bill != null ? Math.round(s.bill * 100) : s.cost ? billFrom(s.courier, Math.round(s.cost * 100)) : 0,
+        shipC: s.ship != null ? Math.round(s.ship * 100) : null,
+        adjust: s.adjust ? { billC: Math.round(s.adjust.bill * 100), costC: Math.round(s.adjust.cost * 100), at: s.adjust.at, reason: s.adjust.reason || '' } : null,
         pickup: s.pickup || null, collected: !!s.collected, fail: s.fail || '',
         events: (s.events || []).map(function (e) { return { key: EV[e[0]][0], text: EV[e[0]][1], at: e[1], alert: !!e[2] }; })
       };
@@ -189,6 +207,54 @@
   }
   function shippedAny(order, i) {
     return parcelsOfItem(order, i).some(function (p) { return RANK[p.stage] >= RANK.shipped; });
+  }
+  /* D617：包裹到「已出貨」以後（已出貨、配送中、配送異常、已送達）裡面的品項不能撤銷。
+     出貨單已建立但物流商其實已收件（collected，取消出貨單會失敗）比照已出貨——
+     D617「出貨單取消不了的情況不再出現」，箱子已在物流商手上（ASSUMPTIONS UIA-374〔推導〕） */
+  function voidBlocked(order, i) { return !!blockWhy(order, i); }
+  /* 擋住撤銷的原因：'shipped' 已出貨以後、'collected' 物流商已收件、'oldlabel' 出貨單建立超過 6 個月（UIA-378〔推導〕）、'' 沒有被擋 */
+  function blockWhy(order, i) {
+    var why = parcelsOfItem(order, i).map(function (p) {
+      return RANK[p.stage] >= RANK.shipped ? 'shipped' : p.stage !== 'label' ? '' : p.collected ? 'collected' : labelOld(p) ? 'oldlabel' : '';
+    });
+    return ['shipped', 'collected', 'oldlabel'].filter(function (w) { return why.indexOf(w) >= 0; })[0] || '';
+  }
+  function labelOld(p) {
+    var e = p.events.filter(function (x) { return x.key === EV.created[0]; })[0];
+    if (!e) return false;
+    var d = new Date(e.at.slice(0, 10) + 'T00:00:00Z');
+    d.setUTCMonth(d.getUTCMonth() + 6);
+    return d.toISOString().slice(0, 10) < NOW.slice(0, 10);
+  }
+  /* 預付關稅照包裹數平均拆，最後一包吸收差額（UIA-372；物流對帳表、撤銷退款同一份） */
+  function dutySplit(order) {
+    var ps = raw(order), total = DUTIES[order.id] || 0, out = {}, used = 0;
+    ps.forEach(function (p, k) { var v = k === ps.length - 1 ? total - used : Math.round(total / ps.length); out[p.no] = v; used += v; });
+    return out;
+  }
+  /* D616：運費以包裹為單位。包裹有自己的運費（shipC）就用；只有整單運費時依各包裹的運費報價（品項全部計入、含已撤銷的）比例拆，
+     用藝人幣別的小數位四捨五入、最後一包吸收差額（ASSUMPTIONS UIA-374〔推導〕）。回傳 { 包裹編號: 分 } */
+  function shipSplit(order) {
+    var S = window.ztorOrders, ps = raw(order), out = {};
+    if (!ps.length) return out;
+    if (ps.every(function (p) { return p.shipC != null; })) { ps.forEach(function (p) { out[p.no] = p.shipC; }); return out; }
+    var total = S.toCents(order.amounts && order.amounts.shipping), unit = order.dec === 0 ? 100 : 1;
+    var w = ps.map(function (p) { var d = defaults(order, p, true); return quote(p, d.kg, d.dim); });
+    var W = w.reduce(function (a, v) { return a + v; }, 0), used = 0;
+    ps.forEach(function (p, k) {
+      var v = k === ps.length - 1 ? total - used : Math.round((W ? total * w[k] / W : total / ps.length) / unit) * unit;
+      out[p.no] = v; used += v;
+    });
+    return out;
+  }
+  /* D618：出貨單成本在物流商帳單上的幣別與金額。原型新建的出貨單沒有帳單，用示範匯率從報價推（billFrom） */
+  function billFrom(courier, costC) {
+    var cur = (COURIERS[courier] || {}).cur || 'USD', unit = CUR_DEC[cur] === 0 ? 100 : 1;
+    return Math.round(costC * (FX_DEMO[cur] || 1) / unit) * unit;
+  }
+  function bill(p) {
+    var cur = (COURIERS[p.courier] || {}).cur || 'USD';
+    return { cur: cur, c: p.billC || 0, dec: CUR_DEC[cur] != null ? CUR_DEC[cur] : 2 };
   }
 
   function orderStage(order) {
@@ -231,9 +297,9 @@
   }
 
   /* 預設重量＝品項加總；箱子＝最長、最寬、高度疊加（多件怎麼帶由後端決定，這裡是示範算法） */
-  function defaults(order, p) {
+  function defaults(order, p, all) {
     var kg = 0, d = [0, 0, 0];
-    items(order, p).forEach(function (x) {
+    items(order, p, all).forEach(function (x) {
       kg += x.goods.kg * x.qty;
       d[0] = Math.max(d[0], x.goods.dim[0]); d[1] = Math.max(d[1], x.goods.dim[1]); d[2] += x.goods.dim[2] * x.qty;
     });
@@ -260,6 +326,7 @@
     if (p.fail === 'later') { p.fail = ''; return { ok: false, code: 'later' }; }
     p.stage = 'label';
     p.costC = quote(p, spec.kg, spec.dim);
+    p.billC = billFrom(p.courier, p.costC);
     p.kg = spec.kg; p.dim = spec.dim.slice();
     p.tracking = '9021-4478-' + String(4000 + Number(order.id.slice(-3)) * 7 + p.no);
     p.events = [{ key: EV.created[0], text: EV.created[1], at: NOW, alert: false }];
@@ -269,7 +336,8 @@
   function cancelLabel(order, p) {
     if (p.stage !== 'label') return { ok: false, code: 'collected' };
     if (p.collected) return { ok: false, code: 'collected' };
-    p.stage = 'toship'; p.mailedAt = ''; p.mailFail = p.mailing = false; p.tracking = ''; p.costC = 0; p.pickup = null; p.events = []; p.kg = 0; p.dim = null;
+    p.wiped = { c: p.costC, day: window.ztorOrders.nowTw().slice(0, 10) };   /* D624：結算過的期間仍要看得到當時的出貨單成本 */
+    p.stage = 'toship'; p.mailedAt = ''; p.mailFail = p.mailing = false; p.tracking = ''; p.costC = 0; p.billC = 0; p.adjust = null; p.pickup = null; p.events = []; p.kg = 0; p.dim = null;
     return { ok: true };
   }
 
@@ -306,6 +374,7 @@
 
   window.ztorParcels = {
     enabled: enabled, of: of, items: items, stageOf: stageOf, shippedAny: shippedAny, parcelsOfItem: parcelsOfItem,
+    all: raw, voidBlocked: voidBlocked, blockWhy: blockWhy, dutySplit: dutySplit, shipSplit: shipSplit, bill: bill,
     orderStage: orderStage, view: view, money: money, defaults: defaults, quote: quote, buy: buy, cancelLabel: cancelLabel, mailDocs: mailDocs, mailBatch: mailBatch, accountEmail: ACCOUNT_EMAIL,
     setPickup: function (p, v) { p.pickup = v; },
     slots: slots, expected: expected,
