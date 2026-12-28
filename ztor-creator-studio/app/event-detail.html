@@ -3517,6 +3517,12 @@
   function txVoidKeep(t) { return txVoidPayKeep(t) + txVoidCharge(t); }
   /* 一筆交易額外扣多少：已付款扣準備金；已撤銷不留準備金、改扣退款服務費與藝人負擔的費用（同訂單詳情 deductOf 與結算報表，UIA-356） */
   function txExtraDed(t) { return txReserve(t) + txRefundFee(t) + txVoidKeep(t); }
+  /* 交易列表每一列的淨額：已取消的列寫撤銷後的結果，跟匯出、訂單詳情同一口徑（D418、D611）；待付款直接取消的沒有金流，寫「—」（D621） */
+  function txNetCell(t) {
+    if (txNoMoney(t)) return '—';
+    const n = t.status === 'voided' ? -(txRefundFee(t) + txVoidKeep(t)) : t.net;
+    return n < 0 ? '\u2212' + money(-n) : money(Math.abs(n));
+  }
   function withNet(t) { t.payFee = txPayFee(t); t.reserve = txReserve(t); t.net = t.gross - t.fee - t.payFee - t.reserve; return t; }
   const money = n => '$' + fmtNum(n);
   /* 2026-09-09（D253）：狀態 'refunded' 全面改成 'voided'——顯示徽章沿用 orders 模組
@@ -3710,7 +3716,7 @@
           orderCell + '<td class="ztor-table__nowrap">' + t.buyer + '</td>' +
           '<td>' + t.tier + ' <span class="badge badge--neutral"><span>' + T('event-detail.tx.bundle', 'Bundle') + '</span></span></td>' +
           '<td>' + t.qty + '</td><td class="ztor-table__amt">' + money(t.gross) + '</td><td class="text-sub ztor-table__amt">−' + money(t.fee) + '</td>' +
-          '<td class="ztor-table__amt">' + money(t.net) + '</td><td class="text-sub">' + t.method + '</td>' +
+          '<td class="ztor-table__amt">' + txNetCell(t) + '</td><td class="text-sub">' + t.method + '</td>' +
           '<td>' + (t.status === 'paid'
             ? '<span class="badge badge--success"><span>' + T('event-detail.tx.paid', 'Paid') + '</span></span>'
             : '<span class="badge badge--error"><span>' + T('event-detail.tx.cancelledbadge', 'Cancelled') + '</span></span>') + '</td>' +
@@ -3722,7 +3728,7 @@
       tr.innerHTML =
         orderCell + '<td class="ztor-table__nowrap">' + t.buyer + '</td><td>' + t.tier + '</td>' +
         '<td>' + t.qty + '</td><td class="ztor-table__amt">' + money(t.gross) + '</td><td class="text-sub ztor-table__amt">−' + money(t.fee) + '</td>' +
-        '<td class="ztor-table__amt">' + money(t.net) + '</td><td class="text-sub">' + t.method + '</td>' +
+        '<td class="ztor-table__amt">' + txNetCell(t) + '</td><td class="text-sub">' + t.method + '</td>' +
         '<td>' + (t.status === 'paid'
           ? '<span class="badge badge--success"><span>' + T('event-detail.tx.paid', 'Paid') + '</span></span>'
           : '<span class="badge badge--error"><span>' + T('event-detail.tx.cancelledbadge', 'Cancelled') + '</span></span>') + '</td>' +
