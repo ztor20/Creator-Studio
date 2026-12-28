@@ -90,23 +90,26 @@ tr:last-child td{border-bottom:0}
 <h2 id="orders-intro" class="no-num">概述</h2>
 <ul class="plain">
   <li>畫面標題是「訂單管理（Order management）」，頁首四個數字看待付款與其他訂單的量，下方用篩選找訂單</li>
-  <li>出貨、撤銷與對帳都在訂單詳情處理</li>
-  <li>平台不提供退款動作，這一頁沒有退款或取消的按鈕</li>
+  <li>出貨、撤銷單一訂單或品項、對帳都在訂單詳情處理</li>
+  <li><span class="tag adm">Admin</span> 一次撤銷多筆整張訂單在這一頁，只有 Admin 能按，見<a href="#orders-bulk-void">批量撤銷訂單</a></li>
+  <li>平台不提供退款動作，這一頁沒有退款的按鈕</li>
 </ul>
 
 <h2 id="orders-flow"><span class="n"></span>操作流程</h2>
-<p>創作者進訂單列表後，先看摘要決定先處理什麼，再用篩選找到訂單，打開詳情處理或匯出。</p>
-<div class="dg" role="img" aria-label="訂單列表流程圖，由左往右：進訂單列表看訂單摘要，用關鍵字、訂單日期、訂單類型與狀態篩選，再選要做什麼；處理一筆訂單就開啟訂單詳情，要留存或對帳就匯出目前的篩選結果">
+<p>創作者進訂單列表後，先看摘要決定先處理什麼，再用篩選找到訂單，打開詳情處理或匯出；一次撤銷多筆訂單只有 Admin 能按。</p>
+<div class="dg" role="img" aria-label="訂單列表流程圖，由左往右：進訂單列表看訂單摘要，用關鍵字、訂單日期、訂單類型與狀態篩選，再選要做什麼；處理一筆訂單就開啟訂單詳情，要留存或對帳就匯出目前的篩選結果，Admin 要一次撤銷多筆訂單就用批量撤銷">
 <div class="dg-hg" style="--dg-c:4">
-  <div class="dg-node" style="grid-row:1/3;grid-column:1"><span class="s">1</span>進訂單列表<small>看訂單摘要</small></div>
-  <span class="dg-a" style="grid-row:1/3;grid-column:2"></span>
-  <div class="dg-node" style="grid-row:1/3;grid-column:3"><span class="s">2</span>篩選找訂單<small>關鍵字、訂單日期、訂單類型、狀態</small></div>
-  <span class="dg-a" style="grid-row:1/3;grid-column:4"></span>
-  <div class="dg-node q" style="grid-row:1/3;grid-column:5"><span class="s">3</span>要做什麼？</div>
+  <div class="dg-node" style="grid-row:1/4;grid-column:1"><span class="s">1</span>進訂單列表<small>看訂單摘要</small></div>
+  <span class="dg-a" style="grid-row:1/4;grid-column:2"></span>
+  <div class="dg-node" style="grid-row:1/4;grid-column:3"><span class="s">2</span>篩選找訂單<small>關鍵字、訂單日期、訂單類型、狀態</small></div>
+  <span class="dg-a" style="grid-row:1/4;grid-column:4"></span>
+  <div class="dg-node q" style="grid-row:1/4;grid-column:5"><span class="s">3</span>要做什麼？</div>
   <span class="dg-a" data-t="處理一筆訂單" style="grid-row:1;grid-column:6"></span>
   <span class="dg-a" data-t="留存或對帳" style="grid-row:2;grid-column:6"></span>
+  <span class="dg-a" data-t="Admin 撤銷多筆" style="grid-row:3;grid-column:6"></span>
   <div class="dg-node end" style="grid-row:1;grid-column:7">訂單詳情<small>按「開啟（Open）」</small></div>
   <div class="dg-node end" style="grid-row:2;grid-column:7">匯出<small>照目前的篩選結果</small></div>
+  <div class="dg-node end" style="grid-row:3;grid-column:7">批量撤銷<small>按「批量編輯（Bulk edit）」</small></div>
 </div>
 </div>
 <p class="dg-cap">流程圖：由左往右走，圓圈數字對應下方步驟清單的編號。</p>
@@ -117,10 +120,11 @@ tr:last-child td{border-bottom:0}
     <ul class="plain">
       <li>處理一筆訂單：按該列的「開啟（Open）」，進<a href="order-detail.html">訂單詳情</a></li>
       <li>留存或對帳：按「匯出（Export）」，檔案內容見<a href="#orders-export">匯出的檔案內容</a></li>
+      <li><span class="tag adm">Admin</span> 一次撤銷多筆訂單：按「批量編輯（Bulk edit）」，見<a href="#orders-bulk-void">批量撤銷訂單</a></li>
     </ul>
   </li>
 </ol>
-<p class="note">依據：5.1.5.3 F1～F4、使用情境；D411。</p>
+<p class="note">依據：5.1.5.3 F1～F5、使用情境；D411、D607、D608。</p>
 
 <h2 id="orders-list"><span class="n"></span>訂單清單</h2>
 <p>這一頁讓創作者掌握待付款的訂單量，並逐筆查看訂單狀態與金額。頁首的四個數字見<a href="#orders-summary">摘要</a>；每一列有哪些欄位、怎麼找到訂單，見<a href="#orders-rows">清單</a>；還沒有訂單或篩選沒有結果時，見<a href="#orders-empty">沒有資料時</a>；各種狀態的樣子見<a href="#orders-states">摘要、清單與匯出的各種樣子</a>。</p>
@@ -177,6 +181,7 @@ tr:last-child td{border-bottom:0}
     <tr><td>匯出紀錄</td><td>—</td><td>每次匯出留一筆紀錄：誰匯出、何時、篩選條件、筆數</td></tr>
     <tr><td><span class="tag adm">Admin</span> 結算報表（Settlement report）</td><td>不另設按鈕：匯出視窗裡的第二種檔案類型，只在 Admin 代管創作者時出現；預設仍是交易明細（Excel）</td><td>匯出這位創作者電子商店的周邊結算報表（Excel），只套用目前的訂單日期區間，其他篩選不影響<br>只收商品與只含商品的組合包；含門票的組合包在活動的門票報表<br>檔案內容見財務術語的<a href="common-finance.html#settlement">結算報表</a><br>匯出中提示與匯出紀錄同上方的匯出</td></tr>
     <tr><td><span class="tag adm">Admin</span> 物流對帳表（Shipping reconciliation）</td><td>匯出視窗裡的檔案類型，只在 Admin 代管創作者時出現</td><td>一張出貨單一列，給財務核對 Ztor 的物流收支，範圍同周邊結算報表<br>欄位見財務術語的<a href="common-finance.html#settlement-shipping">物流對帳表</a></td></tr>
+    <tr><td>批量編輯（Bulk edit）</td><td>—</td><td>按下後每一列出現勾選框，見<a href="#orders-bulk-select">勾選訂單</a><br>編輯中同一個位置改成「完成（Done）」，按下離開並清除勾選</td></tr>
     <tr><td>清除篩選</td><td>有訂單、但篩選沒有結果時</td><td>清掉目前的篩選，回到完整清單，見<a href="#orders-empty">沒有資料時</a></td></tr>
   </tbody>
 </table></div>
@@ -206,7 +211,7 @@ tr:last-child td{border-bottom:0}
   <li>每一列從買家實付往下扣，加得到創作者淨額：買家實付 − 運費 − 預付關稅 − 平台費 − 支付費 − 撤銷金額 ＋ 費用退回 − 信用卡退單準備金 − 退款服務費 − 撤銷時創作者負擔的費用 − 出貨單成本 ＝ 創作者淨額</li>
   <li>運費與預付關稅歸 Ztor，不進創作者收入；出貨單成本是用了免運時 Ztor 付給物流商的金額，由創作者負擔，見財務術語的<a href="common-finance.html#reserve-fees">信用卡退單準備金與退款服務費</a></li>
   <li>運費、預付關稅、出貨單成本三欄只在有寄送功能時有值</li>
-  <li>撤銷金額是被撤銷品項的實付；費用退回是撤銷那幾個品項退回創作者的平台費、信用卡退單準備金與支付費：平台費一律退回，準備金還沒釋出的退回、已釋出的不再退，支付費依撤銷時選的負擔方，見財務術語的<a href="common-finance.html#void-bearer">撤銷時費用由誰負擔</a></li>
+  <li>撤銷金額是被撤銷品項的實付；費用退回是撤銷那幾個品項退回創作者的平台費、信用卡退單準備金與支付費：平台費一律退回，準備金還沒釋出的退回，已釋出的先前已還給創作者、不再退第二次錢，兩種情況的創作者淨額相同，支付費依撤銷時選的負擔方，見財務術語的<a href="common-finance.html#void-bearer">撤銷時費用由誰負擔</a></li>
   <li>撤銷時創作者負擔的費用是撤銷時換匯手續費或運費選由創作者負擔、從創作者收入扣的金額，＝換匯手續費＋運費；費用退回不扣這筆</li>
   <li>待付款的訂單撤銷時直接取消，沒有產生金流，退款服務費與撤銷時創作者負擔的費用都留空</li>
   <li>待付款的訂單，費用欄與創作者淨額留空：撤銷金額、平台費、支付費、費用退回、信用卡退單準備金、退款服務費、撤銷時創作者負擔的費用、出貨單成本、創作者淨額都不寫，跟訂單詳情顯示「—」一致，撤銷後也一樣</li>
@@ -254,6 +259,64 @@ tr:last-child td{border-bottom:0}
 </table></div>
 <p class="note">依據：5.1.5.3 F1、F2、F3、F4、頁面狀態；主規格 §6、§7.2、§7.3、§7.6、§7.18；D169、D252、D253、D411、D416、D424、D425、D465、D470、D490、D572、D586、D619、D620、D621。</p>
 
+<h2 id="orders-bulk-void"><span class="n"></span>批量撤銷訂單 <span class="tag adm">Admin</span></h2>
+<p>Admin 一次撤銷多筆整張訂單，不必逐筆進訂單詳情；創作者看得到「撤銷訂單（Void orders）」，只有 Admin 能按。怎麼選訂單見<a href="#orders-bulk-select">勾選訂單</a>；哪些訂單不會撤銷見<a href="#orders-bulk-skip">不會撤銷的訂單</a>；送出前要填什麼見<a href="#orders-bulk-confirm">批量撤銷確認視窗</a>；送出後見<a href="#orders-bulk-after">批量撤銷之後</a>。</p>
+<ol class="plain">
+  <li>Admin 先在 Stripe 退款</li>
+  <li>篩選出這些訂單，按「批量編輯（Bulk edit）」後勾選</li>
+  <li>按「撤銷訂單（Void orders）」，在確認視窗核對後送出</li>
+</ol>
+
+<h3 id="orders-bulk-select">勾選訂單</h3>
+<p>按「批量編輯（Bulk edit）」後，每一列才出現勾選框，讓 Admin 選出要一起撤銷的訂單。</p>
+<ul class="plain">
+  <li>全選：選取目前篩選結果的全部訂單，包含還沒載入的</li>
+  <li>換篩選或搜尋後，不在結果裡的訂單自動取消勾選</li>
+  <li>一筆都沒選：顯示尚未勾選與全選，「撤銷訂單（Void orders）」不能按</li>
+  <li>選了至少一筆：顯示已選筆數與取消選取（Clear），「撤銷訂單（Void orders）」可以按</li>
+</ul>
+
+<h3 id="orders-bulk-skip">不會撤銷的訂單</h3>
+<p>每筆訂單的條件跟訂單詳情的<a href="order-detail.html#void-whole">整單撤銷</a>相同。勾選的訂單裡有下列情況時，那一筆不會撤銷，其他筆照常處理。</p>
+<div class="tablewrap"><table>
+  <thead><tr><th style="width:34%">訂單的情況</th><th>改在哪裡處理</th></tr></thead>
+  <tbody>
+    <tr><td>有包裹已出貨，或之後的狀態</td><td>已出貨包裹裡的品項不能撤銷<br>其他還沒出貨的品項，到訂單詳情逐一撤銷</td></tr>
+    <tr><td>有品項已完成履約</td><td>到訂單詳情逐一撤銷還沒完成的品項</td></tr>
+    <tr><td>有品項已撤銷</td><td>到訂單詳情撤銷其餘品項</td></tr>
+    <tr><td>含直接購買的門票</td><td>門票到活動詳情撤銷，見活動規則的<a href="event-rules.html#revoke">撤銷票券</a><br>同一筆訂單的商品到訂單詳情逐一撤銷</td></tr>
+    <tr><td>已取消或已過期</td><td>不用處理</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="orders-bulk-confirm">批量撤銷確認視窗</h3>
+<p>按「撤銷訂單（Void orders）」後出現，寫出會撤銷幾筆，並列出不會撤銷的訂單與原因。</p>
+<div class="tablewrap"><table class="fields">
+  <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
+  <tbody>
+    <tr><td>費用由誰負擔</td><td>運費只在這批有訂單含運費時出現</td><td>整批選一次，套用到這批每一張訂單<br>待付款的訂單不套用<br>選項與預設見財務術語的<a href="common-finance.html#void-bearer">撤銷時費用由誰負擔</a></td></tr>
+    <tr><td>撤銷原因</td><td>選填</td><td>填一次，記到這批每一筆訂單</td></tr>
+    <tr><td>已在 Stripe 完成退款</td><td>必填</td><td>勾選後才能送出<br>這批都沒有收錢時要不要勾選：<span class="tag wait">尚待確認</span></td></tr>
+    <tr><td>取消、關閉</td><td>—</td><td><span class="tag wait">尚待確認</span></td></tr>
+    <tr><td>送出</td><td>至少一筆能撤銷才能按</td><td>處理中不能重複送出</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="orders-bulk-after">批量撤銷之後</h3>
+<p>訂單逐筆處理，一筆失敗不影響其他筆。每一筆的效果見訂單詳情的<a href="order-detail.html#void-after">撤銷之後</a>。</p>
+<div class="tablewrap"><table class="fields">
+  <thead><tr><th>狀態</th><th>什麼時候</th><th>畫面</th></tr></thead>
+  <tbody>
+    <tr><td>全部成功</td><td>每一筆都撤銷完成</td><td>告知撤銷了幾筆，並取消勾選</td></tr>
+    <tr><td>有訂單沒撤銷成功</td><td>例如組合包裡的門票在 bookyay 沒撤成功</td><td>列出這些訂單與原因，可以只選取這些訂單再處理</td></tr>
+  </tbody>
+</table></div>
+<ul class="plain">
+  <li>撤銷不能還原，也不寄信給買家</li>
+  <li>待付款的訂單直接取消，不記應退金額與實際退款金額</li>
+</ul>
+<p class="note">依據：5.1.5.3 F5；5.1.5.3.1 §2.8；主規格 §7.6；D414、D607、D608、D615、D616、D617、D620、D622。</p>
+
 <h2 id="orders-scope"><span class="n"></span>列在這裡的訂單</h2>
 <p>訂單列表收電子商店的所有訂單，也收直接購買活動門票的訂單。一筆訂單算哪一種類型，見<a href="#orders-type">訂單類型</a>；同一筆訂單還會出現在哪裡，見<a href="#orders-where">同一筆訂單出現的地方</a>。</p>
 <ul class="plain">
@@ -287,10 +350,10 @@ tr:last-child td{border-bottom:0}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>5.1.5.3-訂單管理.md</code>（v1.41）頁面定位、F1～F4、頁面狀態、使用情境</li>
+    <li>規格：<code>5.1.5.3-訂單管理.md</code>（v1.41）頁面定位、F1～F5、頁面狀態、使用情境</li>
     <li>規格：<code>5.1.6.3-活動詳情.md</code>（v131）§2.7</li>
     <li>規格：<code>0-設計規格書.md</code>（v5.79）§6、§7.2、§7.3、§7.6、§7.18</li>
-    <li>決策：D169、D252、D253、D407、D411、D414、D416、D424、D425、D465、D470、D490、D514、D517、D572、D586、D609、D611、D619、D620、D621</li>
+    <li>決策：D169、D252、D253、D407、D411、D414、D416、D424、D425、D465、D470、D490、D514、D517、D572、D586、D607、D608、D609、D611、D615、D616、D617、D619、D620、D621、D622、D625</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
@@ -301,8 +364,15 @@ tr:last-child td{border-bottom:0}
     <li>清單太長時用分頁還是載入更多</li>
     <li>匯出失敗、篩選結果是 0 筆時按匯出，畫面怎麼顯示</li>
     <li>關鍵字搜尋是否打部分字串就能命中、支不支援多個關鍵字</li>
+    <li>批量編輯中，點一列是勾選、不打開訂單；工作列的匯出收起；處理完留在編輯中（推導）</li>
+    <li>出貨單建立超過 6 個月、或物流商已收件時，批量撤銷不處理那一筆（推導）</li>
+    <li>批量撤銷的實際退款金額，每筆記為那一筆的應退金額（推導）</li>
+    <li>這批都是免費或待付款的訂單時，不用勾選已在 Stripe 完成退款；全是待付款時，不出現費用由誰負擔（推導）</li>
+    <li>匯出的費用退回欄，準備金已釋出後才撤銷時也列入這筆準備金，讓整列加得到同一個創作者淨額（推導）</li>
+    <li>批量撤銷確認視窗的取消與關閉怎麼運作</li>
+    <li>批量重寄訂單信、批量取得出貨單與匯出勾選的訂單：寄送規則待業務審閱後補上</li>
   </ul>
-  <p class="k">最近同步：2026-12-28（D625 準備金已釋出後才撤銷時，費用退回不含準備金；對照 5.1.5.3 v1.41）</p>
+  <p class="k">最近同步：2026-12-28（D607、D615 新增批量撤銷訂單；對照 5.1.5.3 v1.41）</p>
 </details>
 </div>
 </body>

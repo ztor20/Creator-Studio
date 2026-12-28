@@ -1426,7 +1426,11 @@
       if (item.mode === 'bundle' && item.redeemed) return 'redeemed';
       if (agg.done > 0) return 'redeemed';
       /* D584 · O44：組合包有寄送成員所在的包裹已出貨，也算已完成履約 */
-      if (parcelShipped(item, order)) return 'redeemed';
+      var bp = parcelShipped(item, order);
+      if (bp) return 'redeemed';
+      /* D617：沒有包裹資料的版本（release2.4）看訂單的履約狀態——組合包裡有寄送成員、訂單已出貨就不能撤銷 */
+      if (bp === null && item.mode === 'bundle' && (item.members || []).some(function (m) { return m.mode === 'ship'; }) &&
+          ['shipped', 'completed'].indexOf(fulfilStageOf(order)) >= 0) return 'redeemed';
       return 'ok';
     }
     /* 出貨型／數位／全為 ship 成員的組合：沒有領取單位可驗，改看品項自己的 voided
