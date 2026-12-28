@@ -446,9 +446,10 @@
       const sf = dFrom && dFrom.value, st = dTo && dTo.value;
       const sRange = (sf || st) ? (sf || '…') + ' – ' + (st || '…') : '';
       const sFilters = sRange ? [{ k: 'orders.filter.date', v: sRange }] : [];
-      const sWb = settleOn ? window.ztorSettlement.merchWorkbook(window.ztorOrders.list().filter(o => (!sf || o.date >= sf) && (!st || o.date <= st)), sRange) : null;
-      /* 筆數＝報表裡有幾張訂單（同一張單的多個品項只算一次），與匯出中提示「N 筆訂單」同一個單位 */
-      const sCount = sWb ? new Set(sWb.sheets[1].rows.slice(1).map(r => r[0])).size : 0;
+      const sWb = settleOn ? window.ztorSettlement.merchWorkbook(window.ztorOrders.list().filter(o => (!sf || o.date >= sf) && (!st || o.date <= st)), sRange,
+        { from: sf || '', to: st || '', all: window.ztorOrders.list() }) : null;   /* D624、D625：以前的訂單在本期撤銷、釋出準備金也要列 */
+      /* 筆數＝報表裡有幾張訂單（同一張單的多個品項只算一次；只有準備金釋出或跨期撤銷金額的訂單也算），與匯出中提示「N 筆訂單」同一個單位 */
+      const sCount = sWb ? sWb.orders : 0;
       const settle = settleOn ? {
         key: 'settle', title: T('settle.kind', 'Settlement report (Excel)'), sub: T('settle.kind.sub', 'For finance and artist settlement'),
         count: sCount, withShip: false, filters: sFilters,
@@ -459,8 +460,22 @@
           window.ztorCsv.run({ scope: 'orders', name: name, count: sCount, filters: sFilters, make: () => window.ztorXlsx.build(sWb.sheets) });
         }
       } : null;
+      /* D609 · O48：Ztor 內部物流對帳表——同一個匯出視窗的第三種檔案類型，只有 Admin；範圍跟周邊結算報表同一個訂單日期區間，一張出貨單一列 */
+      const recOn = settleOn && window.ztorParcels && !(dev && dev.featOn && !dev.featOn('O48'));
+      /* D619：期間外的訂單、事後加收發生在本期的也列（傳全部訂單與區間） */
+      const rWb = recOn ? window.ztorSettlement.shippingWorkbook(window.ztorOrders.list().filter(o => (!sf || o.date >= sf) && (!st || o.date <= st)), sRange,
+        { from: sf || '', to: st || '', all: window.ztorOrders.list() }) : null;
+      const recon = recOn ? {
+        key: 'shiprec', title: T('shiprec.kind', 'Shipping reconciliation (Excel)'), sub: T('shiprec.kind.sub', 'Ztor internal: label costs against what was collected'),
+        count: rWb.count, unit: T('shiprec.unit', 'labels'), withShip: false, filters: sFilters,
+        note: T('shiprec.note', 'Only the order date range applies. One row per shipping label; artists never see this file.'),
+        onExport: () => {
+          const name = window.ztorCsv.safeName(T('shiprec.file', 'Shipping_Reconciliation')) + '_' + window.ztorCsv.fileRange(sf, st) + '.xlsx';
+          window.ztorCsv.run({ scope: 'orders', name: name, count: rWb.count, filters: sFilters, make: () => window.ztorXlsx.build(rWb.sheets) });
+        }
+      } : null;
       window.ztorCsv.confirm({
-        kinds: settle ? [{ key: 'csv', title: T('csv.kind', 'Transaction details (Excel)'), sub: T('csv.kind.sub', 'One row per order, for day-to-day checks') }, settle] : null,
+        kinds: settle ? [{ key: 'csv', title: T('csv.kind', 'Transaction details (Excel)'), sub: T('csv.kind.sub', 'One row per order, for day-to-day checks') }, settle].concat(recon ? [recon] : []) : null,
         title: T('csv.orders.title', 'Export orders'),
         count: ids.length,
         withShip: true,

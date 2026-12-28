@@ -636,6 +636,9 @@ R 2.1 的視覺取向：**highlighter-orange 沒有藏起來。** 它在 active 
   - 名冊：頁面 HTML 保留原 9 列，其餘列由 `rowHTML()` 依同一份 markup 生成後整份依名次重排；`paintRoster()` 每次重畫排名章、分級徽章（class 與 `data-i18n`）、`data-tier`、點數、進度、狀態。KPI 值掛 `[data-kpi-active]`／`[data-kpi-rev]`／`[data-kpi-avg]`，由 `paintKpi()` 填；流失風險 `RISK` 改讀 `summary().riskGroups`。`PER_LOAD` 25。粉絲組成 `updateComposition()` 改用 `summary({ topPct })` 預覽、預覽完再呼叫一次 `summary()` 切回生效值。
   - 粉絲詳情：`[data-fd-ledger]` 由 `renderLedger()` 依 `ledger(id)` 畫（每列 `data-t`／`data-code`／`data-feat`），`KEBAB` 改成常數字串；`paintActivity()` 算近 N 天入帳（`[data-fd-recent]`）與最近活躍（`[data-fd-last]`／`[data-fd-last-meta]`），聽 `ztor:devstate-changed` 與 `fd:ledger-changed`；分類計數用 `ztorDevState.featOn()` 排除版本收起的列。全站活動分頁掛 S118。
   - 平台忠誠點數設定：`loadStored()`／`persist()`；修改紀錄卡底 `[data-ploy-reset]` 還原預設（`.btn--ghost.btn--sm`＋`.text-sub`）。
+- **2026-12-28 D614（ASSUMPTIONS UIA-360 第 1、2 項）**：
+  - 日期篩選的「天」：新增 `js/date-range.js`（`window.ztorDay`，無 CSS）——時間戳加 8 小時後用 UTC 年月日切天，「近 N 天」＝`daysAgo(t, now) < N`（今天＝0），與瀏覽器時區無關。`js/fans-roster.js` 的 `NOW`（`ztorDay.at(2026, 11, 2, 21, 0)`）、`daysAgo`、`ago()`、上月月底快照改走它；載 fans-roster 的五頁（`fans-crm`、`fan-detail`、`media-vault`、`media-vault-popup`、`e-shop`）在它前面先載 `js/date-range.js`。粉絲詳情 `stampOf`、`dayAt`、`nowStamp`、備註儲存時間改用 `ztorDay.stamp()`（UTC+8 顯示）。
+  - 再校正：`renderLedger()` 與 `addLedgerRow()` 每一列都放 `KEBAB`（新列依 `isAdmin()` 設 `hidden`）。資料層加 `parentOf`（WeakMap：校正列→被校正的那一筆）與 `rootOf()`；`netOf()` 遞迴加總校正列校正後的點數；校正分錄存 `row`。新校正列帶 `data-ref-t`（被校正那一筆的時間）、`data-root-t`（原始那一筆的時間＝到期日基準）、`data-reedit`（被校正的是修改點數記的列）；副標 `.product-list__meta[data-fd-adj-of]` 寫「校正 {日期時間} 那一筆」。存下後沿 `parentOf` 往上逐筆 `paintEntry()`。文案鍵 `fan-detail.log.kind.reedit`、`fan-detail.log.corrects`。
 - **文案**：即時入帳／即時升級／降級每週重算的句子集中在 `fan-detail.batch-note`、`tier-settings.thresh.batch`、`fans.tiers.effective`、`tier-settings.rules.timing-body`；名額取整共用 `tier-settings.explain.toppct.round`（說明面板與規則分頁同一個 key）。
 
 ## 4k. 掃碼領點（場次類型、場次裡的點數 QR、A6 開關）的呈現與工程決策（2026-11-02 · D499 起，D503 改版；UI-CHANGES 四百四十三、四百五十，ASSUMPTIONS LP-001）
@@ -1027,6 +1030,49 @@ cheat code 的 `route:` 規則在目標頁住在子目錄時（`funding-test/cre
 - 退訂：名冊列在 `paintRoster()` 把 `.fan-row__msg` 換成停用的 `button.dropdown__item`＋`.dropdown__note`（`dropdown-menu.css` 既有停用態）；粉絲詳情在 `paintIdentity()` 把 `[data-fd-msg]` 換成 `.tip.tip--btn.tip--end` 包住的停用 `btn--primary`。
 - 名人堂：`js/fans-roster.js` `peak(fan)` 回 `{ tier, year }` 或 `null`；`fan-detail.html` `paintIdentity()` 填 `[data-fd-peak]`／`[data-fd-peak-meta]`，切語言時重填。
 - **怎麼看分級分布某一級 0 人**：網址加 `?toppct=核心圈,超級粉絲,上榜粉絲`（三個累積的「前 % 名」，只這次載入有效、不寫進設定）。例：`fans-crm.html?version=full&toppct=1,1,30`＝超級粉絲 0 人；`toppct=1,10,10`＝上榜粉絲 0 人。打開「分級設定」看右欄 Who's who：那一級照列、0%、0 位、$0，洞察行不會挑到它。核心圈在池子非空時至少 1 人，所以核心圈看不到 0 人。
+
+### 撤銷時費用由誰負擔、應退金額、準備金釋出（2026-12-28，D610–D613；ASSUMPTIONS UIA-369）
+
+- **撤銷彈窗的段落順序**（訂單詳情 `#od-void-modal`、活動詳情 `openVoidConfirm`）：照 Pattern 5.1.11 四段，品項 → 後果 → Stripe 提醒 → 費用由誰負擔＋應退給粉絲＋實際退款金額 → 不可逆警告 → 撤銷原因。費用負擔接在 Stripe 提醒之後：提醒寫「依下方應退金額先在 Stripe 退款」，兩段合起來是前置條件；原本 Stripe 與不可逆兩個 alert 共用一個 `.mt-16` 包層，拆成兩個。
+- **控制項**：每項費用三選一（藝人／粉絲／Ztor），選項名就說得清楚 → `.segmented`（Pattern 5.1.18 T2），外包 `.field`，底下一行 `.field__hint` 寫這個選擇的結果，切換時換字。換匯手續費只在訂單收過換匯手續費時出現；運費與出貨單成本只在這次撤銷讓某個包裹全部撤銷、那幾包有運費時出現（`data-feat="O46"`，release2.4 起；release2.4 沒有包裹資料，寄送品項全部撤銷才算）。
+- **應退給粉絲**：唯讀 `.kv`（`kv--lead` 起頭＝撤銷品項實付，接著換匯手續費、運費、粉絲負擔的支付手續費，最後粗體應退金額＋跨幣別訂單的付款幣別參考值放 `.kv__sub`）；最後一列「藝人收入變動」只有 Admin 看得到（撤銷彈窗本身只有 Admin 能開）。
+- **實際退款金額**：`.amount-field`＋`.field__error`，預設帶入應退金額，使用者改過就不再跟著選擇變；不合法時 `aria-invalid` 並停用確認鈕。上限是粉絲實付減掉這張訂單先前已登記的實際退款。改過金額後又換負擔方，輸入框下方出現 `.alert.alert--row.alert--warning`（`#od-void-actual-changed`、`#ed-void-actual-changed`），寫新的應退金額，不覆蓋輸入的數字。活動只能逐張撤銷（整場撤銷 2026-12-28 退場，D513）。
+- **算式只有一份**：`js/orders-store.js` 的 `feeSplit()`（費用拆到品項列）、`voidQuote()`（彈窗試算）、`deductOf()`（金額拆解與淨額）共用；活動詳情的 `txVoidKeep()` 也從同一份取換匯手續費。送出時把選擇寫進 `item.voidCost`／`tx.voidCost`。
+- **金額拆解（你拿到多少）**：撤銷群組移到各項費用之後，子列依序是撤銷品項、平台費退回、準備金退回、支付手續費退回或不退回、退給粉絲的換匯手續費與運費、退款服務費或免收。準備金釋出後才撤銷時，準備金那一列改寫「準備金已釋出」加釋出日期。退給粉絲但歸 Ztor 的運費與預付關稅寫 $0.00，實際金額放 `.od-amt__hint`。只寫金額，不寫誰選的。免費訂單費用寫 0；待付款與已過期寫「—」。
+- **撤銷紀錄**：撤銷者一律顯示角色「Admin」；原因、費用負擔、應退與實際退款只給 Admin（訂單詳情品項列多一行 `data-list__meta`；活動撤銷紀錄表兩欄 `data-ed-void-admin-col` 依身分顯示）。
+- **準備金釋出**（收入管理）：帳務異動多一類「準備金釋出」，照既有帳務列＋展開明細的寫法；「可分配淨利與沖銷準備金」卡的 `.stat-row--even` 加第三格「保留中的準備金」＋最近一筆釋出日。平台費率設定 F2 加一列「準備金釋出天數」，沿用同區塊的列樣式，單位換成「天」。
+- 沒有新元件、沒有新 token、沒有新 CSS。
+
+### 結算報表費用口徑、寄送欄與物流對帳表（2026-12-28，D609–D611；ASSUMPTIONS UIA-370～372）
+
+- **算式只有一份**：`js/settlement-report.js` 的 `shareOf()` 從 `deductOf()`（內含 `feeSplit()` 的每列分配與 `voidLines` 的撤銷口徑）取每一列的品項實付與費用，門票報表取整張訂單、周邊報表只取不含門票的列；`addShare()` 加總並記 `fees.byOrder`（逐張訂單的組成，驗收用、不進 Excel）。金額內部一律用「分」，寫進 Excel 才換成金額。
+- **狀態**：`shipStatus()`／`memberStatus()`／`itemStatus()` 一套規則給單售與組合成員共用；`Actived` 全部改 `Active`。
+- **寄送欄（O47）**：`SHIP_H` 六欄接在範本欄位最後；`shipCells()` 從 `ztorParcels.of()` 找品項所在包裹，出貨日期取「已取件」事件、送達日期取「已送達」事件。結算摘要多一列「Free shipping label cost」（`money().labelC`，免費訂單照樣算）。閘：`ztorDevState.featOn('O47')`。
+- **物流對帳表（O48）**：`shippingWorkbook()` 一個工作表；訂單管理匯出視窗 `kinds` 的第三種（`key: 'shiprec'`，單位「張出貨單」），條件＝結算報表可用（Admin＋S157）且 `featOn('O48')`。三張 `.radio-cards` 卡在兩欄格線裡排成 2＋1，沿用既有元件不另開變體。
+- 沒有新元件、沒有新 token、沒有新 CSS。
+
+### 撤銷：已出貨、包裹運費、批量費用負擔（2026-12-28，D615–D618；ASSUMPTIONS UIA-374）
+
+- **已出貨不能撤銷（D617）**：判斷只有一處——`order-parcels.js` `voidBlocked()`（包裹 ≥ 已出貨，或已建立且物流商已收件），`orders-store.js` `voidState()` 經 `parcelShipped()` 吃它、`wholeVoidState()` 多回 `'shipped'`。呈現沿用既有停用寫法：品項列 ⋯ 選單的撤銷項停用＋`.dropdown__note`；整單撤銷鈕停用＋title（`WHOLE_WHY.shipped`）；批量確認視窗「不會撤銷」群組（`WHY.shipped`）。
+- **包裹運費（D616，O46）**：`order-parcels.js` `shipSplit()` 拆運費、`orders-store.js` `voidShipOf()` 算這次撤銷讓哪幾包全部撤銷；撤銷彈窗的「運費」列只在 `voidShipOf().c > 0` 時出現，提示尾端接「包裹名稱：金額」；撤銷紀錄 `voidCost.shipParcels` 給 `deductOf()` 逐包裹算 `voidShip`。
+- **批量費用負擔（D615，S161）**：`orders-bulk.js` `costPick()` 在確認視窗的效果預告之後放「費用由誰負擔」，每項一組 `.segmented`（同撤銷彈窗、Pattern 5.1.18 T2）＋一行結果 hint；選項跨訂單共用一份 `W.cost`；`costRecord()` 在撤銷前算好、撤銷後寫進每個品項。
+- **物流對帳表幣別（D618，O48）**：`order-parcels.js` `bill()` 給物流商帳單幣別與金額；`shippingWorkbook()` 欄位改為物流商幣別兩欄（出貨單成本、取消退回）＋藝人幣別的「換匯後實際支付」，其餘金額欄是藝人幣別。
+- 沒有新元件、沒有新 token、沒有新 CSS。
+
+### 撤銷時創作者負擔的費用欄、物流商事後加收（2026-12-28，D619；ASSUMPTIONS UIA-375）
+
+- **匯出欄位**：訂單匯出 `exportTable()` 與活動交易明細匯出 `txExportTable()` 在「退款服務費」右邊加 `csv.h.voidcharge`「撤銷時創作者負擔的費用」，金額＝`deductOf().voidChargeC`（換匯手續費＋運費）；活動拆成 `txVoidPayKeep()`（留在支付費欄）與 `txVoidCharge()`（換匯手續費，新欄），兩者相加仍是 `txVoidKeep()`，淨額不變。訂單匯出的「費用退回」欄不再扣藝人負擔的費用。
+- **結算摘要**：扣項名稱改「Void costs borne by creator」，有值才列（`fees.charge`）。
+- **物流對帳表**：`REC_H` 加「Carrier adjustment」（物流商幣別，接在 Label refund 後）與「Carrier adjustment paid (artist currency, after exchange)」（接在 Label cost paid 後）；差額再減後者。`shippingWorkbook(orders, range, { from, to, all })`：加收日期在 `to` 之後留空；期間外的訂單、加收在期間內另起一列只寫加收。示範資料 `order-parcels.js` SEED 的 `adjust`（10482 TWD、10470 USD）。
+- 沒有新元件、沒有新 token、沒有新 CSS。
+
+### 待付款訂單撤銷（2026-12-28，D620；ASSUMPTIONS UIA-376）
+
+- **判斷一處**：`orders-store.js` `voidNoMoney(order)`（pay＝unpaid），`voidCostOf()` 回 `{ noMoney: true }`、`voidQuoteRows()` 把退款服務費、換匯手續費、運費與應退歸零；`deductOf()`、匯出、結算報表不另寫判斷。
+- **訂單詳情**：`setupCost()` 遇待付款收起 `[data-od-void-cost]` 與 `[data-od-void-paid]`、確認鈕不檢查實際退款；`open()` 收起 Stripe 提醒；`costRecord()` 回 null；撤銷紀錄的費用行看 `noMoney` 不畫。
+- **批量撤銷**：`orders-bulk.js` `costPick()` 只看非待付款的訂單、`costRecord()` 回 null、`goList()` 那一列改寫 `orders.bulk.void.unpaid`。
+- **活動詳情**：`txNoMoney(t)` 借 `orders-store.voidNoMoney`，擋 `costPairs`、`txRefundFee()`、`txVoidPayKeep()`、`txVoidCharge()` 與撤銷紀錄文字。
+- 沒有新元件、沒有新 token、沒有新 CSS。
 
 ## 5a. 已知缺口（R 2.1.x 候選）
 

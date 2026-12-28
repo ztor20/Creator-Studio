@@ -39,14 +39,17 @@
                      prevAvg／avgDelta＝上月月底快照的平均與差額（D569；沒有快照時 null）
      tierMin(tier)   某一級目前最低分（沒人回 null）
      settings()      目前生效的平台設定（js/loyalty-settings.js 的 get()；沒載入就用預設）
-     daysAgo(t)      距示範「今天」（2026-11-02）幾天
+     daysAgo(t)      距示範「今天」（UTC+8 2026-11-02）幾個自然日；需先載入 js/date-range.js（D614）
      S_FLOOR / RISK_DAYS / ACTIVE_DAYS / RECENT_DAYS（讀設定的 getter）、TIERS、NOW
    ============================================================ */
 (function () {
   'use strict';
 
   var TIERS = ['inner', 'super', 'devoted', 'fan'];
-  var NOW = new Date(2026, 10, 2, 21, 0);   /* 示範的「今天」：所有明細日期都相對這一天 */
+  /* D614（2026-12-28）：天數一律以 UTC+8 的自然日計（js/date-range.js 的 ztorDay），不依賴瀏覽器時區。
+     舊值：new Date(2026, 10, 2, 21, 0)＋本地時間切天（ASSUMPTIONS UIA-360）。 */
+  var DT = window.ztorDay;
+  var NOW = new Date(DT.at(2026, 11, 2, 21, 0));   /* 示範的「今天」（UTC+8 2026-11-02 21:00）：所有明細日期都相對這一天 */
   var DAY = 86400000;
   var FALLBACK = { KA: 10, KC: { TWD: 10, HKD: 50, SGD: 200, USD: 300 }, gamma: { a3: 1.1, a4: 1.0 }, pts: { b1: 150, b4: 5, b5: 10, b3: 400 }, topPct: [1, 10, 30],
                    sFloor: 500, grace: 14, dormancy: 90, activeDays: 90, riskDays: 30, recentDays: 7, names: {}, switches: {} };
@@ -68,13 +71,11 @@
      原型把「當時」一律當成規格預設值。 */
   var BOOKED = window.ztorLoyalty ? window.ztorLoyalty.DEFAULTS : FALLBACK;
 
-  function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
-  var TODAY0 = dayStart(NOW);
-  function daysAgo(t) { return Math.round((TODAY0 - dayStart(new Date(t))) / DAY); }
+  var TODAY0 = DT.dayStart(NOW);   /* UTC+8 今天 00:00 */
+  function daysAgo(t) { return DT.daysAgo(t, NOW); }   /* 今天＝0；「近 N 天」＝daysAgo < N（含今天） */
   function ago(d, hm) {
-    var x = new Date(TODAY0 - d * DAY), p = String(hm || '12:00').split(':');
-    x.setHours(+p[0], +p[1]);
-    return x.getTime();
+    var p = String(hm || '12:00').split(':');
+    return TODAY0 - d * DAY + (+p[0] * 60 + +p[1]) * 60000;   /* UTC+8 往前 d 天的 hh:mm */
   }
 
   /* ── 明細分錄（P0 事件；規格 §7.5、5.1.0.8 F9） ──
@@ -380,7 +381,7 @@
     /* D569（2026-12-17）：平均忠誠點數「較上月」＝現在的平均 − 上月月底快照的平均（5.1.7 F2，D556）。
        原型沒有存快照，用明細回推：上月月底那一刻，有任何一筆明細的粉絲算進分母，點數＝當時以前的明細加總。
        舊值：寫死「較上月 +12」。 */
-    var snapAt = new Date(NOW.getFullYear(), NOW.getMonth(), 1).getTime() - 1, snapSum = 0, snapN = 0;
+    var np = DT.parts(NOW), snapAt = DT.at(np.y, np.m, 1) - 1, snapSum = 0, snapN = 0;   /* UTC+8 本月 1 日 00:00 前一刻 */
     c.list.forEach(function (f) {
       var rows = f.ledgerRaw.filter(function (x) { return counted(x) && x.t <= snapAt; });
       if (!rows.length) return;

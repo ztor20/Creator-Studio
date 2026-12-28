@@ -905,7 +905,11 @@
     'fees.deduct.reserve':  { en: 'Chargeback reserve', zh: '信用卡退單準備金' },
     'fees.deduct.reserve.hint': { en: 'Withheld from every sale', zh: '每筆成交預扣' },
     'fees.deduct.refund':   { en: 'Refund service fee', zh: '退款服務費' },
-    'fees.deduct.refund.hint': { en: 'Charged on the revoked amount', zh: '撤銷時依撤銷金額收取' },
+    'fees.deduct.refund.hint': { en: 'Charged on the voided amount · waived when Ztor covers the payment fee', zh: '撤銷時依撤銷金額收取；支付手續費由 Ztor 負擔時免收' },
+    'fees.deduct.release':  { en: 'Reserve release after', zh: '準備金釋出天數' },
+    'fees.deduct.release.unit': { en: 'days', zh: '天' },
+    'fees.deduct.release.n': { en: '{n} days', zh: '{n} 天' },
+    'fees.deduct.release.hint': { en: 'Counted from the payment date. Without a void or card dispute in that time, the reserve moves to the available balance.', zh: '從付款日起算；期間沒有撤銷、沒有信用卡爭議，準備金就轉進可提領餘額。' },
     /* D316（2026-09-23）：每筆固定額改以平台基準幣別記錄，套用到創作者時依當時匯率換算。 */
     'fees.payment.fixed.base': { en: 'The fixed amount is recorded in the platform base currency and converted at the prevailing rate when it applies to a creator.', zh: '每筆固定額以平台基準幣別記錄，套用到創作者時依當時匯率換算。' },
     'fees.payment.sub':     { en: 'Each payment provider has its own rate — a percentage plus a fixed amount per transaction, applied to every transaction (OTT excluded; its rate is already all-in).', zh: '每個金流商各自的費率——百分比＋每筆固定金額，套用所有交易（OTT 線上影音除外，其費率已含金流）。' },
@@ -930,12 +934,12 @@
     'fees.round.sub':        { en: 'How amounts with decimals become what fans see and pay. Changes apply to new orders only.', zh: '金額算出小數時，怎麼變成粉絲看到與實付的金額。修改只影響新訂單。' },
     'fees.round.col.cur':    { en: 'Currency', zh: '幣別' },
     'fees.round.col.conv':   { en: 'Converted price', zh: '換算後的售價' },
-    'fees.round.col.promo':  { en: 'After promo code', zh: '套用優惠碼後' },
+    'fees.round.col.promo':  { en: 'After discount', zh: '套用折扣後' },
     'fees.round.col.ex':     { en: 'Example', zh: '範例' },
     'fees.round.mode.ceil0':  { en: 'Round up to whole', zh: '無條件進位到整數' },
     'fees.round.mode.round0': { en: 'Round to whole', zh: '四捨五入到整數' },
     'fees.round.mode.round2': { en: 'Round to 2 decimals', zh: '四捨五入到兩位小數' },
-    'fees.round.hint':       { en: 'Example: an item priced at HKD 1,000, then with a 10% promo code. Sample rates, without the currency swap fee; HKD is the original price, so it isn’t converted. The discount starts from the price the fan sees.', zh: '範例：定價 HKD 1,000 的品項，箭頭後是再套用九折優惠碼的金額；匯率為示意，未計換匯手續費；港幣是原價，不換算。折扣從粉絲看到的售價開始算。' },
+    'fees.round.hint':       { en: 'Example: an item priced at HKD 1,000, then with 10% off. “After discount” covers all three discounts — membership tier, promo code and spend threshold. Sample rates, without the currency swap fee; HKD is the original price, so it isn’t converted. The discount starts from the price the fan sees.', zh: '範例：定價 HKD 1,000 的品項，箭頭後是再打九折的金額。「套用折扣後」三種折扣都算：會員等級折扣、優惠碼、門檻折扣。匯率為示意，未計換匯手續費；港幣是原價，不換算。折扣從粉絲看到的售價開始算。' },
     'fees.alert.open':      { en: 'Alert settings', zh: '警告設定' },
     'fees.alert.title':     { en: 'Exchange rate alert settings', zh: '匯率告警設定' },
     'fees.alert.sub':       { en: 'Sends the recipients below an email when a currency pair’s exchange rate moves in one day by more than the alert threshold set in the Currency swap fee table. It’s a heads-up only — no price, fee or rate changes. Rates are checked once a day after they update, with at most one email a day; recipient changes apply from the next email.', zh: '某個幣別配對的單日匯率波動，大於它在換匯手續費表格設定的告警門檻時，寄信提醒下方收件人；這只是提醒，不會改動任何價格、手續費或匯率。每天匯率更新後檢查一次，一天最多寄一封。收件人修改後，從下一封信起生效。' },
@@ -980,7 +984,9 @@
     'fees.eff.date': { en: 'Effective date', zh: '生效日期' },
     'fees.eff.err': { en: 'Pick a date after today.', zh: '請選今天之後的日期。' },
     'fees.eff.th': { en: 'Alert thresholds don’t follow the effective date. New values apply from the next daily check.', zh: '告警門檻不受生效時間影響，從下一次每日檢查開始用新值。' },
-    'fees.err.rate': { en: 'Enter 0 or a higher number.', zh: '請填 0 以上的數字。' },
+    'fees.err.rate': { en: 'Enter a rate from 0 to 100.', zh: '請填 0 到 100 之間的費率。' },
+    'fees.err.days': { en: 'Enter a whole number of days, 1 or more.', zh: '請填 1 以上的整數天數。' },
+    'fees.err.amount': { en: 'Enter 0 or a higher number.', zh: '請填 0 以上的數字。' },
     'fees.saved.now': { en: 'Saved', zh: '已儲存' },
     'fees.saved.later': { en: 'Scheduled for {d}', zh: '已排程，{d} 生效' },
     'fees.f.pct': { en: '{n} percentage', zh: '{n} 百分比' },
@@ -2000,6 +2006,14 @@
     /* 墓碑（2026-09-09，D253）：tx.cat.refund（原「Refund」／「退款」）移除——帳務異動
        分類改名「撤銷沖銷」，見下方 tx.cat.void。 */
     'tx.cat.void':            { en: 'Void',                  zh: '撤銷沖銷' },
+    'tx.cat.reserve':         { en: 'Reserve release',       zh: '準備金釋出' },
+    'tx.r.reserve.item':      { en: 'Chargeback reserve released · sales on Jul 17', zh: '信用卡退單準備金釋出 · 7/17 的成交' },
+    'tx.detail.releaseid':    { en: 'Release',               zh: '釋出' },
+    'tx.rs.from':             { en: 'Withheld from',         zh: '預扣自' },
+    'tx.rs.from-v':           { en: 'E-Shop sales paid on Jul 17 · 0.5%', zh: '7/17 付款的電子商店成交 · 0.5%' },
+    'tx.rs.after':            { en: 'Released after',        zh: '釋出時間' },
+    'tx.rs.after-v':          { en: '120 days from payment', zh: '付款日起 120 天' },
+    'tx.detail.reserve-note': { en: 'Every sale holds back 0.5% in case the buyer disputes the charge with their card issuer. If the item is voided before release, the reserve comes back with the void; if a dispute is raised, it\u2019s used first.', zh: '每筆成交預扣 0.5%，以備粉絲向發卡銀行提出信用卡爭議。釋出前被撤銷，準備金隨撤銷一起退回；有爭議時先用這筆。' },
     'tx.cat.deduction':       { en: 'Deduction',             zh: '扣款' },
 
     /* 收入族的狀態（填色徽章）與帳務異動族的狀態（描邊徽章）分開列：兩邊都有「已付款」，
@@ -2064,7 +2078,7 @@
     /* 墓碑（2026-09-09，D253）：tx.detail.refund-note2 移除——平台不提供退款動作，
        earnings.html 的撤銷沖銷樣本列改用下方 tx.detail.void-note2；準備金同步更名沖銷準備金
        （Void Reserve，§7.3）。 */
-    'tx.detail.void-note2':   { en: 'Void write-offs come out of the void reserve first, then this period\u2019s distributable profit, then carry forward \u2014 nothing already paid out is clawed back.', zh: '撤銷沖銷依序由沖銷準備金、本期可分配淨利、再結轉赤字吸收；已經撥出去的款項不會被追回。' },
+    'tx.detail.void-note2':   { en: 'Void write-offs come out of the chargeback reserve first, then this period\u2019s distributable profit, then carry forward \u2014 nothing already paid out is clawed back.', zh: '撤銷沖銷依序由信用卡退單準備金、本期可分配淨利、再結轉赤字吸收；已經撥出去的款項不會被追回。' },   /* §7.3（D513、D572 改名） */
     'tx.detail.disputed-note':{ en: '<strong>Under dispute.</strong> Held out of Available until the bank decides; it returns if you win.', zh: '<strong>爭議中。</strong>銀行裁定之前自可提領扣除；申訴成立就還原。' },
     'tx.detail.deduct-note':  { en: 'Charged against your balance, not against a single sale \u2014 so there is no per-transaction breakdown.', zh: '這筆從餘額扣，不是從某一筆銷售扣，所以沒有逐筆拆解。' },
 
@@ -2290,6 +2304,8 @@
     'payouts.pool.net-meta':       { en: 'What you can distribute this period', zh: '這段期間可以分的錢' },
     'payouts.pool.reserve':        { en: 'Void reserve',       zh: '沖銷準備金' },
     'payouts.pool.reserve-meta':   { en: '0% withheld in v1 · whether voids need a reserve is proposed, pending approval (D253)', zh: 'v1 維持 0%（不預扣）· 撤銷沖銷是否需要預扣準備金為〔產品變更提案〕，待上游核准（D253）' },
+    'payouts.pool.cbheld':         { en: 'Chargeback reserve held', zh: '保留中的準備金' },
+    'payouts.pool.cbheld-meta':    { en: 'Next release Dec 30 · $3.48', zh: '最近一筆 12/30 釋出 · $3.48' },
     'payouts.pool-note':           { en: '<strong>Distributable profit is the last line of the ladder.</strong> If it turns negative, distribution pauses and the loss carries forward — already-paid funds are never clawed back.', zh: '<strong>可分配淨利是收入去向的最後一階。</strong>若可分配淨利轉為負值，分配會暫停、虧損結轉——已撥款項不會回收。' },
 
     /* Request-payout modal (partials/payout-request-modal.js) */
@@ -4413,7 +4429,7 @@
     'event-detail.leave.discard': { en: 'Leave without saving',      zh: '不儲存就離開' },
     'event-detail.edit.saved':    { en: 'Saved.',                    zh: '已儲存。' },
     /* 墓碑 2026-09-18（D281）：刪除活動鈕退場，下面兩鍵零消費、值保留。 */
-    'event-detail.edit.confirm-delete': { en: 'Delete this event? {n} people hold tickets — void them individually or all at once first.', zh: '確定刪除這場活動？已有 {n} 人持票，需先逐票或整場撤銷。' },
+    'event-detail.edit.confirm-delete': { en: 'Delete this event? {n} people hold tickets — void their tickets one by one first.', zh: '確定刪除這場活動？已有 {n} 人持票，需先逐票撤銷。' },
     'event-detail.edit.confirm-delete0': { en: 'Delete this event? This cannot be undone.', zh: '確定刪除這場活動？此動作無法復原。' },
     'event-detail.edit.caphint':  { en: 'At least {n} — that many tickets are already sold.', zh: '不能低於 {n}——已經賣掉這麼多張了。' },
     /* 2026-08-18 使用者裁決：共用設定是母設定，子活動頁可以獨立變更。
@@ -4939,7 +4955,7 @@
     /* 2026-09-09（D253）：原文「would be refunded／將辦理退款」與現行政策矛盾——平台不提供
        退款動作，已售票的活動要刪除得先逐票或整場撤銷。此 key 目前零畫面消費，改對文案
        是為了將來被接回去用時不會沿用錯誤承諾。 */
-    'ee.delete.confirm.sold': { en: 'Delete this event? {n} people hold tickets — void them first, one by one or all at once. Deleting does not refund anyone. This cannot be undone.', zh: '確定刪除這場活動？有 {n} 人持票，請先逐票或整場撤銷。刪除不會退款給任何人，且無法復原。' },
+    'ee.delete.confirm.sold': { en: 'Delete this event? {n} people hold tickets — void their tickets one by one first. Deleting does not refund anyone. This cannot be undone.', zh: '確定刪除這場活動？有 {n} 人持票，請先逐票撤銷。刪除不會退款給任何人，且無法復原。' },
 
     /* ─── Fans CRM page ───────────────────────────────────── */
     'fans.h1':               { en: 'Fan management',                        zh: '粉絲管理' },   // 2026-10-27 使用者裁示：頁名改「粉絲管理」（原「你的粉絲，依價值排序」，那句併進說明句）
@@ -8153,11 +8169,14 @@
     'orders.bulk.why.nomail': { en: 'No buyer email', zh: '沒有買家信箱' },
     'orders.bulk.why.nolabel': { en: 'No label created yet', zh: '還沒建立出貨單' },
     'orders.bulk.why.gone': { en: 'Already shipped', zh: '已寄出' },
+    'orders.bulk.why.shipped': { en: 'Already shipped', zh: '已出貨' },
+    'orders.bulk.why.collected': { en: 'Already collected by the courier', zh: '物流商已收件' },
+    'orders.bulk.why.oldlabel': { en: 'Label created over 6 months ago', zh: '出貨單建立超過 6 個月' },
+    'orders.bulk.why.done': { en: 'Nothing left to void', zh: '沒有可以撤銷的品項' },
     'orders.bulk.why.noparcel': { en: 'Nothing to ship', zh: '沒有要寄送的包裹' },
     'orders.bulk.why.fulfilled': { en: 'An item is already fulfilled', zh: '有品項已完成履約' },
     'orders.bulk.why.voided': { en: 'Some items are already voided. Void the rest in the order.', zh: '有品項已撤銷，其餘請到訂單詳情撤銷' },
     'orders.bulk.why.ticket': { en: 'Has tickets. Void them in the event.', zh: '含門票，請到活動詳情撤銷' },
-    'orders.bulk.why.collected': { en: 'The courier already has the parcel. Check it in the order.', zh: '物流商已收走包裹，請到訂單詳情確認' },
     'orders.bulk.why.bounce': { en: 'Email not sent', zh: '沒有寄出' },
     'orders.bulk.docs.what': { en: 'Labels', zh: '出貨單' },
     'orders.bulk.docs.skip': { en: 'Not included', zh: '不包含' },
@@ -8178,12 +8197,16 @@
     'orders.bulk.void.what': { en: 'Orders to void', zh: '將撤銷的訂單' },
     'orders.bulk.void.skip': { en: 'Won’t be voided', zh: '不會撤銷' },
     'orders.bulk.void.e.status': { en: 'These orders become Cancelled. Buyers aren’t emailed.', zh: '訂單狀態轉為已取消，不會寄信給買家。' },
-    'orders.bulk.void.e.label': { en: 'Labels are cancelled first. If one can’t be cancelled, that order isn’t voided.', zh: '會先取消出貨單；取消不了的那筆不會撤銷。' },
+    'orders.bulk.void.e.label': { en: 'Labels are cancelled first.', zh: '會先取消出貨單。' },
+    'orders.bulk.void.cost.note': { en: 'Applies to every order here. Each refund is recorded as the amount due.', zh: '套用到這批每一張訂單；實際退款金額記為應退金額。' },
+    'orders.bulk.void.unpaid': { en: 'Unpaid — cancelled directly, no fees', zh: '待付款，直接取消，沒有費用負擔' },   /* D620 */
     'orders.bulk.void.e.codes': { en: 'Pickup codes stop working immediately.', zh: '領取碼立即失效。' },
     'orders.bulk.void.e.bky': { en: 'Bundle tickets are voided in bookyay too. If one can’t be voided there, that order isn’t voided.', zh: '組合包的門票會同時到 bookyay 撤銷；沒撤成功的那筆不會撤銷。' },
     'orders.bulk.void.irrev': { en: 'There’s no undo. Voided orders can’t be reinstated.', zh: '撤銷不可逆，已撤銷的訂單無法還原。' },
     'orders.bulk.void.reason.ph': { en: 'Saved on every order here, for Admin only.', zh: '會記在這次撤銷的每一筆訂單，只給 Admin 查' },
     'orders.bulk.void.refund': { en: 'Refunds are done in Stripe for every paid order here ({n})', zh: '{n} 筆訂單都已在 Stripe 完成退款' },
+    'orders.bulk.void.stripe': { en: 'Refund the buyers in Stripe first. The amount due is listed next to each order above. Voiding moves no money and never calls Stripe.', zh: '先在 Stripe 退款，應退金額寫在上方每張訂單旁邊；撤銷本身不涉及金流，也不會呼叫 Stripe。' },
+    'orders.bulk.void.stripe.old': { en: 'Refund the buyers in Stripe first. Voiding moves no money and never calls Stripe.', zh: '先在 Stripe 退款；撤銷本身不涉及金流，也不會呼叫 Stripe。' },
     'orders.bulk.void.refund.err': { en: 'Finish the refunds, then tick this.', zh: '請先完成退款，再勾選這一項。' },
     'orders.bulk.void.toast': { en: 'Orders voided ({n}).', zh: '已撤銷 {n} 筆訂單。' },
     'orders.bulk.none.title': { en: 'Nothing to process', zh: '沒有可以處理的訂單' },
@@ -8252,6 +8275,7 @@
     'csv.h.voidamt': { en: 'Voided amount', zh: '撤銷金額' },
     'csv.h.feeback': { en: 'Fees returned', zh: '費用退回' },
     'csv.h.refundfee': { en: 'Refund service fee', zh: '退款服務費' },
+    'csv.h.voidcharge': { en: 'Void costs borne by creator', zh: '撤銷時創作者負擔的費用' },   // D619：退款服務費右邊；換匯手續費＋運費
     'csv.kind': { en: 'Transaction details (Excel)', zh: '交易明細（Excel）' },   // D574：原為 CSV
     'csv.kind.sub': { en: 'One row per order, for day-to-day checks', zh: '一張訂單一列，日常查帳用' },
     'settle.kind': { en: 'Settlement report (Excel)', zh: '結算報表（Excel）' },
@@ -8260,6 +8284,12 @@
     'settle.note.merch': { en: 'Only the order date range applies. Paid and cancelled orders are both included; items that include tickets are in each event\u2019s report.', zh: '只套用訂單日期區間，已付款與已取消的訂單都會列入；含門票的品項在各活動的報表裡。' },
     'settle.file.ticket': { en: 'Settlement_Tickets', zh: '結算報表_門票' },
     'settle.file.merch': { en: 'Settlement_Merch', zh: '結算報表_周邊' },
+    /* D609 · O48：Ztor 內部物流對帳表（訂單管理匯出視窗的第三種檔案類型，只有 Admin） */
+    'shiprec.kind': { en: 'Shipping reconciliation (Excel)', zh: '物流對帳表（Excel）' },
+    'shiprec.kind.sub': { en: 'Ztor internal: label costs against what was collected', zh: 'Ztor 內部：出貨單成本與收回金額對帳' },
+    'shiprec.unit': { en: 'labels', zh: '張出貨單' },
+    'shiprec.note': { en: 'Only the order date range applies. One row per shipping label; artists never see this file.', zh: '只套用訂單日期區間，一張出貨單一列；藝人看不到這份檔案。' },
+    'shiprec.file': { en: 'Shipping_Reconciliation', zh: '物流對帳表' },
     'csv.h.paidat': { en: 'Paid at', zh: '付款時間' },
     'csv.h.provider': { en: 'Payment provider', zh: '金流商' },
     'csv.h.method': { en: 'Payment method', zh: '付款方式' },
@@ -8386,6 +8416,10 @@
     'od.void.whole.irreversible':  { en: "There's no undo — a voided order can't be reinstated.", zh: '撤銷不可逆，已撤銷的訂單無法還原。' },
     'od.void.whole.reason.ph': { en: "Leave a note on why this order is being voided — it's kept in the order record for Admin only.", zh: '寫一句為什麼撤銷這張訂單——只記在訂單紀錄，給 Admin 查' },
     'od.void.whole.toast':     { en: 'Voided the whole order.', zh: '已撤銷整張訂單' },
+    'od.void.whole.why.shipped': { en: 'A parcel has shipped \u2014 this order can\u2019t be voided', zh: '有包裹已出貨，不能撤銷整張訂單' },
+    'od.void.whole.why.collected': { en: 'The courier has collected a parcel \u2014 this order can\u2019t be voided', zh: '有包裹已由物流商收件，不能撤銷整張訂單' },
+    'od.void.whole.why.oldlabel': { en: 'A label was created over 6 months ago \u2014 this order can\u2019t be voided', zh: '有出貨單建立超過 6 個月，不能撤銷整張訂單' },
+    'od.void.whole.why.done': { en: 'Nothing left to void on this order', zh: '這張訂單沒有可以撤銷的品項' },
     'od.void.whole.why.fulfilled': { en: 'An item is already fulfilled — void the items that can still be voided one by one', zh: '有品項已完成履約，請改為逐一撤銷尚可撤銷的品項' },
     'od.void.whole.why.ticket':    { en: 'This order has ticket items — void the tickets in the event detail', zh: '含門票品項，請到活動詳情撤銷門票' },
     'od.void.whole.why.voided':    { en: 'An item is already voided — void the remaining items one by one', zh: '有品項已撤銷，請改為逐一撤銷其餘品項' },
@@ -8452,11 +8486,49 @@
        停用原因，與 od.void.why.redeemed（取貨型／組合）並列，見 order-detail.html
        的 VOID_WHY_FULFILLED。 */
     'od.void.why.shipped':  { en: "Already shipped — can't be voided", zh: '已出貨，不可撤銷' },
+    'od.void.why.collected': { en: 'Already collected by the courier \u2014 can\u2019t be voided', zh: '物流商已收件，不可撤銷' },
+    'od.void.why.oldlabel':  { en: 'Label created over 6 months ago \u2014 can\u2019t be voided', zh: '出貨單建立超過 6 個月，不可撤銷' },
     'od.void.why.delivered':{ en: "Already delivered — can't be voided", zh: '已交付，不可撤銷' },
     'od.void.title':        { en: 'Void item',               zh: '撤銷品項' },
     /* 彈窗第一行：動到的是哪一項（數量 × 單價，與品項表同一份數字）*/
     'od.void.qty':          { en: '{n} × {price}',           zh: '{n} 件 × {price}' },
-    'od.void.stripe':       { en: 'Refund the buyer in Stripe first — voiding moves no money and never calls Stripe.', zh: '請先在 Stripe 完成人工退款；撤銷不會處理任何金流，也不會呼叫 Stripe。' },
+    'od.void.stripe':       { en: 'Refund the buyer in Stripe first, using the amount due below — voiding moves no money and never calls Stripe.', zh: '依下方應退金額先在 Stripe 退款；撤銷不會處理任何金流，也不會呼叫 Stripe。' },
+    /* D611（2026-12-28）：撤銷時費用由誰負擔、應退給粉絲、實際退款金額 */
+    'od.void.cost.title':   { en: 'Who covers the fees', zh: '費用由誰負擔' },
+    'od.void.cost.payment': { en: 'Payment fee', zh: '支付手續費' },
+    'od.void.cost.fx':      { en: 'Currency swap fee', zh: '換匯手續費' },
+    'od.void.cost.ship':    { en: 'Shipping', zh: '運費' },
+    'od.void.cost.ship.which': { en: '{parcels}: {amt}', zh: '{parcels}：{amt}' },
+    'od.void.cost.who.artist': { en: 'Creator', zh: '藝人' },
+    'od.void.cost.who.fan':    { en: 'Buyer', zh: '粉絲' },
+    'od.void.cost.who.ztor':   { en: 'Ztor', zh: 'Ztor' },
+    'od.void.cost.payment.artist': { en: 'The creator doesn\u2019t get the payment fee back. The buyer gets a full refund.', zh: '支付手續費不退回藝人，粉絲全額退款。' },
+    'od.void.cost.payment.fan':    { en: 'The payment fee goes back to the creator and comes out of the buyer\u2019s refund.', zh: '支付手續費退回藝人，從粉絲的退款扣除。' },
+    'od.void.cost.payment.ztor':   { en: 'The payment fee goes back to the creator and the buyer gets a full refund \u2014 Ztor absorbs it. No refund service fee.', zh: '支付手續費退回藝人、粉絲全額退款，由 Ztor 吸收；免收退款服務費。' },
+    'od.void.cost.fx.artist': { en: 'The buyer gets the swap fee back. It comes out of the creator\u2019s earnings at the order\u2019s locked rate.', zh: '換匯手續費退給粉絲，照訂單記下的匯率從藝人收入扣。' },
+    'od.void.cost.fx.fan':    { en: 'The buyer doesn\u2019t get the swap fee back.', zh: '換匯手續費不退給粉絲。' },
+    'od.void.cost.fx.ztor':   { en: 'The buyer gets the swap fee back. Ztor absorbs it.', zh: '換匯手續費退給粉絲，由 Ztor 吸收。' },
+    'od.void.cost.ship.artist': { en: 'Shipping is refunded to the buyer and comes out of the creator\u2019s earnings.', zh: '運費退給粉絲，從藝人收入扣。' },
+    'od.void.cost.ship.fan':    { en: 'Shipping isn\u2019t refunded.', zh: '運費不退給粉絲。' },
+    'od.void.cost.ship.ztor':   { en: 'Shipping is refunded to the buyer. Ztor absorbs it.', zh: '運費退給粉絲，由 Ztor 吸收。' },
+    'od.void.due.title':    { en: 'Refund due to the buyer', zh: '應退給粉絲' },
+    'od.void.due.paid':     { en: 'Voided items, as paid', zh: '撤銷品項實付' },
+    'od.void.due.fx':       { en: 'Currency swap fee', zh: '換匯手續費' },
+    'od.void.due.ship':     { en: 'Shipping', zh: '運費' },
+    'od.void.due.payfee':   { en: 'Payment fee paid by the buyer', zh: '粉絲負擔的支付手續費' },
+    'od.void.due.total':    { en: 'Refund due', zh: '應退金額' },
+    'od.void.due.artist':   { en: 'Change to the creator\u2019s earnings', zh: '藝人收入變動' },
+    'od.void.due.artist.sub': { en: 'Includes the refund service fee', zh: '含退款服務費' },
+    'od.void.actual.label': { en: 'Amount refunded in Stripe', zh: '實際退款金額' },
+    'od.void.actual.hint':  { en: 'Starts at the amount due. If Stripe refunded a different amount, enter that \u2014 it\u2019s kept for Ztor\u2019s reconciliation and doesn\u2019t change the creator\u2019s earnings.', zh: '預設帶入應退金額。Stripe 實際退的金額不同時改成實際數字；只給 Ztor 對帳用，不影響藝人收入。' },
+    'od.void.actual.err.empty': { en: 'Enter the amount refunded in Stripe.', zh: '請填寫實際退款金額。' },
+    'od.void.actual.err.neg':   { en: 'The refund can\u2019t be less than 0.', zh: '退款金額不能小於 0。' },
+    'od.void.actual.err.max':   { en: 'You can refund up to {amt} on this order.', zh: '這張訂單最多還能退 {amt}。' },   /* 2026-12-28：上限＝粉絲實付 − 先前已登記的實際退款 */
+    'od.void.actual.changed':   { en: 'The refund due is now {amt}. Check the amount you entered.', zh: '應退金額變成 {amt}，請確認你填的金額。' },
+    'od.void.rec.cost':     { en: 'Fees: {list}', zh: '費用：{list}' },
+    'od.void.rec.due':      { en: 'Due {amt}', zh: '應退 {amt}' },
+    'od.void.rec.actual':   { en: 'Refunded in Stripe {amt}', zh: '實際退款 {amt}' },
+    'od.void.rec.preset':   { en: 'Defaults (recorded before fee choices existed)', zh: '預設值（撤銷時尚無費用負擔選項）' },
     'od.void.effects':      { en: 'What voiding does',       zh: '撤銷之後會發生' },
     'od.void.effect.codes': { en: "This item's pickup codes stop working immediately — they can't be scanned at a session.", zh: '這個品項的領取碼即刻失效，場次現場掃不過。' },
     'od.void.effect.stock': { en: 'Stock goes back to the lock it was sold from, or to unlocked stock if that lock is gone.', zh: '庫存退回原本賣出的那個鎖定；那個鎖定已不在才退回未鎖定。' },
@@ -8514,6 +8586,21 @@
     'od.amt.net':           { en: 'Net to you',              zh: '你的淨額' },
     'od.amt.reserve':       { en: 'Chargeback reserve',      zh: '信用卡退單準備金' },
     'od.amt.refundfee':     { en: 'Refund service fee',      zh: '退款服務費' },
+    'od.amt.payment.ship':  { en: 'The part on shipping is paid by Ztor', zh: '運費那部分由 Ztor 負擔' },
+    'od.amt.void.platback': { en: 'Platform fee returned', zh: '平台費退回' },
+    'od.amt.void.resback':  { en: 'Chargeback reserve returned', zh: '準備金退回' },
+    'od.amt.void.resreleased': { en: 'Chargeback reserve already released', zh: '準備金已釋出' },
+    'od.amt.void.resreleased.hint': { en: 'Released on {date}, so it isn\u2019t returned again', zh: '{date} 已釋出，不再退第二次' },
+    'od.amt.void.payback':  { en: 'Payment fee returned', zh: '支付手續費退回' },
+    'od.amt.void.paykept':  { en: 'Payment fee not returned', zh: '支付手續費不退回' },
+    'od.amt.void.paykept.hint': { en: 'Stays deducted above', zh: '維持上方扣除' },
+    'od.amt.void.fxcharge': { en: 'Currency swap fee refunded to the buyer', zh: '退給粉絲的換匯手續費' },
+    'od.amt.void.shipcharge': { en: 'Shipping refunded to the buyer', zh: '退給粉絲的運費' },
+    'od.amt.void.duties': { en: 'Prepaid duties refunded to the buyer', zh: '退給粉絲的預付關稅' },
+    'od.amt.void.zback': { en: '{amt}. This went to Ztor, so your net doesn\u2019t change.', zh: '{amt}，這筆歸 Ztor，不影響你的淨額' },
+    'od.amt.void.labelback': { en: 'Free-shipping label cost returned', zh: '免運出貨單成本退回' },
+    'od.amt.void.yourcost': { en: 'Fees you cover for this void', zh: '撤銷時由你負擔的費用' },
+    'od.amt.void.refundwaived': { en: 'Refund service fee waived', zh: '免收退款服務費' },
     'od.amt.fxpaid':        { en: 'Buyer paid',              zh: '買家實付' },
     /* D514、D517：換匯手續費列與展開。匯率與時點是這筆訂單結帳時鎖定的值。 */
     'od.amt.swap':          { en: 'Currency swap fee',       zh: '換匯手續費' },
@@ -8640,7 +8727,6 @@
     'od.pc.docs': { en: 'Documents', zh: '出貨文件' },
     'od.pc.docs-handover': { en: 'Print & hand over', zh: '列印與交寄' },
     'od.pc.unpaid': { en: 'You can create labels once the buyer has paid.', zh: '買家付款後才能建立出貨單。' },
-    'od.pc.voided': { en: 'Everything in this parcel was voided, but the label couldn’t be cancelled. The parcel may still arrive.', zh: '包裹裡的品項都撤銷了，但出貨單沒能取消，包裹仍可能送達。' },
     'od.pc.ev.created': { en: 'Label created', zh: '出貨單已建立' },
     'od.pc.ev.picked': { en: 'Courier has the parcel', zh: '物流商已收件' },
     'od.pc.ev.left-tw': { en: 'Left Taiwan', zh: '離開台灣' },
@@ -8738,10 +8824,6 @@
     'od.void.why.bundle-shipped': { en: 'An item in this bundle has shipped — can’t be voided', zh: '組合包裡有商品已出貨，不能撤銷' },
     'od.void.effect.label': { en: 'The label for {parcel} is cancelled first.', zh: '會先取消「{parcel}」的出貨單。' },
     'od.void.effect.label.rest': { en: 'These items go back to To ship and need a new label: {items}.', zh: '同包裹的品項回到待出貨，要重新建立出貨單：{items}。' },
-    'od.void.label.fail': { en: 'The label can’t be cancelled', zh: '出貨單取消不了' },
-    'od.void.label.fail.body': { en: 'The courier already has {parcel}, so it may be on its way to the buyer. Void anyway?', zh: '物流商已收走「{parcel}」，包裹可能已在路上。仍要撤銷嗎？' },
-    'od.void.label.fail.ok': { en: 'Void anyway', zh: '仍要撤銷' },
-    'od.void.label.fail.keep': { en: 'Keep order as is', zh: '維持原狀' },
     'od.amt.order.hint':    { en: 'Goods + shipping',        zh: '商品＋運費' },
     'od.amt.order.hint.disc': { en: 'Goods + shipping − discounts', zh: '商品＋運費−折抵' },
     'od.amt.void.feeback':  { en: 'Platform and payment fees returned', zh: '平台費、支付費退回' },
@@ -11434,9 +11516,8 @@
     /* D548（2026-11-24，修訂 D375 決定一）：bookyay 匯入活動的直接購票兩邊都能撤——ztor 撤的同步到 bookyay，bookyay 撤的同步回來。
        墓碑：event-detail.void.why.bky（停用撤銷鈕的原因）與 event-detail.void.bky（「撤銷在 bookyay 後台處理」說明句）退場。 */
     'event-detail.void.by.bky':    { en: 'bookyay (synced)', zh: 'bookyay（同步）' },
-    'event-detail.void.empty.sub.bky': { en: 'Void a ticket from the Sales record below, or void every remaining ticket at once. Tickets voided in bookyay show up here too.', zh: '可從下方「銷售紀錄」逐張撤銷，或一次撤銷所有尚未撤銷的票券。在 bookyay 撤銷的票也會顯示在這裡。' },
+    'event-detail.void.empty.sub.bky': { en: 'Void a ticket from the Sales record. Tickets voided in bookyay show up here too.', zh: '可從「銷售紀錄」逐張撤銷，在 bookyay 撤銷的票也會出現在這裡。' },
     'event-detail.void.confirm.bky':     { en: 'Voiding syncs to bookyay — this ticket stops working there too.', zh: '撤銷後會同步到 bookyay，這張票在 bookyay 也會失效。' },
-    'event-detail.void.confirm.bky-all': { en: 'Voiding syncs to bookyay — these tickets stop working there too.', zh: '撤銷後會同步到 bookyay，這些票在 bookyay 也會失效。' },
     /* 已報到的票不能撤銷（D361 決定四） */
     'event-detail.void.why.redeemed': { en: "Already checked in — can't be voided", zh: '已報到，不能撤銷' },
     'event-detail.badge.ended':  { en: 'Ended',         zh: '已結束' },
@@ -11547,7 +11628,7 @@
     'event-detail.ov.stream-val': { en: 'VIP tier includes live stream', zh: 'VIP 票種含直播' },
     /* 2026-10-05（D352 稽核 B1）：拿掉「只有 Draft → Cancelled 可逆」（D188／D294 已改為已排程與售票中可取消）、撤銷改由 Admin（D282）。
        英文不列階段名——階段英文名統一用哪一組仍待上游確認（清單分頁與詳情徽章目前不同）。 */
-    'event-detail.ov.statemachine': { en: '<strong>Stages only move forward</strong>, from draft to the event ending. An event can’t be cancelled — unlist it to take it off the storefront, then archive it when you’re done with it. Tickets still valid are voided by Admin, one by one or all at once (§5.1.6 F3, F5).', zh: '<strong>活動階段只會往前走。</strong>草稿 → 已排程 → 售票中 → 進行中 → 已結束。活動沒有取消動作：要讓它從前台消失就下架，確定不再使用再封存。仍有效的票券由 Admin 逐票或整場撤銷（§5.1.6 F3、F5）。' },
+    'event-detail.ov.statemachine': { en: '<strong>Stages only move forward</strong>, from draft to the event ending. An event can’t be cancelled — unlist it to take it off the storefront, then archive it when you’re done with it. Tickets still valid are voided by Admin, one by one (§5.1.6 F3, F5).', zh: '<strong>活動階段只會往前走。</strong>草稿 → 已排程 → 售票中 → 進行中 → 已結束。活動沒有取消動作：要讓它從前台消失就下架，確定不再使用再封存。仍有效的票券由 Admin 逐票撤銷（§5.1.6 F3、F5）。' },
     'event-detail.ov.checkin.title': { en: 'Check-in snapshot', zh: '報到快照' },
     'event-detail.ov.checkin.pending': { en: 'Opens on event day', zh: '活動當天開放' },
     'event-detail.checkin.valid': { en: 'Scanned', zh: '已掃描' },
@@ -11989,24 +12070,20 @@
     'event-detail.void.title': { en: 'Void record', zh: '撤銷紀錄' },
     'event-detail.void.sub': { en: 'Tickets voided for this event, and how the write-off is absorbed (§5.1.6 F5).', zh: '本活動已撤銷的票券，以及沖銷從哪裡吸收（§5.1.6 F5）。' },
     'event-detail.void.empty.title': { en: 'No tickets voided yet', zh: '尚無撤銷票券' },
-    'event-detail.void.empty.sub': { en: 'Void a ticket from the Sales record below, or void every remaining ticket at once.', zh: '可從下方「銷售紀錄」逐張撤銷，或一次撤銷所有尚未撤銷的票券。' },
+    'event-detail.void.empty.sub': { en: 'Void a ticket from the Sales record.', zh: '可從「銷售紀錄」逐張撤銷。' },
     'event-detail.void.col.id': { en: 'Ticket', zh: '票券編號' },
     'event-detail.void.col.holder': { en: 'Original holder', zh: '原持票人' },
     'event-detail.void.col.tier': { en: 'Tier', zh: '票種' },
     'event-detail.void.col.at': { en: 'Voided at', zh: '撤銷時間' },
     'event-detail.void.col.by': { en: 'Voided by', zh: '撤銷者' },
     'event-detail.void.col.reason': { en: 'Reason', zh: '撤銷原因' },
+    'event-detail.void.col.cost': { en: 'Refund and fees', zh: '退款與費用負擔' },
     'event-detail.void.reason.ph': { en: "Leave a note on why — it's kept in the void record for Admin only.", zh: '寫一句為什麼撤銷——只記在撤銷紀錄，給 Admin 查' },
-    'event-detail.void.all': { en: 'Void all remaining tickets', zh: '整場撤銷' },
-    'event-detail.void.all-disabled': { en: 'No remaining tickets to void', zh: '沒有可撤銷的票券' },
-    'event-detail.void.toast.all': { en: 'Voided {n} tickets.', zh: '已撤銷 {n} 張票。' },
+    /* 墓碑 2026-12-28（D513）：整場撤銷退場，event-detail.void.all／all-disabled／toast.all／confirm.all-*／confirm.bky-all／actual.all 已移除 */
     'event-detail.void.toast.one': { en: 'Voided {n} ticket(s).', zh: '已撤銷 {n} 張票。' },
     'event-detail.void.confirm.title': { en: 'Void this ticket?', zh: '要撤銷這張票嗎？' },
     'event-detail.void.confirm.ok': { en: 'Void ticket', zh: '撤銷票券' },
-    'event-detail.void.confirm.all-title': { en: 'Void all remaining tickets?', zh: '要整場撤銷嗎？' },
-    'event-detail.void.confirm.all-ok': { en: 'Void all', zh: '全部撤銷' },
-    'event-detail.void.confirm.all-name': { en: '{n} remaining tickets across {m} orders', zh: '{m} 筆訂單、共 {n} 張尚未撤銷的票券' },
-    'event-detail.void.confirm.stripe': { en: 'Refund the buyer in Stripe first, if any refund is owed — voiding moves no money and never calls Stripe.', zh: '若需退款，請先在 Stripe 後台完成——撤銷本身不涉及金流、也不會呼叫 Stripe。' },
+    'event-detail.void.confirm.stripe': { en: 'Refund the buyer in Stripe first, using the amount due below — voiding moves no money and never calls Stripe.', zh: '依下方應退金額先在 Stripe 退款——撤銷本身不涉及金流、也不會呼叫 Stripe。' },
     'event-detail.void.confirm.effects': { en: 'What voiding does', zh: '撤銷會發生什麼' },
     'event-detail.void.confirm.effect.qr': { en: 'This ticket’s QR stops working immediately — it can’t be scanned at the door.', zh: '這張票的 QR 立即失效，無法在現場報到掃描。' },
     'event-detail.void.confirm.irreversible': { en: 'There’s no undo — a voided ticket can’t be reinstated.', zh: '沒有復原——已撤銷的票券無法恢復。' },
@@ -12347,6 +12424,8 @@
     'fan-detail.adjust.cancel': { en: 'Cancel', zh: '取消' },
     'fan-detail.adjust.done': { en: 'Points adjusted', zh: '已調整點數' },
     'fan-detail.log.kind.edit': { en: 'Edited “{t}”', zh: '修改「{t}」' },   // 2026-12-18 D578：修改點數另記的那一筆調整列的標題（原為調整紀錄彈窗的調整內容）
+    'fan-detail.log.kind.reedit': { en: 'Edited “{t}” again', zh: '再次修改「{t}」' },   // 2026-12-28 D614：再校正一筆修改時，新調整列的標題（{t}＝原始那一筆的行為）
+    'fan-detail.log.corrects': { en: 'Corrects the {at} entry', zh: '校正 {at} 那一筆' },   // 2026-12-28 D614：再校正調整列時，新調整列的副標，指出連回哪一列
     'fan-detail.adjust.demo-reason': { en: 'Points missed when the Feb 8 check-in scan failed', zh: '補發 2/8 活動報到掃碼失敗漏給的點數' },   // 2026-11-02 D497：對上明細最下面那筆 2026/02/10 的 System Adjust（舊：9/28）
 
     /* Tier settings & benefits (5.1.7 F8) */

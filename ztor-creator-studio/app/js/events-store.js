@@ -2351,7 +2351,7 @@
        · 2026-09-09（D253）：平台不提供退款動作，票券的取消一律由手動作廢執行。原本這裡
          固定產生 2 筆 status:'refunded' 的示例交易，只是把「退款」換成「作廢」的資料語意——
          demo 筆改成 status:'voided'，並補上 voidedAt／voidedBy 兩欄供作廢紀錄（§2.9.2）顯示；
-         使用者透過 UI 執行的作廢（voidTicket／voidAllRemaining）也寫這兩欄，同一套欄位。 */
+         使用者透過 UI 執行的作廢（voidTicket）也寫這兩欄，同一套欄位。 */
   /* ── 訂單編號與付款資訊（2026-10-13 · D411）────────────────────
      交易明細的每一列＝一筆訂單，要能打開電子商店的訂單詳情（直接購票的訂單共用同一頁）。
      訂單編號＝'ZT-' ＋ 活動在 EVENTS 的序號（100 起）＋ 4 碼流水：門票訂單 0000 起、組合包訂單 5000 起、
@@ -3313,17 +3313,25 @@
     voidTicket: function (tx, actor, reason) {
       if (!tx || tx.status === 'voided' || tx.checkedIn) return false;
       tx.status = 'voided';
-      var d = new Date();
-      tx.voidedAt = d.toISOString().slice(0, 16).replace('T', ' ');
+      tx.voidedAt = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ');   /* D614：台灣時間（UTC+8） */
       tx.voidedBy = actor || 'Admin';
       if (reason) tx.voidReason = String(reason).trim(); else delete tx.voidReason;
       return true;
     },
-    /* 整場作廢：對傳入清單裡所有還未作廢的交易逐一作廢，回傳實際作廢筆數。原因（選填）套用到每一筆。 */
-    voidAllRemaining: function (txList, actor, reason) {
-      var n = 0, self = this;
-      (txList || []).forEach(function (t) { if (self.voidTicket(t, actor, reason)) n++; });
-      return n;
+    /* 門票撤銷後已售減回（§7.14、D465）：票種與整場的已售、活動收入一起減，量退回原本賣出的那一格——
+       直接購票來自「鎖給單售」時配額加回，沒鎖就回未鎖定（剩餘＝張數 − 已售，自動變多）。ev＝頁面正在用的那份活動資料。 */
+    voidBackToStock: function (ev, tx, tiers) {
+      var q = tx.qty || 0;
+      [ev.tiers || []].concat(tiers ? [tiers] : []).forEach(function (list) {
+        list.forEach(function (t) {
+          if (t.id !== tx.tierId) return;
+          t.sold = Math.max(0, (Number(t.sold) || 0) - q);
+          if (t.lockSingle !== null && t.lockSingle !== undefined && t.lockSingle !== '') t.lockSingle = (Number(t.lockSingle) || 0) + q;
+        });
+      });
+      ev.sold = Math.max(0, (Number(ev.sold) || 0) - q);
+      ev.revenue = Math.max(0, (Number(ev.revenue) || 0) - (tx.gross || 0));
     }
+    /* 墓碑 2026-12-28（D513）：voidAllRemaining（整場撤銷）退場，門票只能逐張撤銷 */
   };
 }());

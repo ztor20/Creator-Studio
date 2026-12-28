@@ -37,6 +37,7 @@ document.write(String.raw`
 <script src="partials/login-lang-prompt.js?v=r2.2"></script>
 <script src="js/components.js?v=r2.2"></script>
 <script src="js/loyalty-settings.js?v=r2.2"></script>
+<script src="js/date-range.js?v=r2.2"></script>  <!-- 2026-12-28：fans-roster.js（D614 UTC+8 自然日）要用 window.ztorDay，先載 -->
 <script src="js/fans-roster.js?v=r2.2"></script>
 <script>
 /* §4.249 Loyalty settings／§4.250 Fans roster 的值域一覽：數字由兩支模組當場填（2026-11-02 #460） */
