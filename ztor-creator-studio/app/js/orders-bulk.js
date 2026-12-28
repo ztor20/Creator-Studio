@@ -222,14 +222,14 @@
   var labelsOf = function (o) { return labelsOn() && P.enabled(o) ? P.of(o).filter(function (p) { return p.stage === 'label' && P.items(o, p).length; }) : []; };
 
   /* ── 費用由誰負擔（D615）：整批選一次，套用到每張訂單；選項與預設同訂單詳情的撤銷彈窗（D611） ── */
-  var WHO = ['artist', 'fan', 'ztor'], WHO_FB = { artist: 'Creator', fan: 'Buyer', ztor: 'Ztor' };
+  var WHO = ['artist', 'fan', 'ztor'], WHO_FB = { artist: 'Creator', fan: 'Fan', ztor: 'Ztor' };
   var COST_KEY = { payment: 'od.void.cost.payment', fx: 'od.void.cost.fx', shipping: 'od.void.cost.ship' };
   var COST_FB = { payment: 'Payment fee', fx: 'Currency swap fee', shipping: 'Shipping' };
   var HINT_KEY = { payment: 'od.void.cost.payment.', fx: 'od.void.cost.fx.', shipping: 'od.void.cost.ship.' };
   var HINT_FB = {
-    payment: { artist: 'The creator doesn\u2019t get the payment fee back. The buyer gets a full refund.', fan: 'The payment fee goes back to the creator and comes out of the buyer\u2019s refund.', ztor: 'The payment fee goes back to the creator and the buyer gets a full refund \u2014 Ztor absorbs it. No refund service fee.' },
-    fx: { artist: 'The buyer gets the swap fee back. It comes out of the creator\u2019s earnings at the order\u2019s locked rate.', fan: 'The buyer doesn\u2019t get the swap fee back.', ztor: 'The buyer gets the swap fee back. Ztor absorbs it.' },
-    shipping: { artist: 'Shipping is refunded to the buyer and comes out of the creator\u2019s earnings.', fan: 'Shipping isn\u2019t refunded.', ztor: 'Shipping is refunded to the buyer. Ztor absorbs it.' }
+    payment: { artist: 'The creator doesn\u2019t get the payment fee back. The fan gets a full refund.', fan: 'The payment fee goes back to the creator and comes out of the fan\u2019s refund.', ztor: 'The payment fee goes back to the creator and the fan gets a full refund \u2014 Ztor absorbs it. No refund service fee.' },
+    fx: { artist: 'The fan gets the swap fee back. It comes out of the creator\u2019s earnings at the order\u2019s locked rate.', fan: 'The fan doesn\u2019t get the swap fee back.', ztor: 'The fan gets the swap fee back. Ztor absorbs it.' },
+    shipping: { artist: 'Shipping is refunded to the fan and comes out of the creator\u2019s earnings.', fan: 'Shipping isn\u2019t refunded.', ztor: 'Shipping is refunded to the fan. Ztor absorbs it.' }
   };
   var costOn = function () { return feat('S161'); };
   var hasFx = function (o) { return !!(o.fx && o.fx.swap && o.fx.swap.n > 0); };
@@ -265,10 +265,9 @@
     return block(T('od.void.cost.title', 'Who covers the fees'), kinds.map(function (k) {
       var lab = T(COST_KEY[k], COST_FB[k]);
       return '<div class="field"><span class="field__label">' + esc(lab) + '</span>' +
-        '<div class="segmented" role="radiogroup" aria-label="' + esc(lab) + '">' + WHO.map(function (w) {
-          var sel = W.cost[k] === w;
-          return '<button type="button" class="segmented__btn' + (sel ? ' segmented__btn--active' : '') + '" role="radio" aria-checked="' + sel + '" data-bulk-cost="' + k + '" data-bulk-who="' + w + '">' + esc(T('od.void.cost.who.' + w, WHO_FB[w])) + '</button>';
-        }).join('') + '</div>' +
+        '<select class="select" aria-label="' + esc(lab) + '" data-bulk-cost="' + k + '">' + WHO.map(function (w) {
+          return '<option value="' + w + '"' + (W.cost[k] === w ? ' selected' : '') + '>' + esc(T('od.void.cost.who.' + w, WHO_FB[w])) + '</option>';
+        }).join('') + '</select>' +
         '<div class="field__hint">' + esc(T(HINT_KEY[k] + W.cost[k], HINT_FB[k][W.cost[k]])) + '</div></div>';
     }).join('') + '<div class="field__hint">' + esc(T('orders.bulk.void.cost.note', 'Applies to every order here. Each refund is recorded as the amount due.')) + '</div>');
   }
@@ -334,7 +333,7 @@
         (stock ? hint(T('od.void.effect.stock', 'Stock goes back to the lock it was sold from, or to unlocked stock if that lock is gone.')) : '') +
         (bky ? hint(T('orders.bulk.void.e.bky', 'Bundle tickets are voided in bookyay too. If one can’t be voided there, that order isn’t voided.')) : '')) +
       (costOn() ? costPick() : '') +
-      '<div>' + (refund ? alertRow('warning', 'banknote', costOn() ? T('orders.bulk.void.stripe', 'Refund the buyers in Stripe first. The amount due is listed next to each order above. Voiding moves no money and never calls Stripe.') : T('orders.bulk.void.stripe.old', 'Refund the buyers in Stripe first. Voiding moves no money and never calls Stripe.')) : '') +
+      '<div>' + (refund ? alertRow('warning', 'banknote', costOn() ? T('orders.bulk.void.stripe', 'Refund the fans in Stripe first. The amount due is listed next to each order above. Voiding moves no money and never calls Stripe.') : T('orders.bulk.void.stripe.old', 'Refund the fans in Stripe first. Voiding moves no money and never calls Stripe.')) : '') +
         alertRow('error', 'alert-triangle', T('orders.bulk.void.irrev', 'There’s no undo. Voided orders can’t be reinstated.')) + '</div>' +
       '<div class="field"><label class="field__label" for="ord-bulk-reason">' + esc(T('od.void.reason.label', 'Reason')) + '</label>' +
         '<textarea class="textarea" id="ord-bulk-reason" rows="2" placeholder="' + esc(T('orders.bulk.void.reason.ph', 'Saved on every order here, for Admin only.')) + '">' + esc(W.reason) + '</textarea>' +
@@ -368,7 +367,8 @@
     modal.querySelector('.payout-dialog__head .btn').disabled = !!W.busy;
     modal.querySelector('.payout-dialog__head .btn').setAttribute('aria-label', T('csv.close', 'Close'));
     scroll.innerHTML = '<div class="ord-bulk">' + body() + '</div>';
-    scroll.querySelectorAll('input, textarea, .ord-bulk button').forEach(function (el) { if (W.busy) el.disabled = true; });
+    if (window.ztorSelect) window.ztorSelect.mount(scroll);   /* 費用負擔的下拉（Q182） */
+    scroll.querySelectorAll('input, textarea, select, .ord-bulk button').forEach(function (el) { if (W.busy) el.disabled = true; });
     modal.querySelector('.payout-dialog__foot').innerHTML = close + go;
     paint(modal);
     scroll.scrollTop = top;
@@ -466,8 +466,6 @@
     }
     var pp = e.target.closest && e.target.closest('[data-bulk-paper]');
     if (pp && W) { W.paper = pp.dataset.bulkPaper; draw(); focusOn('[data-bulk-paper="' + W.paper + '"]'); return; }
-    var cb = e.target.closest && e.target.closest('[data-bulk-cost]');
-    if (cb && W) { W.cost[cb.dataset.bulkCost] = cb.dataset.bulkWho; draw(); focusOn('[data-bulk-cost="' + cb.dataset.bulkCost + '"][data-bulk-who="' + cb.dataset.bulkWho + '"]'); return; }
     var pr = e.target.closest && e.target.closest('[data-bulk-preset]');
     if (pr && W) { W.preset = pr.dataset.bulkPreset; W.reason = pr.textContent.trim(); draw(); focusOn('#ord-bulk-reason'); }
   });
@@ -477,11 +475,18 @@
     modal.querySelectorAll('.chip--active').forEach(function (c) { c.classList.remove('chip--active'); });
   });
   document.addEventListener('change', function (e) {
+    var kind = W && e.target.dataset && e.target.dataset.bulkCost;
+    if (kind) {
+      W.cost[kind] = e.target.value; draw();
+      var sel = modal.querySelector('[data-bulk-cost="' + kind + '"]');   /* 重畫後焦點回同一個下拉的觸發鈕 */
+      if (sel && sel.zselect) sel.zselect.btn.focus();
+      return;
+    }
     if (!W || e.target.id !== 'ord-bulk-refund') return;
     W.refund = e.target.checked;
     if (W.refund && W.err) { W.err = false; e.target.removeAttribute('aria-invalid'); modal.querySelector('#ord-bulk-refund-err').hidden = true; }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && W) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented && W) close(); });
 
   document.addEventListener('orders:filtered', sync);
   document.addEventListener('ztor:creator-changed', sync);
