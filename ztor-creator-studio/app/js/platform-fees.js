@@ -69,10 +69,11 @@
   }
 
   /* D572：兩筆從創作者收入扣的費用，不隨維度分葉、沒有逐創作者覆寫（5.1.0.3 F2）。
-     與 admin-platform-fees.html 的 #fee-reserve／#fee-refund 是同一份示意值，兩邊要一起改。
+     與 admin-platform-fees.html 的 #fee-reserve／#fee-refund／#fee-reserve-days 是同一份值，兩邊要一起改。
      reserve＝信用卡退單準備金（原沖銷準備金），每筆成交預扣，基準＝品項實付；
-     refund＝退款服務費，撤銷時收，基準＝被沖銷的品項實付；值待確認，5 是示意。 */
-  var DEDUCT = { reserve: 0.5, refund: 5 };
+     refund＝退款服務費，撤銷時收，基準＝被沖銷的品項實付；預設 5%（D611），支付手續費選 Ztor 負擔時免收；
+     releaseDays＝準備金從付款日起保留幾天，沒撤銷、沒信用卡爭議就釋出給創作者（D612，預設 120）。 */
+  var DEDUCT = { reserve: 0.5, refund: 5, releaseDays: 120 };
   function round2(n) { return Math.round(n * 100) / 100; }
   function reserveOf(base) { return round2((Number(base) || 0) * DEDUCT.reserve / 100); }
   function refundFeeOf(base) { return round2((Number(base) || 0) * DEDUCT.refund / 100); }

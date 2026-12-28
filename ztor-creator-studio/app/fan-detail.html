@@ -711,6 +711,7 @@
 <script src="js/detail-topbar.js?v=r2.2"></script>
 <script src="js/sidebar.js?v=r2.2"></script>
 <script src="js/loyalty-settings.js?v=r2.2"></script>
+<script src="js/date-range.js?v=r2.2"></script><!-- D614：UTC+8 自然日，fans-roster.js 要用 -->
 <script src="js/fans-roster.js?v=r2.2"></script>
 <script>
 (function () {
@@ -824,7 +825,8 @@
   const ICON = { A3: 'ticket', A4: 'shopping-bag', A6: 'qr-code', B1: 'check', B4: 'heart', B5: 'star', B3: 'user-plus', ADJ: 'sliders-horizontal' };
   const X_ICON = { interact: 'heart', platform: 'check-circle', event: 'ticket', referral: 'user-plus', purchase: 'rocket' };
   const p2 = x => (x < 10 ? '0' : '') + x;
-  const stampOf = t => { const d = new Date(t); return d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  /* D614：日期與時間一律以 UTC+8 顯示（js/date-range.js），跟時間篩選切天的基準一致；舊值用瀏覽器本地時間 */
+  const stampOf = t => window.ztorDay.stamp(t);
   const featOn = id => !id || !window.ztorDevState || !window.ztorDevState.featOn || window.ztorDevState.featOn(id);
   const ADMIN_DEMO = 'Kelly Wu';   /* 示範 Admin（同下方 ADMIN_NAME；ASSUMPTIONS UIA-324） */
   (function renderLedger() {
@@ -853,8 +855,9 @@
         /* B2（2026-12-14）：金額標帳號幣別（舊值：一律「$」） */
         '<div class="fd-cell fd-cell--num product-list__end" role="cell">' + (x.amount ? FANS.money(fan, x.amount) : '—') + '</div>' +
         '<div class="fd-cell fd-cell--pts" role="cell"><span class="fd-pts' + (x.pts < 0 ? ' is-neg' : '') + '">' + pts + '</span></div>' +
-        /* 2026-12-18（D578）：「調整」分類的列（System Adjust、修改點數記的那一筆）本身就是校正，不再有 ⋮ 修改點數——要再校正就再調整一次 */
-        '<div class="product-list__actions" role="cell">' + (x.cat === 'adjust' ? '' : KEBAB) + '</div></div>';
+        /* D614（2026-12-28）：調整列（System Adjust、修改點數記的那一筆）也能再校正，每一列都有 ⋮ 修改點數。
+           舊值（D578〔推導〕）：調整列沒有 ⋮，要再校正就再新增一筆調整。 */
+        '<div class="product-list__actions" role="cell">' + KEBAB + '</div></div>';
     }).join('');
     /* 原因與操作者（Admin 代管態才看得到）：第 1 位示範明細最下面那筆 System Adjust 的原因（舊值：只在「點數調整紀錄」彈窗裡） */
     if (fan.id === '1') host.querySelectorAll('.fd-ledger-row[data-code="ADJ"]').forEach(r => {
@@ -876,7 +879,7 @@
     sticker: 'fan-detail.spend.item.sticker', keychain: 'fan-detail.spend.item.keychain', ticket1: 'fan-detail.spend.item.ticket1' };
   const SRC = t => t === 'project1' ? 'projects' : /^ticket/.test(t) ? 'events' : 'eshop';
   const SRC_ICON = { eshop: 'shopping-bag', events: 'ticket', projects: 'rocket' };
-  const dayAt = (d, hm) => { const x = new Date(FANS ? FANS.NOW : Date.now()); x.setDate(x.getDate() - d); const m = hm.split(':'); x.setHours(+m[0], +m[1], 0, 0); return x.getTime(); };
+  const dayAt = (d, hm) => { const m = hm.split(':'); return window.ztorDay.dayStart(FANS ? FANS.NOW : Date.now()) - d * 86400000 + (+m[0] * 60 + +m[1]) * 60000; };   /* D614：UTC+8 往前 d 天的 hh:mm */
   function ordersOf() {
     if (!fan || DEMO.has('noorders')) return [];
     let list;
@@ -983,10 +986,14 @@
     if (!e) { e = { orig: parseInt(row.dataset.pts, 10) || 0, corrections: [] }; ledger.set(row, e); }
     return e;
   }
+  /* D614：校正分錄也能再被校正。每筆校正連回被校正的那一筆（parentOf）；一筆的點數＝自己入帳的值＋掛在它底下每筆校正的點數
+     （那筆校正若又被校正，就用它校正後的點數），所以永遠以最新一次校正後為準。到期日沿用整條鏈最上面那一筆原始分錄（rootOf）。 */
+  const parentOf = new WeakMap();
   function netOf(row) {
     const e = entryOf(row);
-    return e.orig + e.corrections.reduce((s, c) => s + c.delta, 0);
+    return e.orig + e.corrections.reduce((s, c) => s + (c.row ? netOf(c.row) : c.delta), 0);
   }
+  function rootOf(row) { let r = row; while (parentOf.get(r)) r = parentOf.get(r); return r; }
 
   const pointsEl = document.querySelector('[data-fd-points]');
   function paintProgress() {
@@ -1065,7 +1072,7 @@
   const markNeg = (el, v) => el.classList.toggle('is-neg', v < 0);
   /* 新增一筆「調整」列（新增調整與修改點數共用）。opts.ref＝修改點數時連回的那一筆（標題寫「修改『原行為』」）；
      原因與操作者寫在副標、只在 Admin 代管態看得到（2026-12-18：點數調整紀錄彈窗退場後，原因改寫在這一列）。
-     調整列沒有 ⋮（D578）。 */
+     D614：調整列也有 ⋮，可以再校正（舊值 D578：調整列沒有 ⋮）。 */
   function addLedgerRow(n, opts) {
     opts = opts || {};
     const host = ledgerHead(); if (!host) return;
@@ -1077,16 +1084,25 @@
     const nowT = (window.ztorFans && window.ztorFans.NOW) ? window.ztorFans.NOW.getTime() : Date.now();
     row.dataset.t = String(nowT);
     row.setAttribute('data-pts', String(n));   /* 這一筆自己的入帳值，之後不改 */
-    row.innerHTML = '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="sliders-horizontal" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title"></div><span class="fd-tags"></span></div><div class="product-list__meta fd-adj-why" data-admin-only></div></div></div>' +
+    row.innerHTML = '<div class="product-list__product" role="cell"><div class="data-list__icon"><i data-lucide="sliders-horizontal" class="ztor-icon"></i></div><div class="product-list__body"><div class="fd-title-row"><div class="product-list__title"></div><span class="fd-tags"></span></div><div class="product-list__meta" data-fd-adj-of hidden></div><div class="product-list__meta fd-adj-why" data-admin-only></div></div></div>' +
       '<div class="fd-cell" role="cell"></div><div class="fd-cell" role="cell"></div><div class="fd-cell fd-cell--num product-list__end" role="cell">—</div>' +
-      '<div class="fd-cell fd-cell--pts" role="cell"><span class="fd-pts"></span></div><div class="product-list__actions" role="cell"></div>';
+      '<div class="fd-cell fd-cell--pts" role="cell"><span class="fd-pts"></span></div><div class="product-list__actions" role="cell">' + KEBAB + '</div>';   /* D614：調整列也有 ⋮ 修改點數 */
+    const kb = row.querySelector('.product-list__actions details'); if (kb) kb.hidden = !isAdmin();
     const tt = row.querySelector('.product-list__title');
     if (opts.ref) {
-      /* 連回原筆：記下原行為的 i18n 鍵（切語言跟著換）或原文 */
-      const refTitle = opts.ref.querySelector('.product-list__title');
-      row.dataset.refKey = refTitle.getAttribute('data-i18n') || '';
-      row.dataset.refText = refTitle.textContent.trim();
-      row.dataset.refT = opts.ref.dataset.t;
+      /* 連回被校正的那一筆：記下原行為的 i18n 鍵（切語言跟著換）或原文。
+         D614：被校正的那一筆本身是修改點數記的列（再校正）時，標題改寫「再次修改『原始那一筆的行為』」，
+         副標寫「校正 {日期時間} 那一筆」指出連回哪一列；到期日沿用原始那一筆（data-root-t）。 */
+      const ref = opts.ref, root = rootOf(ref);
+      parentOf.set(row, ref);
+      const src = ref.dataset.refText != null ? ref : null;   /* ref 是修改點數記的列 → 沿用它記的原行為 */
+      const refTitle = ref.querySelector('.product-list__title');
+      row.dataset.refKey = src ? (src.dataset.refKey || '') : (refTitle.getAttribute('data-i18n') || '');
+      row.dataset.refText = src ? src.dataset.refText : refTitle.textContent.trim();
+      row.dataset.refT = ref.dataset.t;
+      row.dataset.rootT = root.dataset.rootT || root.dataset.t;
+      if (src) row.dataset.reedit = '1';
+      if (ref.dataset.cat === 'adjust') { const of = row.querySelector('[data-fd-adj-of]'); of.hidden = false; of.dataset.refAt = stampOf(+ref.dataset.t); }
     } else {
       /* D497：新增調整的標題固定「System Adjust」 */
       tt.setAttribute('data-i18n', 'fan-detail.pts.adjust-title');
@@ -1110,8 +1126,11 @@
       const tt = r.querySelector('.product-list__title');
       if (r.dataset.refText != null) {
         const ref = r.dataset.refKey ? T(r.dataset.refKey) : r.dataset.refText;
-        tt.textContent = T('fan-detail.log.kind.edit', 'Edited “{t}”').replace('{t}', ref);
+        tt.textContent = r.dataset.reedit ? T('fan-detail.log.kind.reedit', 'Edited “{t}” again').replace('{t}', ref)
+          : T('fan-detail.log.kind.edit', 'Edited “{t}”').replace('{t}', ref);
       } else if (tt.getAttribute('data-i18n')) tt.textContent = T(tt.getAttribute('data-i18n'));
+      const of = r.querySelector('[data-fd-adj-of]');
+      if (of && of.dataset.refAt) of.textContent = T('fan-detail.log.corrects', 'Corrects the {at} entry').replace('{at}', of.dataset.refAt);
       const c = r.querySelector('.fd-cell[data-i18n]');
       if (c) c.textContent = T(c.getAttribute('data-i18n'));
     });
@@ -1125,7 +1144,7 @@
   }
   function closeAdjust() { if (modal) modal.hidden = true; }
   document.querySelectorAll('[data-fd-adjust-open]').forEach(b => b.addEventListener('click', openAdjust));
-  const nowStamp = () => { const d = new Date(), p = x => (x < 10 ? '0' : '') + x; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  const nowStamp = () => window.ztorDay.stamp(Date.now(), '-');   /* D614：UTC+8 */
   if (modal) {
     modal.querySelectorAll('[data-fd-adjust-close]').forEach(b => b.addEventListener('click', closeAdjust));
     modal.addEventListener('click', e => { if (e.target === modal) closeAdjust(); });
@@ -1156,7 +1175,7 @@
      舊值：輸入「修改後的點數」，原列改顯示合計淨值、不另列一筆（校正只記在資料層）。 */
   const editedRows = [];
   function paintEntry(row) {
-    const e = entryOf(row), net = netOf(row), corr = net - e.orig;
+    const e = entryOf(row), net = netOf(row), corr = net - e.orig;   /* D614：net 已含再校正，以最新一次校正後為準 */
     const pts = row.querySelector('.fd-pts');
     pts.textContent = fmtPts(e.orig); markNeg(pts, e.orig);   /* 原本那一筆照原值，不覆寫 */
     if (!e.corrections.length) return;
@@ -1196,7 +1215,10 @@
       if (raw === '') return { delta: null, err: force ? T('fan-detail.entry.err.delta', 'Enter a whole number other than 0.') : '' };
       const n = Number(raw);
       if (!Number.isInteger(n) || n === 0) return { delta: null, err: T('fan-detail.entry.err.delta', 'Enter a whole number other than 0.') };
-      if (netOf(cur) + n < 0) return { delta: n, err: T('fan-detail.entry.err.below', 'Points after the change can’t go below 0.') };
+      /* 「修改後不能小於 0」看的是原始那一筆：一般列算這一筆；再校正某筆修改時，算它連回的原始那一筆校正後的點數（D614）。
+         原始那一筆是 System Adjust（本來就可以是負數）時不設下限〔呈現假設，ASSUMPTIONS UIA-360〕。 */
+      const root = rootOf(cur);
+      if (root.dataset.cat !== 'adjust' && netOf(root) + n < 0) return { delta: n, err: T('fan-detail.entry.err.below', 'Points after the change can’t go below 0.') };
       return { delta: n, err: '' };
     }
     function preview(force) {
@@ -1243,11 +1265,13 @@
       reasonErr.hidden = !!reason;
       if (r.err || r.delta == null || !reason) return;
       const delta = r.delta;
-      entryOf(cur).corrections.push({ delta, reason, by: ADMIN_NAME, when: nowStamp() });   /* 連回這一筆；原值不覆寫 */
+      const c = { delta, reason, by: ADMIN_NAME, when: nowStamp(), row: null };
+      entryOf(cur).corrections.push(c);   /* 連回這一筆；原值不覆寫 */
       points += delta;   /* D558：帳本照實記；畫面在 paintTotals 才壓到最低 0 */
-      paintEntry(cur);
-      if (editedRows.indexOf(cur) === -1) editedRows.push(cur);
-      addLedgerRow(delta, { ref: cur, reason });   /* 另記一筆「調整」列 */
+      addLedgerRow(delta, { ref: cur, reason });   /* 另記一筆「調整」列（D614：每校正一次一筆新紀錄） */
+      c.row = ledgerHead().firstElementChild;
+      /* 這一筆與它往上連回的每一筆都重畫「已人工修改」（再校正會改到原始那一筆校正後的點數） */
+      for (let r = cur; r; r = parentOf.get(r)) { paintEntry(r); if (editedRows.indexOf(r) === -1) editedRows.push(r); }
       paintTotals();
       closeEntry();
       if (window.ztorToast) window.ztorToast.show(T('fan-detail.entry.done-edit'), { tone: 'success' });
@@ -1422,8 +1446,7 @@
     save.addEventListener('click', () => {
       saved = ta.value; save.disabled = true;
       ta.removeAttribute('data-i18n');   /* 存過之後是使用者自己的字，切語言不可覆蓋 */
-      const d = new Date(), p = x => (x < 10 ? '0' : '') + x;
-      when.textContent = d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+      when.textContent = window.ztorDay.stamp(Date.now());   /* D614：UTC+8 */
       paint(); m.hidden = true;
       if (window.ztorToast) window.ztorToast.show(T('fan-detail.note.saved', 'Note saved'), { tone: 'success' });
     });

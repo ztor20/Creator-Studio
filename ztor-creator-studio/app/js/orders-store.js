@@ -220,6 +220,9 @@
           nameKey: 'od.item13.name', name: 'Premiere night ticket bundle',
           catKey: 'bundle', qty: 1, unit: '$120.00', amt: 120, mode: 'bundle',
           feeLeaf: 'events.onsite', feePct: 5,
+          /* 這個組合包的門票屬於哪一場活動（§7.18：含門票的組合包列在那場活動的門票結算報表，D622 複查第 8 項）。
+             示範訂單是 USD、示範活動都是 TWD，報表把不同幣別分開小計、不互相換算（ASSUMPTIONS UIA-377〔呈現假設〕） */
+          ticketEvent: 'nick-live-taichung-bky',
           snap: {
             price: '$120.00', variant: '',
             desc: 'Two general-admission tickets to the Kowloon After Dark premiere night, plus an enamel pin shipped with your order.',
@@ -1133,7 +1136,8 @@
   function computeFilters(o) {
     var tabs = [];
     var push = function (v) { if (v && tabs.indexOf(v) < 0) tabs.push(v); };
-    push(PAY_TAB[o.pay]);
+    /* 待付款的訂單撤銷後直接取消（D620），不再等付款，所以離開「待付款」、只算在「已取消」 */
+    if (!(o.cancelled && o.pay === 'unpaid')) push(PAY_TAB[o.pay]);
     /* 已取消是終態：履約不會再發生，所以不再落進待出貨／已出貨／已完成那些履約頁籤，
        只留付款・結算軸的頁籤加上「已取消」，否則同一筆會同時出現在兩個互斥的分頁裡。 */
     if (o.cancelled) { push('cancelled'); return tabs; }
@@ -1245,8 +1249,14 @@
     var sample = o.amounts && o.amounts.goods;
     f.before = likeMoney(sample, toBase(items));
     f.after = payMoney(f.currency, roundPay(f.currency, items));
-    f.paidBase = likeMoney(sample, toBase(sum + fee));
+    /* 換匯手續費的創作者幣別金額只算這一次（分）：粉絲實際付的手續費照訂單匯率換回、四捨五入到創作者幣別的小數位。
+       訂單詳情（swapBase）、撤銷試算與結算（feeSplit 的 swapC）都讀它，買家實付（創作者幣別）＝訂單金額＋它，
+       所以三處同一個數字，全額退款不會超過粉絲實付（D622 複查第 5 項）。 */
+    f.swap.baseC = roundTo(decOf(o))(toBase(fee) * 100);
+    f.paidBase = likeMoney(sample, (orderCentsOf(o) + f.swap.baseC) / 100);
   }
+  /* 訂單金額（創作者幣別，分）＝商品＋運費−折抵 */
+  function orderCentsOf(o) { var A = o.amounts || {}; return toCents(A.goods) + toCents(A.shipping) - discCentsOf(o); }
   /* 依樣本金額的寫法（符號、小數位）格式化：訂單金額字串各自帶符號，這裡不另立一份幣別表。 */
   function likeMoney(sample, n) {
     var str = String(sample || ''), sym = str.replace(/[\d.,\s]+$/, ''), dec = str.indexOf('.') >= 0 ? 2 : 0;
@@ -1257,7 +1267,7 @@
      一樣由同一份資料算，不寫死數字——寫死的話補一筆訂單就會跟清單對不上。
        待出貨（To ship）    ＝履約軸有「待出貨」的訂單數。現場 QR 領取品項不列入
                              物流待出貨（F1 明文），所以只看 toship、不看 pickup。
-       待處理（Pending）    ＝還沒付款、等著被處理的訂單數。已過期（pay:'expired'，D424）不算——
+       待處理（Pending）    ＝還沒付款、等著被處理的訂單數（撤銷後已取消的不算，D620）。已過期（pay:'expired'，D424）不算——
                              付款期限已過、訂單已捨棄，沒有東西要處理。
        已取消／爭議         ＝落在 cancelled 或 disputed 篩選分組的訂單數（2026-09-09
                              隨 D253 從「退款／爭議」改名——平台已無退款動作）。
@@ -1274,7 +1284,7 @@
       var v = V ? V(o) : null, f = v ? v.tabs : o.fulfil;
       if (f.indexOf('toship') >= 0) n.toship++;
       if (v && v.overdue) n.overdue++;
-      if (o.pay === 'unpaid') n.pending++;
+      if (o.pay === 'unpaid' && !o.cancelled) n.pending++;
       if (o.filters.indexOf('cancelled') >= 0 || o.filters.indexOf('disputed') >= 0) n.cancelDisputed++;
       if (f.indexOf('completed') >= 0 && toTime(o.date) >= floor && toTime(o.date) <= newest) n.completed++;
     });
@@ -1393,13 +1403,17 @@
     if (f.indexOf('toship') >= 0) return 'toship';
     return '';
   }
-  /* D584 · O44：頁面有載入 js/order-parcels.js 時，出貨了沒看品項所在的包裹；沒載入（或版本不含 O44）回 null，照舊看整單 */
+  /* D584 · O44：頁面有載入 js/order-parcels.js 時，出貨了沒看品項所在的包裹；沒載入（或版本不含 O44）回 null，照舊看整單。
+     D617（2026-12-28）：包裹到「已出貨」以後、或物流商已收件（取消出貨單會失敗）都算，品項不能撤銷——voidBlocked() */
   function parcelShipped(item, order) {
     var P = window.ztorParcels;
     if (!P || !order || !P.enabled(order)) return null;
     var i = (order.items || []).indexOf(item);
-    return i >= 0 && P.parcelsOfItem(order, i).length ? P.shippedAny(order, i) : null;
+    return i >= 0 && P.parcelsOfItem(order, i).length ? (P.voidBlocked ? P.voidBlocked(order, i) : P.shippedAny(order, i)) : null;
   }
+  /* 時間一律用台灣時間（UTC+8，D614），不看操作者的電腦時區；回 'YYYY-MM-DD HH:MM' */
+  function nowTw() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' '); }
+  function dayPlus(day, n) { return new Date(Date.parse(String(day).slice(0, 10) + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
   function voidState(item, order) {
     /* D424 決定 1：已過期的訂單沒成立、沒收錢，品項沒有可撤銷的東西——回 'expired'，呈現層說明原因 */
     if (order && order.pay === 'expired') return 'expired';
@@ -1444,7 +1458,7 @@
      Admin在平台外先完成的前置。確認彈窗會把這些事告訴操作者。D431（2026-10-16）：撤銷不寄 email。 */
   function voidItem(order, item, reason) {
     if (voidState(item, order) !== 'ok') return false;
-    var at = new Date().toISOString().slice(0, 10);
+    var at = nowTw().slice(0, 10);   /* D614：台灣時間 */
     /* 撤銷紀錄（D271）：不分品項型態都在品項上記 voidedAt／voidedBy／voidReason（原因選填、
        空字串不記），只供品項列的撤銷紀錄讀、給 Admin 查（D431：不進買家信）。取貨型的領取單位仍各自轉 void。 */
     item.voidedAt = at; item.voidedBy = 'admin';
@@ -1468,11 +1482,20 @@
        'cancelled'  訂單已經是已取消
        'expired'    訂單已過期（D424 決定 1：付款期限內沒付款，沒有可撤銷的東西）
        'ticket'     含門票品項（直接買票的品項在活動詳情撤銷，本頁不處理；此為示範處理，ASSUMPTIONS）
-       'fulfilled'  有品項已完成履約 → 請改為逐一撤銷尚可撤銷的品項
+       'shipped'    有包裹已出貨（D617：整單撤銷只要有一個包裹已出貨就不能撤銷；物流商已收件比照）
+       'collected'  出貨單已建立、物流商已收件（比照已出貨，但原因不能寫「已出貨」）
+       'oldlabel'   出貨單建立超過 6 個月（比照已出貨，ASSUMPTIONS UIA-378〔推導〕）
+       'fulfilled'  有品項已完成履約、還有別的品項可撤 → 請改為逐一撤銷尚可撤銷的品項
+       'done'       沒有任何品項還能撤（例如只有一件而且已出貨）→ 不叫人逐一撤銷
        'voided'     有品項已撤銷、其餘還在 → 請改為逐一撤銷其餘品項
      優先順序＝品項本身的事實先於身分（誰能按由呈現層的 adminScope() 另外判斷，與 voidState 同一個切法）。
      voidWholeOrder(order, reason)：效果＝每個品項各撤銷一次（呼叫 voidItem，所以領取單位失效、狀態轉已取消照品項撤銷），
      每個品項另標 voidWhole:true 供撤銷紀錄顯示「整單撤銷」；訂單層已取消由 refreshDerived 算出。不呼叫金流。 */
+  /* 整張訂單被包裹擋住的原因：有真的已出貨的先講，其次物流商已收件，最後是出貨單太舊 */
+  function parcelWhy(order) {
+    var P = window.ztorParcels, all = (order.items || []).map(function (it, i) { return P.blockWhy ? P.blockWhy(order, i) : 'shipped'; });
+    return ['shipped', 'collected', 'oldlabel'].filter(function (w) { return all.indexOf(w) >= 0; })[0] || 'shipped';
+  }
   function wholeVoidState(order) {
     var items = (order && order.items) || [];
     if (!items.length) return 'fulfilled';
@@ -1480,7 +1503,9 @@
     if (isCancelled(order)) return 'cancelled';
     var st = items.map(function (it) { return voidState(it, order); });
     if (st.indexOf('elsewhere') >= 0) return 'ticket';
-    if (st.indexOf('redeemed') >= 0) return 'fulfilled';
+    if (items.some(function (it) { return parcelShipped(it, order); })) return parcelWhy(order);   /* D617 */
+    if (st.indexOf('redeemed') >= 0) return st.indexOf('ok') >= 0 ? 'fulfilled'
+      : fulfilStageOf(order) === 'shipped' ? 'shipped' : 'done';   /* 沒有品項還能撤：整張已出貨就講已出貨，其餘講沒有可以撤銷的品項 */
     if (st.indexOf('voided') >= 0) return 'voided';
     return 'ok';
   }
@@ -1547,63 +1572,351 @@
     });
   }
 
-  /* ── 信用卡退單準備金與退款服務費（2026-12-17 · D572，§7.6）────────────────
+  /* ── 費用拆到每一列品項（2026-12-28 · D610，§7.18 待確認 3、§8.34 第 5 項）──────────────
+     feeSplit(order) 把整張訂單的支付費、信用卡退單準備金照「品項實付」比例拆到每一列品項，
+     給訂單詳情（撤銷那幾列退多少）與結算報表（門票、周邊兩份各自加總自己那幾列）共用。
+       · 一列＝order.items 的一個元素；組合包一組算一列（D409、D452 不拆成員）。
+       · 品項實付＝品項金額 − 依品項金額比例分到的整單折抵（分級、優惠碼、平台滿額）。
+       · 平台費：沿用逐品項費率（D309、D333）——整張訂單的平台費（amounts.platform）照每列「品項實付 × 該列費率」的比例拆，
+         所以各列加總剛好等於訂單上的平台費，也跟 platformLines() 的分組合計一致。
+       · 支付費（D610 第 4 項）：amounts.payment 照買家實付（含運費）收一次；拆到品項時只拆「品項實付」那部分，
+         運費那部分（shipPaymentC）歸 Ztor 付，不從創作者收入扣。
+       · 信用卡退單準備金：整張訂單的品項實付 × DEDUCT.reserve（js/platform-fees.js）先算一次，再照比例拆。
+       · 換匯手續費（有 fx.swap 才有）：fx.swap.baseC（applySwap 算好的創作者幣別金額，基準只有品項、不含運費，D517〔推導〕2），照品項實付比例拆。
+       · 進位（D610 第 2 項）：用藝人幣別的小數位四捨五入——order.dec 0＝整數（TWD），2＝到分（HKD／SGD／USD；電子商店示範訂單
+         沒寫 dec，預設 2）。最後一列吸收差額，所以各列加總永遠等於整張訂單的金額，全部撤銷時退回的加總也一樣。
+     回傳形狀（金額一律是「分」的整數，dec 0 時是 100 的倍數）：
+       {
+         cur, dec,                       幣別符號與小數位（同 order.cur／order.dec）
+         charged: boolean,               false＝待付款／已過期（沒收錢，費用畫「—」）或免費訂單（費用 0）
+         free: boolean,                  免費訂單（D414，金額 0）
+         rows: [{ i, item,               i＝order.items 的索引，item＝那一列品項物件
+                  paidC,                 品項實付（品項金額 − 分到的折抵）
+                  platformC,             這列的平台費
+                  paymentC,              這列分到的支付費（只含品項那部分）
+                  reserveC,              這列預扣的信用卡退單準備金
+                  swapC }],              這列分到的換匯手續費（創作者幣別；沒有跨幣別＝0）
+         totals: { paidC, platformC, paymentC, reserveC, swapC },   各列加總（＝整張訂單的對應金額）
+         shipC,                          運費（amounts.shipping）
+         shipPaymentC,                   運費那部分的支付費，歸 Ztor（D610 第 4 項）
+         paymentAllC                     整張訂單收的支付費（＝totals.paymentC ＋ shipPaymentC）
+       } */
+  function decOf(order) { return order && order.dec != null ? order.dec : 2; }
+  function roundTo(dec) { return function (c) { return dec === 0 ? Math.round(c / 100) * 100 : Math.round(c); }; }
+  /* 照權重拆一筆總額：前面幾列各自四捨五入，最後一列吸收差額（權重全 0 時平均拆）。 */
+  function splitBy(totalC, weights, rd) {
+    var W = weights.reduce(function (a, w) { return a + w; }, 0), out = [], used = 0;
+    weights.forEach(function (w, i) {
+      if (i === weights.length - 1) { out.push(totalC - used); return; }
+      var v = rd(W > 0 ? totalC * w / W : totalC / weights.length);
+      out.push(v); used += v;
+    });
+    return out;
+  }
+  function discCentsOf(order) {
+    var d = order.discount || {};
+    return toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount);
+  }
+  function feeSplit(order) {
+    var A = order.amounts || {}, items = order.items || [], dec = decOf(order), rd = roundTo(dec);
+    var grossC = items.map(function (it) { return it.amt != null ? Math.round(Number(it.amt) * 100) : 0; });
+    var discShare = items.length ? splitBy(discCentsOf(order), grossC, rd) : [];
+    var paidC = grossC.map(function (g, i) { return g - (discShare[i] || 0); });
+    var paidAll = paidC.reduce(function (a, c) { return a + c; }, 0);
+    var shipC = toCents(A.shipping);
+    var free = Number(order.totalAmt) === 0;
+    var charged = !free && order.pay !== 'unpaid' && order.pay !== 'expired';
+    var zero = items.map(function () { return 0; });
+    var F = window.ztorFees;
+    var platRows = zero, payRows = zero, resRows = zero, swapRows = zero, shipPayC = 0, payAllC = 0;
+    if (charged && items.length) {
+      platRows = splitBy(toCents(A.platform), items.map(function (it, i) {
+        return paidC[i] * (it.feePct != null ? it.feePct : FEE_PCT_DEFAULT);
+      }), rd);
+      payAllC = toCents(A.payment);
+      var payItemsC = paidAll + shipC > 0 ? rd(payAllC * paidAll / (paidAll + shipC)) : 0;
+      shipPayC = payAllC - payItemsC;
+      payRows = splitBy(payItemsC, paidC, rd);
+      resRows = F ? splitBy(rd(paidAll * F.DEDUCT.reserve / 100), paidC, rd) : zero;
+      var fx = order.fx;
+      /* 換匯手續費：整張訂單的金額在 applySwap() 算好（swap.baseC），這裡只拆到各列，不另外用費率重算 */
+      var swapAllC = fx && fx.swap ? fx.swap.baseC || 0 : 0;
+      swapRows = swapAllC > 0 ? splitBy(swapAllC, paidC, rd) : zero;
+    }
+    var rows = items.map(function (it, i) {
+      return { i: i, item: it, paidC: paidC[i], platformC: platRows[i], paymentC: payRows[i], reserveC: resRows[i], swapC: swapRows[i] };
+    });
+    var sum = function (k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0); };
+    return {
+      cur: order.cur, dec: dec, charged: charged, free: free, rows: rows,
+      totals: { paidC: sum('paidC'), platformC: sum('platformC'), paymentC: sum('paymentC'), reserveC: sum('reserveC'), swapC: sum('swapC') },
+      shipC: shipC, shipPaymentC: shipPayC, paymentAllC: payAllC
+    };
+  }
+
+  /* ── 撤銷的費用負擔（2026-12-28 · D611，修訂 D513、D572；§7.6 待確認 1、2）────────────────
+     每個已撤銷品項帶 it.voidCost（撤銷彈窗送出時寫入）：
+       { payment: 'artist'|'fan'|'ztor',          支付手續費誰負擔（預設藝人）
+         fx: 'artist'|'fan'|'ztor'|null,          換匯手續費誰負擔（訂單有收才有值，預設粉絲）
+         shipping: 'artist'|'fan'|'ztor'|null,    運費誰負擔（D616：這次撤銷讓某個包裹的品項全部撤銷、那幾包有運費時才有，release2.4 起 O46；預設 Ztor，D622 定案）
+         shipParcels: [包裹編號]|['all']|null,    這次撤銷退的是哪幾個包裹的運費（沒有包裹資料時 'all'＝整單運費）
+         refundWaived: boolean,                   支付手續費選 Ztor 時免收退款服務費
+         dueRefund: '金額字串', actualRefund: '金額字串' }   應退給粉絲／Admin 照 Stripe 實際退的金額（只給 Admin 看，進 Ztor 內部對帳）
+     整單撤銷時每個品項帶同一份（dueRefund／actualRefund 是整張訂單的金額，whole:true）。
+     示範資料裡既有的已撤銷品項沒有 voidCost，用預設值（payment 藝人、fx 粉絲、shipping Ztor）。 */
+  var VOID_COST_DEFAULT = { payment: 'artist', fx: 'fan', shipping: 'ztor' };
+  /* 版本不含 S161（撤銷費用負擔）時回到舊口徑（D572 之前的 UIA-357）：平台費、支付費都退回藝人、準備金退回、退款服務費照收，
+     沒有換匯手續費與運費的負擔選擇——等同「支付手續費＝粉絲」的藝人端結果（粉絲端的應退金額在舊口徑不出現）。 */
+  function costOn() { var d = window.ztorDevState; return !d || !d.featInVersion || d.featInVersion('S161'); }
+  /* D620（2026-12-28）：待付款（還沒付款）的訂單撤銷＝直接取消訂單，沒有產生金流——
+     撤銷彈窗不出現費用由誰負擔、應退與實際退款金額；匯出與結算報表沒有撤銷費用（退款服務費、撤銷時創作者負擔的費用）。
+     付款狀態撤銷後不變（pay 仍是 unpaid），所以撤銷前後都用同一個判斷。 */
+  function voidNoMoney(order) { return !!order && order.pay === 'unpaid'; }
+  /* D622（2026-12-28，修訂 D586、D611、D616）：粉絲付的運費歸 Ztor，不算進創作者淨額，也不進結算報表。
+     跟「撤銷時運費由誰負擔」同一個功能標記 O46（release2.4 起），不看有沒有包裹資料（O44，release2.5）；更舊的凍結版維持原本口徑。
+     已過期的訂單沒收過錢，不適用。 */
+  function shipToZtor(order) {
+    var d = window.ztorDevState;
+    return (!d || !d.featInVersion || d.featInVersion('O46')) && !(order && order.pay === 'expired');
+  }
+  /* D612、D625：信用卡退單準備金的釋出日＝付款日＋釋出天數（預設 120 天，UTC+8 自然日）；沒有付款日或版本不含 S162 時回 '' */
+  function releaseDay(order) {
+    var F = window.ztorFees, d = window.ztorDevState, at = order && order.payment && order.payment.paidAt;
+    if (!at || !F || !F.DEDUCT.releaseDays || (d && d.featInVersion && !d.featInVersion('S162'))) return '';
+    return dayPlus(at, F.DEDUCT.releaseDays);
+  }
+  /* 這個品項撤銷的時候，準備金是不是已經釋出了（撤銷日在釋出日當天或之後） */
+  function voidedAfterRelease(order, item) {
+    var rel = releaseDay(order), at = voidDayOf(item);
+    return !!rel && !!at && at >= rel;
+  }
+  /* 品項的撤銷日 'YYYY-MM-DD'：品項自己的 voidedAt，沒有就取領取單位的（舊示範資料） */
+  function voidDayOf(it) {
+    var at = it.voidedAt;
+    if (!at) (it.units || []).concat.apply(it.units || [], (it.members || []).map(function (m) { return m.units || []; }))
+      .forEach(function (u) { if (!at && u.status === 'void' && u.at) at = u.at; });
+    return at ? String(at).slice(0, 10) : '';
+  }
+  var VOID_COST_NONE = { payment: null, fx: null, shipping: null, shipParcels: null, refundWaived: false, dueRefund: '', actualRefund: '', noMoney: true };
+  function voidCostOf(item, order) {
+    var c = item && item.voidCost;
+    var hasFx = !!(order && order.fx && order.fx.swap);
+    if (voidNoMoney(order)) return Object.assign({}, VOID_COST_NONE);
+    if (!costOn()) return { payment: 'fan', fx: hasFx ? 'fan' : null, shipping: null, refundWaived: false, dueRefund: '', actualRefund: '', legacy: true };
+    if (c) return c;
+    return { payment: VOID_COST_DEFAULT.payment, fx: hasFx ? VOID_COST_DEFAULT.fx : null, shipping: null,
+             refundWaived: false, dueRefund: '', actualRefund: '', preset: true };
+  }
+  /* ── 出貨單成本向藝人收多少（D586、D609 O47；2026-12-28 D617 改寫）────────
+     訂單詳情金額拆解、周邊結算報表、訂單管理匯出共用這一支，不各自讀 js/order-parcels.js 的 money().labelC。
+       · 平常：用了免運（FREE）的訂單，每個已建立的出貨單成本從藝人收入扣（labelC）；沒用免運的出貨單成本歸 Ztor。
+       · 撤銷前先取消出貨單（D584、D586）：退回 Ztor 餘額；免運包裹已扣的退回藝人（backC），不看負擔選擇。
+       · D617 起已出貨（含物流商已收件）的包裹不能撤銷，所以「出貨單取消不了」的分支不再存在（原 ASSUMPTIONS UIA-373 第 1、2 點撤回）；
+         chargeC 固定 0，欄位留著給呼叫端（結算報表、訂單詳情）不必改形狀。cost 參數不再影響結果，保留簽名。
+     opts.items 有值＝撤銷彈窗試算（還沒撤銷）：看這幾個品項所在、已建立出貨單的包裹，撤銷時會先取消。
+     沒給＝撤銷之後：取消的出貨單已清掉（cancelLabel，成本 0），labelC 就是目前還向藝人收的。
+     回傳（分）：{ on, free, ready, labelC 目前向藝人收的免運出貨單成本, backC 撤銷退回藝人, chargeC 0, keptC＝labelC − backC,
+                  byParcel { 包裹編號: 這張出貨單最後向藝人收的金額 } } */
+  function labelEffect(order, cost, opts) {
+    var P = window.ztorParcels, out = { on: false, free: false, ready: true, labelC: 0, backC: 0, chargeC: 0, keptC: 0 };
+    if (!P || !P.enabled || !P.enabled(order)) return out;
+    var M = P.money(order);
+    out.on = true; out.free = M.free; out.ready = M.labelReady; out.labelC = M.labelC;
+    out.byParcel = {};                                                       /* 每張出貨單最後向藝人收多少（物流對帳表用） */
+    P.of(order).forEach(function (p) { out.byParcel[p.no] = M.free ? p.costC || 0 : 0; });
+    if (opts && opts.items) {
+      P.of(order).forEach(function (p) {
+        if (p.stage !== 'label' || !p.costC || !out.free) return;
+        if (!P.items(order, p).some(function (x) { return opts.items.indexOf(order.items[x.i]) >= 0; })) return;
+        out.backC += p.costC; out.byParcel[p.no] = 0;
+      });
+    }
+    out.keptC = out.labelC - out.backC;
+    return out;
+  }
+  /* ── 運費以包裹為單位（2026-12-28 · D616，修訂 D611 第 1 項）────────────────
+     shipSplitOf(order)：{ 包裹編號: 運費（分） }；沒有包裹資料（版本不含 O44、或沒有寄送品項）時 { all: 整單運費 }。
+     voidShipOf(order, items)：撤銷 items 之後，哪幾個包裹的品項會全部撤銷（含先前已撤銷的），那幾包的運費加總。
+       只撤銷包裹裡的部分品項＝包裹還沒寄、運費不動，回 0；沒有包裹資料時，寄送品項全部撤銷才算整單運費（D622）。
+       回傳 { c: 分, parcels: [包裹編號] 或 ['all'], dutiesC: 這幾包的預付關稅（只有 release2.5 有） } */
+  function shipSplitOf(order) {
+    var P = window.ztorParcels, totalC = toCents((order.amounts || {}).shipping);
+    if (P && P.enabled && P.enabled(order) && P.shipSplit) return P.shipSplit(order);
+    return totalC ? { all: totalC } : {};
+  }
+  function voidShipOf(order, items) {
+    var P = window.ztorParcels, split = shipSplitOf(order), out = { c: 0, parcels: [], dutiesC: 0 }, all = order.items || [];
+    var gone = function (it) { return items.indexOf(it) >= 0 || voidState(it, order) === 'voided'; };
+    var mine = function (it) { return items.indexOf(it) >= 0; };
+    if (!(P && P.enabled && P.enabled(order))) {
+      /* 沒有包裹資料（release2.4）：整張訂單要寄的品項當作一包，只看寄送品項，全部撤銷才退（D622 第 3 項〔推導，比照 D616〕） */
+      var ship = all.filter(function (it) { return it.mode === 'ship' || (it.members || []).some(function (m) { return m.mode === 'ship'; }); });
+      if (split.all && ship.length && ship.every(gone) && ship.some(mine)) { out.c = split.all; out.parcels = ['all']; }
+      return out;
+    }
+    var duty = P.dutySplit ? P.dutySplit(order) : {};
+    P.all(order).forEach(function (p) {
+      var its = p.refs.map(function (r) { return all[r.i]; });
+      if (!its.length || !its.every(gone) || !its.some(mine)) return;
+      out.dutiesC += duty[p.no] || 0;   /* 預付關稅：整包撤銷時全額退給粉絲，不給選（ASSUMPTIONS UIA-378〔推導〕） */
+      if (!split[p.no]) return;
+      out.c += split[p.no]; out.parcels.push(p.no);
+    });
+    return out;
+  }
+  /* 一組撤銷列（rows 是 feeSplit 的列）在某一份負擔選擇下的結果，彈窗即時試算與 deductOf 共用：
+       dueRefundC  應退給粉絲＝品項實付 ＋ 退給粉絲的換匯手續費 ＋ 退給粉絲的運費 − 粉絲負擔的支付手續費（D611 第 3 項）
+       artistC     藝人收入的變動（負＝少拿）＝ −品項實付 ＋ 平台費退回 ＋ 準備金退回 ＋ 支付費退回 − 藝人負擔的換匯手續費 − 藝人負擔的運費 − 退款服務費
+       其餘欄位是組成項，供畫面逐列寫出。opts.shipC＝這次撤銷要退的運費（分，D616 voidShipOf() 算出的那幾個包裹；不算運費傳 0）。 */
+  function voidQuoteRows(order, rows, cost, opts) {
+    opts = opts || {};
+    var F = window.ztorFees, rd = roundTo(decOf(order));
+    var none = voidNoMoney(order);                                          /* D620：待付款訂單沒有金流，沒有任何撤銷費用 */
+    if (none) cost = VOID_COST_NONE;
+    var sum = function (k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0); };
+    var paidC = sum('paidC'), platformC = sum('platformC'), reserveC = sum('reserveC'), paymentC = sum('paymentC'), swapC = sum('swapC');
+    var hasFx = swapC > 0 && cost.fx;
+    var shipC = opts.shipC && cost.shipping ? opts.shipC : 0;
+    var paymentBackC = cost.payment === 'artist' ? 0 : paymentC;            /* 藝人負擔＝不退回藝人 */
+    var fanPaysPaymentC = cost.payment === 'fan' ? paymentC : 0;            /* 粉絲負擔＝從退款扣 */
+    var fxToFanC = hasFx && cost.fx !== 'fan' ? swapC : 0;                  /* 粉絲負擔＝不退給粉絲 */
+    var fxChargeC = hasFx && cost.fx === 'artist' ? swapC : 0;              /* 藝人負擔＝退給粉絲並從藝人收入扣 */
+    var shipToFanC = shipC && cost.shipping !== 'fan' ? shipC : 0;
+    var shipChargeC = shipC && cost.shipping === 'artist' ? shipC : 0;
+    var waived = cost.payment === 'ztor';
+    var refundFeeC = none || waived || !F ? 0 : rd(paidC * F.DEDUCT.refund / 100);
+    var dutiesToFanC = none ? 0 : opts.dutiesC || 0;                        /* 預付關稅整包撤銷就全額退粉絲，跟藝人收入無關 */
+    var resBackC = opts.released ? 0 : reserveC;                            /* D625：準備金已釋出後才撤銷，不再退第二次 */
+    var dueRefundC = none ? 0 : Math.max(0, paidC + fxToFanC + shipToFanC + dutiesToFanC - fanPaysPaymentC);
+    var L = opts.label || null;                                             /* labelEffect() 的結果：出貨單成本退回／另收 */
+    var labelBackC = L ? L.backC : 0, labelChargeC = L ? L.chargeC : 0;
+    return {
+      paidC: paidC, platformC: platformC, reserveC: reserveC, paymentC: paymentC, swapC: swapC, shipC: shipC,
+      paymentBackC: paymentBackC, fanPaysPaymentC: fanPaysPaymentC, fxToFanC: fxToFanC, fxChargeC: fxChargeC,
+      shipToFanC: shipToFanC, shipChargeC: shipChargeC, refundFeeC: refundFeeC, refundWaived: waived,
+      labelBackC: labelBackC, labelChargeC: labelChargeC, dutiesToFanC: dutiesToFanC, reserveBackC: resBackC, reserveReleased: !!opts.released,
+      dueRefundC: dueRefundC, noMoney: none,
+      artistC: -paidC + platformC + resBackC + paymentBackC - fxChargeC - shipChargeC - refundFeeC + labelBackC - labelChargeC
+    };
+  }
+  function dutiesAllOf(order) { var P = window.ztorParcels; return P && P.enabled && P.enabled(order) ? P.money(order).dutiesC : 0; }
+  /* 這張訂單已登記的實際退款合計（分）：整單撤銷每個品項帶同一份，只算一次；沒有登記金額的舊撤銷不算 */
+  function refundedOf(order) {
+    var whole = false;
+    return (order.items || []).reduce(function (a, it) {
+      var c = it.voidCost;
+      if (!c || !c.actualRefund || voidState(it, order) !== 'voided') return a;
+      if (c.whole) { if (whole) return a; whole = true; }
+      return a + toCents(c.actualRefund);
+    }, 0);
+  }
+  /* 彈窗用：order 裡某幾個品項（單品撤銷傳一個，整單、批量撤銷傳全部）在 cost 下的試算；fanPaidC＝粉絲實付（創作者幣別），maxRefundC＝還能退多少（粉絲實付 − 先前已登記的實際退款）。
+     opts.ship＝這次撤銷算運費（release2.4 起，O46）：金額＝voidShipOf() 那幾個包裹的運費（D616），q.shipParcels 記是哪幾包。 */
+  function voidQuote(order, items, cost, opts) {
+    var S = feeSplit(order);
+    var rows = S.rows.filter(function (r) { return items.indexOf(r.item) >= 0; });
+    var sv = voidShipOf(order, items), dutiesC = sv.dutiesC;
+    if (!(opts && opts.ship)) sv = { c: 0, parcels: [] };
+    var rel = releaseDay(order);
+    var q = voidQuoteRows(order, rows, cost, { shipC: sv.c, dutiesC: dutiesC, released: !!rel && nowTw().slice(0, 10) >= rel, label: labelEffect(order, null, { items: items }) });
+    q.shipParcels = sv.parcels;
+    var fx = order.fx;
+    q.fanPaidC = S.totals.paidC + S.totals.swapC + S.shipC + dutiesAllOf(order);   /* 粉絲實付（創作者幣別）＝品項實付＋換匯手續費＋運費＋預付關稅 */
+    q.refundedC = refundedOf(order);
+    q.maxRefundC = Math.max(0, q.fanPaidC - q.refundedC);     /* 實際退款金額的上限：扣掉這張訂單先前已登記的（D622 複查第 2 項） */
+    q.free = S.free;
+    return q;
+  }
+
+  /* ── 信用卡退單準備金與退款服務費（2026-12-17 · D572，§7.6；2026-12-28 D610、D611 改寫）────────────
      兩筆都從創作者收入扣，比照平台費：
-       · 信用卡退單準備金＝品項實付 × 0.5%，每筆成交預扣（原沖銷準備金）。
-       · 退款服務費＝被撤銷品項的金額 × 費率（示意 5%，值待確認），有撤銷品項才有。
-     費率讀 js/platform-fees.js 的 DEDUCT（與平台費率設定頁同一份示意值）。
-     資料裡寫死的 amounts.net 是「扣平台費、支付費後」的舊口徑，這裡在顯示與匯出時再扣兩筆，
-     不回頭改 ORDERS 的字串——撤銷是在頁面上即時發生的，退款服務費要跟著當下的撤銷狀態算。
-     已過期與免費訂單不計收入，兩筆都是 0。 */
+       · 信用卡退單準備金＝品項實付 × 0.5%，每筆成交預扣，拆到每列（feeSplit）；撤銷那幾列的準備金跟著撤銷退回藝人（D611 第 2 項）。
+         到期釋出（D612，付款日起 120 天）在收入管理呈現，這裡只算預扣與撤銷退回。
+       · 退款服務費＝被撤銷品項的實付 × 費率（預設 5%，D611 第 2 項；Admin 在平台費率設定 F2 可改）；支付手續費選 Ztor 時免收。
+     費率讀 js/platform-fees.js 的 DEDUCT（與平台費率設定頁同一份值）。
+     資料裡寫死的 amounts.net 是「扣平台費、整筆支付費後」的成交淨額；D610 第 4 項起運費那部分的支付費歸 Ztor，
+     所以起算淨額＝amounts.net ＋ shipPaymentC，再照撤銷狀態與負擔選擇（voidQuoteRows）即時調整——不回頭改 ORDERS 的字串。
+     已過期、待付款與免費訂單不計收入，準備金與退款服務費都是 0。
+     回傳欄位（金額「分」，有對應的格式化字串）：
+       startC／start         訂單金額（商品＋運費−折抵）
+       payItemsC／payItems   支付費裡創作者負擔的那部分（只含品項，D610 第 4 項）；shipPaymentC＝運費那部分，歸 Ztor
+       reserveC／reserve     整張訂單預扣的準備金（全部品項，撤銷那幾列在 voidLines 退回）
+       voidC                 撤銷沖回的品項實付合計
+       feeBackC              撤銷那幾列退回藝人的平台費＋準備金＋支付費（支付費依負擔選擇）
+       voidChargeC           撤銷時藝人負擔的換匯手續費與運費
+       refundC／refund       退款服務費（免收時 0，refundWaived 記有沒有免收的列）
+       voidNet               撤銷群組的合計（−沖回 ＋ 退回 − 藝人負擔 − 退款服務費）
+       voidLines[]           每個撤銷品項：{ item, c, amt, cost, q }，q＝voidQuoteRows 的組成項
+       label                 labelEffect()：免運出貨單成本（label.keptC 是撤銷退回後還向藝人收的部分）；淨額 netC 不含它，
+                             由呼叫端另扣（訂單詳情、匯出、結算報表都用 label.keptC）
+       voidShip              撤銷退的運費（D616，逐包裹）：{ shipC, shipToFanC, shipChargeC 藝人負擔、已併進 voidChargeC, labelBackC, labelChargeC 固定 0 }；沒有就 null
+       takeC／take           創作者實際拿到的淨額＝netC − 歸 Ztor 的運費（zShipC）− 還向藝人收的免運出貨單成本；畫面與匯出顯示這個（takeBase＝不含 S157 時）
+       netC／net             扣完一切、還含運費的淨額；netBase＝不扣準備金與退款服務費的淨額（版本不含 S157 時用） */
   function deductOf(order) {
-    var F = window.ztorFees, A = order.amounts || {}, d = order.discount || {};
-    var dec = order.dec != null ? order.dec : 2;
-    var rnd = function (c) { return dec === 0 ? Math.round(c / 100) * 100 : Math.round(c); };
+    var F = window.ztorFees, A = order.amounts || {};
     var netOldC = toCents(A.net);
     var fm = function (c) { return c < 0 ? '\u2212' + fmtCents(-c, order.cur, order.dec) : fmtCents(c, order.cur, order.dec); };   /* 負的淨額寫成 −$7.54，不寫 $-7.54 */
-    /* 2026-12-17（§7.6 撤銷的財務口徑第 1 項，D513）：撤銷沖回該品項已認列的商品收入——A.net 是成交當下的淨額、
-       含已撤銷品項，所以淨額要再扣掉沖回金額（voidC）。平台費、支付費是否跟著退（§7.6 待確認第 2 項）規格未定；
-       原型跟結算報表（settlement-report.js 依未撤銷比例收費）與活動交易明細合計同一口徑：撤銷那部分的平台費、支付費退回（feeBackC）。
-       起點 startC＝商品金額＋運費−折抵，訂單詳情「你拿到多少」從這裡起算（換匯手續費歸平台，不在這段）。 */
-    var startC = toCents(A.goods) + toCents(A.shipping) - (toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount));
-    var voidLines = [];
-    var share0 = 1;
-    (function () {
-      var g = toCents(A.goods), dsc = toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount);
-      share0 = g > 0 ? (g - dsc) / g : 0;
-    })();
-    (order.items || []).forEach(function (it) {
-      if (voidState(it, order) !== 'voided') return;
-      var c = it.amt != null ? Math.round(Number(it.amt) * 100 * share0) : 0;
-      voidLines.push({ item: it, c: c, amt: '\u2212' + fm(c) });
+    var sg = function (c) { return c > 0 ? '+' + fm(c) : fm(c); };
+    var startC = toCents(A.goods) + toCents(A.shipping) - discCentsOf(order);
+    var S = feeSplit(order);
+    var fxo = order.fx;
+    var swapBase = fxo && fxo.swap ? fm(fxo.swap.baseC || 0) : '';
+    var voidLines = [], shipBy = {}, shipDay = {}, shipKeys = [], dutiesBackC = 0;
+    S.rows.forEach(function (r) {
+      if (voidState(r.item, order) !== 'voided') return;
+      var cost = voidCostOf(r.item, order);
+      /* D616：撤銷紀錄記了退哪幾個包裹的運費（shipParcels）；舊紀錄（整單撤銷、沒記包裹）當整單運費 */
+      if (cost.shipping) (cost.shipParcels || (r.item.voidWhole ? ['all'] : [])).forEach(function (no) {
+        if (!shipBy[no]) { shipBy[no] = cost; shipKeys.push(no); shipDay[no] = voidDayOf(r.item); }
+      });
+      dutiesBackC += cost.dutiesC && !(cost.whole && dutiesBackC) ? cost.dutiesC : 0;
+      /* 金額不因準備金有沒有先釋出而變（D625）：撤銷時退回，或早就釋出，藝人都拿到同一筆；released 只給畫面與結算報表分辨 */
+      var q = voidQuoteRows(order, [r], cost);
+      voidLines.push({ item: r.item, c: r.paidC, amt: (r.paidC ? '\u2212' : '') + fm(r.paidC), cost: cost, q: q,
+        day: voidDayOf(r.item), released: r.reserveC > 0 && voidedAfterRelease(order, r.item) });
     });
-    var voidAllC = voidLines.reduce(function (a, l) { return a + l.c; }, 0);
-    var voidRawC = voidLines.reduce(function (a, l) { return a + (l.item.amt != null ? Math.round(Number(l.item.amt) * 100) : 0); }, 0);
-    var goodsRawC = toCents(A.goods);
-    var feeBackC = goodsRawC > 0 ? Math.round((toCents(A.platform) + toCents(A.payment)) * voidRawC / goodsRawC) : 0;
-    /* 換匯手續費折成創作者幣別（買家實付的創作者幣別金額 − 商品與運費折後金額），訂單詳情 ② 用它跟上面幾列同一種幣別 */
-    var fxo = order.fx, discAll = toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount);
-    var swapBase = fxo && fxo.paidBase ? fm(toCents(fxo.paidBase) - startC) : '';
-    var base = { swapBase: swapBase, startC: startC, start: fm(startC), voidC: voidAllC, void: '\u2212' + fm(voidAllC), voidLines: voidLines,
-                 feeBackC: feeBackC, feeBack: '+' + fm(feeBackC), voidNet: '\u2212' + fm(voidAllC - feeBackC),
-                 netBase: fm(netOldC - voidAllC + feeBackC) };   /* 不扣準備金與退款服務費的淨額（版本不含 S157 時用） */
-    if (!F || order.pay === 'expired' || order.pay === 'unpaid' || netOldC === 0) {
-      return Object.assign(base, { reserveC: 0, refundC: 0, netC: netOldC - voidAllC + feeBackC, net: fm(netOldC - voidAllC + feeBackC), has: false });
+    /* 運費以包裹為單位，不屬於任何一列：逐包裹照那次撤銷的負擔選擇算，再併進合計 */
+    var L = labelEffect(order, null);
+    var shipQ = null;
+    if (shipKeys.length) {
+      var split = shipSplitOf(order), sumAll = Object.keys(split).reduce(function (a, k) { return a + split[k]; }, 0);
+      shipQ = { shipC: 0, shipToFanC: 0, shipChargeC: 0, labelBackC: L.backC, labelChargeC: 0, lines: [] };
+      shipKeys.forEach(function (no) {
+        var q1 = voidQuoteRows(order, [], shipBy[no], { shipC: no === 'all' ? sumAll : split[no] || 0 });
+        shipQ.shipC += q1.shipC; shipQ.shipToFanC += q1.shipToFanC; shipQ.shipChargeC += q1.shipChargeC;
+        shipQ.lines.push({ no: no, day: shipDay[no], shipC: q1.shipC, shipChargeC: q1.shipChargeC });
+      });
     }
-    /* 品項實付＝品項金額扣掉依比例分到的折扣。已撤銷品項不預扣準備金、改收退款服務費（基準同樣是折後實付）——
-       與活動交易明細、結算報表同一口徑（UIA-356 呈現假設） */
-    var goodsC = toCents(A.goods), discC = toCents(d.tierAmount) + toCents(d.codeAmount) + toCents(d.thresholdAmount);
-    var share = goodsC > 0 ? (goodsC - discC) / goodsC : 0;
-    var voidC = 0;
-    (order.items || []).forEach(function (it) {
-      if (voidState(it, order) !== 'voided') return;
-      voidC += it.amt != null ? Math.round(Number(it.amt) * 100 * share) : 0;
-    });
-    var reserveC = rnd(Math.max(0, goodsC - discC - voidC) * F.DEDUCT.reserve / 100);
-    var refundC = voidC ? rnd(voidC * F.DEDUCT.refund / 100) : 0;
-    var netC = netOldC - voidC + feeBackC - reserveC - refundC;
+    var tot = function (k) { return voidLines.reduce(function (a, l) { return a + l.q[k]; }, 0); };
+    var voidC = tot('paidC');
+    var feeBackC = tot('platformC') + tot('reserveC') + tot('paymentBackC');
+    /* 藝人負擔：換匯手續費＋運費（labelChargeC 自 D617 起固定 0）；免運出貨單成本的退回不在這裡，見 label.keptC */
+    var voidChargeC = tot('fxChargeC') + (shipQ ? shipQ.shipChargeC + shipQ.labelChargeC : 0);
+    var refundC = tot('refundFeeC');
+    var baseC = netOldC + S.shipPaymentC;
+    /* 淨額裡不屬於創作者的部分：粉絲付的運費（D622，release2.4 起）、還向藝人收的免運出貨單成本。
+       訂單詳情、匯出都用 takeC／takeBaseC，不各自再減一次；結算報表從品項加總，本來就不含運費。 */
+    var zShipC = shipToZtor(order) ? S.shipC : 0, outC = zShipC + (order.pay === 'expired' ? 0 : L.keptC || 0);
+    var base = {
+      split: S, swapBase: swapBase, startC: startC, start: fm(startC),
+      payItemsC: S.totals.paymentC, payItems: '\u2212' + fm(S.totals.paymentC), shipPaymentC: S.shipPaymentC,
+      voidC: voidC, void: '\u2212' + fm(voidC), voidLines: voidLines, voidShip: shipQ, label: L,
+      feeBackC: feeBackC, feeBack: '+' + fm(feeBackC), voidChargeC: voidChargeC, zShipC: zShipC, dutiesBackC: dutiesBackC, releaseDay: releaseDay(order),
+      refundWaived: voidLines.some(function (l) { return l.q.refundWaived; })
+    };
+    if (!F || !S.charged || netOldC === 0) {
+      var nb = baseC - voidC + tot('platformC') + tot('paymentBackC') - voidChargeC;
+      return Object.assign(base, { reserveC: 0, refundC: 0, netC: nb, net: fm(nb), netBase: fm(nb), netBaseC: nb, takeC: nb - outC, take: fm(nb - outC), takeBase: fm(nb - outC), has: false,
+        voidNet: sg(-voidC + tot('platformC') + tot('paymentBackC') - voidChargeC) });
+    }
+    var reserveC = S.totals.reserveC;
+    var netC = baseC - reserveC - voidC + feeBackC - voidChargeC - refundC;
+    /* 不扣準備金與退款服務費的口徑（版本不含 S157）：準備金不預扣也就沒有退回 */
+    var netBaseC = baseC - voidC + tot('platformC') + tot('paymentBackC') - voidChargeC;
     return Object.assign(base, { reserveC: reserveC, refundC: refundC, netC: netC, has: true,
-             reserve: '\u2212' + fm(reserveC), refund: '\u2212' + fm(refundC), net: fm(netC),
+             reserve: '\u2212' + fm(reserveC), refund: '\u2212' + fm(refundC), net: fm(netC), netBase: fm(netBaseC), netBaseC: netBaseC,
+             takeC: netC - outC, take: fm(netC - outC), takeBase: fm(netBaseC - outC),
+             voidNet: sg(-voidC + feeBackC - voidChargeC - refundC),
              reservePct: F.DEDUCT.reserve, refundPct: F.DEDUCT.refund });
   }
 
@@ -1646,6 +1959,9 @@
     var when = ev.date + (ev.start ? ' ' + ev.start : '');
     var kv = (ev.images && ev.images.keyvisual) || '';
     var voidMeta = voided ? { voided: true, voidedAt: tx.voidedAt || '', voidedBy: tx.voidedBy === 'bookyay' ? 'bookyay' : 'admin' } : {};
+    /* D611：活動詳情撤銷時記在交易上的費用負擔與退款金額，帶到訂單品項（同一筆訂單兩處讀同一份） */
+    if (voided && tx.voidCost) voidMeta.voidCost = tx.voidCost;
+    if (voided && tx.voidReason) voidMeta.voidReason = tx.voidReason;
     var items = [], tickets = [], kind = 'ticket', fulfil = [];
     var tkCode = function (i) { return 'TK-' + String(tx.orderId).replace(/^ZT-/, '') + '-' + String(i + 1).padStart(2, '0'); };
     /* 已報到：直接買票的交易照 transactions() 標的 checkedIn；組合包交易沒有這一欄，進行中／已結束的場次依編號決定性標（示範）。 */
@@ -1762,6 +2078,13 @@
     });
     return evOrders;
   }
+  /* 活動詳情撤銷一筆交易後，同一筆訂單的資料跟著重建（票券作廢、品項已撤銷、費用負擔），結算報表才讀得到這次撤銷 */
+  function syncTicketTx(ev, tx) {
+    if (!tx || !tx.orderId) return;
+    var o = ticketOrder(ev, tx);
+    evById[o.id] = o;
+    if (evOrders) evOrders = evOrders.map(function (x) { return x.id === o.id ? o : x; });
+  }
   /* 清單順序：新的在上（下單日期由新到舊，同一天維持原本的排列）。 */
   function allOrders() {
     var all = ORDERS.concat(eventOrders());
@@ -1803,9 +2126,10 @@
     var T = function (k, fb) { return (window.i18nT && window.i18nT(k)) || fb; };
     var CUR = { '$': 'USD', 'NT$': 'TWD', 'HK$': 'HKD' };
     var H = function (k, fb) { return T('csv.h.' + k, fb); };
-    /* D580／D583 · O44：運費與預付關稅由 Ztor 代收，淨額不含；運單成本只有免運訂單才由創作者負擔。
-       一列加得起來：買家實付−運費−預付關稅−平台費−支付費−撤銷＋退回−準備金−退款服務費−運單成本＝淨額 */
+    /* D580／D583 · O44：運費與預付關稅由 Ztor 代收，淨額不含；出貨單成本只有免運訂單才由創作者負擔。
+       一列加得起來：買家實付−運費−預付關稅−平台費−支付費−撤銷＋退回−準備金−退款服務費−撤銷時創作者負擔的費用−出貨單成本＝淨額（D619） */
     var PC = window.ztorParcels, SH = window.ztorShipping, O44 = !!(PC && PC.view && SH && SH.on());
+    /* D622：運費歸 Ztor 從 release2.4 起（shipToZtor），不綁 O44 */
     var headers = [
       H('orderid', 'Order #'), H('orderdate', 'Order date'), H('ordertype', 'Order type'), H('source', 'Order source'),
       H('paystatus', 'Payment status'), H('fulstatus', 'Fulfilment status'),
@@ -1813,7 +2137,7 @@
     ].concat(O44 ? [H('duties', 'Prepaid duties')] : [], [
       H('paid', 'Buyer paid'), H('platform', 'Platform fee'), H('payfee', 'Payment fee'),
       H('voidamt', 'Voided amount'), H('feeback', 'Fees returned'),
-      H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee')
+      H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee'), H('voidcharge', 'Void costs borne by creator')
     ], O44 ? [H('labelcost', 'Label cost')] : [], [H('net', 'Net to creator')]);
     /* D539：付款幣別、換匯手續費、粉絲實付三欄只在 Admin 匯出時出現；創作者匯出只有創作者幣別的金額。 */
     if (admin) headers.push(H('paycur', 'Payment currency'), H('swap', 'Currency swap fee'), H('paidfx', 'Fan paid (payment currency)'));
@@ -1847,20 +2171,31 @@
       var voidN = (o.items || []).filter(function (it) { return voidState(it, o) === 'voided'; }).length;
       var sh = o.shipment || {};
       var V = O44 ? PC.view(o) : null, M = O44 && PC.enabled(o) ? PC.money(o) : null;
-      var dead = o.pay === 'expired';   /* 已過期：沒有收錢，運費與關稅也寫 0，整列才加得起來 */
+      var shipZ = shipToZtor(null), dead = o.pay === 'expired';   /* 已過期：沒有收錢，運費與關稅也寫 0，整列才加得起來 */
       var row = [
         o.id, orderAt, types, o.source === 'ztor' ? T('csv.source.ztor', 'ztor storefront') : (o.source || ''),
         payLabel(o), fulfil,
-        cur, f(goodsC), f(discC), f(O44 && dead ? 0 : shipC)].concat(O44 ? [M && M.dutiesC && !dead ? f(M.dutiesC) : ''] : [], [f(o.pay === 'expired' ? 0 : goodsC - discC + shipC + (M ? M.dutiesC : 0)),   /* 逾期未付的訂單買家沒有付錢，買家實付寫 0，整列才加得起來 */
-        f(toCents(A.platform)), f(toCents(A.payment))
+        cur, f(goodsC), f(discC), f(shipZ && dead ? 0 : shipC)].concat(O44 ? [M && M.dutiesC && !dead ? f(M.dutiesC) : ''] : [], [f(o.pay === 'expired' ? 0 : goodsC - discC + shipC + (M ? M.dutiesC : 0)),   /* 逾期未付的訂單買家沒有付錢，買家實付寫 0，整列才加得起來 */
+        /* D610 第 4 項：運費那部分的支付費歸 Ztor，這一欄只寫創作者負擔的部分 */
+        f(toCents(A.platform)), f(toCents(A.payment) - deductOf(o).shipPaymentC)
       ]);
+      /* D621：待付款的訂單（含 D620 撤銷後直接取消）沒有產生金流——平台費、支付費、準備金、費用退回、退款服務費、
+         撤銷時創作者負擔的費用、出貨單成本與創作者淨額一律留空，跟訂單詳情的「—」一致；買家實付照舊 */
+      var blank = voidNoMoney(o);
+      if (blank) row.splice(row.length - 2, 2, '', '');
       /* D572：信用卡退單準備金與退款服務費（沒有撤銷時退款服務費留空），淨額跟著扣 */
       var DX = deductOf(o);
       /* D575：撤銷金額與費用退回，有撤銷品項才有值；整列 買家實付−平台費−支付費−撤銷＋退回−準備金−退款服務費＝淨額 */
-      row.push(DX.voidC ? f(DX.voidC) : '', DX.voidC ? f(DX.feeBackC || 0) : '');
-      row.push(f(DX.reserveC), DX.refundC ? f(DX.refundC) : '');
-      if (O44) row.push(M && M.labelC ? f(M.labelC) : '');
-      row.push(f(DX.netC - (O44 && !dead ? shipC + (M ? M.labelC : 0) : 0)));
+      /* D611：「費用退回」＝退回藝人的平台費、準備金、支付費。
+         D619：撤銷時藝人負擔的換匯手續費＋運費另列一欄「撤銷時創作者負擔的費用」（退款服務費右邊），沒有就留空 */
+      row.push(DX.voidC && !blank ? f(DX.voidC) : '',   /* D621 追加：待付款撤銷後撤銷金額也留空 */
+         DX.voidC && !blank ? f(DX.feeBackC || 0) : '');
+      row.push(blank ? '' : f(DX.reserveC), DX.refundC && !blank ? f(DX.refundC) : '', DX.voidChargeC && !blank ? f(DX.voidChargeC) : '');
+      /* 出貨單成本欄＝撤銷退回後還向藝人收的免運出貨單成本（labelEffect，跟訂單詳情、結算報表同一支）；
+         撤銷時藝人負擔的運費（D616，以包裹為單位）在「撤銷時創作者負擔的費用」欄（voidChargeC，D619） */
+      var LB = DX.label || {};
+      if (O44) row.push(M && LB.keptC && !blank ? f(LB.keptC) : '');
+      row.push(blank ? '' : f(DX.takeC));   /* D622：不含歸 Ztor 的運費與免運出貨單成本 */
       if (admin) row.push(FX ? FX.currency : '', FX && FX.swap ? num(FX.swap.amount) : '', FX ? num(FX.paid) : '');
       row.push(
         pm ? pm.paidAt : '', pm ? pm.provider : '', pm ? T(METHOD_KEY[pm.method] || '', METHOD_EN[pm.method] || pm.method) : '', pm ? pm.paymentId : '',
@@ -1941,6 +2276,19 @@
     isCancelled: isCancelled,
     platformLines: platformLines,
     deductOf: deductOf,                                 /* D572：信用卡退單準備金、退款服務費與扣完的淨額 */
+    feeSplit: feeSplit,                                 /* D610：支付費、準備金拆到每列品項（回傳形狀見函式上方註解；結算報表也用） */
+    labelEffect: labelEffect,                           /* 出貨單成本向藝人收多少（含撤銷的退回；訂單詳情、匯出、結算報表共用） */
+    voidShipOf: voidShipOf,                             /* D616：這次撤銷要退哪幾個包裹的運費 */
+    shipSplitOf: shipSplitOf,                           /* D616：運費拆到包裹 */
+    voidQuote: voidQuote,                               /* D611：撤銷彈窗即時試算應退給粉絲與藝人收入變動 */
+    shipToZtor: shipToZtor,                             /* D622：運費歸 Ztor（release2.4 起） */
+    releaseDay: releaseDay,                             /* D625：準備金釋出日 */
+    voidDayOf: voidDayOf,
+    nowTw: nowTw,                                       /* D614：台灣時間 'YYYY-MM-DD HH:MM' */
+    syncTicketTx: syncTicketTx,
+    voidCostOf: voidCostOf,                             /* D611：品項的撤銷費用負擔（沒記錄時給預設） */
+    voidNoMoney: voidNoMoney,                           /* D620：待付款訂單撤銷＝直接取消，沒有費用負擔與撤銷費用 */
+    VOID_COST_DEFAULT: VOID_COST_DEFAULT,
     toCents: toCents,
     payFee: ticketPayFee,                              /* D418：門票／活動組合包訂單的支付費（活動詳情交易明細共用同一支） */
     typesOf: typesOf,                                   /* D411：訂單類型（product／ticket／bundle） */
