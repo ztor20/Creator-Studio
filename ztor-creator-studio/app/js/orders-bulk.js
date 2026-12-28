@@ -16,7 +16,11 @@
    示範用的失敗（重新整理就重來）：
      重寄訂單信：#ZT-10484 第一次寄不出去
      出貨單寄到信箱：只選 #ZT-10479 時第一次寄不出去
-     撤銷：#ZT-10479 的物流商已收走包裹，出貨單取消不了
+     （撤銷：#ZT-10479 的物流商已收走包裹——D617 起比照已出貨，列在「不會撤銷」，不再有出貨單取消不了的失敗）
+   撤銷的費用負擔（D615）：確認視窗整批選一次（支付手續費、換匯手續費、運費），套用到每張訂單的 voidCost；
+   實際退款金額每筆記為應退金額（整批沒有逐筆輸入欄）。版本不含 S161 時整段不出現；運費那一選另看 O46。
+   D620：待付款的訂單撤銷＝直接取消（沒有產生金流），不套整批選的費用負擔、不記 voidCost；清單那一列寫「待付款，直接取消」，
+   這批全是待付款訂單時不出現「費用由誰負擔」。
    ============================================================ */
 (function () {
   'use strict';
@@ -183,7 +187,10 @@
     fulfilled: ['orders.bulk.why.fulfilled', 'An item is already fulfilled'],
     voided:    ['orders.bulk.why.voided', 'Some items are already voided. Void the rest in the order.'],
     ticket:    ['orders.bulk.why.ticket', 'Has tickets. Void them in the event.'],
-    collected: ['orders.bulk.why.collected', 'The courier already has the parcel. Check it in the order.'],
+    done:      ['orders.bulk.why.done', 'Nothing left to void'],
+    collected: ['orders.bulk.why.collected', 'Already collected by the courier'],
+    oldlabel:  ['orders.bulk.why.oldlabel', 'Label created over 6 months ago'],   /* UIA-378〔推導〕 */
+    shipped:   ['orders.bulk.why.shipped', 'Already shipped'],   /* D617：有包裹已出貨（物流商已收件比照）的訂單不能撤銷 */
     bounce:    ['orders.bulk.why.bounce', 'Email not sent']
   };
   var parcelTag = function (o, p, many) { return '#' + o.id + (many ? ' · ' + fill(T('od.pc.name', 'Parcel {n}'), { n: p.no }) : ''); };
@@ -214,6 +221,58 @@
   var needRefund = function () { return W.go.filter(function (x) { return !x.o.free && x.o.pay !== 'unpaid'; }).length; };
   var labelsOf = function (o) { return labelsOn() && P.enabled(o) ? P.of(o).filter(function (p) { return p.stage === 'label' && P.items(o, p).length; }) : []; };
 
+  /* ── 費用由誰負擔（D615）：整批選一次，套用到每張訂單；選項與預設同訂單詳情的撤銷彈窗（D611） ── */
+  var WHO = ['artist', 'fan', 'ztor'], WHO_FB = { artist: 'Creator', fan: 'Buyer', ztor: 'Ztor' };
+  var COST_KEY = { payment: 'od.void.cost.payment', fx: 'od.void.cost.fx', shipping: 'od.void.cost.ship' };
+  var COST_FB = { payment: 'Payment fee', fx: 'Currency swap fee', shipping: 'Shipping' };
+  var HINT_KEY = { payment: 'od.void.cost.payment.', fx: 'od.void.cost.fx.', shipping: 'od.void.cost.ship.' };
+  var HINT_FB = {
+    payment: { artist: 'The creator doesn\u2019t get the payment fee back. The buyer gets a full refund.', fan: 'The payment fee goes back to the creator and comes out of the buyer\u2019s refund.', ztor: 'The payment fee goes back to the creator and the buyer gets a full refund \u2014 Ztor absorbs it. No refund service fee.' },
+    fx: { artist: 'The buyer gets the swap fee back. It comes out of the creator\u2019s earnings at the order\u2019s locked rate.', fan: 'The buyer doesn\u2019t get the swap fee back.', ztor: 'The buyer gets the swap fee back. Ztor absorbs it.' },
+    shipping: { artist: 'Shipping is refunded to the buyer and comes out of the creator\u2019s earnings.', fan: 'Shipping isn\u2019t refunded.', ztor: 'Shipping is refunded to the buyer. Ztor absorbs it.' }
+  };
+  var costOn = function () { return feat('S161'); };
+  var hasFx = function (o) { return !!(o.fx && o.fx.swap && o.fx.swap.n > 0); };
+  /* 這張訂單整單撤銷要退的運費（D616：每個包裹都會全部撤銷，金額＝各包裹運費加總）；版本不含 O46 時不算；release2.4 沒有包裹資料，整單撤銷＝全部寄送品項都撤，算整張訂單的運費（D622） */
+  var shipOf = function (o) { return feat('O46') ? S.voidShipOf(o, o.items) : { c: 0, parcels: [] }; };
+  var moneyOf = function (o, c) { var d = o.dec != null ? o.dec : 2; return (c < 0 ? '\u2212' : '') + (o.cur || '$') + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  function costFor(o) {
+    var sv = shipOf(o), ship = sv.c > 0;
+    return { sv: sv, cost: { payment: W.cost.payment, fx: hasFx(o) ? W.cost.fx : null, shipping: ship ? W.cost.shipping : null } };
+  }
+  /* 撤銷前算好、撤銷後寫進每個品項（同訂單詳情 costRecord；實際退款＝應退金額） */
+  var noMoney = function (o) { return !!(S.voidNoMoney && S.voidNoMoney(o)); };   /* D620 */
+  function costRecord(o) {
+    if (!costOn() || noMoney(o)) return null;
+    var f = costFor(o), c = f.cost, parcels = c.shipping ? f.sv.parcels.slice() : null;
+    if (o.free) return c.shipping ? { payment: 'artist', fx: null, shipping: c.shipping, shipParcels: parcels, refundWaived: false, dueRefund: '', actualRefund: '', whole: true } : null;
+    var due = moneyOf(o, S.voidQuote(o, o.items, c, { ship: !!c.shipping }).dueRefundC);
+    return { payment: c.payment, fx: c.fx, shipping: c.shipping, shipParcels: parcels, refundWaived: c.payment === 'ztor', dueRefund: due, actualRefund: due, dutiesC: S.voidShipOf(o, o.items).dutiesC, whole: true };
+  }
+  function dueText(o) {
+    if (!costOn() || o.free || noMoney(o)) return '';
+    var f = costFor(o);
+    return fill(T('od.void.rec.due', 'Due {amt}'), { amt: moneyOf(o, S.voidQuote(o, o.items, f.cost, { ship: !!f.cost.shipping }).dueRefundC) });
+  }
+  function costPick() {
+    var go = W.go.filter(function (x) { return !noMoney(x.o); });   /* D620：待付款訂單直接取消，不算進費用負擔 */
+    if (!go.length) return '';
+    var kinds = ['payment'];
+    if (go.some(function (x) { return hasFx(x.o); })) kinds.push('fx');
+    if (go.some(function (x) { return shipOf(x.o).c > 0; })) kinds.push('shipping');
+    if (go.every(function (x) { return x.o.free; })) kinds = kinds.filter(function (k) { return k === 'shipping'; });   /* 免費訂單只剩運費一選 */
+    if (!kinds.length) return '';
+    return block(T('od.void.cost.title', 'Who covers the fees'), kinds.map(function (k) {
+      var lab = T(COST_KEY[k], COST_FB[k]);
+      return '<div class="field"><span class="field__label">' + esc(lab) + '</span>' +
+        '<div class="segmented" role="radiogroup" aria-label="' + esc(lab) + '">' + WHO.map(function (w) {
+          var sel = W.cost[k] === w;
+          return '<button type="button" class="segmented__btn' + (sel ? ' segmented__btn--active' : '') + '" role="radio" aria-checked="' + sel + '" data-bulk-cost="' + k + '" data-bulk-who="' + w + '">' + esc(T('od.void.cost.who.' + w, WHO_FB[w])) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="field__hint">' + esc(T(HINT_KEY[k] + W.cost[k], HINT_FB[k][W.cost[k]])) + '</div></div>';
+    }).join('') + '<div class="field__hint">' + esc(T('orders.bulk.void.cost.note', 'Applies to every order here. Each refund is recorded as the amount due.')) + '</div>');
+  }
+
   /* ── 彈窗 ───────────────────────────────────────── */
   var PEEK = 5, PRESETS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
   var PRESET_EN = ['Buyer requested cancellation by email', "Out of stock — can't be supplied", 'Duplicate order', 'Payment issue or suspected fraud', 'Listing or price error', 'Redemption session cancelled or changed', 'Not collected by the pickup deadline', 'Ticket exchange'];
@@ -228,7 +287,10 @@
   }
   function goList() {
     var rows = W.go.map(function (x) {
-      if (W.act === 'void') return row('#' + x.o.id + ' · ' + x.o.buyer.name, x.o.total);
+      if (W.act === 'void') {
+        var due = noMoney(x.o) && costOn() ? T('orders.bulk.void.unpaid', 'Unpaid — cancelled directly, no fees') : dueText(x.o);
+        return row('#' + x.o.id + ' · ' + x.o.buyer.name, x.o.total + (due ? ' · ' + due : ''));
+      }
       if (W.act === 'resend') return row('#' + x.o.id + ' · ' + x.o.buyer.name, x.o.buyer.contact);
       return row(x.tag, T(x.p.from.key, x.p.from.name) + ' · ' + P.courier(x.p.courier).name);
     });
@@ -267,11 +329,12 @@
     var refund = needRefund();
     return block(T('od.void.effects', 'What voiding does'),
         hint(T('orders.bulk.void.e.status', 'These orders become Cancelled. Buyers aren’t emailed.')) +
-        (labels.length ? hint(T('orders.bulk.void.e.label', 'Labels are cancelled first. If one can’t be cancelled, that order isn’t voided.') + (labels.some(function (p) { return p.mailedAt; }) ? ' ' + T('od.pc.cancel.mailed', 'The label already emailed stops working. Don’t use it.') : '')) : '') +
+        (labels.length ? hint(T('orders.bulk.void.e.label', 'Labels are cancelled first.') + (labels.some(function (p) { return p.mailedAt; }) ? ' ' + T('od.pc.cancel.mailed', 'The label already emailed stops working. Don’t use it.') : '')) : '') +
         (codes ? hint(T('orders.bulk.void.e.codes', 'Pickup codes stop working immediately.')) : '') +
         (stock ? hint(T('od.void.effect.stock', 'Stock goes back to the lock it was sold from, or to unlocked stock if that lock is gone.')) : '') +
         (bky ? hint(T('orders.bulk.void.e.bky', 'Bundle tickets are voided in bookyay too. If one can’t be voided there, that order isn’t voided.')) : '')) +
-      '<div>' + (refund ? alertRow('warning', 'banknote', T('od.void.stripe', 'Refund the buyer in Stripe first — voiding moves no money and never calls Stripe.')) : '') +
+      (costOn() ? costPick() : '') +
+      '<div>' + (refund ? alertRow('warning', 'banknote', costOn() ? T('orders.bulk.void.stripe', 'Refund the buyers in Stripe first. The amount due is listed next to each order above. Voiding moves no money and never calls Stripe.') : T('orders.bulk.void.stripe.old', 'Refund the buyers in Stripe first. Voiding moves no money and never calls Stripe.')) : '') +
         alertRow('error', 'alert-triangle', T('orders.bulk.void.irrev', 'There’s no undo. Voided orders can’t be reinstated.')) + '</div>' +
       '<div class="field"><label class="field__label" for="ord-bulk-reason">' + esc(T('od.void.reason.label', 'Reason')) + '</label>' +
         '<textarea class="textarea" id="ord-bulk-reason" rows="2" placeholder="' + esc(T('orders.bulk.void.reason.ph', 'Saved on every order here, for Admin only.')) + '">' + esc(W.reason) + '</textarea>' +
@@ -324,7 +387,8 @@
     }
     var s = split(act);
     opener = from;
-    W = { act: act, go: s.go, skip: s.skip, paper: 'a4', reason: '', preset: '', refund: false, err: false, busy: false, all: false, mailFail: false, fails: null, done: 0 };
+    W = { act: act, go: s.go, skip: s.skip, paper: 'a4', reason: '', preset: '', refund: false, err: false, busy: false, all: false, mailFail: false, fails: null, done: 0,
+          cost: { payment: 'artist', fx: 'fan', shipping: 'ztor' } };   /* D615 預設同訂單詳情（D611；運費 Ztor，D622 定案） */
     modal.hidden = false;
     document.body.classList.add('is-modal-open');
     draw();
@@ -345,14 +409,15 @@
   function runOne(x) {
     var o = x.o;
     if (W.act === 'void') {
-      var ls = labelsOf(o);
-      if (ls.some(function (p) { return p.collected; })) return 'collected';
-      ls.forEach(function (p) { P.cancelLabel(o, p); });
-      return S.voidWholeOrder(o, W.reason.trim()) ? '' : 'fulfilled';
+      /* D617：已出貨、物流商已收件的訂單在 split() 就列進「不會撤銷」，這裡的出貨單一定取消得了 */
+      var rec = costRecord(o);   /* 撤銷前算：voidShipOf 要看撤銷前的狀態 */
+      labelsOf(o).forEach(function (p) { P.cancelLabel(o, p); });
+      if (!S.voidWholeOrder(o, W.reason.trim())) return 'fulfilled';
+      if (rec) o.items.forEach(function (it) { it.voidCost = Object.assign({}, rec); });
+      return '';
     }
     if (o.id === 'ZT-10484' && !failedOnce.resend) { failedOnce.resend = true; return 'bounce'; }
-    var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
-    (o.mailLog = o.mailLog || []).push({ at: d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()), by: 'admin', to: o.buyer.contact });
+    (o.mailLog = o.mailLog || []).push({ at: S.nowTw(), by: 'admin', to: o.buyer.contact });
     return '';
   }
   function run() {
@@ -401,6 +466,8 @@
     }
     var pp = e.target.closest && e.target.closest('[data-bulk-paper]');
     if (pp && W) { W.paper = pp.dataset.bulkPaper; draw(); focusOn('[data-bulk-paper="' + W.paper + '"]'); return; }
+    var cb = e.target.closest && e.target.closest('[data-bulk-cost]');
+    if (cb && W) { W.cost[cb.dataset.bulkCost] = cb.dataset.bulkWho; draw(); focusOn('[data-bulk-cost="' + cb.dataset.bulkCost + '"][data-bulk-who="' + cb.dataset.bulkWho + '"]'); return; }
     var pr = e.target.closest && e.target.closest('[data-bulk-preset]');
     if (pr && W) { W.preset = pr.dataset.bulkPreset; W.reason = pr.textContent.trim(); draw(); focusOn('#ord-bulk-reason'); }
   });

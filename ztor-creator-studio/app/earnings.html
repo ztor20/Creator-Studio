@@ -803,13 +803,37 @@
                   </div>
                 </td>
               </tr>
+              <!-- D612（2026-12-28）：帳務異動第 4 類「準備金釋出」——每筆成交預扣的 0.5% 信用卡退單準備金，付款日起 120 天（平台費率設定 F2）
+                   沒被撤銷、沒被提出信用卡爭議，就轉進可提領餘額。示範一列：某一天成交的準備金一起釋出。 -->
+              <tr class="ztor-table__row ztor-table__row--go ztor-table__row--ledger" data-tx-row data-feat="S162" data-fam="ledger" data-cat="reserve" data-flags="available" aria-expanded="false">
+                <td class="ztor-table__datecell">Nov 14</td>
+                <td><span data-i18n="tx.r.reserve.item">Chargeback reserve released · sales on Jul 17</span> <span class="text-sub">· <span data-i18n="tx.cat.reserve">Reserve release</span></span></td>
+                <td>+$4.12</td>
+                <td><span class="tx-status"><span class="badge badge--outline" data-i18n="tx.st.available">Available</span></span></td>
+                <td class="ztor-table__amt ztor-table__amt--muted"><span class="tx-na">—</span></td>
+                <td class="ztor-table__amt">+$4.12</td><td class="ztor-table__chevcell"><i data-lucide="chevron-right" class="ztor-icon ztor-table__chev"></i></td>
+              </tr>
+              <tr class="ztor-table__detail" data-feat="S162" hidden>
+                <td colspan="7">
+                  <div class="tx-detail">
+                    <div class="tx-detail__meta">
+                      <span class="tx-detail__id"><span data-i18n="tx.detail.releaseid">Release</span> <code>rsv_4K8pQ2Lm</code><button class="tx-detail__copy" type="button" aria-label="Copy event ID" data-i18n-aria-label="tx.detail.copy" data-copy="rsv_4K8pQ2Lm"><i data-lucide="copy" class="ztor-icon"></i></button></span>
+                    </div>
+                    <dl class="tx-detail__kv">
+                      <div class="kv kv--lead"><dt class="kv__k" data-i18n="tx.rs.from">Withheld from</dt><dd class="kv__v"><span data-i18n="tx.rs.from-v">E-Shop sales paid on Jul 17 · 0.5%</span></dd></div>
+                      <div class="kv"><dt class="kv__k" data-i18n="tx.rs.after">Released after</dt><dd class="kv__v"><span data-i18n="tx.rs.after-v">120 days from payment</span></dd></div>
+                    </dl>
+                    <p class="tx-detail__note" data-i18n="tx.detail.reserve-note">Every sale holds back 0.5% in case the buyer disputes the charge with their card issuer. If the item is voided before release, the reserve comes back with the void; if a dispute is raised, it's used first.</p>
+                  </div>
+                </td>
+              </tr>
               <tr class="ztor-table__row ztor-table__row--go ztor-table__row--ledger" data-tx-row data-feat="E18" data-fam="ledger" data-cat="void" data-flags="cancelled" aria-expanded="false">
                 <td class="ztor-table__datecell">Nov 12</td>
                 <td><span data-i18n="earnings.name.springlaunch">Kowloon Café 10th Anniv.</span> <span data-i18n="tx.r.void.qual">· 3 tickets voided</span> <span class="text-sub">· <span data-i18n="tx.cat.void">Void</span></span></td>
-                <td>−$210.00</td>
+                <td>−$208.95</td>
                 <td><span class="tx-status"><span class="badge badge--outline" data-i18n="tx.st.cancelled">Cancelled</span></span></td>
                 <td class="ztor-table__amt ztor-table__amt--muted"><span class="tx-na">—</span></td>
-                <td class="ztor-table__amt">−$210.00</td><td class="ztor-table__chevcell"><i data-lucide="chevron-right" class="ztor-icon ztor-table__chev"></i></td>
+                <td class="ztor-table__amt">−$208.95</td><td class="ztor-table__chevcell"><i data-lucide="chevron-right" class="ztor-icon ztor-table__chev"></i></td>
               </tr>
               <tr class="ztor-table__detail" data-feat="E18" hidden>
                 <td colspan="7">
@@ -822,7 +846,17 @@
                       <div class="kv kv--lead"><dt class="kv__k" data-i18n="tx.rv.origin">Reverses</dt><dd class="kv__v"><a class="card__link" href="#" data-i18n="tx.rv.origin-v">Event tickets · Nov 3 · evt_0M5aZ2Qe</a></dd></div>
                       <div class="kv"><dt class="kv__k" data-i18n="tx.rv.absorb">Absorbed by</dt><dd class="kv__v"><span data-i18n="tx.rv.absorb-v">This period’s distributable profit</span></dd></div>
                     </dl>
-                    <p class="tx-detail__note" data-i18n="tx.detail.void-note2">Void write-offs come out of the void reserve first, then this period’s distributable profit, then carry forward — nothing already paid out is clawed back.</p>
+                    <!-- 2026-12-28 驗收修正（D611 第 2、6 項）：明細照 orders-store voidQuoteRows 的口徑——3 張票實付 $210（$70 × 3）、
+                         平台費 5% 退回、準備金 0.5% 退回、支付費 2.4%（$5.04）預設由藝人負擔不退回、退款服務費 5% 照收；
+                         合計 −$210.00 ＋ $10.50 ＋ $1.05 ＋ $0.00 − $10.50 ＝ −$208.95（上面那列的金額）。結果列掛 S161，版本不含時收起。 -->
+                    <dl class="tx-detail__kv" data-feat="S161">
+                      <div class="kv"><dt class="kv__k" data-i18n="od.void.due.paid">Voided items, as paid</dt><dd class="kv__v">−$210.00</dd></div>
+                      <div class="kv"><dt class="kv__k" data-i18n="od.amt.void.platback">Platform fee returned</dt><dd class="kv__v">+$10.50</dd></div>
+                      <div class="kv"><dt class="kv__k" data-i18n="od.amt.void.resback">Chargeback reserve returned</dt><dd class="kv__v">+$1.05</dd></div>
+                      <div class="kv"><dt class="kv__k" data-i18n="od.amt.void.paykept">Payment fee not returned</dt><dd class="kv__v">$0.00</dd></div>
+                      <div class="kv"><dt class="kv__k" data-i18n="od.amt.refundfee">Refund service fee</dt><dd class="kv__v">−$10.50</dd></div>
+                    </dl>
+                    <p class="tx-detail__note" data-i18n="tx.detail.void-note2">Void write-offs come out of the chargeback reserve first, then this period’s distributable profit, then carry forward — nothing already paid out is clawed back.</p>
                   </div>
                 </td>
               </tr>
@@ -1092,6 +1126,12 @@
               <div class="stat__label" data-i18n="payouts.pool.reserve">Void reserve</div>
               <div class="stat__value">$0 · 0%</div>
               <div class="stat__meta" data-i18n="payouts.pool.reserve-meta">0% withheld in v1 · whether voids need a reserve is proposed, pending approval (D253)</div>
+            </div>
+            <!-- D612：保留中的信用卡退單準備金合計＋最近一筆預計釋出日（示範值） -->
+            <div class="stat" data-feat="S162">
+              <div class="stat__label" data-i18n="payouts.pool.cbheld">Chargeback reserve held</div>
+              <div class="stat__value">$86.35</div>
+              <div class="stat__meta" data-i18n="payouts.pool.cbheld-meta">Next release Dec 30 · $3.48</div>
             </div>
           </div>
           <div class="info-banner mt-16">
