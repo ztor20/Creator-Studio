@@ -1850,7 +1850,7 @@
              則在下面「銷售紀錄」分頁的表格裡（每一列一張／筆票券，動作欄可作廢）。
              共看派對不套用作廢紀錄（沿用 D149 對「退款佇列」的既有排除），整塊收起。
              執行者＝Admin（D282，2026-09-18 已裁決；主規格 §4.1 第 5 項列為 Admin 專屬操作）：
-             2026-10-05（D352 稽核 B15）起逐票與整場撤銷鈕都加角色鎖定——創作者本人視角停用並以 title 說明
+             2026-10-05（D352 稽核 B15）起逐票撤銷鈕加角色鎖定（整場撤銷 2026-12-28 退場，D513）——創作者本人視角停用並以 title 說明
              「需要 Admin 角色」（同 order-detail 撤銷品項），Admin 代管態才能按（edAdminScope()）；
              創作者看得到撤銷紀錄但不能操作（§4.4）。 -->
         <div class="section-head mt-24" data-hide-type="watchparty">
@@ -1864,7 +1864,7 @@
             <div class="empty-card">
               <span class="empty-card__icon"><i data-lucide="inbox" class="ztor-icon"></i></span>
               <h3 class="empty-card__title" data-i18n="event-detail.void.empty.title">No tickets voided yet</h3>
-              <p class="empty-card__text" data-i18n="event-detail.void.empty.sub">Void a ticket from the Sales record below, or void every remaining ticket at once.</p>
+              <p class="empty-card__text" data-i18n="event-detail.void.empty.sub">Void a ticket from the Sales record.</p>
             </div>
           </section>
           <section class="card card--table" id="ed-void-list-card" hidden>
@@ -1877,16 +1877,15 @@
                     <th data-sort="text" data-i18n="event-detail.void.col.tier">Tier</th>
                     <th data-sort="text" data-i18n="event-detail.void.col.at">Voided at</th>
                     <th data-sort="text" data-i18n="event-detail.void.col.by">Voided by</th>
-                    <th data-sort="text" data-i18n="event-detail.void.col.reason">Reason</th>
+                    <th data-sort="text" data-i18n="event-detail.void.col.reason" data-ed-void-admin-col>Reason</th>
+                    <th data-sort="text" data-i18n="event-detail.void.col.cost" data-ed-void-admin-col data-feat="S161">Refund and fees</th>
                   </tr>
                 </thead>
                 <tbody id="ed-void-body"></tbody>
               </table>
             </div>
           </section>
-          <div class="flex-row mt-16" style="gap:8px">
-            <button class="btn btn--soft btn--destructive btn--sm" type="button" data-view-safe data-ed-void-all data-i18n="event-detail.void.all">Void all remaining tickets</button>
-          </div>
+          <!-- 墓碑 2026-12-28（D513）：「撤銷所有剩餘門票」鈕（[data-ed-void-all]）與它的彈窗分支退場，門票只在交易明細逐張撤銷 -->
           <!-- 墓碑 2026-11-24（D548，修訂 D375 決定一）：bookyay 匯入活動的直接購票改為 ztor 也能撤銷（兩邊都能撤），
                原本「撤銷在 bookyay 後台處理」的說明句 #ed-void-bky（event-detail.void.bky）與停用撤銷鈕一起退場。 -->
           <div class="info-banner mt-16">
@@ -3083,7 +3082,7 @@
     const voidEmptySub = document.querySelector('#ed-void-empty .empty-card__text');
     if (voidEmptySub && isBky()) {   // D548：匯入活動兩邊都能撤——空狀態照樣叫人從下方撤銷，再補一句 bookyay 撤銷的票也會出現在這裡
       voidEmptySub.setAttribute('data-i18n', 'event-detail.void.empty.sub.bky');
-      voidEmptySub.textContent = T('event-detail.void.empty.sub.bky', 'Void a ticket from the Sales record below, or void every remaining ticket at once. Tickets voided in bookyay show up here too.');
+      voidEmptySub.textContent = T('event-detail.void.empty.sub.bky', 'Void a ticket from the Sales record. Tickets voided in bookyay show up here too.');
     }
     syncBkyCheckin();
     syncHeaderActions();
@@ -3475,6 +3474,7 @@
      txAll 維持只有門票訂單——撤銷全部、撤銷紀錄、收支與持票人數都讀 txAll，
      組合包金額是否計入活動收入還待確認（5.1.6.3 §2.7）。 */
   let txAll = [], txBundle = [], txFilter = 'all';
+  var edTxLive = null;   /* initTx() 載入後的交易（門票＋組合包）；用 var：edRevTotals() 在這一行之前就會被呼叫。撤銷改在這份上，總覽的收入才會跟著變 */
   /* D418（2026-10-15）：淨額一律＝毛額 − 平台費 − 支付費，與電子商店訂單詳情、訂單管理匯出、收入管理同一口徑。
      支付費不在本頁另寫算式：借 js/orders-store.js 的 payFee（§7.6 支付費率、一筆訂單只算一次），門票訂單詳情也是這一支。 */
   function txPayFee(t) { return (window.ztorOrders && window.ztorOrders.payFee) ? window.ztorOrders.payFee(t.gross) : 0; }
@@ -3482,9 +3482,41 @@
      兩筆都從創作者收入扣。活動金額是整數幣別，四捨五入到整數。版本不含 S157 時兩筆都是 0（舊口徑）。 */
   function txDedOn() { return !window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S157'); }
   function txReserve(t) { const F = window.ztorFees; return (F && txDedOn() && t.status !== 'voided') ? Math.round(t.gross * F.DEDUCT.reserve / 100) : 0; }
-  function txRefundFee(t) { const F = window.ztorFees; return (F && txDedOn() && t.status === 'voided') ? Math.round(t.gross * F.DEDUCT.refund / 100) : 0; }
-  /* 一筆交易額外扣多少：已付款扣準備金；已撤銷不留準備金、改扣退款服務費（同訂單詳情 deductOf 與結算報表，UIA-356） */
-  function txExtraDed(t) { return txReserve(t) + txRefundFee(t); }
+  /* D611（2026-12-28）：撤銷的費用負擔記在交易上（t.voidCost，撤銷確認送出時寫入）；示範資料裡既有的撤銷沒有記錄，用預設
+     （支付手續費藝人、換匯手續費粉絲）。支付手續費選 Ztor 時免收退款服務費。 */
+  function txCostOn() { return !window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S161'); }
+  function txCost(t) { return t.voidCost || { payment: 'artist', fx: 'fan', shipping: null, refundWaived: false }; }
+  /* D620：待付款（還沒付款）的訂單撤銷＝直接取消，沒有產生金流——不出現費用負擔，也沒有退款服務費與藝人負擔的費用。
+     示範的門票交易都已付款（ticketOrder 的 pay 一律 paid），這裡照同一支 orders-store.voidNoMoney 判斷，資料有待付款時才生效 */
+  function txNoMoney(t) {
+    const O = window.ztorOrders;
+    const od = O && O.get && O.voidNoMoney && t && t.orderId ? O.get(t.orderId) : null;
+    return !!(od && O.voidNoMoney(od));
+  }
+  function txRefundFee(t) {
+    const F = window.ztorFees;
+    if (!(F && txDedOn() && t.status === 'voided') || txNoMoney(t)) return 0;
+    if (txCostOn() && txCost(t).payment === 'ztor') return 0;
+    return Math.round(t.gross * F.DEDUCT.refund / 100);
+  }
+  /* 撤銷後藝人仍負擔的費用：支付手續費選藝人＝不退回（txVoidPayKeep）；換匯手續費選藝人＝退給粉絲並從藝人收入扣（訂單記下的匯率，D517，txVoidCharge）。
+     D619：匯出時支付手續費留在「支付費」欄，換匯手續費另列「撤銷時創作者負擔的費用」欄（活動沒有運費） */
+  function txVoidPayKeep(t) {
+    if (t.status !== 'voided' || !txCostOn() || !(t.gross > 0) || txNoMoney(t)) return 0;
+    return txCost(t).payment === 'artist' ? txPayFee(t) : 0;
+  }
+  function txVoidCharge(t) {
+    if (t.status !== 'voided' || !txCostOn() || !(t.gross > 0) || txNoMoney(t)) return 0;
+    const c = txCost(t), O = window.ztorOrders;
+    if (c.fx === 'artist' && O && O.get && O.feeSplit && t.orderId) {
+      const od = O.get(t.orderId);
+      if (od) return Math.round(O.feeSplit(od).totals.swapC / 100);
+    }
+    return 0;
+  }
+  function txVoidKeep(t) { return txVoidPayKeep(t) + txVoidCharge(t); }
+  /* 一筆交易額外扣多少：已付款扣準備金；已撤銷不留準備金、改扣退款服務費與藝人負擔的費用（同訂單詳情 deductOf 與結算報表，UIA-356） */
+  function txExtraDed(t) { return txReserve(t) + txRefundFee(t) + txVoidKeep(t); }
   function withNet(t) { t.payFee = txPayFee(t); t.reserve = txReserve(t); t.net = t.gross - t.fee - t.payFee - t.reserve; return t; }
   const money = n => '$' + fmtNum(n);
   /* 2026-09-09（D253）：狀態 'refunded' 全面改成 'voided'——顯示徽章沿用 orders 模組
@@ -3524,7 +3556,7 @@
       H('paystatus', 'Payment status'), H('fulstatus', 'Fulfilment status'),
       H('cur', 'Currency'), H('subtotal', 'Items subtotal'), H('discount', 'Total discounts'), H('shipping', 'Shipping'),
       H('paid', 'Buyer paid'), H('platform', 'Platform fee'), H('payfee', 'Payment fee'),
-      H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee'), H('net', 'Net to creator'),
+      H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee'), H('voidcharge', 'Void costs borne by creator'), H('net', 'Net to creator'),
       H('paidat', 'Paid at'), H('provider', 'Payment provider'), H('method', 'Payment method'), H('payid', 'Payment ID'),
       H('event', 'Event'), H('buyer', 'Buyer name'), H('item', 'Item'), H('itemkind', 'Item type'), H('qty', 'Quantity'),
       H('tixrev', 'Ticket revenue'), H('evrev', 'Event revenue'), H('status', 'Status'), H('voidat', 'Voided at'), H('voidby', 'Voided by')
@@ -3534,6 +3566,9 @@
       const paid = t.status === 'paid';
       const od = O && O.get ? O.get(t.orderId) : null;          /* 履約狀態借訂單資料層的同一筆訂單（含組合包裡的商品成員） */
       const kind = isBundle ? T('csv.kind.bundle', 'Bundle') : t.solo ? T('csv.kind.solo', 'Standalone ticket') : T('csv.kind.tier', 'Ticket tier');
+      /* D621：待付款的訂單（含撤銷後直接取消）沒有產生金流，平台費、支付費、準備金、退款服務費、撤銷時創作者負擔的費用與淨額留空；
+         示範的門票交易都已付款，資料有待付款時才生效（同 orders-store 的 exportTable） */
+      const nm = txNoMoney(t);
       return [
         t.orderId || t.id,
         t.paidAt && String(t.paidAt).slice(0, 10) === t.orderDate ? t.paidAt + ':00' : (t.orderDate || ''),
@@ -3541,7 +3576,13 @@
         T('csv.source.ztor', 'ztor storefront'),
         paid ? T('orders.pay.paid', 'Paid') : T('orders.pay.cancelled', 'Cancelled'),
         !paid ? T('orders.pay.cancelled', 'Cancelled') : (od && O.fulfilLabel ? O.fulfilLabel(od) : ''),
-        cur, t.gross, 0, 0, t.gross, t.fee, txPayFee(t), txReserve(t), txRefundFee(t) || '', t.gross - t.fee - txPayFee(t) - txExtraDed(t),
+        /* 已付款列：買家實付 − 平台費 − 支付費 − 準備金＝淨額。已取消（撤銷）列跟同頁交易摘要的淨額同一口徑（2026-12-28 驗收修正，D611）：
+           平台費、準備金退回藝人；支付費欄寫撤銷後藝人仍負擔的支付手續費（txVoidPayKeep：選藝人＝不退回），
+           換匯手續費選藝人另扣的金額寫在「撤銷時創作者負擔的費用」欄（txVoidCharge，D619，沒有就留空），
+           淨額＝−（退款服務費＋藝人負擔的費用），所以整欄加總＝摘要的淨額。免費與未付款的寫法照 D416 不變。 */
+        cur, t.gross, 0, 0, t.gross, nm ? '' : t.fee,
+        nm ? '' : paid ? txPayFee(t) : txVoidPayKeep(t), nm ? '' : txReserve(t), nm ? '' : txRefundFee(t) || '', nm ? '' : txVoidCharge(t) || '',
+        nm ? '' : paid ? t.gross - t.fee - txPayFee(t) - txReserve(t) : -(txRefundFee(t) + txVoidKeep(t)),
         t.paidAt || '', t.provider || '', TX_METHOD_KEY[t.method] ? T(TX_METHOD_KEY[t.method], t.method) : '', t.paymentId || '',
         ev.name, t.buyer || '', t.tier, kind, t.qty,
         paid ? (t.ticketGross != null ? t.ticketGross : t.gross) : '', paid ? t.gross : '',
@@ -3569,15 +3610,17 @@
     const to = (document.querySelector('[data-tx-date-to]') || {}).value || '';
     const range = (from || to) ? (from || '…') + ' – ' + (to || '…') : '';
     const list = txFilteredList();
+    /* D624、D625：傳全部交易與日期區間——以前的期間成交、本期才撤銷或釋出準備金的也要列 */
+    const wb = window.ztorSettlement.ticketWorkbook(ev, list, range, { from: from, to: to, all: txAll.concat(txBundle) });
+    const n = wb.orders;   /* 筆數＝報表裡有幾張訂單，同周邊結算報表 */
     return {
       key: 'settle', title: T('settle.kind', 'Settlement report (Excel)'), sub: T('settle.kind.sub', 'For finance and artist settlement'),
-      count: list.length, withShip: false, note: T('settle.note', 'Only the order date range applies. Paid and cancelled orders are both included.'),
+      count: n, withShip: false, note: T('settle.note', 'Only the order date range applies. Paid and cancelled orders are both included.'),
       filters: range ? [{ k: 'orders.filter.date', v: range }] : [],
       onExport: () => {
-        const wb = window.ztorSettlement.ticketWorkbook(ev, list, range);
         const name = window.ztorCsv.safeName(T('settle.file.ticket', 'Settlement_Tickets')) + '_' + window.ztorCsv.safeName(ev.name) + '_' +
           window.ztorCsv.fileRange(from, to) + '.xlsx';
-        window.ztorCsv.run({ scope: 'tx:' + ev.id, name: name, count: list.length, filters: range ? [{ k: 'orders.filter.date', v: range }] : [],
+        window.ztorCsv.run({ scope: 'tx:' + ev.id, name: name, count: n, filters: range ? [{ k: 'orders.filter.date', v: range }] : [],
           make: () => window.ztorXlsx.build(wb.sheets) });
       }
     };
@@ -3622,7 +3665,7 @@
     const voided = txList.filter(t => t.status === 'voided');
     const gross = paidAll.reduce((a, t) => a + t.gross, 0);
     const fee = paidAll.reduce((a, t) => a + t.fee, 0);
-    const payFee = paidAll.reduce((a, t) => a + txPayFee(t), 0) + txEvery.reduce((a, t) => a + (t.status === 'paid' ? txReserve(t) : txRefundFee(t)), 0);   // D418；D572 併入準備金與退款服務費
+    const payFee = paidAll.reduce((a, t) => a + txPayFee(t), 0) + txEvery.reduce((a, t) => a + (t.status === 'paid' ? txReserve(t) : txRefundFee(t) + txVoidKeep(t)), 0);   // D418；D572 併入準備金與退款服務費；D611 併入撤銷後藝人負擔的費用
     $('#ed-tx-gross').textContent = money(gross);
     $('#ed-tx-orders').textContent = T('event-detail.tx.orders', '{n} orders · {q} tickets')
       .replace('{n}', fmtNum(paidAll.length)).replace('{q}', fmtNum(paidAll.reduce((a, t) => a + (t.kind === 'bundle' ? t.tickets : t.qty), 0)));
@@ -3696,11 +3739,11 @@
     if (window.ztorTableSort) window.ztorTableSort.refresh(body.closest('table'));
     refreshVoidedKpi();
     renderVoidRecord();
-    refreshVoidAllButton();
   }
   function initTx() {
     txAll = window.ztorEvents.transactions(ev.id).map(withNet);   // D418：每列淨額扣支付費
     txBundle = (window.ztorEvents.bundleTransactions ? window.ztorEvents.bundleTransactions(ev.id) : []).map(withNet);
+    edTxLive = txAll.concat(txBundle);
     /* D392 補充：沒有交易（已排程還沒開賣，或開賣了還沒人買）→ 空狀態；開賣前與開賣後說明不同 */
     const txEmpty = !txAll.length && !txBundle.length;
     const txHas = document.getElementById('ed-tx-has'), txEm = document.getElementById('ed-tx-empty');
@@ -3714,7 +3757,7 @@
       txEmSub.setAttribute('data-i18n', k);
       txEmSub.textContent = T(k, edPreSale() ? 'Sales haven’t opened yet. Every paid order shows up here once they do.' : 'Every paid order shows up here.');
     }
-    if (txEmpty) { refreshVoidAllButton(); return; }
+    if (txEmpty) return;
     document.querySelectorAll('[data-tx-filter]').forEach(b => b.addEventListener('click', () => {
       txFilter = b.dataset.txFilter;
       document.querySelectorAll('[data-tx-filter]').forEach(x => {
@@ -3827,26 +3870,31 @@
     }
     emptyCard.hidden = true;
     listCard.hidden = false;
+    const voidAdmin = !!(window.ztorOrders && window.ztorOrders.isAdminView && window.ztorOrders.isAdminView());
     body.innerHTML = voidedRows.map(t =>
       '<tr class="ztor-table__row"><td><code>' + esc(t.id) + '</code></td><td>' + esc(t.buyer) + '</td><td>' +
       esc(t.tier) + '</td><td>' + esc(t.voidedAt || '—') + '</td><td>' +
       /* D548：匯入活動兩邊都能撤——在 ztor 撤的寫執行者（Admin），在 bookyay 後台撤、同步回來的寫「bookyay（同步）」 */
-      esc(t.voidedBy === 'bookyay' ? T('event-detail.void.by.bky', 'bookyay (synced)') : (t.voidedBy || '—')) + '</td>' +
-      /* 撤銷原因（2026-10-16，D431 補充）：選填，沒填寫「—」；只記在這裡給 Admin 查，不寄信 */
-      '<td>' + esc(t.voidReason || '—') + '</td></tr>'
+      /* D611 第 6 項：顯示角色「Admin」，不顯示帳號 */
+      esc(t.voidedBy === 'bookyay' ? T('event-detail.void.by.bky', 'bookyay (synced)') : t.voidedBy ? T('od.void.record.admin', 'Admin') : '—') + '</td>' +
+      /* 撤銷原因（2026-10-16，D431 補充）：選填，沒填寫「—」；只記在這裡給 Admin 查，不寄信。D611：原因、費用負擔、實際退款只給 Admin 看 */
+      (voidAdmin ? '<td>' + esc(t.voidReason || '—') + '</td><td data-feat="S161">' + esc(voidCostText(t)) + '</td>' : '') + '</tr>'
     ).join('');
+    listCard.querySelectorAll('[data-ed-void-admin-col]').forEach(th => { th.hidden = !voidAdmin; });
     if (window.ztorTableSort) window.ztorTableSort.refresh(body.closest('table'));
   }
-  /* §5.1.11 should：停用的入口保留在畫面上並用 title 說明原因，不要直接隱藏。 */
-  function refreshVoidAllButton() {
-    const btn = document.querySelector('[data-ed-void-all]');
-    if (!btn) return;
-    const remaining = txAll.filter(t => window.ztorEvents.ticketVoidState(t) === 'ok').length;
-    const admin = edAdminScope();   /* D282：整場撤銷同樣只有 Admin 代管態能按（2026-10-05，D352 稽核 B15） */
-    /* D548（修訂 D375 決定一）：匯入活動的整場撤銷同樣開放，條件跟自建活動相同 */
-    btn.disabled = remaining === 0 || !admin;
-    btn.title = remaining === 0 ? T('event-detail.void.all-disabled', 'No remaining tickets to void')
-      : (!admin ? T('event-detail.void.why.admin', 'Only an Admin can void. Contact an Admin.') : '');   /* D371 決定二 */
+  /* D611：撤銷紀錄的「退款與費用」欄（只給 Admin）：誰負擔、應退、Stripe 實際退了多少 */
+  function voidCostText(t) {
+    if (!(t.gross > 0) || txNoMoney(t)) return '—';   /* D620：待付款直接取消，沒有費用負擔 */
+    const c = txCost(t);
+    const who = v => T('od.void.cost.who.' + v, v === 'artist' ? 'Creator' : v === 'fan' ? 'Buyer' : 'Ztor');
+    const bits = [T('od.void.cost.payment', 'Payment fee') + ' ' + who(c.payment)];
+    const od = window.ztorOrders && window.ztorOrders.get && t.orderId ? window.ztorOrders.get(t.orderId) : null;
+    if (c.fx && od && od.fx && od.fx.swap) bits.push(T('od.void.cost.fx', 'Currency swap fee') + ' ' + who(c.fx));
+    if (c.dueRefund) bits.push(T('od.void.rec.due', 'Due {amt}').replace('{amt}', c.dueRefund));
+    if (c.actualRefund) bits.push(T('od.void.rec.actual', 'Refunded in Stripe {amt}').replace('{amt}', c.actualRefund));
+    if (!t.voidCost) bits.push(T('od.void.rec.preset', 'Defaults (recorded before fee choices existed)'));
+    return bits.join(' · ');
   }
   /* Admin 代管態（主規格 §4.1 第 1、2、5 項；D086）：正式訊號是 sidebar.js 的 window.ztorCreator.adminScope()，
      沒有它時讀同一把 `ztor.role`（同 order-detail.html adminScope()）。 */
@@ -3876,65 +3924,155 @@
   /* ── 作廢確認彈窗（§5.1.11 Destructive confirm pattern）───────────────
      重用既有的 openConfirm()（.payout-modal／.payout-dialog／danger:true 時
      btn--soft btn--destructive，2026-10-15 Q134），不新建第二套彈窗——同一份殼，跟 order-detail.html 的
-     作廢彈窗一致。target 是單一 tx 物件（逐票作廢）或字串 'all'（整場作廢）。
+     作廢彈窗一致。target 是單一 tx 物件；整場撤銷已退場（D513）。
      D431（2026-10-16）：撤銷不寄 email，「持票人會收到取消通知信」那條與 toast 的「會通知」拿掉。 */
   function openVoidConfirm(target) {
     const esc2 = t => String(t == null ? '' : t).replace(/[&<>"']/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const list = target === 'all' ? txAll.filter(t => window.ztorEvents.ticketVoidState(t) === 'ok') : [target];
-    if (!list.length) return;
-    const qty = list.reduce((a, t) => a + (t.qty || 0), 0);
-    const nameLine = target === 'all'
-      ? T('event-detail.void.confirm.all-name', '{n} remaining tickets across {m} orders')
-          .replace('{n}', fmtNum(qty)).replace('{m}', fmtNum(list.length))
-      : (esc2(target.buyer) + ' — ' + esc2(target.tier) + ' × ' + target.qty);
+    const list = [target];
+    /* D611：每筆交易對應的訂單（ticketOrder），試算交給 orders-store 的 voidQuote()；免費門票（gross 0）不算 */
+    const O = window.ztorOrders;
+    /* D620：待付款的訂單直接取消，不進費用負擔（txNoMoney） */
+    const costPairs = (O && O.voidQuote && txCostOn()) ? list.filter(t => t.gross > 0 && t.orderId && !txNoMoney(t)).map(t => ({ t: t, od: O.get(t.orderId) })).filter(x => x.od) : [];
+    const costOn = costPairs.length > 0;
+    const anyFx = costPairs.some(x => x.od.fx && x.od.fx.swap && x.od.fx.swap.n > 0);
+    const cost = { payment: 'artist', fx: anyFx ? 'fan' : null, shipping: null };
+    let quotes = [], actualTouched = false, actualDue = 0;
+    /* 應退與實際退款照活動幣別的小數位（2026-12-28 驗收修正，同 D610 第 2 項的小數位）：TWD 到整數，其他幣別到兩位小數 */
+    const edVoidDec = (ev.currency || 'TWD') === 'TWD' ? 0 : 2;
+    const edVoidMoney = c => (c < 0 ? '\u2212' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: edVoidDec, maximumFractionDigits: edVoidDec });
+    const nameLine = esc2(target.buyer) + ' — ' + esc2(target.tier) + ' × ' + target.qty;
     const body =
       '<div class="data-list"><div class="data-list__row"><div class="data-list__row-main"><div class="data-list__body">' +
         '<div class="data-list__title">' + nameLine + '</div>' +
       '</div></div></div></div>' +
-      '<div class="field__hint mt-16">' + T('event-detail.void.confirm.stripe', 'Refund the buyer in Stripe first, if any refund is owed — voiding moves no money and never calls Stripe.') + '</div>' +
+      (list.every(txNoMoney) ? '' : '<div class="field__hint mt-16">' + T('event-detail.void.confirm.stripe', 'Refund the buyer in Stripe first, using the amount due below — voiding moves no money and never calls Stripe.') + '</div>') +
+      /* D611：費用由誰負擔＋應退給粉絲＋實際退款金額，與訂單詳情撤銷彈窗同一套（接在 Stripe 提醒之後＝前置條件段）；免費門票不經金流，整段不出現 */
+      (costOn ? '<div class="mt-16" data-ed-void-cost data-feat="S161">' +
+        '<div class="field__label">' + esc2(T('od.void.cost.title', 'Who covers the fees')) + '</div>' +
+        '<div class="field mt-8"><span class="field__label">' + esc2(T('od.void.cost.payment', 'Payment fee')) + '</span>' +
+          '<div class="segmented" role="radiogroup" aria-label="' + esc2(T('od.void.cost.payment', 'Payment fee')) + '" data-ed-void-seg="payment"></div>' +
+          '<div class="field__hint" data-ed-void-hint="payment"></div></div>' +
+        (anyFx ? '<div class="field mt-8"><span class="field__label">' + esc2(T('od.void.cost.fx', 'Currency swap fee')) + '</span>' +
+          '<div class="segmented" role="radiogroup" aria-label="' + esc2(T('od.void.cost.fx', 'Currency swap fee')) + '" data-ed-void-seg="fx"></div>' +
+          '<div class="field__hint" data-ed-void-hint="fx"></div></div>' : '') +
+        '<div class="field__label mt-16">' + esc2(T('od.void.due.title', 'Refund due to the buyer')) + '</div>' +
+        '<div class="mt-8" data-ed-void-due></div>' +
+        ('<div class="field mt-16"><label class="field__label" for="ed-void-actual">' + esc2(T('od.void.actual.label', 'Amount refunded in Stripe')) + '</label>' +
+            '<span class="amount-field"><span class="amount-field__unit"><span class="amount-field__sym">$</span></span><input class="input amount-field__input" id="ed-void-actual" type="number" inputmode="decimal" min="0" step="' + (edVoidDec ? '0.01' : '1') + '" aria-describedby="ed-void-actual-err"></span>' +
+            '<div class="field__hint">' + esc2(T('od.void.actual.hint', "Starts at the amount due. If Stripe refunded a different amount, enter that — it's kept for Ztor's reconciliation and doesn't change the creator's earnings.")) + '</div>' +
+            '<div class="alert alert--row alert--warning mt-8" role="status" id="ed-void-actual-changed" hidden><span class="alert__icon"><i data-lucide="alert-triangle" class="ztor-icon"></i></span><div class="alert__body"><div class="alert__title"></div></div></div>' +
+            '<p class="field__error" id="ed-void-actual-err" role="alert" hidden></p></div>') +
+      '</div>' : '') +
       '<div class="field__label mt-16">' + T('event-detail.void.confirm.effects', 'What voiding does') + '</div>' +
       '<div class="field__hint">' + T('event-detail.void.confirm.effect.qr', 'This ticket’s QR stops working immediately — it can’t be scanned at the door.') + '</div>' +
       /* D548：bookyay 匯入活動的撤銷會同步到 bookyay（bookyay 一定接受，不做失敗分支） */
-      (isBky() ? '<div class="field__hint mt-16">' + T(target === 'all' ? 'event-detail.void.confirm.bky-all' : 'event-detail.void.confirm.bky',
-        target === 'all' ? 'Voiding syncs to bookyay — these tickets stop working there too.'
-          : 'Voiding syncs to bookyay — this ticket stops working there too.') + '</div>' : '') +
+      (isBky() ? '<div class="field__hint mt-16">' + T('event-detail.void.confirm.bky', 'Voiding syncs to bookyay — this ticket stops working there too.') + '</div>' : '') +
       '<div class="field__hint mt-16">' + T('event-detail.void.confirm.irreversible', 'There’s no undo — a voided ticket can’t be reinstated.') + '</div>' +
-      /* 撤銷原因（2026-10-16，D431 補充，比照訂單撤銷 D271）：選填、只記在撤銷紀錄給 Admin 查；整場撤銷時套用到每一筆 */
+      /* 撤銷原因（2026-10-16，D431 補充，比照訂單撤銷 D271）：選填、只記在撤銷紀錄給 Admin 查 */
       '<div class="field mt-16"><label class="field__label" for="ed-void-reason">' + T('od.void.reason.label', 'Reason') + '</label>' +
       '<textarea class="textarea" id="ed-void-reason" rows="2" placeholder="' + esc2(T('event-detail.void.reason.ph', "Leave a note on why — it's kept in the void record for Admin only.")) + '"></textarea></div>';
     openConfirm({
-      title: target === 'all'
-        ? T('event-detail.void.confirm.all-title', 'Void all remaining tickets?')
-        : T('event-detail.void.confirm.title', 'Void this ticket?'),
+      title: T('event-detail.void.confirm.title', 'Void this ticket?'),
       body: body,
-      okLabel: target === 'all'
-        ? T('event-detail.void.confirm.all-ok', 'Void all')
-        : T('event-detail.void.confirm.ok', 'Void ticket'),
+      okLabel: T('event-detail.void.confirm.ok', 'Void ticket'),
       danger: true,
       onOk: () => {
         const rEl = document.getElementById('ed-void-reason');
         const reason = rEl ? rEl.value.trim() : '';
-        list.forEach(t => window.ztorEvents.voidTicket(t, 'Admin', reason));
-        renderTx();  // 內部已一併呼叫 refreshVoidedKpi／renderVoidRecord／refreshVoidAllButton
+        const aEl = document.getElementById('ed-void-actual');
+        list.forEach(t => {
+          if (!window.ztorEvents.voidTicket(t, 'Admin', reason)) return;
+          window.ztorEvents.voidBackToStock(ev, t, edTiers);
+          const qi = costPairs.findIndex(x => x.t === t);
+          if (qi < 0) { if (O && O.syncTicketTx) O.syncTicketTx(ev, t); return; }
+          const q = quotes[qi];
+          const actualC = aEl ? Math.round(Number(aEl.value) * 100) : q.dueRefundC;
+          t.voidCost = { payment: cost.payment, fx: costPairs[qi].od.fx && costPairs[qi].od.fx.swap ? cost.fx : null, shipping: null,
+                         refundWaived: cost.payment === 'ztor', dueRefund: edVoidMoney(q.dueRefundC), actualRefund: edVoidMoney(actualC) };
+          /* 同一筆訂單的資料跟著重建，結算報表才讀得到這次撤銷 */
+          O.syncTicketTx(ev, t);
+        });
+        renderTx();  // 內部已一併呼叫 refreshVoidedKpi／renderVoidRecord
+        refreshSalesAfterVoid();
         if (window.ztorToast) window.ztorToast.show(
-          target === 'all'
-            ? T('event-detail.void.toast.all', 'Voided {n} tickets.').replace('{n}', fmtNum(qty))
-            : T('event-detail.void.toast.one', 'Voided {n} ticket(s).').replace('{n}', fmtNum(target.qty || 1))
+          T('event-detail.void.toast.one', 'Voided {n} ticket(s).').replace('{n}', fmtNum(target.qty || 1))
         );
       }
     });
+    if (costOn) wireVoidCost();
+    function wireVoidCost() {
+      const box = document.querySelector('[data-ed-void-cost]');
+      const okBtn = document.getElementById('ed-cf-ok');
+      const aEl = document.getElementById('ed-void-actual');
+      const errEl = document.getElementById('ed-void-actual-err');
+      const WHO = ['artist', 'fan', 'ztor'], FB = { artist: 'Creator', fan: 'Buyer', ztor: 'Ztor' };
+      const HFB = {
+        payment: { artist: "The creator doesn't get the payment fee back. The buyer gets a full refund.",
+                   fan: "The payment fee goes back to the creator and comes out of the buyer's refund.",
+                   ztor: 'The payment fee goes back to the creator and the buyer gets a full refund — Ztor absorbs it. No refund service fee.' },
+        fx: { artist: "The buyer gets the swap fee back. It comes out of the creator's earnings at the order's locked rate.",
+              fan: "The buyer doesn't get the swap fee back.", ztor: 'The buyer gets the swap fee back. Ztor absorbs it.' }
+      };
+      /* 實際退款上限＝粉絲實付 − 這張訂單先前已登記的實際退款（voidQuote 的 maxRefundC） */
+      const maxRefund = costPairs.reduce((a, x) => a + O.voidQuote(x.od, x.od.items, cost).maxRefundC, 0);
+      const chEl = document.getElementById('ed-void-actual-changed');
+      const kv = (k, fb, val, lead, sub) => '<div class="kv' + (lead ? ' kv--lead' : '') + '"><span class="kv__k">' + esc2(T(k, fb)) +
+        (sub ? '<span class="kv__sub">' + esc2(sub) + '</span>' : '') + '</span><span class="kv__v">' + val + '</span></div>';
+      const m = c => edVoidMoney(c);
+      function check() {
+        if (!aEl) { okBtn.disabled = false; return; }
+        const v = aEl.value === '' ? NaN : Math.round(Number(aEl.value) * 100);
+        let msg = '';
+        if (!isFinite(v)) msg = T('od.void.actual.err.empty', 'Enter the amount refunded in Stripe.');
+        else if (v < 0) msg = T('od.void.actual.err.neg', "The refund can't be less than 0.");
+        else if (v > maxRefund) msg = T('od.void.actual.err.max', 'You can refund up to {amt} on this order.').replace('{amt}', m(maxRefund));
+        errEl.hidden = !msg; errEl.textContent = msg; aEl.setAttribute('aria-invalid', msg ? 'true' : 'false');
+        okBtn.disabled = !!msg;
+      }
+      function paint() {
+        ['payment', 'fx'].forEach(kind => {
+          const seg = box.querySelector('[data-ed-void-seg="' + kind + '"]');
+          if (!seg) return;
+          seg.innerHTML = WHO.map(w => '<button class="segmented__btn' + (cost[kind] === w ? ' segmented__btn--active' : '') + '" type="button" role="radio" aria-checked="' + (cost[kind] === w) + '" data-ed-void-who="' + w + '">' + esc2(T('od.void.cost.who.' + w, FB[w])) + '</button>').join('');
+          box.querySelector('[data-ed-void-hint="' + kind + '"]').textContent = T((kind === 'fx' ? 'od.void.cost.fx.' : 'od.void.cost.payment.') + cost[kind], HFB[kind][cost[kind]]);
+        });
+        quotes = costPairs.map(x => O.voidQuote(x.od, x.od.items, { payment: cost.payment, fx: x.od.fx && x.od.fx.swap ? cost.fx : null, shipping: null }));
+        const sum = k => quotes.reduce((a, q) => a + q[k], 0);
+        let h = kv('od.void.due.paid', 'Voided items, as paid', esc2(m(sum('paidC'))), true);
+        if (sum('fxToFanC')) h += kv('od.void.due.fx', 'Currency swap fee', '+' + esc2(m(sum('fxToFanC'))));
+        if (sum('fanPaysPaymentC')) h += kv('od.void.due.payfee', 'Payment fee paid by the buyer', esc2(m(-sum('fanPaysPaymentC'))));
+        h += kv('od.void.due.total', 'Refund due', '<strong>' + esc2(m(sum('dueRefundC'))) + '</strong>');
+        h += kv('od.void.due.artist', "Change to the creator's earnings", esc2((sum('artistC') > 0 ? '+' : '') + m(sum('artistC'))), false,
+          cost.payment === 'ztor' ? T('od.amt.void.refundwaived', 'Refund service fee waived') : T('od.void.due.artist.sub', 'Includes the refund service fee'));
+        box.querySelector('[data-ed-void-due]').innerHTML = h;
+        /* 手動改過實際退款之後又換負擔方：不覆蓋填好的數字，但要提醒應退金額變了 */
+        const due = sum('dueRefundC');
+        if (aEl && !actualTouched) aEl.value = (Math.min(due, maxRefund) / 100).toFixed(edVoidDec);
+        if (chEl && actualTouched) {
+          chEl.hidden = due === actualDue;
+          chEl.querySelector('.alert__title').textContent = T('od.void.actual.changed', 'The refund due is now {amt}. Check the amount you entered.').replace('{amt}', m(due));
+        } else actualDue = due;
+        check();
+      }
+      box.addEventListener('click', e => {
+        const b = e.target.closest('[data-ed-void-who]');
+        if (!b) return;
+        cost[b.closest('[data-ed-void-seg]').dataset.edVoidSeg] = b.dataset.edVoidWho;
+        paint();
+      });
+      if (aEl) aEl.addEventListener('input', () => { actualTouched = true; actualDue = quotes.reduce((a, q) => a + q.dueRefundC, 0); if (chEl) chEl.hidden = true; check(); });
+      paint();
+    }
   }
   document.addEventListener('click', e => {
     const voidBtn = e.target.closest('[data-ed-void-tx]');
     if (voidBtn && voidBtn.disabled) return;   /* 創作者本人視角停用（D282） */
-    if (e.target.closest('[data-ed-void-all]') && e.target.closest('[data-ed-void-all]').disabled) return;
     if (voidBtn) {
       const tx = txAll.find(t => t.id === voidBtn.dataset.edVoidTx);
       if (tx) openVoidConfirm(tx);
       return;
     }
-    if (e.target.closest('[data-ed-void-all]')) { openVoidConfirm('all'); return; }
   });
 
   /* ══ 就地編輯（2026-08-06）══════════════════════════════════════════
@@ -6979,14 +7117,28 @@
      total＝門票訂單＋組合包訂單（整組，含組合包裡的商品）；tickets＝門票訂單＋組合包裡門票的部分（ticketGross，store 依原價比例拆〔推導〕）。 */
   function edRevTotals() {
     const S = window.ztorEvents;
-    const all = S.transactions(ev.id).concat(S.bundleTransactions ? S.bundleTransactions(ev.id) : []).filter(t => t.status === 'paid');
+    /* 頁面載入後讀同一份交易（edTxLive）：在這裡撤銷的票馬上不算進收入 */
+    const every = edTxLive || S.transactions(ev.id).concat(S.bundleTransactions ? S.bundleTransactions(ev.id) : []);
+    const all = every.filter(t => t.status === 'paid');
     return {
       total: all.reduce((a, t) => a + t.gross, 0),
       tickets: all.reduce((a, t) => a + (t.ticketGross != null ? t.ticketGross : t.gross), 0),
       fee: all.reduce((a, t) => a + t.fee, 0),
       pay: all.reduce((a, t) => a + txPayFee(t), 0),   // D418：支付費（一筆只算一次），淨額＝total − fee − pay − ded
-      ded: all.reduce((a, t) => a + txReserve(t), 0) + S.transactions(ev.id).concat(S.bundleTransactions ? S.bundleTransactions(ev.id) : []).filter(t => t.status === 'voided').reduce((a, t) => a + txRefundFee(t), 0)   // D572
+      ded: all.reduce((a, t) => a + txReserve(t), 0) + every.filter(t => t.status === 'voided').reduce((a, t) => a + txRefundFee(t) + txVoidKeep(t), 0)   // D572；D611
     };
+  }
+  /* 撤銷一張票之後，總覽的已售、收入與收支卡跟著更新（renderTx() 只管交易明細） */
+  function refreshSalesAfterVoid() {
+    const kv = n => document.querySelector('[data-kpi="' + n + '"] .kpi__value');
+    if (kv('sold')) kv('sold').textContent = fmtNum(ev.sold) + ' / ' + fmtNum(window.ztorEvents.totalQty(ev) || ev.sold);
+    if (kv('revenue')) kv('revenue').textContent = '$' + fmtNum(edRevTotals().total);
+    renderSales();
+    renderEdTiers();
+    renderFinance();
+    renderWrapUp();
+    const lv = document.getElementById('ed-live-of');
+    if (lv && lv.textContent) lv.textContent = '/ ' + fmtNum(ev.sold);
   }
   const edTixRevText = v => T('event-detail.rev.tickets', 'Ticket revenue {v} (incl. tickets in bundles)').replace('{v}', '$' + fmtNum(v));
 
@@ -7883,13 +8035,13 @@
     card.hidden = !on;
     if (!on) return;
     const ci = window.ztorEvents.checkinSummary(ev.id);
-    const txs = window.ztorEvents.transactions(ev.id);
+    const txs = edTxLive || window.ztorEvents.transactions(ev.id);
     /* D408：結案卡的毛額與平台費含組合包訂單，跟售票卡、交易明細、收支同一份算式 */
     const rvw = edRevTotals();
     const gross = rvw.total, fee = rvw.fee, payFee = rvw.pay;
     /* 撤銷等於沒賣出（使用者 2026-10-12 裁決）：store 的 sold 本來就不含作廢票（見 buildTx 註解），
        所以到場率與未到場的分母不用再扣；已撤銷張數只作為對帳資訊列在收入卡。 */
-    const voidedQty = txs.filter(t => t.status === 'voided').reduce((a, t) => a + (t.qty || 0), 0);
+    const voidedQty = txs.filter(t => t.status === 'voided' && t.kind !== 'bundle').reduce((a, t) => a + (t.qty || 0), 0);
     const cancelled = false;   // D457：已取消階段退場（保留變數讓下方結案卡算式不動）
     const note = $('#ed-wrap-note');
     if (note) note.hidden = true;

@@ -93,7 +93,7 @@
     if (p.stage === 'delivered' && p.events[0]) facts += kv(T('od.pc.delivered-on', 'Delivered on'), esc(p.events[0].at.slice(0, 10)));
     return '<article class="card card--muted od-pc" data-pc-card="' + p.no + '" aria-label="' + esc(parcelName(p)) + '">' +
       '<div class="od-pc__head"><h4 class="od-pc__title">' + esc(parcelName(p)) + '</h4>' + (paid ? badge(p.stage) : '') + '<span class="od-pc__acts">' + acts + '</span></div>' +
-      (live ? '' : alertBox('warning', 'alert-triangle', T('od.pc.voided', 'Everything in this parcel was voided, but the label couldn’t be cancelled. The parcel may still arrive.'))) +
+      /* 墓碑 2026-12-28（D617）：「品項都撤銷了、出貨單沒能取消」的提示（od.pc.voided）退場——已出貨、物流商已收件的包裹不能撤銷，這種包裹不再出現 */
       itemRows(p, !live) + '<div>' + facts + '</div>' +
       (p.tracking ? trackingField(p) : '') + timeline(p) + '</article>';
   }
