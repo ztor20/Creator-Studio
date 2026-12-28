@@ -205,7 +205,7 @@ tr:last-child td{border-bottom:0}
 <p class="note">依據：主規格 §7.3「金流瀑布與淨利池」；5.1.0.7 F3「成本歸屬」、F7；D273、D274、D277、D278、D424。</p>
 
 <h2 id="s2-fees"><span class="n"></span>平台費與支付費怎麼算</h2>
-<p>平台費看折完的品項實付，支付費看買家實付，兩筆都向創作者收。費率由 Admin 在<a href="admin-fees.html">平台費率設定</a>設定。</p>
+<p>平台費看折完的品項實付，支付費看買家實付，兩筆都向創作者收；例外是運費那部分的支付費由 Ztor 付，撤銷時支付費照 Admin 選的負擔方。費率由 Admin 在<a href="admin-fees.html">平台費率設定</a>設定。</p>
 <ul class="plain">
   <li>平台費以所有折扣算完後的品項金額計，不含運費</li>
   <li>金流商手續費（支付費）以買家實際付的錢計，含運費</li>
@@ -249,7 +249,7 @@ tr:last-child td{border-bottom:0}
   <span class="dg-a" style="grid-row:1/4;grid-column:16"></span>
   <div class="dg-node" style="grid-row:1/4;grid-column:17"><span class="s">6</span>平台費<small>品項實付 × 費率，逐件算：票券用活動費率，商品用電子商店費率</small></div>
   <span class="dg-a" style="grid-row:1/4;grid-column:18"></span>
-  <div class="dg-node" style="grid-row:1/4;grid-column:19"><span class="s">7</span>支付費<small>運費加上去（運費不折）得買家實付，再乘金流商費率</small></div>
+  <div class="dg-node" style="grid-row:1/4;grid-column:19"><span class="s">7</span>支付費<small>運費加上去（運費不折）得買家實付，再乘金流商費率；運費那部分由 Ztor 付</small></div>
   <span class="dg-a" style="grid-row:1/4;grid-column:20"></span>
   <div class="dg-node end" style="grid-row:1/4;grid-column:21"><span class="s">8</span>創作者收入<small>品項實付 − 平台費 − 支付費 − 信用卡退單準備金；代理碼成交時再減代理分成</small></div>
 </div>
@@ -274,7 +274,7 @@ tr:last-child td{border-bottom:0}
   </li>
   <li>得到品項實付；沒達到門檻時，買家層折後小計就是品項實付</li>
   <li>平台費＝品項實付 × 費率，逐件算，見<a href="#s2-fees">平台費與支付費怎麼算</a></li>
-  <li>支付費：品項實付加上運費（運費不折）得到買家實付，再乘金流商費率</li>
+  <li>支付費：品項實付加上運費（運費不折）得到買家實付，再乘金流商費率；運費那部分的支付費由 Ztor 付，創作者只付品項實付那部分</li>
   <li>創作者收入＝品項實付 − 平台費 − 支付費 − 信用卡退單準備金；代理碼成交時再減代理分成，見<a href="#s3-formulas">平台費、支付費與創作者收入</a></li>
 </ol>
 <ul class="plain">
@@ -308,10 +308,10 @@ tr:last-child td{border-bottom:0}
   <div class="lrow op"><span class="sign">−</span><span>平台滿額折抵</span><span class="amt">50</span><span class="why">平台層：自動折抵</span></div>
   <div class="lrow sum"><span class="sign">＝</span><span>品項實付</span><span class="amt">800</span><span class="why"><span class="tag ok">平台費看這裡</span> 800 × 15% ＝ 120</span></div>
   <div class="lrow op"><span class="sign">＋</span><span>運費</span><span class="amt">100</span><span class="why">不折</span></div>
-  <div class="lrow final"><span class="sign">＝</span><span>買家實付</span><span class="amt">900</span><span class="why"><span class="tag">支付費看這裡</span> 900 × 2.4% ＝ 21.6</span></div>
+  <div class="lrow final"><span class="sign">＝</span><span>買家實付</span><span class="amt">900</span><span class="why"><span class="tag">支付費看這裡</span> 900 × 2.4% ＝ 21.6；品項那部分 19.2 由創作者付，運費那部分 2.4 由 Ztor 付</span></div>
 </div>
 <ul class="plain">
-  <li>創作者拿到：800（品項實付）− 120（平台費）− 21.6（支付費）＝ 658.4，再扣信用卡退單準備金；準備金的計費基準尚待確認，見頁尾</li>
+  <li>創作者拿到：800（品項實付）− 120（平台費）− 19.2（品項那部分的支付費）＝ 660.8，再扣信用卡退單準備金；準備金的計費基準尚待確認，見頁尾</li>
 </ul>
 
 <h3 id="s3-formulas">平台費、支付費與創作者收入</h3>
@@ -325,12 +325,12 @@ tr:last-child td{border-bottom:0}
   <div class="fee">
     <div class="t">支付費</div>
     <div class="f">買家實付 × 金流商費率（＋每筆固定額）</div>
-    <p>金流商只對真正刷的金額收費，折扣越多這筆越少。</p>
+    <p>金流商只對真正刷的金額收費，折扣越多這筆越少；運費那部分由 Ztor 付，創作者只付品項實付那部分。</p>
   </div>
   <div class="fee">
     <div class="t">創作者收入</div>
     <div class="f">品項實付 − 平台費 − 支付費 − 信用卡退單準備金（− 代理分成）</div>
-    <p>運費另計。撤銷時另扣退款服務費。代理分成以優惠碼折後金額計，只在代理碼成交時出現。</p>
+    <p>支付費只算品項實付那部分；運費歸 Ztor，不進創作者收入。撤銷時另扣退款服務費與撤銷時創作者負擔的費用，見財務術語的<a href="common-finance.html#void-bearer">撤銷時費用由誰負擔</a>。代理分成以優惠碼折後金額計，只在代理碼成交時出現。</p>
   </div>
 </div>
 <p class="note">依據：主規格 §7.6「平台費率」的計費基準與費用負擔方、§7.3「金流瀑布與淨利池」；D183、D274、D276、D278、D309、D316、D514、D572。</p>
@@ -601,12 +601,12 @@ tr:last-child td{border-bottom:0}
       <tr><td>品項實付</td><td class="num" id="oItem"></td><td>所有折扣算完；平台費以此計</td></tr>
       <tr><td><b>買家實付</b></td><td class="num" id="oPay"></td><td>品項實付＋運費；支付費以此計</td></tr>
       <tr><td>平台費</td><td class="num" id="oFee"></td><td>品項實付 × 費率</td></tr>
-      <tr><td>支付費</td><td class="num" id="oPayFee"></td><td>買家實付 × 費率</td></tr>
-      <tr><td><b>創作者收入</b></td><td class="num" id="oNet"></td><td>品項實付 − 平台費 − 支付費（未扣信用卡退單準備金）；運費另計</td></tr>
+      <tr><td>支付費</td><td class="num" id="oPayFee"></td><td>買家實付 × 費率；運費那部分由 Ztor 付</td></tr>
+      <tr><td><b>創作者收入</b></td><td class="num" id="oNet"></td><td>品項實付 − 平台費 − 品項那部分的支付費（未扣信用卡退單準備金）；運費歸 Ztor</td></tr>
     </tbody>
   </table></div></div>
 </div>
-<p class="note">示意數字。費率確切值、運費歸屬、支付費固定額不在本頁。</p>
+<p class="note">示意數字。費率確切值、支付費固定額不在本頁。</p>
 <p class="note">依據：主規格 §7.6「平台費率」「信用卡退單準備金與退款服務費」、§7.3「金流瀑布與淨利池」；5.1.5.5 F8.2；5.1.0.7 F2；D272、D275、D278、D297、D309、D572。</p>
 
 <h2 id="s5"><span class="n"></span>在哪裡設定與查看折扣</h2>
@@ -671,8 +671,8 @@ tr:last-child td{border-bottom:0}
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
-    <li>規格：<code>0-設計規格書.md §7.3／§7.6／§7.15／§8.22</code>（v5.69）、<code>5.1.5.5-商店設定.md F8</code>（v49）、<code>5.1.0.7-平台優惠設定.md</code>（v2.11）、<code>5.1.5.2-建立商品流程.md F13</code>（v6.64）、<code>5.1.5.4-建立組合流程.md F3／F7</code>（v2.89）、<code>5.1.7.2-分級權益.md</code>、<code>5.1.2.1-建立專案流程.md</code> 方案（v4.13）</li>
-    <li>決策：D168、D183、D261、D272、D273、D274、D275、D276、D277、D278、D280、D297、D299、D304、D309、D316、D329、D342、D347、D348、D349、D380、D402、D417、D419、D420、D424、D429、D432、D452、D457、D458、D486、D514、D517、D572</li>
+    <li>規格：<code>0-設計規格書.md §7.3／§7.6／§7.15／§8.22</code>（v5.79）、<code>5.1.5.5-商店設定.md F8</code>（v49）、<code>5.1.0.7-平台優惠設定.md</code>（v2.11）、<code>5.1.5.2-建立商品流程.md F13</code>（v6.64）、<code>5.1.5.4-建立組合流程.md F3／F7</code>（v2.89）、<code>5.1.7.2-分級權益.md</code>、<code>5.1.2.1-建立專案流程.md</code> 方案（v4.13）</li>
+    <li>決策：D168、D183、D261、D272、D273、D274、D275、D276、D277、D278、D280、D297、D299、D304、D309、D316、D329、D342、D347、D348、D349、D380、D402、D417、D419、D420、D424、D429、D432、D452、D457、D458、D486、D514、D517、D572、D610、D611、D622</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
@@ -711,7 +711,7 @@ tr:last-child td{border-bottom:0}
     <li>商品與組合包端選碼欄：已結束、已停用、已用完的碼不能新選，已選過的保留並標出狀態（推導）</li>
     <li>商品與組合包端取消選取已有兌換紀錄的碼，只影響之後成立的訂單，既有訂單與已計入的次數不改（推導）</li>
   </ul>
-  <p class="k">最近同步：2026-12-17（D572 創作者收入另扣信用卡退單準備金 0.5%、撤銷時另扣退款服務費；對照主規格 v5.69）</p>
+  <p class="k">最近同步：2026-12-28（D610、D622 運費那部分的支付費由 Ztor 付，計算範例與折扣試算跟著改；對照主規格 v5.79）</p>
 </details>
 </div>
 <script>
@@ -741,7 +741,7 @@ tr:last-child td{border-bottom:0}
     var buyerPay=itemPay+ship;
     var platform=itemPay*fee;
     var payFee=buyerPay*pay;
-    var net=itemPay-platform-payFee;
+    var net=itemPay-platform-itemPay*pay;
     $('oList').textContent=fmt(list);
     $('oCode').textContent=code?'−'+fmt(code):'0';
     $('oCodeD').textContent= q? '折 '+items+' 件 T-shirt（每單可折 '+per+' 件），海報在範圍外' : '沒有範圍內的商品';
