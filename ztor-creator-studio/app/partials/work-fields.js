@@ -724,7 +724,7 @@
     function extrasHtml() {
       var lv = CREDIT_DEFAULT_LEVEL[role] || 'l1';
       return '<div class="entry-list__extras" data-feat="S107">'
-        + '<select class="select" data-pw-account aria-label="' + esc(T('pw.credits.account', 'Ztor artist account')) + '" data-i18n-aria-label="pw.credits.account">'
+        + '<select class="select" data-pw-account aria-label="' + esc(T('pw.credits.account', 'Ztor creator account')) + '" data-i18n-aria-label="pw.credits.account">'
         + '<option value="" data-i18n="pw.credits.account.none">' + esc(T('pw.credits.account.none', 'Not linked to Ztor')) + '</option>'
         + CREDIT_ACCOUNTS.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' · @' + esc(a.id) + '</option>'; }).join('')
         + '</select>'
@@ -778,7 +778,7 @@
     var cast = section(host, 'pw.credits.cast.title', 'Cast');
     /* D476：一句說明為什麼要連帳號與選等級（S107，release2.3 不出現）。 */
     cast.insertAdjacentHTML('beforeend', '<p class="field__hint" style="margin:0 0 var(--sp-16)" data-feat="S107" data-i18n="pw.credits.points-hint">'
-      + esc(T('pw.credits.points-hint', 'Link each name to a Ztor artist account and pick a role level.')) + '</p>');
+      + esc(T('pw.credits.points-hint', 'Link each name to a Ztor creator account and pick a role level.')) + '</p>');
     cast.insertAdjacentHTML('beforeend', CREDIT_CAST.map(function (r, i) {
       return '<div class="field" data-pw-role="' + r + '"' + (i === CREDIT_CAST.length - 1 ? ' style="margin-bottom:0"' : '')
         + '><div class="field__label" data-i18n="pw.role.' + r + '">' + esc(T('pw.role.' + r, r)) + '</div></div>';
