@@ -76,11 +76,11 @@
     backed: {
       icon: "rocket",
       label: { en: "Backed", zh: "支持過" },
-      /* 2026-11-02（D497）：「支持過」沒有預設選項，條件本身＝曾支持過此藝人（取代原本逐一列出的三個眾籌專案）。
+      /* 2026-11-02（D497）：「支持過」沒有預設選項，條件本身＝曾支持過此創作者（取代原本逐一列出的三個眾籌專案）。
          solo:true ＝ 這一類只有這一條，標籤與晶片只寫這一句、不再前綴類別名。 */
       solo: true,
       opts: [
-        { id: "artist", rate: [0.82, 0.47, 0.18, 0.05], label: { en: "Has backed this artist", zh: "曾支持過此藝人" } }
+        { id: "artist", rate: [0.82, 0.47, 0.18, 0.05], label: { en: "Has backed this creator", zh: "曾支持過此創作者" } }
       ]
     },
     attended: {
