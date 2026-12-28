@@ -103,6 +103,8 @@
     sel.zselect = state;
     /* 複選的原生 select 是隱形的：宿主叫它 focus()（必填未過、跳到該欄）時，焦點交給觸發鈕 */
     if (multi) sel.focus = function () { btn.focus(); };
+    /* 頁面用程式改 value（不派 change）之後，叫 sel.zselect.sync() 更新觸發鈕上的字（2026-12-28） */
+    state.sync = function () { syncLabel(state); };
 
     syncLabel(state);
 
