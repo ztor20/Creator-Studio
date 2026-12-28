@@ -3053,7 +3053,7 @@
     if (e.target.closest('#ed-cf-ok')) { const fn = cfOnOk; closeConfirm(); if (fn) fn(); return; }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('#ed-confirm').hidden) closeConfirm();
+    if (e.key === 'Escape' && !e.defaultPrevented && !$('#ed-confirm').hidden) closeConfirm();
   });
 
   function setStage(next) {
@@ -3614,7 +3614,7 @@
     const wb = window.ztorSettlement.ticketWorkbook(ev, list, range, { from: from, to: to, all: txAll.concat(txBundle) });
     const n = wb.orders;   /* 筆數＝報表裡有幾張訂單，同周邊結算報表 */
     return {
-      key: 'settle', title: T('settle.kind', 'Settlement report (Excel)'), sub: T('settle.kind.sub', 'For finance and artist settlement'),
+      key: 'settle', title: T('settle.kind', 'Settlement report (Excel)'), sub: T('settle.kind.sub', 'For finance and creator settlement'),
       count: n, withShip: false, note: T('settle.note', 'Only the order date range applies. Paid and cancelled orders are both included.'),
       filters: range ? [{ k: 'orders.filter.date', v: range }] : [],
       onExport: () => {
@@ -3887,7 +3887,7 @@
   function voidCostText(t) {
     if (!(t.gross > 0) || txNoMoney(t)) return '—';   /* D620：待付款直接取消，沒有費用負擔 */
     const c = txCost(t);
-    const who = v => T('od.void.cost.who.' + v, v === 'artist' ? 'Creator' : v === 'fan' ? 'Buyer' : 'Ztor');
+    const who = v => T('od.void.cost.who.' + v, v === 'artist' ? 'Creator' : v === 'fan' ? 'Fan' : 'Ztor');
     const bits = [T('od.void.cost.payment', 'Payment fee') + ' ' + who(c.payment)];
     const od = window.ztorOrders && window.ztorOrders.get && t.orderId ? window.ztorOrders.get(t.orderId) : null;
     if (c.fx && od && od.fx && od.fx.swap) bits.push(T('od.void.cost.fx', 'Currency swap fee') + ' ' + who(c.fx));
@@ -3938,6 +3938,9 @@
     const anyFx = costPairs.some(x => x.od.fx && x.od.fx.swap && x.od.fx.swap.n > 0);
     const cost = { payment: 'artist', fx: anyFx ? 'fan' : null, shipping: null };
     let quotes = [], actualTouched = false, actualDue = 0;
+    /* 負擔方下拉（2026-12-28 使用者裁決，STYLE-DECISIONS Q182） */
+    const whoOpts = cur => [['artist', 'Creator'], ['fan', 'Buyer'], ['ztor', 'Ztor']].map(w =>
+      '<option value="' + w[0] + '"' + (w[0] === cur ? ' selected' : '') + '>' + esc2(T('od.void.cost.who.' + w[0], w[1])) + '</option>').join('');
     /* 應退與實際退款照活動幣別的小數位（2026-12-28 驗收修正，同 D610 第 2 項的小數位）：TWD 到整數，其他幣別到兩位小數 */
     const edVoidDec = (ev.currency || 'TWD') === 'TWD' ? 0 : 2;
     const edVoidMoney = c => (c < 0 ? '\u2212' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: edVoidDec, maximumFractionDigits: edVoidDec });
@@ -3946,17 +3949,17 @@
       '<div class="data-list"><div class="data-list__row"><div class="data-list__row-main"><div class="data-list__body">' +
         '<div class="data-list__title">' + nameLine + '</div>' +
       '</div></div></div></div>' +
-      (list.every(txNoMoney) ? '' : '<div class="field__hint mt-16">' + T('event-detail.void.confirm.stripe', 'Refund the buyer in Stripe first, using the amount due below — voiding moves no money and never calls Stripe.') + '</div>') +
+      (list.every(txNoMoney) ? '' : '<div class="field__hint mt-16">' + T('event-detail.void.confirm.stripe', 'Refund the fan in Stripe first, using the amount due below — voiding moves no money and never calls Stripe.') + '</div>') +
       /* D611：費用由誰負擔＋應退給粉絲＋實際退款金額，與訂單詳情撤銷彈窗同一套（接在 Stripe 提醒之後＝前置條件段）；免費門票不經金流，整段不出現 */
       (costOn ? '<div class="mt-16" data-ed-void-cost data-feat="S161">' +
         '<div class="field__label">' + esc2(T('od.void.cost.title', 'Who covers the fees')) + '</div>' +
         '<div class="field mt-8"><span class="field__label">' + esc2(T('od.void.cost.payment', 'Payment fee')) + '</span>' +
-          '<div class="segmented" role="radiogroup" aria-label="' + esc2(T('od.void.cost.payment', 'Payment fee')) + '" data-ed-void-seg="payment"></div>' +
+          '<select class="select" aria-label="' + esc2(T('od.void.cost.payment', 'Payment fee')) + '" data-ed-void-sel="payment">' + whoOpts(cost.payment) + '</select>' +
           '<div class="field__hint" data-ed-void-hint="payment"></div></div>' +
         (anyFx ? '<div class="field mt-8"><span class="field__label">' + esc2(T('od.void.cost.fx', 'Currency swap fee')) + '</span>' +
-          '<div class="segmented" role="radiogroup" aria-label="' + esc2(T('od.void.cost.fx', 'Currency swap fee')) + '" data-ed-void-seg="fx"></div>' +
+          '<select class="select" aria-label="' + esc2(T('od.void.cost.fx', 'Currency swap fee')) + '" data-ed-void-sel="fx">' + whoOpts(cost.fx) + '</select>' +
           '<div class="field__hint" data-ed-void-hint="fx"></div></div>' : '') +
-        '<div class="field__label mt-16">' + esc2(T('od.void.due.title', 'Refund due to the buyer')) + '</div>' +
+        '<div class="field__label mt-16">' + esc2(T('od.void.due.title', 'Refund due to the fan')) + '</div>' +
         '<div class="mt-8" data-ed-void-due></div>' +
         ('<div class="field mt-16"><label class="field__label" for="ed-void-actual">' + esc2(T('od.void.actual.label', 'Amount refunded in Stripe')) + '</label>' +
             '<span class="amount-field"><span class="amount-field__unit"><span class="amount-field__sym">$</span></span><input class="input amount-field__input" id="ed-void-actual" type="number" inputmode="decimal" min="0" step="' + (edVoidDec ? '0.01' : '1') + '" aria-describedby="ed-void-actual-err"></span>' +
@@ -4006,13 +4009,12 @@
       const okBtn = document.getElementById('ed-cf-ok');
       const aEl = document.getElementById('ed-void-actual');
       const errEl = document.getElementById('ed-void-actual-err');
-      const WHO = ['artist', 'fan', 'ztor'], FB = { artist: 'Creator', fan: 'Buyer', ztor: 'Ztor' };
       const HFB = {
-        payment: { artist: "The creator doesn't get the payment fee back. The buyer gets a full refund.",
-                   fan: "The payment fee goes back to the creator and comes out of the buyer's refund.",
-                   ztor: 'The payment fee goes back to the creator and the buyer gets a full refund — Ztor absorbs it. No refund service fee.' },
-        fx: { artist: "The buyer gets the swap fee back. It comes out of the creator's earnings at the order's locked rate.",
-              fan: "The buyer doesn't get the swap fee back.", ztor: 'The buyer gets the swap fee back. Ztor absorbs it.' }
+        payment: { artist: "The creator doesn't get the payment fee back. The fan gets a full refund.",
+                   fan: "The payment fee goes back to the creator and comes out of the fan's refund.",
+                   ztor: 'The payment fee goes back to the creator and the fan gets a full refund — Ztor absorbs it. No refund service fee.' },
+        fx: { artist: "The fan gets the swap fee back. It comes out of the creator's earnings at the order's locked rate.",
+              fan: "The fan doesn't get the swap fee back.", ztor: 'The fan gets the swap fee back. Ztor absorbs it.' }
       };
       /* 實際退款上限＝粉絲實付 − 這張訂單先前已登記的實際退款（voidQuote 的 maxRefundC） */
       const maxRefund = costPairs.reduce((a, x) => a + O.voidQuote(x.od, x.od.items, cost).maxRefundC, 0);
@@ -4032,16 +4034,14 @@
       }
       function paint() {
         ['payment', 'fx'].forEach(kind => {
-          const seg = box.querySelector('[data-ed-void-seg="' + kind + '"]');
-          if (!seg) return;
-          seg.innerHTML = WHO.map(w => '<button class="segmented__btn' + (cost[kind] === w ? ' segmented__btn--active' : '') + '" type="button" role="radio" aria-checked="' + (cost[kind] === w) + '" data-ed-void-who="' + w + '">' + esc2(T('od.void.cost.who.' + w, FB[w])) + '</button>').join('');
+          if (!box.querySelector('[data-ed-void-sel="' + kind + '"]')) return;
           box.querySelector('[data-ed-void-hint="' + kind + '"]').textContent = T((kind === 'fx' ? 'od.void.cost.fx.' : 'od.void.cost.payment.') + cost[kind], HFB[kind][cost[kind]]);
         });
         quotes = costPairs.map(x => O.voidQuote(x.od, x.od.items, { payment: cost.payment, fx: x.od.fx && x.od.fx.swap ? cost.fx : null, shipping: null }));
         const sum = k => quotes.reduce((a, q) => a + q[k], 0);
         let h = kv('od.void.due.paid', 'Voided items, as paid', esc2(m(sum('paidC'))), true);
         if (sum('fxToFanC')) h += kv('od.void.due.fx', 'Currency swap fee', '+' + esc2(m(sum('fxToFanC'))));
-        if (sum('fanPaysPaymentC')) h += kv('od.void.due.payfee', 'Payment fee paid by the buyer', esc2(m(-sum('fanPaysPaymentC'))));
+        if (sum('fanPaysPaymentC')) h += kv('od.void.due.payfee', 'Payment fee paid by the fan', esc2(m(-sum('fanPaysPaymentC'))));
         h += kv('od.void.due.total', 'Refund due', '<strong>' + esc2(m(sum('dueRefundC'))) + '</strong>');
         h += kv('od.void.due.artist', "Change to the creator's earnings", esc2((sum('artistC') > 0 ? '+' : '') + m(sum('artistC'))), false,
           cost.payment === 'ztor' ? T('od.amt.void.refundwaived', 'Refund service fee waived') : T('od.void.due.artist.sub', 'Includes the refund service fee'));
@@ -4055,10 +4055,11 @@
         } else actualDue = due;
         check();
       }
-      box.addEventListener('click', e => {
-        const b = e.target.closest('[data-ed-void-who]');
-        if (!b) return;
-        cost[b.closest('[data-ed-void-seg]').dataset.edVoidSeg] = b.dataset.edVoidWho;
+      if (window.ztorSelect) window.ztorSelect.mount(box);
+      box.addEventListener('change', e => {
+        const kind = e.target.dataset.edVoidSel;
+        if (!kind) return;
+        cost[kind] = e.target.value;
         paint();
       });
       if (aEl) aEl.addEventListener('input', () => { actualTouched = true; actualDue = quotes.reduce((a, q) => a + q.dueRefundC, 0); if (chEl) chEl.hidden = true; check(); });
