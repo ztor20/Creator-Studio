@@ -252,10 +252,12 @@ tr:last-child td{border-bottom:0}
   <tbody>
     <tr><td>商品金額（Goods）</td><td>—</td><td>品項的金額</td></tr>
     <tr><td>運費（Shipping）</td><td>—</td><td>買家付的運費；歸 Ztor、不計入淨額<br>撤銷時退給粉絲的運費，這裡標示已退</td></tr>
+    <tr><td>預付關稅（Duties）</td><td>粉絲結帳時預付關稅才出現</td><td>歸 Ztor、不計入淨額</td></tr>
     <tr><td>平台費（Platform fee）</td><td>—</td><td>顯示合計；所有品項同一個費率時附上費率，費率不只一種時標「多種費率」，算法見<a href="#fee-rule">平台費與支付費</a></td></tr>
     <tr><td>平台費展開</td><td>—</td><td>依費率類別分列，每列顯示費率類別名稱、費率、計費基準與該列平台費，各列加總等於合計</td></tr>
     <tr><td>支付費（Payment fee）</td><td>—</td><td>單列，不能展開，算法見<a href="#fee-rule">平台費與支付費</a><br>整張訂單算一次，運費那部分由 Ztor 付，品項那部分照品項實付比例拆回每個品項，見財務術語的<a href="common-finance.html#fee-split">費用拆到每一列</a></td></tr>
     <tr><td>信用卡退單準備金（Chargeback reserve）</td><td>—</td><td>每筆成交預扣 0.5%，見財務術語的<a href="common-finance.html#reserve-fees">信用卡退單準備金與退款服務費</a></td></tr>
+    <tr><td>出貨單成本（Label cost）</td><td>粉絲用了商店的免運門檻時</td><td>Ztor 付給物流商的出貨單金額，每個包裹各一筆，從淨額扣除</td></tr>
     <tr><td>退款服務費（Refund service fee）</td><td>訂單有撤銷的品項時</td><td>撤銷時向創作者收的費用，預設 5%；撤銷時支付手續費選 Ztor 負擔就免收，見財務術語的<a href="common-finance.html#reserve-fees">信用卡退單準備金與退款服務費</a></td></tr>
     <tr><td>撤銷的金額結果</td><td>訂單有撤銷的品項時</td><td>列出撤銷那幾個品項的平台費退回、信用卡退單準備金退回、支付費退回或不退，以及撤銷時創作者負擔的費用（換匯手續費或運費選由創作者負擔，有值才列）<br>準備金已經釋出後才撤銷時，準備金那一列寫已釋出、不再退回<br>創作者只看到這些金額，看不到 Admin 選了誰負擔</td></tr>
     <tr><td>粉絲分級折抵（Tier discount）</td><td>訂單有粉絲分級折扣時</td><td>這筆訂單的粉絲分級折扣金額，列出等級名稱；折抵在算平台費之前扣，平台費以折抵後的品項實付計，見優惠規則的<a href="promo-rules.html#s4-4">粉絲分級折扣</a></td></tr>
@@ -263,7 +265,7 @@ tr:last-child td{border-bottom:0}
     <tr><td>平台滿額折抵（Platform threshold discount）</td><td>訂單有平台滿額折扣時</td><td>由 Admin 在<a href="admin-promotions.html">平台優惠設定</a>設定的平台滿額折扣金額，成本由創作者吸收，見優惠規則的<a href="promo-rules.html#s4-6">平台滿額折扣</a><br>平台優惠碼由平台吸收，不列在這裡</td></tr>
     <tr><td>換匯手續費（Currency swap fee）</td><td>粉絲付款幣別與品項基準幣別不同時</td><td>價格展開的一列，只有 Admin 看得到（含 Admin 代管創作者頁面時）；創作者看不到這一列，拿完整定價<br>Admin 看到的內容：<br>換算前金額：創作者幣別的原價<br>匯率：粉絲結帳時鎖定的匯率與時間<br>幣別配對與費率：該品項的幣別配對，以及成交當下記進訂單品項的那個配對的費率，不是平台費率設定現在的值<br>換匯手續費金額：用粉絲付款幣別顯示，算法見定價幣別的<a href="common-currency.html#swap-fee">換匯手續費</a><br>粉絲只看到併進售價的一個價格；手續費歸平台，不計入淨額，平時也不是創作者的扣項；撤銷時選由創作者負擔才從創作者收入扣</td></tr>
     <tr><td>粉絲實付（Fan paid）</td><td>—</td><td>只有 Admin 看得到（含 Admin 代管創作者頁面時）；創作者看不到這一列，只看自己幣別的金額<br>品項金額＋運費＋預付關稅（有預付時）＋換匯手續費，品項金額指折後的品項實付<br>用粉絲付款幣別顯示，等於實際扣款金額<br>每個訂單品項記下粉絲幣別與金額、創作者幣別與金額、匯率、換匯手續費</td></tr>
-    <tr><td>淨額（Net to you）</td><td>—</td><td>創作者這筆實際拿到的金額：品項實付扣平台費、支付費、信用卡退單準備金，有撤銷品項時再扣退款服務費與撤銷時創作者負擔的費用</td></tr>
+    <tr><td>淨額（Net to you）</td><td>—</td><td>創作者這筆實際拿到的金額：品項實付扣平台費、支付費、信用卡退單準備金，用了免運時再扣出貨單成本，有撤銷品項時再扣退款服務費與撤銷時創作者負擔的費用</td></tr>
     <tr><td>前往收入管理（View in Earnings →）</td><td>—</td><td>開啟這筆訂單在收入管理的收入紀錄</td></tr>
   </tbody>
 </table></div>
@@ -649,7 +651,7 @@ tr:last-child td{border-bottom:0}
     <li>整張訂單含好幾個含 bookyay 門票的組合包時，整單撤銷是一起成功或一起不撤（推導）</li>
     <li>已過期的訂單，標記出貨與撤銷入口是不出現還是停用（規格交給畫面決定）</li>
   </ul>
-  <p class="k">最近同步：2026-12-28（D622 運費歸 Ztor、撤銷時預設 Ztor；D625 準備金已釋出不再退；D577 領取單位不列核銷場次名稱與核銷時間；對照 5.1.5.3.1 v2.56）</p>
+  <p class="k">最近同步：2026-12-28（D586 金額拆解補預付關稅與出貨單成本；D622 運費歸 Ztor、撤銷時預設 Ztor；D625 準備金已釋出不再退；D577 領取單位不列核銷場次名稱與核銷時間；對照 5.1.5.3.1 v2.56）</p>
 </details>
 </div>
 </body>
