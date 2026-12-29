@@ -5,7 +5,8 @@
    掛載點 [data-ship-settings]（store-settings.html #sec-shipping）。元件全用既有的：
      出貨地址清單＝data-list＋⋯選單，一個地址一個線框盒（control-group--plain，5.1.16 第 2 層），新增／編輯／刪除即時生效（不跟分頁的「編輯」走，同尺寸指南）
      新增／編輯＝partials/ship-address-modal.js（與商品頁共用）；刪除＝ztorDialog.confirm
-     寄送國家、備貨天數、免運門檻＝設定列，跟分頁的兩段式編輯：window.ssShipping.setEditing／commit／paint
+     寄送國家、備貨天數、免運＝設定列，跟分頁的兩段式編輯：window.ssShipping.setEditing／commit
+     免運＝開關＋門檻列（D628）：關著時門檻列不在畫面上；開著而門檻沒填好時 commit() 回 false、不儲存
    ============================================================ */
 (function () {
   'use strict';
@@ -14,8 +15,8 @@
   var T = function (k, f) { return (window.i18nT && window.i18nT(k)) || f; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var icon = function (n) { return '<i data-lucide="' + n + '" class="ztor-icon"></i>'; };
-  var row = function (key, label, hintKey, hint, control, sub) {
-    return '<div class="settings-row"><div><div class="settings-row__label" data-i18n="' + key + '">' + label + '</div>' +
+  var row = function (key, label, hintKey, hint, control, sub, joined) {
+    return '<div class="settings-row' + (joined ? ' settings-row--joined' : '') + '"><div><div class="settings-row__label" data-i18n="' + key + '">' + label + '</div>' +
       '<div class="settings-row__hint" data-i18n="' + hintKey + '">' + hint + '</div>' + (sub || '') + '</div>' + control + '</div>';
   };
 
@@ -33,13 +34,16 @@
     row('ship.to.title', 'Ships to', 'ship.to.hint', 'Every product ships to all of these unless you narrow it on the product.', '<div class="zcheck-set settings-row__control" role="group" data-ship-countries></div>') +
     row('ship.prep.title', 'Handling time', 'ship.prep.hint', 'Working days you need to get a paid order ready. Orders past this are marked overdue.',
       '<span class="amount-field amount-field--readonly amount-field--code settings-row__control"><span class="amount-field__unit" data-i18n="ship.prep.unit">Days</span><input class="input amount-field__input" type="text" inputmode="numeric" maxlength="2" data-ship-prep data-i18n-aria-label="ship.prep.title" aria-label="Handling time"></span>') +
-    row('store-settings.field.freeship', 'Free shipping on orders over', 'ship.free.hint', 'Counts everything a fan buys from your store, across all parcels. Leave blank to turn it off.',
-      '<span class="amount-field amount-field--readonly amount-field--code settings-row__control"><span class="amount-field__unit" data-currency-code>TWD</span><input class="input amount-field__input" type="text" inputmode="decimal" data-ship-free data-i18n-aria-label="store-settings.field.freeship" aria-label="Free shipping on orders over"></span>',
-      '<div class="settings-row__hint" data-i18n="ship.free.cost">You cover the postage: the cost of every label on that order comes out of your earnings.</div>');
+    row('ship.free.title', 'Free shipping', 'ship.free.cost', 'You cover the postage: label costs on free-shipping orders come out of your earnings.',
+      '<div class="switch" role="switch" tabindex="0" aria-checked="false" data-ship-free-on data-i18n-aria-label="ship.free.title" aria-label="Free shipping"></div>', '', true) +
+    row('store-settings.field.freeship', 'Free shipping on orders over', 'ship.free.hint', 'Counts everything a fan buys from your store, across all parcels.',
+      '<div class="settings-row__control"><span class="amount-field amount-field--readonly amount-field--code"><span class="amount-field__unit" data-currency-code>TWD</span><input class="input amount-field__input" type="text" inputmode="decimal" data-ship-free data-i18n-aria-label="store-settings.field.freeship" aria-label="Free shipping on orders over" aria-describedby="ship-free-err"></span>' +
+      '<div class="field__error" id="ship-free-err" role="alert" data-ship-free-err hidden data-i18n="ship.free.err">Enter an amount above 0.</div></div>');
 
   var rows = host.querySelector('[data-ship-rows]'), empty = host.querySelector('[data-ship-empty]');
   var add = host.querySelector('[data-ship-new]'), full = host.querySelector('[data-ship-full]');
   var ctry = host.querySelector('[data-ship-countries]'), prep = host.querySelector('[data-ship-prep]'), free = host.querySelector('[data-ship-free]');
+  var freeSw = host.querySelector('[data-ship-free-on]'), freeRow = free.closest('.settings-row'), freeErr = host.querySelector('[data-ship-free-err]');
   var editing = false;
 
   function item(act, ic, key, text, danger, off) {
@@ -73,16 +77,42 @@
     }).join('');
     ctry.inert = !editing;
     prep.value = s.prep; free.value = s.free;
+    paintFree(s.freeOn);
   }
+  /* 關著時門檻列藏起來、排到開關列前面：留在頁面上語言與幣別才會一起更新，開關列也才是最後一列（最後一列不畫底線） */
+  function paintFree(on) {
+    freeSw.classList.toggle('switch--on', on);
+    freeSw.setAttribute('aria-checked', String(on));
+    freeSw.setAttribute('aria-disabled', String(!editing));
+    free.readOnly = !editing;
+    markFree(false);
+    freeRow.hidden = !on;
+    host.insertBefore(freeRow, on ? null : freeSw.closest('.settings-row'));
+  }
+  function markFree(bad) {
+    freeErr.hidden = !bad;
+    free.setAttribute('aria-invalid', String(bad));
+  }
+  var freeIsOn = function () { return freeSw.getAttribute('aria-checked') === 'true'; };
   function paint() { paintList(); if (!editing) paintRules(); }
 
   prep.addEventListener('input', function () { prep.value = prep.value.replace(/\D/g, ''); });
-  free.addEventListener('input', function () { free.value = free.value.replace(/[^\d.]/g, ''); });
+  free.addEventListener('input', function () { free.value = free.value.replace(/[^\d.]/g, ''); if (!freeErr.hidden) markFree(!(Number(free.value) > 0)); });
+  freeSw.addEventListener('click', function () { if (editing) paintFree(!freeIsOn()); });
+  freeSw.addEventListener('keydown', function (e) {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (editing) paintFree(!freeIsOn());
+  });
   window.ssShipping = {
     setEditing: function (v) { editing = v; paintRules(); },
+    /* 回傳 false＝沒存：免運開著但門檻沒填或是 0 */
     commit: function () {
+      var on = freeIsOn();
+      if (on && !(Number(free.value) > 0)) { markFree(true); free.focus(); return false; }
       S.set({ countries: [].slice.call(ctry.querySelectorAll('input:checked')).map(function (x) { return x.value; }),
-        prep: prep.value === '' ? S.read().prep : Number(prep.value), free: free.value });
+        prep: prep.value === '' ? S.read().prep : Number(prep.value), freeOn: on, free: Number(free.value) > 0 ? free.value : S.read().free });
+      return true;
     }
   };
 
