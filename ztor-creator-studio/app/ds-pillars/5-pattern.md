@@ -112,7 +112,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 - **_edge-cases**: `empty` → hide the group, not an empty card; `error` → row-level inline `Alert --row`; `new-user` → defaults pre-selected, no forced tour; `mobile` → nav collapses above the cards; `offline` → toggles disabled with a stale banner.
 - **2026-11-09 起（Q164）**：設定頁的分段一律「設定列」——`.settings-section`＋列與分隔線，**不包卡**（上面 must 寫的「each group renders as a card」以 Q164 為準）；儲存方式（逐列即時或整段儲存）另看 Q138（仍待裁決）。設定列右欄的開關照 5.1.18 T1，生效時機跟著本頁（Q151）；設定列裡的分頁或篩選照 Q154。見 5.1.16 卡片類型（C 表單區段）。
 - **2026-12-21 起（Q181，修訂 Q164）**：商店設定「收款」「物流」的內容各坐在一張 `.form-section--outlined` 上，同一分頁的列共用一張、不逐組拆卡，也不加卡標題（分頁名就是標題）；出貨地址一個地址一個線框盒（`.control-group--plain`，5.1.16 第 2 層）。同頁其他分頁都有底層，設定列不直接貼在畫布上。
-- **實例補充（2026-12-21，D581）**：商店設定的寄送設定（`store-settings.html` 物流分頁）——地址清單當下生效，寄送國家、備貨天數、免運門檻跟著頁面儲存。
+- **實例補充（2026-12-21，D581）**：商店設定的寄送設定（`store-settings.html` 物流分頁）——地址清單當下生效，寄送國家、備貨天數、免運跟著頁面儲存。免運是「開關＋門檻」兩列（2026-12-29，D628）：開關打開才出現門檻列，關掉整列收起；兩列是同一組，開關列加 `.settings-row--joined`，中間不畫分隔線；開著而門檻沒填好時不儲存，錯誤寫在門檻欄下。
 
 #### 5.1.8 Modal types 彈窗類型 (Interaction) · `#pattern-modal`
 

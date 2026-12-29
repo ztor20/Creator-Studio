@@ -19,7 +19,7 @@
 - 沒填好的欄位標 `aria-invalid`、錯誤句在欄位底下；`valid(true)` 之前不標紅，之後跟著輸入更新。
 - 每次改動呼叫 `onChange(欄位)`；切換語言與商店設定改動時自己重畫，不丟已填的值。
 
-**資料模組** `js/store-shipping.js`（🧩 無畫面）：商店的出貨地址（最多 5 個）、寄送國家、備貨天數、免運門檻，存在這台瀏覽器；另提供 `bundle()`（組合包會分成幾個包裹）與 `overdue()`（逾期）。讀它的頁：`store-settings.html`、`create-product.html`、`product-detail.html`、`create-bundle.html`、`bundle-detail.html`、`orders.html`。
+**資料模組** `js/store-shipping.js`（🧩 無畫面）：商店的出貨地址（最多 5 個）、寄送國家、備貨天數、免運開關與門檻，存在這台瀏覽器；另提供 `bundle()`（組合包會分成幾個包裹）與 `overdue()`（逾期）。讀它的頁：`store-settings.html`、`create-product.html`、`product-detail.html`、`create-bundle.html`、`bundle-detail.html`、`orders.html`。
 
 **出貨地址彈窗** `partials/ship-address-modal.js`（D597）：`ZTOR_PARTIALS.openShipAddress(地址或 null, { onSaved, fallback })`。商店設定與商品頁共用同一個彈窗、寫進同一份清單，存好發 `storeshipping:changed`，同時開著的其他瀏覽器分頁也會跟著更新。屬 5.1.8 第 1 類，頁面要連 payout-modal、alert、checkbox、form-grid、toast 的 CSS。
 
