@@ -8,7 +8,7 @@
    商品的寄送資料寫在商品記錄的 shipping 欄，沒寫就用下面的示範值。
 
    一筆地址：{ id, name 或 nameKey, contact, phone, cc, addr1, addr2, city, state, zip }
-   一份設定：{ addresses:[…], defaultId, countries:['TW',…], prep:3, free:'1500' }
+   一份設定：{ addresses:[…], defaultId, countries:['TW',…], prep:3, freeOn:true, free:'1500' }   freeOn＝免運開關（D628）；關掉時 free 照留
    商品寄送資料：{ from, kg, dim:[長,寬,高], perVariant, category, origin, desc, value（null＝跟售價）, hs, countries（null＝商店全部） }
    ============================================================ */
 (function () {
@@ -30,7 +30,7 @@
       { id: 'tpe', nameKey: 'od.pc.origin.tpe', contact: 'Lin Yu-chen', phone: '+886 2 2555 0142', cc: 'TW', addr1: '2F, No. 18, Ln 60, Xingshan Rd', addr2: '', city: 'Neihu Dist., Taipei', state: '', zip: '114' },
       { id: 'hkg', nameKey: 'od.pc.origin.hkg', contact: 'Chan Ka-ho', phone: '+852 2555 0186', cc: 'HK', addr1: 'Unit 7, 11/F, 28 Kwai Cheong Rd', addr2: '', city: 'Kwai Chung', state: '', zip: '' }
     ],
-    defaultId: 'tpe', countries: ['HK', 'TW', 'SG', 'MY'], prep: 3, free: '50'
+    defaultId: 'tpe', countries: ['HK', 'TW', 'SG', 'MY'], prep: 3, freeOn: true, free: '50'
   };
   /* 商品示範值：沒列到的用 FALLBACK。徽章、海報、黑膠與低筒球鞋放香港倉庫，用來示範一個組合包分成兩個包裹 */
   var FALLBACK = { from: 'tpe', kg: 0.3, dim: [25, 20, 4], origin: 'TW', desc: 'Printed merchandise' };
@@ -60,7 +60,10 @@
   function read() {
     try {
       var o = JSON.parse(localStorage.getItem('ztor.storeShipping.' + persona()));
-      if (o && Array.isArray(o.addresses) && Array.isArray(o.countries)) return o;
+      if (o && Array.isArray(o.addresses) && Array.isArray(o.countries)) {
+        if (o.freeOn == null) o.freeOn = Number(o.free) > 0;   /* D628 以前存的沒有開關：有門檻＝開 */
+        return o;
+      }
     } catch (e) {}
     var d = clone(SEED); if (persona() === 'nick') d.free = '1500';   /* 免運門檻用商店幣別：nick 是 TWD，其他是 USD */
     return d;

@@ -203,7 +203,7 @@
             <section class="form-section form-section--outlined">
 
             <!-- 物流整個分頁＝S06（🔵 Next）；幣別已移到收款（D596） -->
-            <!-- 2026-12-21（D581，5.1.5.5 F5）：出貨地址清單、寄送國家、備貨天數、免運門檻由 partials/store-shipping-settings.js 畫，掛 O44；不含 O44 的版本維持下面 S06 的單一地址欄 -->
+            <!-- 2026-12-21（D581，5.1.5.5 F5）：出貨地址清單、寄送國家、備貨天數、免運由 partials/store-shipping-settings.js 畫，掛 O44；不含 O44 的版本維持下面 S06 的單一地址欄 -->
             <div data-ship-settings data-feat="O44"></div>
             <div data-feat-off="O44">
             <div data-feat="S06">
@@ -1594,12 +1594,12 @@ function ssSetMode(editing, silent) {
     label.setAttribute('data-i18n', key);
     label.textContent = (window.i18nT && window.i18nT(key)) || (editing ? 'Save changes' : 'Edit');
   }
-  if (ssActive === 'shipping' && window.ssShipping) window.ssShipping.setEditing(editing);   /* D581：寄送國家、備貨天數、免運門檻 */
+  if (ssActive === 'shipping' && window.ssShipping) window.ssShipping.setEditing(editing);   /* D581、D628：寄送國家、備貨天數、免運 */
   if (!editing) { ssSnap = null; ssProfileSnap = null; }
 }
 document.querySelector('[data-ss-editmode]')?.addEventListener('click', () => {
   if (ssEditing()) {
-    if (ssActive === 'shipping' && window.ssShipping) window.ssShipping.commit();
+    if (ssActive === 'shipping' && window.ssShipping && window.ssShipping.commit() === false) return;   /* 有欄位沒填好：留在編輯中 */
     ssSetMode(false);
     const key = ssActive === 'storefront' ? 'store-settings.sf.saved' : 'store-settings.shipping.saved';
     if (window.ztorToast) window.ztorToast.show((window.i18nT && window.i18nT(key)) || 'Saved');
