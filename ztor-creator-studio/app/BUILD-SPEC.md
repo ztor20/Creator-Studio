@@ -1047,7 +1047,7 @@ cheat code 的 `route:` 規則在目標頁住在子目錄時（`funding-test/cre
 
 - **算式只有一份**：`js/settlement-report.js` 的 `shareOf()` 從 `deductOf()`（內含 `feeSplit()` 的每列分配與 `voidLines` 的撤銷口徑）取每一列的品項實付與費用，門票報表取整張訂單、周邊報表只取不含門票的列；`addShare()` 加總並記 `fees.byOrder`（逐張訂單的組成，驗收用、不進 Excel）。金額內部一律用「分」，寫進 Excel 才換成金額。
 - **狀態**：`shipStatus()`／`memberStatus()`／`itemStatus()` 一套規則給單售與組合成員共用；`Actived` 全部改 `Active`。
-- **寄送欄（O47）**：`SHIP_H` 六欄接在範本欄位最後；`shipCells()` 從 `ztorParcels.of()` 找品項所在包裹，出貨日期取「已取件」事件、送達日期取「已送達」事件。結算摘要多一列「Free shipping label cost」（`money().labelC`，免費訂單照樣算）。閘：`ztorDevState.featOn('O47')`。
+- **寄送欄（O47）**：`SHIP_H` 六欄接在範本欄位最後；`shipCells()` 從 `ztorParcels.of()` 找品項所在包裹，出貨日期取「已取件」事件、送達日期取「已送達」事件。結算摘要多一列「Free shipping label cost」（免費訂單照樣算）。`LABEL_H` 接在六欄之後（D629）：`labelByParcel()` 給每個包裹的金額，摘要加總與明細都取它；明細寫在包裹第一個品項那一列，包裹的品項都不在周邊報表時寫在訂單第一列。閘：`ztorDevState.featOn('O47')`。
 - **物流對帳表（O48）**：`shippingWorkbook()` 一個工作表；訂單管理匯出視窗 `kinds` 的第三種（`key: 'shiprec'`，單位「張出貨單」），條件＝結算報表可用（Admin＋S157）且 `featOn('O48')`。三張 `.radio-cards` 卡在兩欄格線裡排成 2＋1，沿用既有元件不另開變體。
 - 沒有新元件、沒有新 token、沒有新 CSS。
 

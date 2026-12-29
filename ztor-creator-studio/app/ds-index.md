@@ -255,7 +255,7 @@
 - Work taxonomy ｜ 題材與年齡分級的值域單一來源 JS 模組，供多處畫面共用 ｜ 規格 `ds-specs/work-taxonomy.md`
 - Archived gate ｜ 封存態唯讀的事件層閘門：純 JS 元件 `partials/archived-gate.js`，無自帶 CSS、不畫任何東西 ｜ 規格 `ds-specs/archived-gate.md`
 - Loyalty settings ｜ 平台忠誠點數設定的已儲存值模組，作為原型的單一資料來源 ｜ 規格 `ds-specs/loyalty-settings.md`
-- Store shipping ｜ 商店的出貨地址、寄送國家、備貨天數與免運門檻，商品與訂單頁照著讀 ｜ 規格 `ds-specs/product-shipping.md`
+- Store shipping ｜ 商店的出貨地址、寄送國家、備貨天數與免運，商品與訂單頁照著讀 ｜ 規格 `ds-specs/product-shipping.md`
 - Fans roster ｜ 粉絲示範母體：純資料模組 `js/fans-roster.js`，無自帶 CSS ｜ 規格 `ds-specs/fans-roster.md`
 
 ## Pillar 1 速查 · Tokens（_tokens.css，亮色，共 305 條）

@@ -10,7 +10,8 @@
      · 撤銷列照 deductOf().voidLines 的口徑（D611）：平台費、準備金退回藝人；支付費依「支付手續費」誰負擔，藝人負擔＝不退回、
        照樣算在支付費那一列；退款服務費選 Ztor 負擔時免收（寫 0）；藝人負擔的換匯手續費與運費另列一個扣項
        「Void costs borne by creator」，有值才列（D619，§7.18 結算摘要）。
-     · 免運出貨單成本（O47，只有周邊報表）＝orders-store deductOf().label.keptC（labelEffect：撤銷退回藝人的不算）。
+     · 免運出貨單成本（O47，只有周邊報表）＝labelByParcel()：orders-store deductOf().label.byParcel（撤銷退回藝人的不算），加上期間結束後才退回的；
+       交易明細最後一欄逐包裹寫出（D629），一個包裹寫一次，整欄加總＝摘要那一列。
      · 期間（D624）：呼叫端傳 opts.from／to（訂單日期區間，可空）與 opts.all（全部訂單或交易）。
        期間內成交、期間結束後才撤銷 → 照成交列（已結算的報表不改）；以前的期間成交、本期撤銷 → 本期列一筆負數，
        摘要多一行「Voids of earlier-period sales」，有值才列。沒給日期＝全部，撤銷照當下狀態列。
@@ -104,6 +105,7 @@
      「給藝人的版本」怎麼拿掉後兩欄〔§7.18 產品待確認〕，所以目前只出一版（含兩欄）。
      位置排在範本欄位之後（§7.18「不插進範本欄位中間」）。現場領取只寫寄送方式，數位商品四欄都空白（UIA-371）。 */
   var SHIP_H = ['Delivery Method', 'Shipment Status', 'Shipped Date', 'Delivered Date', 'Carrier', 'Tracking Number'];
+  var LABEL_H = 'Free shipping label cost';   /* D629：最後一欄，跟結算摘要的扣項同名 */
   function evAt(p, key) {
     var e = (p.events || []).filter(function (x) { return x.key === key; })[0];
     return e ? e.at : '';
@@ -180,7 +182,20 @@
   function wipedLabel(o, DX, inDay) {
     var P = window.ztorParcels;
     if (!(P && P.enabled(o)) || !DX.label.free || !DX.voidLines.length) return 0;
-    return P.all(o).reduce(function (a, p) { return a + (p.wiped && !p.costC && inDay(p.wiped.day) ? p.wiped.c : 0); }, 0);
+    return P.all(o).reduce(function (a, p) { return a + wipedOf(p, DX, inDay); }, 0);
+  }
+  function wipedOf(p, DX, inDay) { return DX.voidLines.length && p.wiped && !p.costC && inDay(p.wiped.day) ? p.wiped.c : 0; }
+  /* 這張訂單每個包裹向藝人收的免運出貨單成本 { 包裹編號: 分 }（D629）：labelEffect 的 byParcel，
+     加上期間結束後才退回的（結算過的期間仍照當時的金額）。摘要與明細都從這一份取，兩邊一定對得起來 */
+  function labelByParcel(o, DX, per) {
+    var P = window.ztorParcels, LB = DX.label || {}, out = {};
+    if (!LB.on || !LB.free) return out;
+    P.all(o).forEach(function (p) {
+      var c = (LB.byParcel || {})[p.no] || 0;
+      if (!c) c = wipedOf(p, DX, per.after);
+      if (c) out[p.no] = c;
+    });
+    return out;
   }
   /* 報表裡有幾張訂單：明細列＋只在結算摘要有金額的訂單（準備金釋出、只有運費的跨期撤銷，D624、D625），同一張只算一次。
      匯出視窗用這個數字決定能不能匯出 */
@@ -396,7 +411,7 @@
       'Bundle Name', 'Product Sku Name', 'Product OID', 'Quantity', 'Applied Promo Code', 'Currency', 'Unit Price', 'Discount',
       'Final Transaction Amount', 'Revoked Transaction Amount', 'Revoke Reason', 'Status', 'Payment Type', 'Payment Method',
       'Payment ID', 'Payment Reference ID', 'Payment Reference State', 'Member Last Name', 'Member First Name',
-      'Member Phone No.', 'Member Email'].concat(shipOn ? SHIP_H : []);
+      'Member Phone No.', 'Member Email'].concat(shipOn ? SHIP_H.concat(LABEL_H) : []);
     var detail = [H.map(B)];
     var inList = {};
     (orders || []).forEach(function (o) { inList[o.id] = true; });
@@ -413,6 +428,17 @@
         '', (o.buyer && o.buyer.name) || '', '', (o.buyer && o.buyer.contact) || ''];
       var sh = late ? L : shareOf(o, goods, per);
       if (late && L.rows.length) fees.hasLate = true;
+      /* D629：每個包裹的出貨單成本寫在該包裹第一個品項那一列，其他列空白；跨期撤銷的列不寫（已併進「前期成交的撤銷」） */
+      var labels = shipOn && !late ? labelByParcel(o, sh.DX, per) : {}, labelC = 0, firstRow = detail.length;
+      Object.keys(labels).forEach(function (no) { labelC += labels[no]; });
+      var labelCell = function (i, m) {
+        var p = window.ztorParcels && Object.keys(labels).length ? window.ztorParcels.all(o).filter(function (p) {
+          return p.refs.some(function (r) { return r.i === i && (r.m == null ? m == null : r.m === m); }); })[0] : null;
+        var c = p && labels[p.no];
+        if (!c) return '';
+        delete labels[p.no];
+        return money(c);
+      };
       sh.rows.forEach(function (x) {
         var it = x.r.item, i = x.r.i, voided = x.voided;
         var amtC = Math.round(Number(it.amt || 0) * 100), paidC = x.r.paidC;
@@ -424,7 +450,7 @@
           it.mode === 'bundle' ? name : '', it.mode === 'bundle' ? '' : name,
           it.mode === 'bundle' ? '' : oid, it.qty, d.code || '', cur, unit, money(amtC - paidC), late ? -final : final,
           voided ? final : '', voided ? (it.voidReason || '') : '', itemStatus(it, o, i, voided)].concat(tail);
-        if (shipOn) row = row.concat(it.mode === 'bundle' ? ['', '', '', '', '', ''] : shipCells(o, i, null, it.mode));
+        if (shipOn) row = row.concat(it.mode === 'bundle' ? ['', '', '', '', '', '', ''] : shipCells(o, i, null, it.mode).concat(labelCell(i, null)));
         detail.push(row);
         if (it.mode === 'bundle') {
           (it.members || []).forEach(function (m, j) {
@@ -432,7 +458,7 @@
             units.forEach(function (u) {
               var mr = [o.id, updated, orderAt, artist, 'Bundle', '', '', name, m.nameKey && window.i18nT ? window.i18nT(m.nameKey) : m.name,
                 u ? u.code : '', u ? 1 : m.qty, d.code || '', '-', '-', '-', '-', '-', '-', memberStatus(o, i, j, m, voided, u && u.status === 'void' && !voided ? { status: 'pending' } : u)].concat(tail);
-              if (shipOn) mr = mr.concat(shipCells(o, i, j, m.mode));
+              if (shipOn) mr = mr.concat(shipCells(o, i, j, m.mode)).concat(labelCell(i, j));
               detail.push(mr);
             });
           });
@@ -441,14 +467,19 @@
         var s = sales[name] || (sales[name] = { name: name, qty: 0, amountC: 0, price: unit });
         s.qty += it.qty || 1; s.amountC += paidC;
       });
+      /* 包裹的品項都不在這份報表（含門票的組合包成員）：寫在這張訂單的第一列（D629） */
+      var restC = Object.keys(labels).reduce(function (a, no) { return a + labels[no]; }, 0);
+      if (restC && detail[firstRow]) {
+        var fr = detail[firstRow], at = H.length - 1;
+        fr[at] = money(Math.round((Number(fr[at]) || 0) * 100) + restC);
+      }
       /* D611、D616：撤銷時藝人負擔的運費（以包裹為單位，O46）；D609 · O47：免運出貨單成本（每個包裹一筆，§7.6）。
          免費訂單（金額 0）用了免運照樣要付出貨單，所以不看 charged（同訂單管理匯出的「出貨單成本」欄） */
       /* 出貨單成本走 orders-store 的 labelEffect（deductOf().label）：撤銷退回藝人的免運出貨單成本不再算；
          D617 起出貨單一定取消得了，labelChargeC 固定 0 */
       if (late) { addPlus(fees, o, relC, L.adjC); return; }
-      var LB = sh.DX.label || {};
       var extra = { chargeC: shipChargeOf(sh.DX, function (d) { return !per.after(d); }),
-                    labelC: shipOn && LB.on ? LB.keptC + wipedLabel(o, sh.DX, per.after) : 0 };
+                    labelC: labelC };
       addShare(fees, o, sh, extra);
       addPlus(fees, o, relC, 0);
     };
