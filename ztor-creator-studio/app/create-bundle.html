@@ -642,6 +642,8 @@
 <script src="js/discount-codes-store.js?v=r2.2"></script><!-- D458：優惠碼端資料 -->
 <script src="js/code-picker.js?v=r2.2"></script>
 <script src="js/events-store.js?v=r2.2"></script>
+<script src="js/unlock-store.js?v=r2.2"></script><!-- 限庫房解鎖購買（S163，D630）：成員相容規則 -->
+<script src="js/unlock-ui.js?v=r2.2"></script>
 <script src="js/tix-tier-table.js?v=r2.2"></script><!-- D433：允許的門票勾選表（與 bundle-detail 共用） --><!-- 2026-09-18 D292：活動票券成員的候選（活動與票種） -->
 <script src="js/ticket-bundle.js?v=r2.2"></script><!-- D342：票務商品的上架與開賣（跟隨活動／另設）與購買條件預設 -->
 <script src="js/purchase-limits.js?v=r2.2"></script><!-- D398／D456：組合包限購（自己設、獨立計算、擋存） -->
@@ -1251,6 +1253,8 @@
     const out = [];
     const add = (step, text) => out.push({ step, text });
     if (!hasContent()) add(1, T('cpp.bd.sp.why.members', 'Add at least 1 member'));
+    /* 限庫房解鎖購買（S163，D639）：有設了這個條件的成員、組合包沒設 → 不能進預覽與發布 */
+    if (!cbUnlockOn() && cbLockedMembers().length) add(1, T('unlock.create.why', 'Some items are set to Vault unlock only. Add the condition to this bundle or remove them'));
     if (!bundleName()) add(2, T('cb.why.name', 'Name it first'));
     if (!discInfo().ok) add(2, T('cb.why.disc', 'Discount must be 0–100'));
     if (lockOver() || lockBad) add(2, T('cpp.bd.sp.why.lock', 'Locked sets exceed the ceiling'));
@@ -1534,6 +1538,39 @@
     shownSwitch.addEventListener('click', flipShown);
     shownSwitch.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipShown(); } });
   }
+  /* 購買條件「限庫房解鎖購買」（S163，D630；D634 併進購買條件）：移除時若已有鎖定成員（商品或門票）就擋下、列出（需求 六.4）；切換後重畫候選與門票表 */
+  var cbVaultState = false;
+  function cbUnlockOn() { return cbVaultState === true; }
+  function cbLockedMembers() {
+      const U = window.UnlockStore, out = [];
+      if (!U) return out;
+      bundleDraft.members.forEach(m => {
+        const p = m.productId && window.ProductsStore && window.ProductsStore.get(m.productId);
+        if (m.productId && U.isLocked('p:' + ((p && p.id) || m.productId))) out.push({ label: (p && p.name) || m.name || m.productId, href: 'product-detail.html?id=' + encodeURIComponent(m.productId) });
+      });
+      if (tix && tix.event) (tix.tierIds || []).forEach(tid => {
+        if (U.isLocked(U.keyOf.ticket(tix.event.id, tid))) {
+          const t = (tix.event.tiers || []).find(x => x.id === tid);
+          out.push({ label: (t && typeof tixName === 'function') ? tixName(tix.event, t) : tid });
+        }
+      });
+      return out;
+  }
+  function cbVaultCtx() {
+    return {
+      on: cbUnlockOn,
+      toggle: async (scope, on) => {
+        if (!on) {
+          const lm = cbLockedMembers();
+          if (lm.length && window.UnlockUI) { await window.UnlockUI.blockMembers(((document.getElementById('cb-name') || {}).value || '').trim() || T('cpp.bd.untitled.ev', 'Untitled bundle'), lm); return; }
+        }
+        cbVaultState = on;
+        markCandidates();
+        if (typeof renderTierTable === 'function') renderTierTable();
+      },
+      body: () => window.UnlockUI ? window.UnlockUI.condBody(null) : ''
+    };
+  }
   const saleOpen = document.getElementById('cb-sale-open');
   const saleClose = document.getElementById('cb-sale-close');
   const saleWinErr = document.getElementById('cb-sale-window-err');
@@ -1664,7 +1701,7 @@
     const uh = document.querySelector('[data-cb-uconds]');
     if (uni && uh && PCc) {
       if (!cbUApi) cbUApi = PCc.mount(uh, { rules: cbRulesState.conds, scope: 'bundle', times: cbUEt, tr: cbUTr,
-        ctx: { capUnit: 'set', noEmpty: true, featOn: featOnC, types: PCc.UNI_TYPES, pctReadout: c => PCc.pctText(c, [Math.round(finalPrice() * 100) / 100]) }   /* 讀數以組合包售價（成員原價合計套組合折扣）回推 % */,
+        ctx: { capUnit: 'set', noEmpty: true, featOn: featOnC, types: PCc.UNI_TYPES, vault: cbVaultCtx(), pctReadout: c => PCc.pctText(c, [Math.round(finalPrice() * 100) / 100]) }   /* 讀數以組合包售價（成員原價合計套組合折扣）回推 % */,
         onChange: () => { cbUSyncLimits(); recompute(); } });
       else { cbUApi.refresh(); cbUApi.check(); }
     } else if (!uni && uh && uh.innerHTML) { cbUApi = null; PCc.release(uh); }
@@ -1789,6 +1826,9 @@
   const CB_BLOCKED_SUBS = ['movie', 'short', 'short-film', 'series', 'mv', 'documentary', 'song', 'music', 'album'];
   const catSide = row => (isZh() ? (row.dataset.catZh || row.dataset.catEn) : (row.dataset.catEn || row.dataset.catZh)) || '';
   const isAdded = row => !!(row.dataset.id && bundleDraft.members.some(m => m.productId === row.dataset.id));
+  /* 限庫房解鎖購買（S163，D630）：成員是鎖定商品、本組合包沒設限庫房解鎖購買 → 列出但不能選（5.1.5.4 F6） */
+  const unlockBlocked = row => !!row.dataset.locked && window.UnlockStore && window.UnlockStore.on() && !cbUnlockOn();
+  const isBlocked = row => !!row.dataset.blocked || unlockBlocked(row);
   function metaHtml(row) {
     const bits = [];
     const cat = catSide(row);
@@ -1796,6 +1836,7 @@
     if (row.dataset.variants) bits.push(esc(row.dataset.variants + ' ' + T('cb.meta.variants', 'variants')));
     if (isAdded(row)) bits.push(esc(T('cb.tix.added', 'Added')));
     else if (row.dataset.blocked) bits.push(esc(T('cb.member.unlisted', 'List it first to add')));
+    else if (unlockBlocked(row)) bits.push(esc(T('unlock.pick.blocked', 'Add Vault unlock only to this bundle first')));
     else if (row.dataset.stock === 'unlimited') bits.push(esc(T('cb.stock.unlimited', 'Unlimited')));
     else if (row.dataset.digital) bits.push(esc(T('cb.mt.left', '{n} left').replace('{n}', row.dataset.stock)));
     else {
@@ -1811,9 +1852,9 @@
   function markCandidates() {
     [...recent.querySelectorAll('[data-cb-cand]')].forEach(row => {
       const added = isAdded(row);
-      row.classList.toggle('data-list__row--disabled', added || !!row.dataset.blocked);
-      if (added || row.dataset.blocked) row.setAttribute('aria-disabled', 'true'); else row.removeAttribute('aria-disabled');
-      row.style.cursor = (added || row.dataset.blocked) ? '' : 'pointer';
+      row.classList.toggle('data-list__row--disabled', added || isBlocked(row));
+      if (added || isBlocked(row)) row.setAttribute('aria-disabled', 'true'); else row.removeAttribute('aria-disabled');
+      row.style.cursor = (added || isBlocked(row)) ? '' : 'pointer';
     });
     paintMeta();
   }
@@ -1851,7 +1892,9 @@
       if (p.cat === 'digital') row.dataset.digital = '1';   /* 數位沒有在庫（UIA-301 第 5 項）：限量時池＝剩餘額度，meta 寫「剩 N」不寫「在庫」 */
       if (p.variants && p.variants.length) row.dataset.variants = String(p.variants.length);
       if (blocked) row.dataset.blocked = '1';
-      let end = '';
+      const uLocked = !!(window.UnlockStore && window.UnlockStore.isLocked('p:' + (p.id || key)));
+      if (uLocked) row.dataset.locked = '1';
+      let end = uLocked && window.UnlockUI ? window.UnlockUI.badgeHtml() : '';
       if (badgeStatus) {
         const meta = LS && LS.STATUS_META[badgeStatus];
         if (meta) end += '<span class="' + LS.badgeClass(badgeStatus) + '" data-i18n="' + meta.i18n + '">' + esc(T(meta.i18n, badgeStatus)) + '</span>';
@@ -1866,7 +1909,7 @@
         + ((badgeStatus === 'coming' || badgeStatus === 'ended') ? '<div class="data-list__meta" data-i18n="cb.badge.single-only">' + esc(T('cb.badge.single-only', 'Single-sale status only. It doesn’t affect the bundle.')) + '</div>' : '')
         + '</div></div>'
         + '<div class="data-list__end cb-row-end">' + end + '</div>';
-      row.onclick = e => { if (e.target.closest('a')) return; if (isAdded(row) || row.dataset.blocked) return; addProduct(productOf(row)); };
+      row.onclick = e => { if (e.target.closest('a')) return; if (isAdded(row) || isBlocked(row)) return; addProduct(productOf(row)); };
       recent.appendChild(row);
     });
     const rows = [...recent.querySelectorAll('[data-cb-cand]')];
@@ -2025,8 +2068,10 @@
         html += prods.map(r => {
           const img = r.querySelector('img'), sub = r.querySelector('.text-sub');
           const blk = !!r.dataset.blocked;
+          /* 限庫房解鎖購買（S163）：鎖定商品標一顆；組合包沒打開時不能勾，原因由 metaHtml 寫進 sub（「打開本組合包的限庫房解鎖購買才能加入」） */
+          const lockB = r.dataset.locked && window.UnlockUI ? window.UnlockUI.badgeHtml() + ' ' : '';
           return row('p:' + r.dataset.id, img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="" loading="lazy">' : '<i data-lucide="package" class="ztor-icon"></i>',
-            r.dataset.name || '', sub ? sub.innerHTML : '', esc(priceText(r.dataset.price, Number(r.dataset.price) || 0)), blk, blk ? T('cb.member.unlisted', 'List it first to add') : '');
+            r.dataset.name || '', lockB + (sub ? sub.innerHTML : ''), esc(priceText(r.dataset.price, Number(r.dataset.price) || 0)), isBlocked(r), blk ? T('cb.member.unlisted', 'List it first to add') : '');
         }).join('');
       }
     }
@@ -2157,6 +2202,7 @@
     const q = tix.qty;
     /* D433（2026-10-16）：表的 markup 抽成共用 js/tix-tier-table.js，與組合商品細節頁的「改允許的門票」同一份 */
     tierTableEl.innerHTML = window.ZtorTixTierTable.html({
+      unlockOn: cbUnlockOn(),
       tiers: tiers, picked: tix.tierIds, qty: q, attr: 'data-cb-tier-check', T: T, esc: esc, fmtInt: fmtInt, ev: ev,
       name: t => tixName(ev, t), money: t => Number(t.price) === 0 ? T('ce.tier.free', 'Free') : money(Number(t.price) || 0), left: tierLeft
     });
@@ -2637,7 +2683,8 @@
     const prefill = () => {
       const pre = EV && EV.get(FROM_EV.id);
       if (!pre || evBlocked(pre) || pre.status === 'draft') return;
-      tix.event = pre; tix.tierIds = (pre.tiers || []).map(t => t.id); tix.qty = 1; FAN.tier = null;
+      tix.event = pre; tix.tierIds = (pre.tiers || []).filter(t => !(window.UnlockStore && window.UnlockStore.isLocked(window.UnlockStore.keyOf.ticket(pre.id, t.id)))).map(t => t.id);   /* 設了限庫房解鎖購買的票不預選（D639） */
+      tix.qty = 1; FAN.tier = null;
       tixLocked = true;
       if (tierBack) tierBack.hidden = true;
       if (tixRemove) tixRemove.hidden = true;
@@ -2671,5 +2718,6 @@
 <script src="js/devtools.js?v=r2.2"></script>
 <!-- D471：共用「建立場次」彈窗＋組合包的核銷場次區（mountBundlePickup） -->
 <div data-pickup-modal-host></div>
+<script src="js/ztor-dialog.js?v=r2.2"></script><!-- 限庫房解鎖購買的擋下告知（S163） -->
 </body>
 </html>

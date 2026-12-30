@@ -1445,6 +1445,10 @@
 <script src="js/demand-store.js?v=r2.2"></script><!-- D360 · S69：需求資料與算法（window.ztorDemand；須在 apparel-taxonomy 之後） -->
 <script src="js/demand-board.js?v=r2.2"></script><!-- D360 · S69：ztorDemandView（需求看板與本頁彈窗共用的 renderer）；本頁沒有 [data-demand-board]，頁面接線段不會跑 -->
 <script src="js/products-store.js?v=r2.2"></script>
+<script src="js/unlock-store.js?v=r2.2"></script><!-- 限庫房解鎖購買（S163，D630）：鎖定商品與所在庫房 -->
+<script src="js/unlock-ui.js?v=r2.2"></script>
+<script src="js/events-store.js?v=r2.2"></script><!-- 加上「限庫房解鎖購買」前查活動組合包（D639） -->
+<script src="js/projects-store.js?v=r2.2"></script><!-- 加上「限庫房解鎖購買」前查項目方案（D639） -->
 <script src="js/faux-qr.js?v=r2.2"></script>
 <script src="js/orders-store.js?v=r2.2"></script><!-- D472：換綁核銷場次前的確認彈窗要列「尚未核銷的件數」（ztorOrders.pendingPickupUnits） -->
 <script src="js/discount-codes-store.js?v=r2.2"></script><!-- D458：優惠碼端資料 -->
@@ -1915,8 +1919,11 @@
       const meta = L.STATUS_META[f.status];
       let html = '<span class="' + L.badgeClass(f.status) + '"><span data-i18n="' + meta.i18n + '">' + esc(T(meta.i18n, f.status)) + '</span></span>';
       if (f.hidden) html += '<span class="badge badge--neutral"><span data-i18n="shop.status.hidden">' + esc(T('shop.status.hidden', 'Hidden')) + '</span></span>';
+      /* 限庫房解鎖購買（S163，D630）：與狀態徽章並存、不取代（5.1.5.1 §2.2） */
+      if (window.UnlockStore && window.UnlockUI && product.id && window.UnlockStore.isLocked('p:' + product.id)) html += window.UnlockUI.badgeHtml();
       badges.innerHTML = html;
       if (window.applyI18n) window.applyI18n(badges);
+      if (badges.querySelector('[data-feat]') && window.ztorDevState) window.ztorDevState.regate();
     }
 
     /* ── 庫存分配表（spec 5.1.5.1 §2.10、主規格 §7.14 · D241）────────────────
@@ -2351,6 +2358,12 @@
       };
       const featOn = id => { const d = window.ztorDevState; return !id || !d || !d.featOn || d.featOn(id); };
       const ctx = { capUnit: 'item', types: PCd.UNI_TYPES, emptyKey: 'pc.empty.item', featOn: featOn, pctReadout: c => PCd.pctText(c, bases()), currency: () => (product && product.currency) || 'USD' };   /* Q147：折扣價前綴＝商品幣別代碼 */
+      /* 限庫房解鎖購買（S163，D634；5.1.5.1 §2.22）：值存在 js/unlock-store.js，編輯中的待存值與擋下訊息走 window.pdUnlock（UnlockUI.pendingSwitch） */
+      ctx.vault = {
+        on: () => !!(window.pdUnlock && window.pdUnlock.current()),
+        toggle: () => window.pdUnlock.flip(),
+        body: () => window.UnlockUI ? window.UnlockUI.condBody(product && product.id ? 'p:' + product.id : null) : ''
+      };
       const editing = () => !!(panel && panel.getAttribute('data-mode') === 'edit');
       function fromProduct(p) {
         if (p && p.conds && p.conds.conds) return JSON.parse(JSON.stringify(p.conds));
@@ -2384,6 +2397,7 @@
       }).observe(panel, { attributes: true, attributeFilter: ['data-mode'] });
       window.pdConds = {
         on: () => PCd.uniOn(),
+        render: render,
         seed: p => { rules = fromProduct(p); snap = null; render(); },
         /* 儲存前擋：限購沒填、限時折扣價高於折扣價（就地紅字已由條件卡畫出） */
         valid: () => {
@@ -2405,7 +2419,10 @@
           snap = null;
         },
         reset: () => { if (snap) rules = JSON.parse(snap); snap = null; },
-        text: () => PCd.summary(rules, 'item')
+        text: () => {
+          const k = product && product.id ? 'p:' + product.id : null, on = featOn('S163') && ctx.vault.on();
+          return PCd.summary(rules, 'item', on && (k && window.UnlockStore.hiddenFromAll(k) ? T('unlock.hidden.title', 'Hidden from all fans for now') : true));
+        }
       };
       render();
     }());
@@ -2494,6 +2511,7 @@
         if (btnHide) btnHide.hidden = !(listedNow && shownOn);
         if (btnShow) btnShow.hidden = !(listedNow && !shownOn);
       }
+      if (window.pdPaintUnlock) window.pdPaintUnlock();
       renderBadges();
       /* 總覽分頁的「上架與開賣」列讀的是表單值，下架／重新上架／改開賣後要跟著重畫（D290） */
       if (window.pdRenderSettingsOverview) window.pdRenderSettingsOverview();
@@ -2537,6 +2555,29 @@
       /* 切回顯示：非公開連結作廢，欄位一併清空——留著會讓人以為那條還能用（§2.17）。 */
       if (on) product.privateLink = null;
     });
+    /* ── 購買條件「限庫房解鎖購買」（S163，D630；D634 併進購買條件；5.1.5.1 §2.22）──────────────────────────
+       值存在 js/unlock-store.js（'p:<id>'），不寫進 product；所在庫房也問它（規格：放在哪些庫房記在庫房的內容物）。 */
+    function pdUnlockKey() { return product && product.id ? 'p:' + product.id : null; }
+    /* 2026-12-29 使用者裁決：先「編輯商品」、按「儲存」才生效。加上或移除條件只改待存值（UnlockUI.pendingSwitch），
+       擋下訊息在切換當下就跳；儲存時 saveEdit() 先跑販售中提醒、再 commit。所在庫房與頁首標示看已存的值。 */
+    function pdUnlockSelling() {
+      const L = window.ListingState;
+      return !!(L && !product.draft && !L.isArchived(product) && !L.isUnlisted(product) && L.isOnSale(product));
+    }
+    window.pdPaintUnlock = function () { if (window.pdConds) window.pdConds.render(); };
+    if (window.UnlockUI) {
+      const UI = window.UnlockUI;
+      window.pdUnlock = UI.pendingSwitch({
+        key: pdUnlockKey,
+        /* 關閉：還在任何庫房（含草稿、已下架、已結束）就擋下，開關維持開啟（需求 五.3、八.1） */
+        canOff: async () => { const k = pdUnlockKey(); if (window.UnlockStore.vaultsOf(k).length) { await UI.blockOff(product.name || '', k); return false; } return true; },
+        /* 打開：還在未鎖定的組合包裡就擋下並列出；只看上架中或已排定上架的，再看販售中或已發布的項目方案（D639） */
+        canOn: async () => { const bs = UI.unlockedBundlesWith(product.id); if (bs.length) { await UI.blockOn(product.name || '', bs.map(UI.bundleLink)); return false; } const pl = UI.projectPlansWith(product.id); if (pl.length) { await UI.blockPlans(product.name || '', pl); return false; } return true; },
+        selling: pdUnlockSelling,
+        editable: () => { const sp = document.querySelector('.tab-panel[data-panel="settings"]'); return !!sp && sp.getAttribute('data-mode') === 'edit'; },
+        paint: () => { window.pdPaintUnlock(); renderBadges(); if (window.pdRenderSettingsOverview) window.pdRenderSettingsOverview(); }
+      });
+    }
     /* 重置：新連結由 ListingState 產生（link-field.js 只負責發事件與複製，不決定連結長什麼樣）。 */
     document.addEventListener('linkfield:reset', e => {
       if (!e.target.closest('[data-pd-link-body]')) return;
@@ -2958,6 +2999,7 @@
       if (btnDelete) btnDelete.addEventListener('click', () => {
         if (!L.canDelete || !L.canDelete(product)) return;
         const name = product.name || '';
+        if (window.UnlockUI && window.UnlockUI.blockDelete(name, 'p:' + product.id)) return;   /* 還在庫房裡（含草稿與已下架）不能刪除（D639） */
         const blockers = (S && S.deleteBlockers) ? S.deleteBlockers(product.id) : [];
         if (blockers.length) {
           askConfirm({
@@ -4166,6 +4208,7 @@
       if (window.pdConds) window.pdConds.reset();   /* D463：購買條件回到進編輯前 */
       if (window.pdSpecs) window.pdSpecs.reset();   /* D466：收起「至少保留一筆」提示 */
       if (window.pdStockSw) window.pdStockSw.reset();   /* D496：三開關回到進編輯前 */
+      if (window.pdUnlock) window.pdUnlock.reset();   /* S163：丟掉沒儲存的限庫房解鎖購買切換 */
       fillPriceFields(MODEL);
       renderOptEditor(MODEL); renderEditCombos(MODEL);
       setMode(false);
@@ -4178,6 +4221,11 @@
       if (window.pdConds && window.pdConds.on()) { if (!window.pdConds.valid()) return; }   /* D463（最終版）：購買條件有紅字就停在編輯態；限購併在裡面 */
       else if (window.pdLimits && !window.pdLimits.valid()) return;   /* 限購開著卻沒填：停在編輯態（D398，§2.12；D427 起只剩一欄） */
       if (window.pdStockSw && !window.pdStockSw.valid()) return;   /* D496：鎖定庫存量沒填或超過庫存量，停在編輯態 */
+      /* 限庫房解鎖購買（S163）：販售中這次要改成鎖定，儲存前先提醒；按取消就停在編輯態（5.1.5.1 §2.22） */
+      if (window.pdUnlock && window.pdUnlock.needsConfirm()) {
+        window.UnlockUI.confirmSelling(false, true).then(ok => { if (ok) { window.pdUnlock.confirmed = true; saveEdit(); } });
+        return;
+      }
       if (!DRAFT) DRAFT = copyModel(MODEL);
       /* 上限低於已售（§2.10）就不收：錯誤句已在欄位／表格底下，停在編輯態讓使用者改 */
       if (!checkCaps(DRAFT)) return;
@@ -4210,6 +4258,7 @@
       if (window.pdConds) window.pdConds.commit();   /* D463（最終版）：購買條件寫回 product.conds，限購條件同步寫回 product.limit */
       if (window.pdApparel) window.pdApparel.commit();   /* 服飾配件欄位寫回商品記錄（group／category／subCategory／audience／attrs／customSpecs） */
       syncLocksToStore();   /* 鎖定量寫回 store，商品層那張唯讀彙總表跟著重畫 */
+      if (window.pdUnlock) window.pdUnlock.commit();   /* S163：限庫房解鎖購買按儲存才寫進 UnlockStore */
       // 單規格：價格/成本回填頁面唯讀讀數（多規格的價格在表內，由 renderPageTable 帶）
       renderPageTable();
       if (window.pdRefreshStock) window.pdRefreshStock();   /* 上限改了，頁首「在庫 / 上限」KPI 跟著換 */
@@ -4451,7 +4500,7 @@
         return '<section class="form-section form-section--outlined"><div class="form-section__head"><h3 class="form-section__title" data-i18n="' + groups[g] + '">' + esc(T(groups[g], g)) + '</h3></div><div class="data-list">' + mine.map(rowHTML).join('') + '</div></section>';
       }).join('');
       function rowHTML(r) {
-        return '<div class="data-list__row data-list__row--go" role="button" tabindex="0" data-pd-setov-go="' + r.go + '" aria-label="' + esc(T('product-detail.setov.go', 'Go to setting')) + '">' +
+        return '<div class="data-list__row data-list__row--go" role="button" tabindex="0"' + (r.feat ? ' data-feat="' + r.feat + '"' : '') + ' data-pd-setov-go="' + r.go + '" aria-label="' + esc(T('product-detail.setov.go', 'Go to setting')) + '">' +
           '<div class="data-list__row-main"><div class="data-list__body">' +
             '<div class="data-list__meta" data-i18n="' + r.key + '">' + esc(T(r.key, r.fb)) + '</div>' +
             '<div class="data-list__title">' + (r.html || esc(r.v || '—')) + '</div>' +
@@ -4460,6 +4509,7 @@
         '</div>';
       }
       if (window.ztorIcons) window.ztorIcons.applyIcons(setovHost);
+      if (window.ztorDevState && window.ztorDevState.regate) window.ztorDevState.regate();   /* 事後畫的列帶 data-feat（S163），照版本收起 */
     }
     document.addEventListener('ztor:lang-changed', function () { renderSettingsOverview(); });
     window.pdRenderSettingsOverview = renderSettingsOverview;
