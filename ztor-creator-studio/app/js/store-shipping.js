@@ -135,7 +135,7 @@
     return !!a && shipsTo(d).some(function (c) { return c !== a.cc; });
   }
 
-  /* 地址還被誰用著：商品（勾了物流配送的實體商品）與未完成的包裹 */
+  /* 地址還被誰用著：商品（取貨方式是物流配送的實體商品）與未完成的包裹 */
   function usage(id) {
     var all = (window.ProductsStore && window.ProductsStore.all && window.ProductsStore.all()) || {};
     var products = Object.keys(all).filter(function (k) {
@@ -169,6 +169,7 @@
     var from = ship.map(function (d) { return d.from; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
     return {
       parcels: from.length,
+      from: from,   /* 出貨地址 id：判斷出貨地點的組合有沒有變，不受語言影響（D601） */
       names: from.map(function (id) { return nameOf(get(id)) || id; }),   /* 出貨地點顯示名稱，分包通知列出（D601） */
       countries: ship.length ? ship.map(shipsTo).reduce(function (a, b) { return a.filter(function (c) { return b.indexOf(c) >= 0; }); }) : []
     };

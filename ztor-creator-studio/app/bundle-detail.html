@@ -379,10 +379,13 @@
             <div class="form-section__head-actions"><span class="text-sub" id="bd-member-count">(3)</span></div>
           </div>
           <!-- 已售出後成員內容鎖定（D292 裁決七，5.1.5.9 §2.3）：說明鎖定理由、不是默默變唯讀；仍可改的欄位另在價格與上架卡 -->
+          <div class="stack"><!-- 說明橫幅與組合物表的間距由這層管（同建立組合包） -->
           <div class="info-banner" data-bd-members-locked hidden>
             <i data-lucide="lock" class="ztor-icon info-banner__icon"></i>
             <span data-bd-members-locked-text></span>
           </div>
+          <!-- D637 · O44：物流成員來自兩個以上出貨地址時，提醒會拆成幾個包裹（同建立組合包，放在組合物表上方） -->
+          <div class="info-banner" role="note" data-feat="O44" data-bd-parcels hidden><i data-lucide="truck" class="ztor-icon info-banner__icon"></i><span data-bd-parcels-text></span></div>
           <!-- 組合物表：表頭＋列（列由 memberRowHTML() 畫進 #bd-members；下面三列是沒帶 id 時的示例） -->
           <div class="member-table">
             <div class="member-table__head"><span></span><span data-i18n="cb.mt.name">Name</span><span data-i18n="cb.mt.price">Price</span><span data-i18n="cb.mt.col.left">Left</span><span data-i18n="cb.qty.col">Per set</span><span></span></div>
@@ -407,6 +410,7 @@
               </div>
             </div>
           </div>
+          </div>
           <!-- D241：沒有被鎖定的庫存量與鎖定量在這裡只顯示，可編輯的那一份在「組合庫存」分頁，同一個數字不做兩個入口。 -->
           <!-- 編輯態才出現的加入區（同建立組合的「商品」：搜尋＋候選清單）；檢視態整塊收起（由 setMode 切 hidden） -->
           <div data-bd-edit-only hidden>
@@ -427,8 +431,6 @@
           <div class="field__hint field__hint--fact mt-8" data-bd-ticket-note hidden data-i18n="bd.members.ticket-note">Ticket members draw from the tier's own pool — each set sold takes its tickets from the tier. Every ticket gets its own QR and checks in on its own.</div>
         </section>
 
-        <!-- D582 · O44：物流成員來自兩個以上出貨地址時，提醒會拆成幾個包裹（同建立組合包） -->
-        <p class="field__hint field__hint--fact" data-feat="O44" data-bd-parcels hidden></p>
         <!-- 取貨與核銷（spec 5.1.5.9 §2.6）：只在組合含現場 QR 領取成員時顯示；規則本體在
              5.1.5.4-建立組合流程.md §4 F9，本頁只呈現。空狀態（無 QR 成員）整區不顯示（§6.1）。
              放在「商品」節之後——這裡先確定組合有哪些成員，取貨與核銷是這些成員的延伸資訊。 -->
@@ -508,7 +510,7 @@
 
         <!-- 優惠碼（D458；2026-10-28 D486：總開關 #bd-stack-codes 移除；同日起自成一節、不再放在定價的價格階梯裡——一層包一層，與建立組合包同款）。
              上架中選碼鎖定照舊（bdStockLockApply）。墓碑：開關、price-ladder__s「關閉時，任何商店優惠碼都不能用在這裡」、[data-bd-codes-body] 的 hidden 收合、價格階梯內的標籤列與 --panel 列。 -->
-        <section class="form-section form-section--outlined" data-bd-codes-sec
+        <section class="form-section form-section--outlined" data-bd-codes-sec>
           <div class="form-section__head"><h3 class="form-section__title" data-i18n="cpk.title">Discount codes</h3></div>
           <div data-bd-codes-body><div data-bd-codes-host></div></div>
         </section>
@@ -1154,7 +1156,7 @@
       const prods = ((bundle && bundle.memberItems) || []).map(item => window.ztorGetProduct ? window.ztorGetProduct(item.id) : null).filter(Boolean);
       const b = S.bundle(prods), n = b.parcels;
       p.hidden = n < 2;
-      p.textContent = T('ps.bundle.parcels', '').replace('{from}', b.names.join(T('ps.bundle.from.sep', '、'))).replace(/\{n\}/g, n);   /* D601：一句話含出貨地點 */
+      p.querySelector('[data-bd-parcels-text]').textContent = T('ps.bundle.parcels', '').replace('{from}', b.names.join(T('ps.bundle.from.sep', '、'))).replace(/\{n\}/g, n);   /* D601：一句話含出貨地點 */
       /* D600：成員列小字標出限量與出貨地點（出貨地點只在分成兩個以上包裹時標），同建立組合包 */
       document.querySelectorAll('#bd-members [data-bd-pid][data-bd-kind="product"]').forEach(row => {
         const sub = row.querySelector('.member-table__s'); if (!sub) return;
