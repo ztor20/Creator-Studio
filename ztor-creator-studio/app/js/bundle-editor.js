@@ -936,6 +936,15 @@
       return rows;
     }
     function kindOn(b, k) { return k.ids.some(function (id) { return tixHas(b, id); }); }
+    /* 限庫房解鎖購買（S163，D630；5.1.6.1 F20）：票設了限庫房解鎖購買（建立活動的門票草稿帶 t.unlock）時，
+       這一組沒設限庫房解鎖購買就不能勾這張票——列出、標鎖、寫原因（5.1.5.4 F6 同一條相容規則）。功能不在版本內時一律當沒鎖。 */
+    function unlockFeatOn() { var d = window.ztorDevState; return !(d && d.featOn) || d.featOn('S163'); }
+    function kindUnlock(k) { return unlockFeatOn() && k.ids.some(function (id) { var t = ticketById(id); return !!(t && t.unlock); }); }
+    /* 這一組裡設了這個條件的成員（門票＋商品）——移除條件、發布前檢查都看它（D639） */
+    function lockedOf(b) {
+      return (getTickets ? lockedTixOf(b) : []).concat((b.items || []).filter(function (it) { return window.UnlockUI && window.UnlockUI.pickLocked && window.UnlockUI.pickLocked(it.id); }).map(function (it) { return it.name; }));
+    }
+    function lockedTixOf(b) { return kindRows().filter(function (k) { return kindOn(b, k) && kindUnlock(k); }).map(function (k) { return k.name; }); }
     function kindPrice(k) { var t = ticketById(k.ids[0]) || {}; return cash(t.price); }
     /* 這一組的允許票種：逐筆 {k, name, price}——原價下界、摘要列、算式、上限全部從
        這一份算，不各自再掃一次票券清單。張數不在列上（整組一個，tixQty）。 */
@@ -1069,7 +1078,16 @@
       if (!b.conds || !b.conds.conds) b.conds = { conds: {} };
       if (host._pc) { host._pc.refresh(); host._pc.check(); return; }
       host._pc = PC.mount(host, { rules: b.conds, scope: 'bundle', times: function () { var c = tbCtx(b); return c ? c.et : null; },
-        ctx: { capUnit: 'set', noEmpty: true, featOn: featOnS, types: PC.UNI_TYPES, pctReadout: function (cd) { return PC.pctText(cd, [finalPrice(b)]); }, currency: curCode },
+        ctx: { capUnit: 'set', noEmpty: true, featOn: featOnS, types: PC.UNI_TYPES,
+          /* 限庫房解鎖購買（S163，D634）：值存在 b.unlock；還勾著鎖定門票時不能移除（需求 六.4）。加上或移除後整卡重畫，門票表的可勾狀態跟著換 */
+          vault: { on: function () { return !!b.unlock; },
+            toggle: function (s, on) {
+              var lockedT = on ? [] : lockedOf(b);
+              if (lockedT.length && window.UnlockUI) return window.UnlockUI.blockMembers(b.name || '', lockedT);
+              b.unlock = on; render({ blur: true });
+            },
+            body: function () { return window.UnlockUI ? window.UnlockUI.condBody(null) : ''; } },
+          pctReadout: function (cd) { return PC.pctText(cd, [finalPrice(b)]); }, currency: curCode },
         onChange: function (r) { b.conds = r; uSyncLimits(b); syncSplit(card, b); onChange(BUNDLES); } });
     }
     function limitsErrCount(b) {
@@ -1309,15 +1327,18 @@
           var short = SPLIT && on && left !== null && left < q;
           /* 2026-09-22 方案 A：不足一組改用畫面表達——整列灰化（`--short`）＋「不足 n 張」徽章，
              表下那句「剩餘不足一組的票種，粉絲端不能選」同輪刪掉。 */
+          var uLocked = kindUnlock(k), uBlock = uLocked && !b.unlock && !on;
           return '<label class="bd-tbl__row bd-tbl__row--pick' + (on ? '' : ' bd-tbl__row--off') +
               (short ? ' bd-tbl__row--short' : '') + '">' +
             '<span class="zcheck__control">' +
-              '<input class="zcheck__input" type="checkbox" data-bd-kind-check="' + esc(k.id) + '"' + (on ? ' checked' : '') + (locked ? ' disabled' : '') + '>' +
+              '<input class="zcheck__input" type="checkbox" data-bd-kind-check="' + esc(k.id) + '"' + (on ? ' checked' : '') + ((locked || uBlock) ? ' disabled' : '') + '>' +
               '<span class="zcheck__box"></span>' +
             '</span>' +
             /* D380 決定五／六：獨立票（不掛票種、只屬於一場）跟票種列排在同一張表，名稱後掛「獨立票」標籤（同建立活動票卡的 badge--neutral）。 */
             '<span class="bd-tbl__name">' + esc(k.name) +
-              (k.solo ? ' <span class="badge badge--neutral">' + esc(T('cpp.bd.tbl.solo')) + '</span>' : '') + '</span>' +
+              (k.solo ? ' <span class="badge badge--neutral">' + esc(T('cpp.bd.tbl.solo')) + '</span>' : '') +
+              (uLocked ? ' <span class="badge badge--locked" data-feat="S163">' + esc(T('unlock.badge')) + '</span>' : '') +
+              (uBlock ? '<span class="bd-tbl__why" data-feat="S163">' + esc(T('unlock.pick.blocked')) + '</span>' : '') + '</span>' +
             '<span class="bd-tbl__num">' + esc(p === 0 ? T('ce.tier.free') : money(p)) + '</span>' +
             '<span class="bd-tbl__num">' + esc(leftText) +
               (short ? '<span class="ztor-badge bd-tbl__short">' + esc(T('cpp.bd.sp.tix.short').replace('{n}', String(q))) + '</span>' : '') + '</span>' +
@@ -2716,7 +2737,7 @@
     /* 取消＝還原打開時的快照（SPLIT）。快照只收這一組的資料欄位，不收 fresh／collapsed 這類 UI 狀態。 */
     /* lockAsk（2026-10-12 改版）：庫存設定「鎖定庫存」開關，取消時一起還原；preorder／limitedTag 同（D513） */
     var SNAP_KEYS = ['name', 'desc', 'discount', 'discountOn', 'avail', 'cap', 'lockSets', 'lockAsk', 'preorder', 'limitedTag', 'perks', 'scope', 'cover', 'nameTouched',
-                     'shown', 'saleOn', 'stack', 'codes'];
+                     'shown', 'saleOn', 'stack', 'codes', 'unlock'];   /* unlock：限庫房解鎖購買（S163，D630） */
     /* D342：物件型欄位整份深拷貝（取消要還原到打開那一刻，不能跟著工作中的物件一起變） */
     var SNAP_DEEP = ['sale', 'media', 'films', 'alloc', 'itemAlloc', 'sched', 'rules', 'limits', 'conds', 'codesNew'];   /* conds：D463 購買條件（最終版） */   /* limits：2026-10-12 限購改接（UI-CHANGES 一百八十八） */
     function snapOf(b) {
@@ -3430,10 +3451,14 @@
       box.innerHTML =
         (!term && hits.length ? '<div class="fc-pick__empty">' + esc(T('cpp.bd.search.browse')) + '</div>' : '') +
         hits.map(function (p) {
-          return '<button type="button" class="fc-pick__opt" data-bd-opt="' + esc(p.id) + '">' +
+          /* 限庫房解鎖購買（S163，D639）：鎖定商品不能加進項目方案，也不能加進沒設這個條件的組合包——照樣列出、停用並寫原因 */
+          var uLock = !!(window.UnlockUI && window.UnlockUI.pickLocked && window.UnlockUI.pickLocked(p.id)), uStop = uLock && !b.unlock;
+          return '<button type="button" class="fc-pick__opt" data-bd-opt="' + esc(p.id) + '"' + (uStop ? ' disabled' : '') + '>' +
             (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '<span></span>') +
             '<span>' + esc(p.name) +
-              (p.meta ? ' <span class="fc-pick__opt-price">' + esc(p.meta) + '</span>' : '') + '</span>' +
+              (p.meta ? ' <span class="fc-pick__opt-price">' + esc(p.meta) + '</span>' : '') +
+              (uLock ? ' <span class="badge badge--locked" data-feat="S163">' + esc(T('unlock.badge')) + '</span>' : '') +
+              (uStop ? ' <span class="fc-pick__opt-price">' + esc(T(getTickets ? 'unlock.pick.blocked' : 'unlock.pick.plan')) + '</span>' : '') + '</span>' +
             '<span class="fc-pick__opt-price">' + (p.price ? '$' + esc(p.price) : '') + '</span>' +
           '</button>';
         }).join('') +
@@ -3991,6 +4016,7 @@
         copy.nameTouched = true;
         /* D342：第 6 步補齊的欄位每一組都沿用（逐票種分配以票種為鍵，跨場通用） */
         copy.shown = b.shown; copy.saleOn = b.saleOn; copy.stack = b.stack; copy.codes = (b.codes || []).slice();
+        copy.unlock = b.unlock;   /* S163：限庫房解鎖購買每一組沿用 */
         SNAP_DEEP.forEach(function (k) { copy[k] = b[k] == null ? b[k] : JSON.parse(JSON.stringify(b[k])); });
         copy.items = b.items.slice();
         copy.perks = b.perks.slice();
@@ -4037,7 +4063,8 @@
          2026-10-27 使用者裁示：新增時只預選第一種票（一列票種；跨場次的種類帶它在每場的票），其餘由創作者自己勾；
          票種一多（九種）全選會把名稱撐成一長串。與規格的「預設全部允許」有差異，見 ASSUMPTIONS 產品變更提案。 */
       if (getTickets) {
-        var firstKind = kindRows()[0];
+        /* S163：新組合包預設沒設限庫房解鎖購買，預選跳過設了限庫房解鎖購買的票（相容規則，5.1.6.1 F20） */
+        var firstKind = kindRows().filter(function (k) { return !kindUnlock(k); })[0];
         if (firstKind) tixAdd(nb, firstKind.ids);
       }
       BUNDLES.push(nb);
@@ -4082,6 +4109,7 @@
     var instance = {
       /* 狀態 */
       getBundles: function () { return BUNDLES; },
+      lockIssues: function () { return unlockFeatOn() ? BUNDLES.filter(function (b) { return !b.unlock; }).map(function (b) { return { name: b.name || '', members: lockedOf(b) }; }).filter(function (x) { return x.members.length; }) : []; },   /* D639：發布前檢查用 */
       setBundles: setBundles,
       add: add,
       ensure: ensure,

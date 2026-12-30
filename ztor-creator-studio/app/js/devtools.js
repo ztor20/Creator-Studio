@@ -182,6 +182,8 @@
     S160: 'release2.4',   // 2026-12-21 D593（平台費率設定的進位規則）
     S161: 'release2.4',   // 2026-12-28 D611（撤銷時費用由誰負擔、應退給粉絲、實際退款金額）
     S162: 'release2.4',   // 2026-12-28 D612（信用卡退單準備金釋出）
+    S163: 'tbd',          // 2026-12-29 D630（限庫房解鎖購買：商品、組合包、門票的開關；S164／S165 保留給第 2 批的媒體庫商品獎勵與開始結束時間）
+    S164: 'tbd', S165: 'tbd',   // 2026-12-29 D630–D632（媒體庫商品獎勵＋進庫後永久保留／庫房開始與結束時間，取代 S125 排程）
     O46: 'release2.4',    // 2026-12-28 D611、D616（撤銷讓包裹全部撤銷時「運費」由誰負擔：單品撤銷到包裹最後一件、整單、批量）；D622 由 release2.5 改 release2.4：運費歸 Ztor 的口徑也看這一項，沒有包裹資料時寄送品項全部撤銷才出現
     O47: 'release2.5',    // 2026-12-28 D609（周邊結算報表的寄送欄位與免運出貨單成本扣項）
     O48: 'release2.5',    // 2026-12-28 D609（Ztor 內部物流對帳表）
@@ -212,7 +214,7 @@
     S107: 'tbd', S108: 'tbd', S109: 'tbd', S110: 'release2.4' /* 2026-10-23 改 🟣（需求站 P0 手動調整點數） */, S111: 'tbd',   // 2026-10-23 D476（忠誠點數 B 類：崗位歸屬欄位／各職務分到的點數／賽季範圍倍率與我的賽季加倍／Admin 手動調整點數／歷史訂單回填）
     S112: 'release2.4', S113: 'release2.4', S114: 'release2.4' /* 2026-10-23 使用者裁決 release2.4 媒體庫範圍＝需求網址 MVP */,   // 2026-10-23 D477（媒體庫：庫房狀態／指定一位粉絲與上鎖卡／解開紀錄兩個數字；排程拆到 S125）
     S120: 'release2.4',   // 2026-10-23 媒體庫頁本身（頁級 data-page-feat、兩份 FULL_ROUTES 依功能放行）
-    S121: 'tbd', S122: 'tbd', S123: 'tbd', S124: 'tbd', S125: 'tbd',   // 2026-10-23 release2.4 不放的媒體庫功能：大彩蛋／其餘六種行動任務／鑰匙／待補規格的數字／排程（只在最終版）
+    S121: 'tbd', S122: 'tbd', S123: 'tbd', S124: 'tbd', S125: 'retired',   // 2026-10-23 release2.4 不放的媒體庫功能：大彩蛋／其餘六種行動任務／鑰匙／待補規格的數字；排程 S125 於 2026-12-29 D632 退場（改 S165）
     S115: 'release2.4', S116: 'release2.4', S117: 'release2.4',   // 2026-10-23 release2.4 粉絲管理 P0（粉絲名冊／分級設定唯讀／粉絲詳情）
     S131: 'tbd',   // 2026-10-30 使用者裁示不進 release2.4：流失風險卡的小字（分級 · 沉默 N/M 天）與 hover 完整清單，只在最終版
     S130: 'release2.4',   // 2026-10-30 使用者裁示加進：粉絲系統說明頁（fans-guide.html）
@@ -1080,6 +1082,7 @@
       state = Object.assign({}, DEFAULTS); state.pageOpts = {}; seedPageOpts(); setInspect(false);
       /* 2026-09-18 D288：電子商店的下架／封存／連動結果記在 sessionStorage（products-store 的工作階段覆蓋），Reset 一併清掉回到 seed */
       if (window.ProductsStore && window.ProductsStore.forgetSession) window.ProductsStore.forgetSession();
+      if (window.UnlockStore && window.UnlockStore.forget) window.UnlockStore.forget();   /* D630 限庫房解鎖購買的工作階段覆蓋 */
       return update();
     }
     if (act === 'reonboard') { try { localStorage.removeItem(ONBOARD_LS); } catch (e) {} showOnboarding(); return; }

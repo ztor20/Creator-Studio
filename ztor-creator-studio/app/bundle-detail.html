@@ -140,6 +140,7 @@
                  「已隱藏」是另一件事、擺第二顆，不蓋掉售罄。 -->
             <span class="badge badge--success" id="bd-status-badge"><span data-i18n="shop.status.live">Live</span></span>
             <span class="badge badge--neutral" id="bd-hidden-badge" hidden><span data-i18n="shop.status.hidden">Hidden</span></span>
+            <span class="badge badge--locked" id="bd-unlock-badge" data-feat="S163" data-unlock-badge hidden><span data-i18n="unlock.badge">Vault unlock</span></span>
             <span class="badge"><span data-i18n="bd.badge.bundle">Bundle</span></span>
           </div>
           <div class="pd-hero__head">
@@ -773,6 +774,8 @@
 <script src="js/discount-codes-store.js?v=r2.2"></script><!-- D458：優惠碼端資料 -->
 <script src="js/code-picker.js?v=r2.2"></script>
 <script src="js/events-store.js?v=r2.2"></script><!-- 2026-09-18 D292 第 3 批：活動組合包（含票券成員）的資料源，products-store 查不到 id 時合流查這裡 -->
+<script src="js/unlock-store.js?v=r2.2"></script><!-- 限庫房解鎖購買（S163，D630） -->
+<script src="js/unlock-ui.js?v=r2.2"></script>
 <script src="js/orders-store.js?v=r2.2"></script><!-- D472：換綁組合包核銷場次前的確認彈窗要列「尚未核銷的件數」（ztorOrders.pendingPickupUnits） -->
 <script src="js/purchase-limits.js?v=r2.2"></script>
 <script src="js/purchase-conds.js?v=r2.2"></script><!-- D400：純商品組合包的購買條件（D524 起沒有限時購買） --><!-- D398：組合包限購（預設取成員交集、覆寫、擋存），與商品、建立組合、活動門票共用 -->
@@ -1575,6 +1578,63 @@
       el.addEventListener('click', flip);
       el.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
     }
+    /* ── 購買條件「限庫房解鎖購買」（S163，D630；D634 併進購買條件；5.1.5.9 §2.9）──────────────────────────
+       值存在 js/unlock-store.js：電子商店組合包 'b:<id>'、活動組合包 'eb:<活動>:<id>'。 */
+    function bdUnlockKey() {
+      const U = window.UnlockStore; if (!U || !bundleModel) return null;
+      if (bundle && bundle.isEventBundle) {
+        const m = (bundleModel.members || []).find(x => x.eventId);
+        return m ? U.keyOf.eventBundle(m.eventId, bundleModel.id) : null;
+      }
+      return U.keyOf.bundle(bundleModel.id);
+    }
+    function bdLockedMembers() {
+      const U = window.UnlockStore, out = [];
+      if (!U) return out;
+      (bundleModel.members || []).forEach(m => {
+        if (m.kind === 'ticket' && m.eventId) {
+          const ev = window.ztorEvents && window.ztorEvents.get(m.eventId);
+          (m.tierIds || []).forEach(tid => {
+            if (!U.isLocked(U.keyOf.ticket(m.eventId, tid))) return;
+            const t = ev && (ev.tiers || []).find(x => x.id === tid);
+            out.push({ label: (t && (t.name || t.nameEn)) || tid, href: 'event-detail.html?id=' + encodeURIComponent(m.eventId) });
+          });
+          return;
+        }
+        const p = window.ProductsStore && window.ProductsStore.get(m.productId);
+        if (p && U.isLocked(U.keyOf.product(p.id || m.productId))) out.push({ label: p.name || m.productId, href: 'product-detail.html?id=' + encodeURIComponent(m.productId) });
+      });
+      return out;
+    }
+    /* 2026-12-29 使用者裁決：先「編輯組合」、按「儲存」才生效（5.1.5.9 §2.9 同 5.1.5.1 §2.22）。開關只改待存值
+       （UnlockUI.pendingSwitch），擋下訊息在切換當下就跳；儲存時由編輯模式那段先跑販售中提醒、再 commit。頁首標示與所在庫房看已存的值。 */
+    function bdPaintUnlock() {
+      const U = window.UnlockStore, key = bdUnlockKey();
+      const badge = document.getElementById('bd-unlock-badge'); if (badge) badge.hidden = !(U && key && U.isLocked(key));
+      if (window.bdRenderConds) window.bdRenderConds();
+      if (window.bdRefreshTixPick) window.bdRefreshTixPick();
+    }
+    window.bdPaintUnlock = bdPaintUnlock;
+    if (window.UnlockUI) {
+      const UI = window.UnlockUI;
+      const bdName = () => (bundle && bundle.name) || ((document.getElementById('bd-title') || {}).textContent || '').trim();
+      window.bdUnlockCtl = UI.pendingSwitch({
+        key: bdUnlockKey,
+        /* 關閉：還在庫房裡、或含鎖定成員就擋下；兩種同時存在時一次列出（5.1.5.9 §2.9） */
+        canOff: async () => {
+          const key = bdUnlockKey(), lm = bdLockedMembers();
+          if (window.UnlockStore.vaultsOf(key).length) { await UI.blockOff(bdName(), key, lm); return false; }
+          if (lm.length) { await UI.blockMembers(bdName(), lm); return false; }
+          return true;
+        },
+        canOn: async () => true,
+        selling: () => bundleModel.listed !== false && !bundleModel.archived && !bundleModel.draft && bundleModel.onSale !== false,
+        editable: () => { const sp = document.querySelector('.tab-panel[data-panel="settings"]'); return !!sp && sp.getAttribute('data-mode') === 'edit'; },
+        paint: bdPaintUnlock
+      });
+    }
+    bdPaintUnlock();
+    document.addEventListener('ztor:lang-changed', () => setTimeout(bdPaintUnlock, 0));
     /* 跟著活動（D293 裁決四）：含票券成員的組合包在上架卡寫出跟著哪一場、那一場現在什麼狀態；沒有票券成員時收起 */
     function syncFollowEvent() {
       const note = document.querySelector('[data-bd-follow-event]'); if (!note) return;
@@ -2005,7 +2065,14 @@
        D524（2026-11-09）：uCtx.types＝PC.UNI_TYPES（六種，沒有限時購買）；粉絲分級三種照舊掛 S82。讀數以組合包售價回推 %。 */
     const bdUni = () => !!PC && !!PC.uniOn && PC.uniOn();
     const uCtx = { capUnit: 'set', noEmpty: true, featOn: featOnB, types: PC && PC.UNI_TYPES,
-      pctReadout: c => PC.pctText(c, [window.bdFinalNow ? window.bdFinalNow() : 0]) };
+      pctReadout: c => PC.pctText(c, [window.bdFinalNow ? window.bdFinalNow() : 0]),
+      /* 限庫房解鎖購買（D634）：待存值與擋下訊息走 window.bdUnlockCtl；live＝編輯中就能加上或移除，含上架中整組唯讀時（營運動作，5.1.5.9 §2.3） */
+      vault: {
+        on: () => !!(window.bdUnlockCtl && window.bdUnlockCtl.current()),
+        toggle: () => window.bdUnlockCtl.flip(),
+        live: () => { const sp = document.querySelector('.tab-panel[data-panel="settings"]'); return !!sp && sp.getAttribute('data-mode') === 'edit' && !bundleModel.archived; },
+        body: () => window.UnlockUI ? window.UnlockUI.condBody(bdUnlockKey()) : ''
+      } };
     /* 既有資料轉換〔推導，D463 決定 5〕：改版前跟隨所含門票（或已另設）的組合包，把當下推導出來的分級與限時間寫成自己的條件；
        原本的限購值轉成「限購」條件。只做一次（_uSeeded），之後以條件清單為準。換算本體在 js/purchase-conds.js 的 legacyConds（bundle-editor 共用）。
        排程特價＝「限時折扣」條件（D467 決定 3）：同一份資料——存放處是價格階梯的排程特價欄（#bd-sale-toggle／#bd-sale-percent／
@@ -2062,12 +2129,14 @@
       return { listFrom: (listAtEl && listAtEl.value) || '', listTo: (ut && ut.getAttribute('aria-checked') === 'true' && unlistAtEl && unlistAtEl.value) || '' };
     }
     const bdTr = k => k === 'tb.err.outside' ? T('pl.err.outside', 'Outside this bundle’s listing period ({period}).') : T(k, k);
+    window.bdRenderConds = () => { try { if (bdCondsApi) { bdCondsApi.render(); bdSyncRulesSum(); } else renderLimits(); } catch (_) { /* 頁面還在初始化 */ } };
     function renderConds(hasTix, editing) {
       const box = document.querySelector('[data-bd-conds]'), host = document.querySelector('[data-bd-conds-host]');
       if (!box || !host || !PC) return;
       /* D436 決定四＋D435（5.1.5.9 §2.3）：已售出後購買條件仍可改，但含已發布活動票券的組合包上架中要先下架——
          這時進編輯也畫唯讀條件卡（不畫「新增條件」），說明由頁首「要先下架」那句交代（bdStockSync） */
-      if (editing && window.bdStockOnly && window.bdStockOnly()) editing = false;
+      const stockRO = editing && !!window.bdStockOnly && window.bdStockOnly();
+      if (stockRO) editing = false;
       if (bdUni()) {   /* D463（最終版）：所有組合包都畫七種條件 */
         bdUSeed(!!(editing && bdCondsApi && host._bdUni));
         box.hidden = false;
@@ -2080,6 +2149,9 @@
           return;
         }
         bdCondsApi = null;
+        /* 上架中進編輯：其他條件唯讀，只有「限庫房解鎖購買」可加上或移除（D634） */
+        if (stockRO) { PC.release(host); PC.mount(host, { rules: bundleModel.conds, scope: 'bundle', ctx: uCtx, locked: true, onChange: () => { bdSyncRulesSum(); renderBdSettingsOverview(); } }); return; }
+        PC.release(host);
         PC.paint(host, bundleModel.conds, 'bundle', true, uCtx);   /* 唯讀條件卡（換語言自己重畫） */
         return;
       }
@@ -2101,7 +2173,11 @@
       : (PC && !bundleModel.members.some(m => m.kind === 'ticket')) ? Object.keys(PC.periodErrs(bdOnlyTypes(bundleModel.conds, condsCtx.types), bdEt(), bdTr)).length : 0;
     /* release2.3 只看自己開放的兩種（最終版轉進來的限時折扣等不算進 release2.3 的擋存） */
     function bdOnlyTypes(r, types) { const cs = (r && r.conds) || {}, o = {}; types.forEach(k => { if (cs[k]) o[k] = cs[k]; }); return { conds: o }; }
-    window.bdLimitsText = () => bdUni() ? PC.summary(bundleModel.conds, 'set') : (PL ? PL.text(bundleModel.limits, 'set', T) : '');
+    function bdUSummary() {
+      const k = bdUnlockKey(), on = featOnB('S163') && uCtx.vault.on();
+      return PC.summary(bundleModel.conds, 'set', on && (k && window.UnlockStore.hiddenFromAll(k) ? T('unlock.hidden.title', 'Hidden from all fans for now') : true));
+    }
+    window.bdLimitsText = () => bdUni() ? bdUSummary() : (PL ? PL.text(bundleModel.limits, 'set', T) : '');
     /* 群組底部一句彙總（2026-10-21）：購買條件一句讀數＋限購。含門票＝跟隨所含門票（或另設後的設定），版本沒開 S63 時沒有這一列；純商品＝條件清單的現況 */
     function bdCondsLine() {
       const raw = bundleModel.conds || {}, cs = raw.conds || raw, parts = [];
@@ -2112,7 +2188,7 @@
       const box = document.querySelector('[data-bd-rules-sum]');
       if (!box || !PL) return;
       const hasTix = bundleModel.members.some(m => m.kind === 'ticket');
-      if (bdUni()) { box.querySelectorAll('[data-rg-sum]').forEach(el => { el.textContent = T('pc.sum', 'In effect: {buy}.').replace('{buy}', PC.summary(bundleModel.conds, 'set')); }); return; }
+      if (bdUni()) { box.querySelectorAll('[data-rg-sum]').forEach(el => { el.textContent = T('pc.sum', 'In effect: {buy}.').replace('{buy}', bdUSummary()); }); return; }
       let buy;
       if (hasTix) { const c = tbCtx(); buy = (c && featOnB('S63')) ? TB.buyLine(bundleModel, c.def, T) : null; }
       else buy = (PC && PC.usable(condsCtx)) ? bdCondsLine() : null;
@@ -2777,12 +2853,14 @@
         const tiers = (ev.tiers || []);
         exp.querySelector('[data-bd-tier-table]').innerHTML = window.ZtorTixTierTable.html({
           tiers: tiers, picked: m.tierIds || [], qty: m.qty || 1, attr: 'data-bd-tier-check', locked: !!memberEditBlock(),   /* D478：上架中、結帳中同樣鎖（原只看已售出） */
+          unlockOn: !!(window.bdUnlockCtl && window.bdUnlockCtl.current()),   /* S163：組合包沒設限庫房解鎖購買時，鎖定門票不能勾 */
           ev: ev, bundleId: bundle && bundle.id,   /* D465：剩餘張數改由 ztorEvents.tierLeftForBundle 算（扣單售鎖定、其他組合包鎖定、未鎖定格保留） */
           T: T, esc: esc, name: t => t.name || '', money: t => Number(t.price) === 0 ? T('ce.tier.free', 'Free') : tixCtx.fmtBase(tixCtx.inBase(t)),
           left: tierLeft, fmtInt: n => Number(n).toLocaleString('en-US')
         });
         if (window.applyI18n) window.applyI18n(exp);
       }
+      window.bdRefreshTixPick = () => { const ed = sp.getAttribute('data-mode') === 'edit'; renderTixExp(ed); if (ed) buildCandidates(); };   /* D634：條件「限庫房解鎖購買」一改，允許的門票與可加入的商品跟著換 */
       function applyTixPick(ids) {
         const m = tixMember(); if (!m) return;
         const ev = (EV && EV.get(tixEvent.id)) || tixEvent;
@@ -2929,8 +3007,13 @@
           seen[p.name] = true;
           const flags = store.flagsOf ? store.flagsOf(p, 'single') : { status: 'live' };
           const blocked = flags.status === 'unlisted' || flags.status === 'draft';
-          rows.push('<div class="data-list__row' + (blocked ? ' data-list__row--disabled' : '') + '"><div class="data-list__row-main"><div class="data-list__icon"><i data-lucide="package" class="ztor-icon"></i></div><div class="data-list__body"><div class="data-list__title">' + esc(p.name) + '</div><div class="data-list__meta">' + esc(p.subLabel || p.catLabel || '') + '</div></div></div>' +
-            '<div class="data-list__end data-list__end--row">' + (blocked ? '<span class="badge badge--neutral">' + esc(T('shop.status.' + flags.status, flags.status)) + '</span>' : '<button class="btn btn--outline btn--xs" type="button" data-bd-add="' + esc(key) + '" data-i18n="cb.add-item">Add</button>') + '</div></div>');
+          /* 限庫房解鎖購買（S163，D630；5.1.5.9 §2.9）：鎖定商品要本組合包也打開才能加入——列出、標鎖、不能加 */
+          const U = window.UnlockStore;
+          const uLocked = !!(U && U.isLocked(U.keyOf.product(p.id || key)));
+          const uBlock = uLocked && !(window.bdUnlockCtl && window.bdUnlockCtl.current());
+          const off = blocked || uBlock;
+          rows.push('<div class="data-list__row' + (off ? ' data-list__row--disabled' : '') + '"><div class="data-list__row-main"><div class="data-list__icon"><i data-lucide="package" class="ztor-icon"></i></div><div class="data-list__body"><div class="data-list__title">' + esc(p.name) + '</div><div class="data-list__meta">' + esc(uBlock && !blocked ? T('unlock.pick.blocked', 'Add Vault unlock only to this bundle first') : (p.subLabel || p.catLabel || '')) + '</div></div></div>' +
+            '<div class="data-list__end data-list__end--row">' + (uLocked && window.UnlockUI ? window.UnlockUI.badgeHtml() : '') + (blocked ? '<span class="badge badge--neutral">' + esc(T('shop.status.' + flags.status, flags.status)) + '</span>' : uBlock ? '' : '<button class="btn btn--outline btn--xs" type="button" data-bd-add="' + esc(key) + '" data-i18n="cb.add-item">Add</button>') + '</div></div>');
         });
         candHost.innerHTML = rows.slice(0, 8).join('');
         const none = sp.querySelector('[data-bd-no-result]'); if (none) none.hidden = rows.length > 0;
@@ -2988,8 +3071,15 @@
         if (e.target.closest('[data-bd-editmode]')) {
           const editing = sp.getAttribute('data-mode') === 'edit';
           if (editing) {
+            /* 限庫房解鎖購買（S163）：販售中這次要改成鎖定，儲存前先提醒；按取消就停在編輯態（5.1.5.9 §2.9 → 5.1.5.1 §2.22） */
+            if (window.bdUnlockCtl && window.bdUnlockCtl.needsConfirm()) {
+              const saveBtn = e.target.closest('[data-bd-editmode]');
+              window.UnlockUI.confirmSelling(false, true).then(ok => { if (ok) { window.bdUnlockCtl.confirmed = true; saveBtn.click(); } });
+              return;
+            }
             /* D458：選碼隨儲存寫回碼端的特定商品範圍（上架中鎖定時選取沒動，commit 等於原樣；D486 起沒有總開關） */
             if (window.bdCodes && window.ztorCodes) { window.bdCodes.commit(bdCodesKey, (bundle && bundle.name) || bdCodesKey); }
+            if (window.bdUnlockCtl) window.bdUnlockCtl.commit();   /* S163：按儲存才寫進 UnlockStore */
             SNAP = null; setMode(false); renderBdSettingsOverview(); bdStockSync();
           }
           else { SNAP = snapshot(); setMode(true); bdStockLockApply(); setTimeout(bdStockLockApply, 0); }   /* D438：上架中只開放上架與開賣兩節；renderTB／renderLimits 的延後重畫之後再補鎖一次 */
@@ -2998,7 +3088,7 @@
           /* D433：取消時允許的門票還原成進入編輯時的勾選（勾選框不在 snapshot 的 value 還原範圍內） */
           const tm = bundleModel.members.find(m => m.kind === 'ticket');
           if (tm && tixSnapIds && tixSnapIds.join('+') !== (tm.tierIds || []).join('+')) applyTixPick(tixSnapIds);
-          restore(SNAP); SNAP = null; if (window.bdCodes) window.bdCodes.reset(); setMode(false); renderBdSettingsOverview(); bdStockSync();
+          restore(SNAP); SNAP = null; if (window.bdCodes) window.bdCodes.reset(); if (window.bdUnlockCtl) window.bdUnlockCtl.reset(); setMode(false); renderBdSettingsOverview(); bdStockSync();
         }
         const go = e.target.closest('[data-bd-setov-go]');
         if (go && window.bdSettingsGo) { e.preventDefault(); window.bdSettingsGo(go.getAttribute('data-bd-setov-go')); }
@@ -3214,6 +3304,7 @@
          確認（標題帶品名、內文講不可復原、主鈕紅框）→ ProductsStore.remove(seed) 記進工作階段，導回電子商店的組合分頁。 */
       if (btnDelete) btnDelete.addEventListener('click', () => {
         if (!seed || !LS.canDelete || !LS.canDelete(bundleModel) || (LS.hasSales && LS.hasSales(seed))) return;
+        if (window.UnlockUI && window.UnlockUI.blockDelete(bname(), bdUnlockKey())) return;   /* 還在庫房裡不能刪除（D639） */
         if (blocksLastSellable()) { blockNotice('del'); return; }   /* D330／D331：刪除要先下架或封存，實務上走不到 */
         askConfirm({
           title: T('e-shop.remove.title', 'Delete “{n}”?').replace('{n}', bname()),

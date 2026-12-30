@@ -1399,6 +1399,7 @@
         if (withDed && resGone) vRow('od.amt.void.resreleased', 'Chargeback reserve already released', resGone, null, 'data-od-res-day="' + esc(DX.releaseDay) + '"', null, NEW);
         if (vt('paymentBackC')) vRow('od.amt.void.payback', 'Payment fee returned', vt('paymentBackC'), null, null, null, NEW);
         if (keptPayC) vRow('od.amt.void.paykept', 'Payment fee not returned', 0, 'od.amt.void.paykept.hint', 'Stays deducted above', odMoney(0), NEW);
+        if (DX.clawC) vRow('od.amt.void.clawback', 'Threshold discount returned', DX.clawC, 'od.amt.void.clawback.hint', 'The order fell below the threshold after voiding', null, NEW);   /* D633 */
         if (VS.labelBackC) vRow('od.amt.void.labelback', 'Free-shipping label cost returned', VS.labelBackC, null, null, null, NEW);
         var chargeAll = vt('fxChargeC') + (VS.shipChargeC || 0);
         if (isAdmin) {
@@ -1933,7 +1934,7 @@
       h += kv('od.void.due.total', 'Refund due', '<strong>' + esc(money(quote.dueRefundC)) + '</strong>', false, payApprox(quote.dueRefundC));
       /* 給 Admin 看這份選擇對創作者的影響（D611 第 2 項固定處理＋第 1 項的選擇）；創作者看不到這個彈窗（撤銷只有 Admin 能做） */
       h += kv('od.void.due.artist', "Change to the creator's earnings", esc((quote.artistC > 0 ? '+' : '') + money(quote.artistC)), false,
-        quote.refundWaived ? T('od.amt.void.refundwaived', 'Refund service fee waived') : T('od.void.due.artist.sub', 'Includes the refund service fee'));
+        quote.refundWaived ? T('od.amt.void.refundwaived', 'Refund service fee waived') + (quote.clawC ? ' · ' + T('od.void.due.artist.claw', 'Includes the threshold discount') : '') : quote.clawC ? T('od.void.due.artist.subclaw', 'Includes the refund service fee and the threshold discount') : T('od.void.due.artist.sub', 'Includes the refund service fee'));
       dueEl.innerHTML = h;
       /* 手動改過實際退款之後又換負擔方：不覆蓋填好的數字，但提醒應退金額變了 */
       if (!actualTouched) { actualEl.value = (Math.min(quote.dueRefundC, quote.maxRefundC) / 100).toFixed(dec); actualDue = quote.dueRefundC; }

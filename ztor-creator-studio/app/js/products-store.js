@@ -171,6 +171,8 @@
       /* 現場 QR 領取示範：簽名場次現場領取的限量收藏品。刻意保留舊的單值寫法 delivery 'qr'，
          示範 D470 舊資料原樣轉入：載入後＝現場 QR 領取、核銷場次 tpe */
       delivery: 'qr', pickupSession: 'tpe',
+      /* 購買條件（D634 示範）：限粉絲分級購買＝超級粉絲以上（同電子商店清單那一列），再加限庫房解鎖購買（js/unlock-store.js）→ 兩個都要符合 */
+      conds: { conds: { buyTier: { tier: 'superfan' } } },
       catLabel: 'Physical Merchandise', subLabel: 'Collectibles · 收藏品',
       /* 詳細規格／取貨與退貨說明（2026-09-23 · D319 補），同 zine 的形狀與理由；取貨與退貨說明改寫成
          配合現場 QR 領取＋限量手燒版一次性不可退換的脈絡，不是照抄物流版的既定文案。 */

@@ -803,8 +803,11 @@
 <script src="js/projects-store.js?v=r2.2"></script>
 <!-- 提供 window.ztorToast.queue()：發布提示排到詳情頁再顯示。 -->
 <script src="js/toast.js?v=r2.2"></script>
+<script src="js/ztor-dialog.js?v=r2.2"></script><!-- 發布前擋下（D639） -->
 <!-- 回饋套組的商品挑選器讀這支的 window.ZTOR_PRODUCTS（persona-aware 的真實商品目錄）。 -->
 <script src="js/products-store.js?v=r2.2"></script>
+<script src="js/unlock-store.js?v=r2.2"></script><!-- 限庫房解鎖購買（S163，D639）：鎖定商品不能加進方案、方案裡有鎖定商品不能發布 -->
+<script src="js/unlock-ui.js?v=r2.2"></script>
 <script src="js/bundle-editor.js?v=r2.2"></script>
 <script src="partials/date-input.js?v=r2.2"></script>
 <script src="partials/wizard-chrome.js?v=r2.2"></script>
@@ -1534,6 +1537,15 @@
      送審 submitForReview／直接發布。這個 wizard 沒有編輯已存在專案的分支（無後端、無寫入，見檔頭原型替身說明），
      永遠是新發布。 */
   function doPublishConfirmed() {
+    /* 方案裡有設了限庫房解鎖購買的商品（草稿期間才加上條件）：不能發布，列出方案與商品（S163，D639） */
+    const lockApi = type === 'fund' ? BD : type === 'preorder' ? BDP : null;
+    const lockIss = lockApi && lockApi.lockIssues ? lockApi.lockIssues() : [];
+    if (lockIss.length) {
+      window.ztorDialog.notice({ title: T('dlg.t.blocked', "Can't publish yet"),
+        body: T('unlock.publish.plans', 'These plans include items set to Vault unlock only. Remove the items, or remove the condition from them, before you publish:'),
+        items: lockIss.map(x => (x.name || T('cpp.bd.untitled', 'Untitled')) + ' — ' + x.members.join(T('unlock.sep', ', '))) });
+      return;
+    }
     if (isFilmFlow()) return submitForReview();
     const scheduled = !!document.querySelector('[data-publish="schedule"].segmented__btn--active');
     const key = scheduled ? 'cpp.publish.toast.scheduled' : 'cpp.publish.toast.now';

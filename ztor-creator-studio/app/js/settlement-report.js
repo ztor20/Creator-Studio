@@ -125,7 +125,7 @@
   function shareOf(o, keep, per) {
     var O = window.ztorOrders, DX = O.deductOf(o), S = DX.split;
     per = per || periodOf();
-    var out = { rows: [], salesC: 0, platformC: 0, paymentC: 0, reserveC: 0, refundC: 0, chargeC: 0, releaseC: 0, waived: false, DX: DX };
+    var out = { rows: [], salesC: 0, platformC: 0, paymentC: 0, reserveC: 0, refundC: 0, chargeC: 0, clawC: 0, releaseC: 0, waived: false, DX: DX };
     S.rows.forEach(function (r) {
       if (!keep(r.item)) return;
       var line = DX.voidLines.filter(function (l) { return l.item === r.item; })[0] || null;
@@ -143,6 +143,7 @@
       if (DX.has) out.refundC += q.refundFeeC;
       if (DX.has && line.released) out.reserveC += r.reserveC;   /* D625：早就釋出，預扣留著（釋出另列一行），撤銷不再退 */
       out.chargeC += q.fxChargeC;
+      out.clawC += q.clawC;   /* D633：扣回的滿額折抵還給藝人 */
       if (q.refundWaived) out.waived = true;
     });
     return out;
@@ -157,7 +158,7 @@
     }, 0);
   }
   /* 以前的期間成交、本期才撤銷的品項（D624）。金額＝對藝人收入的影響：
-     −撤銷金額 ＋ 退回的平台費、準備金（已釋出的不退）、支付費 − 藝人負擔的換匯手續費與運費 − 退款服務費 ＋ 退回的免運出貨單成本。
+     −撤銷金額 ＋ 退回的平台費、準備金（已釋出的不退）、支付費 − 藝人負擔的換匯手續費與運費 − 退款服務費 ＋ 退回的免運出貨單成本 ＋ 退回的滿額折抵（D633）。
      withShip＝這份報表負責這張訂單的運費與出貨單成本。回傳 { rows: [同 shareOf], adjC } */
   function lateVoids(o, keep, per, withShip) {
     var out = { rows: [], adjC: 0 };
@@ -168,7 +169,7 @@
       var r = DX.split.rows.filter(function (x) { return x.item === l.item; })[0], q = l.q;
       out.rows.push({ r: r, voided: true, line: l });
       if (!DX.split.charged) return;
-      out.adjC += -q.paidC + q.platformC + q.paymentBackC - q.fxChargeC + (DX.has ? (l.released ? 0 : q.reserveC) - q.refundFeeC : 0);
+      out.adjC += -q.paidC + q.platformC + q.paymentBackC - q.fxChargeC + q.clawC + (DX.has ? (l.released ? 0 : q.reserveC) - q.refundFeeC : 0);
     });
     if (withShip) out.adjC -= shipChargeOf(DX, per.has);
     if (withShip && feat('O47')) out.adjC += wipedLabel(o, DX, per.has);
@@ -206,22 +207,22 @@
     return Object.keys(ids).length;
   }
   function lineFor(fees, o) {
-    return fees.byOrder[o.id] || (fees.byOrder[o.id] = { salesC: 0, platformC: 0, paymentC: 0, reserveC: 0, refundC: 0, chargeC: 0, labelC: 0, releaseC: 0, lateC: 0, waived: false, netC: 0 });
+    return fees.byOrder[o.id] || (fees.byOrder[o.id] = { salesC: 0, platformC: 0, paymentC: 0, reserveC: 0, refundC: 0, chargeC: 0, clawC: 0, labelC: 0, releaseC: 0, lateC: 0, waived: false, netC: 0 });
   }
   function newFees(netLabel) {
-    return { platform: 0, payment: 0, reserve: 0, refund: 0, label: 0, charge: 0, release: 0, late: 0, platRates: {}, payRates: {}, netLabel: netLabel, byOrder: {} };
+    return { platform: 0, payment: 0, reserve: 0, refund: 0, label: 0, charge: 0, claw: 0, release: 0, late: 0, platRates: {}, payRates: {}, netLabel: netLabel, byOrder: {} };
   }
   function addShare(fees, o, sh, extra) {
     extra = extra || {};
     fees.platform += sh.platformC; fees.payment += sh.paymentC; fees.reserve += sh.reserveC;
-    fees.refund += sh.refundC; fees.charge += sh.chargeC + (extra.chargeC || 0); fees.label += extra.labelC || 0;
+    fees.refund += sh.refundC; fees.charge += sh.chargeC + (extra.chargeC || 0); fees.label += extra.labelC || 0; fees.claw += sh.clawC;
     sh.rows.forEach(function (x) { if (!x.voided && x.r.item.feePct != null && x.r.paidC > 0) fees.platRates[x.r.item.feePct] = 1; });
     if (sh.paymentC) fees.payRates[PAY_RATE] = 1;
     /* 逐張訂單的組成（驗收與除錯用；不進 Excel） */
     var b = lineFor(fees, o);
     b.salesC += sh.salesC; b.platformC += sh.platformC; b.paymentC += sh.paymentC; b.reserveC += sh.reserveC;
-    b.refundC += sh.refundC; b.chargeC += sh.chargeC + (extra.chargeC || 0); b.labelC += extra.labelC || 0; b.waived = b.waived || sh.waived;
-    b.netC = b.salesC - b.platformC - b.paymentC - b.reserveC - b.refundC - b.chargeC - b.labelC + b.releaseC + b.lateC;
+    b.refundC += sh.refundC; b.chargeC += sh.chargeC + (extra.chargeC || 0); b.labelC += extra.labelC || 0; b.clawC += sh.clawC; b.waived = b.waived || sh.waived;
+    b.netC = b.salesC - b.platformC - b.paymentC - b.reserveC - b.refundC - b.chargeC - b.labelC + b.clawC + b.releaseC + b.lateC;
   }
   function addPlus(fees, o, releaseC, lateC) {
     if (!releaseC && !lateC) return;
@@ -260,6 +261,8 @@
     rows.push([B('Less:')]);
     var netC = totalC;
     less.forEach(function (l) { rows.push([l[0], cur, -money(l[1])]); netC -= l[1]; });
+    /* D633：期間內成交又撤銷，扣回的滿額折抵還給藝人；有值才列 */
+    if (fees.claw) { rows.push(['Threshold discount returned', cur, money(fees.claw)]); netC += fees.claw; }
     /* D624：以前的期間成交、本期撤銷的影響合計，有值才列；D625：期間內釋出的準備金，沒有寫 0 */
     if (fees.late || fees.hasLate) { rows.push(['Voids of earlier-period sales', cur, money(fees.late)]); netC += fees.late; }
     if (feat('S162')) { rows.push(['Chargeback reserve released', cur, money(fees.release)]); netC += fees.release; }
