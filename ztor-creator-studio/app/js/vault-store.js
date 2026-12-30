@@ -67,10 +67,11 @@
         { id: "album",   created: "2026-05-02", rate: [0.86, 0.58, 0.24, 0.07],       label: { en: "Kowloon After Dark OST — digital download",   zh: "九龍夜行 原聲帶 數位下載" } },
         { id: "hoodie",  created: "2026-08-21", rate: [0.54, 0.29, 0.09, 0.02],       label: { en: "Kowloon After Dark hoodie",                  zh: "九龍夜行 連帽外套" } },
         { id: "movie",   created: "2026-10-21", rate: [0.71, 0.38, 0.14, 0.04],       label: { en: "Pirate Queen — Behind the Scenes",                  zh: "巡迴紀錄片" } },
+        /* event＝這張票券屬於 events-store 的哪一場活動：與商品獎勵的門票（et:<活動>:<票種>）互斥時用（D630）。 */
         /* 2026-11-02（D497）：「購買過」＝藝人電商既有商品與票券。票券的 cap＝events-store 該場的售出張數。
            ticket:true 的選項不進商城消費任務的「指定商品」（那裡只收商品）。 */
-        { id: "t-signing-taipei", created: "2026-09-05", ticket: true, cap: 118, w: [0.9, 0.55, 0.14, 0.03], label: { en: "Ticket · Album signing — Taipei", zh: "票券 · 專輯簽名會 · 台北" } },
-        { id: "t-lrh-watchback",  created: "2026-10-08", ticket: true, cap: 38,  w: [0.8, 0.5, 0.2, 0.05],  label: { en: "Ticket · LOVE·RAGE·HOPE Taichung watch-back party", zh: "票券 · LOVE·RAGE·HOPE 台中回顧 Watch Party" } }
+        { id: "t-signing-taipei", event: "album-signing-taipei", created: "2026-09-05", ticket: true, cap: 118, w: [0.9, 0.55, 0.14, 0.03], label: { en: "Ticket · Album signing — Taipei", zh: "票券 · 專輯簽名會 · 台北" } },
+        { id: "t-lrh-watchback",  event: "lrh-taichung-watchback", created: "2026-10-08", ticket: true, cap: 38,  w: [0.8, 0.5, 0.2, 0.05],  label: { en: "Ticket · LOVE·RAGE·HOPE Taichung watch-back party", zh: "票券 · LOVE·RAGE·HOPE 台中回顧 Watch Party" } }
       ]
     },
     backed: {
