@@ -7,7 +7,7 @@
      details, customs, countries   三個掛載點（元素）
      shipNote                      沒有寄件地址時的提示位置（元素，選填）
      data                          起始資料（ztorShipping.blank() 或 ofProduct()）
-     multi() / price() / ship()    是否多選項／單件售價數字／有沒有勾物流配送
+     multi() / price() / ship()    是否多選項／單件售價數字／是不是物流配送
      onChange(key)
    }) → { get, set, paint, setReadonly, okBasics, okCustoms, okCountries, valid(show), needCustoms }
    出貨地址選單最後一列「新增出貨地址」開 partials/ship-address-modal.js（與商店設定同一份表單與清單，D597）。

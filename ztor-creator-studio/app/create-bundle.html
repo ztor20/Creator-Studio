@@ -5,6 +5,7 @@
 <title>Create bundle · Ztor Creator Studio</title>
 <script src="js/theme.js?v=r2.2"></script>
 <link rel="stylesheet" href="ds-components/_tokens.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/info-banner.css?v=r2.2"><!-- D637：分包常駐提示 -->
 <link rel="stylesheet" href="ds-components/toast.css?v=r2.2"><!-- D601：分包浮動通知 -->
 <link rel="stylesheet" href="ds-components/fonts.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/button.css?v=r2.2">
@@ -201,6 +202,8 @@
         <h3 class="form-section__title" data-i18n="cb.sec.members">What’s in it</h3>
       </div>
       <div class="stack">
+        <!-- D637：分成兩個以上包裹時常駐，跟浮動通知同一句話（notifyParcels() 填字、切換） -->
+        <div class="info-banner" role="note" data-feat="O44" data-cb-parcels hidden><i data-lucide="truck" class="ztor-icon info-banner__icon"></i><span data-cb-parcels-text></span></div>
         <!-- 組合物表（member-table）：票券列（一場活動）＋商品列在同一張；票券列可展開（最左箭頭與名稱下的文字同步）。
              票券列與展開區是頁面上的固定 markup（renderTierTable／renderTixRow 填值）；商品列由 renderItems() 畫進 [data-cb-items-table]。 -->
         <div class="member-table member-table--no-left" data-cb-members>
@@ -1322,23 +1325,28 @@
     if (off && lockBody && !lockBody.hidden) { setLockOn(false); if (typeof syncBundleSw === 'function') syncBundleSw(); }
   }
   /* D601（2026-12-22）：成員出貨地點不同時，用浮動通知（toast）一句話講完幾個出貨地點、幾個包裹、幾筆運費。
-     出貨地點組合變了才再跳一次；開頁時已是分包狀態不跳（地點已標在各成員列，D600）。 */
+     出貨地點組合變了才再跳一次；開頁時已是分包狀態不跳。
+     D637（2026-12-30）：同一句話也常駐在「組合內容」標題下方，分包狀態在就一直顯示。 */
   let parcelSig = null;
   function notifyParcels() {
     const S = window.ztorShipping;
-    const b = S && window.ztorDevState && S.on() ? S.bundle(productMembers().map(m => products[m.productId]).filter(Boolean)) : { parcels: 0, names: [] };
-    const sig = b.parcels > 1 ? b.names.slice().sort().join('|') : '';
+    const b = S && window.ztorDevState && S.on() ? S.bundle(productMembers().map(m => products[m.productId]).filter(Boolean)) : { parcels: 0, from: [], names: [] };
+    const sig = b.parcels > 1 ? b.from.slice().sort().join('|') : '';
+    const msg = sig ? T('ps.bundle.parcels', '').replace('{from}', b.names.join(T('ps.bundle.from.sep', '、'))).replace(/\{n\}/g, b.parcels) : '';
+    const box = document.querySelector('[data-cb-parcels]');
+    if (box) { box.hidden = !msg; box.querySelector('[data-cb-parcels-text]').textContent = msg; }
     const first = parcelSig === null;
     if (sig === parcelSig) return;
     parcelSig = sig;
     if (first || !sig || !window.ztorToast) return;
-    window.ztorToast.show(T('ps.bundle.parcels', '').replace('{from}', b.names.join(T('ps.bundle.from.sep', '、'))).replace(/\{n\}/g, b.parcels), { hold: 6000 });
+    window.ztorToast.show(msg, { hold: 6000 });
   }
+  document.addEventListener('i18n:applied', notifyParcels);
   function recompute() {
     syncEvLockGate();   // D551
     /* 可售套數＝ListingState.bundleQty() */
     refreshAlloc();
-    /* 相容性提示（顯示層）：清單下方只留含票券；限量與多選項標在成員列（D600），分包改浮動通知（D601） */
+    /* 相容性提示（顯示層）：清單下方只留含票券；限量與多選項標在成員列（D600），分包寫在標題下方並跳浮動通知（D601、D637） */
     renderCbPickup();   /* D471：取貨與核銷區跟著成員重畫 */
     if (notesEl) {
       let notes = '';
@@ -1346,7 +1354,7 @@
       if (ticketMember()) notes += '<div class="field__hint field__hint--fact" data-i18n="cb.note.tickets">' + esc(T('cb.note.tickets', '')) + '</div>';
       notesEl.innerHTML = notes;
     }
-    notifyParcels();   /* D601：分包改用浮動通知，不再寫在清單下方 */
+    notifyParcels();   /* D601＋D637：浮動通知，並常駐在標題下方 */
     /* 組合物表：票券列與表頭／空狀態（商品列在 renderItems） */
     renderTixRow();
     /* 價格階梯（2026-10-12 改版）：每一列右邊＝算到這一步的價；價格不是單一值時主價格下方加區間小字（D402） */

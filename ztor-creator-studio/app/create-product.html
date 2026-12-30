@@ -44,7 +44,7 @@
 <link rel="stylesheet" href="ds-components/limit-set.css?v=r2.2"><!-- D398：限購（js/purchase-limits.js）；D427 起只剩每人總限購 -->
 <link rel="stylesheet" href="ds-components/cond-list.css?v=r2.2"><!-- D463（最終版 S105）：購買條件清單（js/purchase-conds.js） -->
 <link rel="stylesheet" href="ds-components/ticket-tier-card.css?v=r2.2"><!-- D463：條件卡內的 .rule-row（同建立組合、組合包細節） -->
-<link rel="stylesheet" href="ds-components/checkbox.css?v=r2.2"><!-- D470：取貨方式改勾選（.control-row--check 右側的 .zcheck__control） -->
+<link rel="stylesheet" href="ds-components/checkbox.css?v=r2.2"><!-- 寄送國家、購買時索取收貨地址的勾選框 -->
 <link rel="stylesheet" href="ds-components/stack.css?v=r2.2">   <!-- 2026-09-04：折扣區的 .stack--tight 一直沒有這支 CSS，gap 是 0（使用者回報「要有間距」）-->
 <link rel="stylesheet" href="ds-components/form-grid.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/card-group.css?v=r2.2"><!-- D360：詳細規格上下兩段的小標（.group-title／.group-desc） -->
@@ -649,7 +649,7 @@
     <!-- §4.1 F15 物流資料 Shipping details（僅實體；步驟 1）· spec 5.1.5.2 F15 / D470（2026-10-22）。
          取貨方式（F4）整區移到步驟 2「上架與販售」；這裡只留商品本身的物流資料——不管怎麼交付都一樣，組合包也可繼承。
          不含 O44 的舊版只常駐重量，出貨分類／尺寸／寄件地收進「顯示更多」（D145，2026-07-21 使用者裁示；field-more.js 有值即展開）。
-         重量的必填條件看步驟 2 的勾選：勾了物流配送才標＊、才列入就緒檢查（進入步驟 3 時擋，D464 補充裁決一）。 -->
+         重量的必填條件看步驟 2 的取貨方式：物流配送才標＊、才列入就緒檢查（進入步驟 3 時擋，D464 補充裁決一）。 -->
     <section class="form-section form-section--outlined" data-form-step="1" data-cp-show="physical" data-cp-ship-sec>
       <div class="form-section__head">
         <h3 class="form-section__title" data-i18n="cp.ship.title">Shipping details</h3>
@@ -696,7 +696,7 @@
       </div>
     </section>
 
-    <!-- §4.1 F16 海關資料（僅實體；步驟 1）· D582 · O44：勾了物流配送、而且寄送國家有出貨國以外的地方才必填 -->
+    <!-- §4.1 F16 海關資料（僅實體；步驟 1）· D582 · O44：取貨方式是物流配送、而且寄送國家有出貨國以外的地方才必填 -->
     <section class="form-section form-section--outlined" data-form-step="1" data-cp-show="physical" data-cp-customs-sec data-feat="O44">
       <div class="form-section__head">
         <h3 class="form-section__title" data-i18n="ps.customs.title">Customs details</h3>
@@ -897,40 +897,45 @@
     </section>
 
     <!-- §4.1 F4 取貨方式 Delivery method（僅實體；步驟 2，開賣設定之後、購買條件之前）· spec 5.1.5.2 F4 / D470（2026-10-22）。
-         二選一改成勾選：物流配送、現場 QR 領取或兩者，至少一種；新建預設勾物流配送〔推導〕。買家下單時從勾的方式裡自己選。
-         勾了現場 QR 領取才出現核銷場次：選一個既有場次（單售商品只屬於一個場次，D339／D471），或下拉底部「建立場次」開共用彈窗；
-         不必已選場次（可事後加入〔推導〕）。每一列是 .control-row--check（整列是 <label>，點哪裡都勾得到）。
+         D636（2026-12-30）：物流配送、現場 QR 領取二選一（墓碑：D470 的勾選列 #cp-dl-ship／#cp-dl-qr）；新建預設物流配送〔推導〕。
+         兩張並排卡同上架設定、開賣設定；選了哪一種，下面的線框盒就只放那一種的設定。
+         現場 QR 領取：選一個既有場次（單售商品只屬於一個場次，D339／D471），或下拉底部「建立場次」開共用彈窗；不必已選場次（可事後加入〔推導〕）。
          取貨與退貨說明（D291）跟著取貨方式放這一步〔推導〕，兩種方式共用同一欄。
          兩個版本（最終版／release2.3）都在這個位置：之後才接購買條件（S105）或折扣設定（feat-off S105）與優惠碼。 -->
     <section class="form-section form-section--outlined" data-form-step="2" data-cp-show="physical" data-cp-delivery-sec>
       <div class="form-section__head">
         <h3 class="form-section__title" data-i18n="cp.delivery.title">Delivery method</h3>
-        <p class="form-section__sub" data-i18n="cp.delivery.sub">Tick at least one. Buyers choose at checkout.</p>
+        <p class="form-section__sub" data-i18n="cp.delivery.sub">Pick one. Every buyer receives this item the same way.</p>
       </div>
-      <div class="control-group" id="cp-delivery">
-        <label class="control-row control-row--check">
-          <span>
-            <span class="control-row__main" data-i18n="cp.delivery.shipping">Shipping</span>
-            <span class="control-row__sub" data-feat-off="O44" data-i18n="cp.delivery.subsidy">Closed Beta: the platform subsidizes shipping fees.</span>
-          </span>
-          <span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="cp-dl-ship" checked><span class="zcheck__box"></span></span>
-        </label>
-        <!-- D582 · O44：寄送國家跟著物流配送；商店還沒有完整的出貨地址時不能勾物流配送，直接給去設定的連結 -->
-        <div class="control-group__body" data-feat="O44" data-cp-ps-body>
-          <div data-cp-ps-countries></div>
-          <p class="field__error" data-cp-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#shipping" data-i18n="ps.noaddr.link">Open store settings</a></p>
+      <div class="lctl" id="cp-delivery">
+        <div class="lctl__row">
+          <div class="segmented radio-cards" role="radiogroup" data-i18n-aria-label="cp.delivery.title" aria-label="Delivery method">
+            <button class="segmented__btn segmented__btn--active" type="button" role="radio" aria-checked="true" data-cp-dl="ship">
+              <span class="radio-card__text">
+                <span class="radio-card__title" data-i18n="cp.delivery.shipping">Shipping</span>
+                <span class="radio-card__sub" data-feat="O44" data-i18n="cp.delivery.ship.sub">Sent to the buyer’s address.</span>
+                <span class="radio-card__sub" data-feat-off="O44" data-i18n="cp.delivery.subsidy">Closed Beta: the platform subsidizes shipping fees.</span>
+              </span>
+            </button>
+            <button class="segmented__btn" type="button" role="radio" aria-checked="false" data-cp-dl="qr">
+              <span class="radio-card__text">
+                <span class="radio-card__title" data-i18n="cp.delivery.qr">QR code pickup</span>
+                <span class="radio-card__sub" data-i18n="cp.delivery.qr.sub">Buyers collect on site; staff scan each item's own QR.</span>
+              </span>
+            </button>
+          </div>
+          <!-- D581 · O44：商店還沒有完整的出貨地址時，物流配送不能選；說明在卡片下方，直接給去設定的連結 -->
+          <p class="field__hint" data-feat="O44" data-cp-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#shipping" data-i18n="ps.noaddr.link">Open store settings</a></p>
+          <p class="field__error" data-cp-delivery-err hidden data-i18n="cp.delivery.err">Choose a delivery method.</p>
         </div>
-        <label class="control-row control-row--check">
-          <span>
-            <span class="control-row__main" data-i18n="cp.delivery.qr">QR code pickup</span>
-            <span class="control-row__sub" data-i18n="cp.delivery.qr.sub">Buyers collect on site; staff scan each item's own QR.</span>
-          </span>
-          <span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="cp-dl-qr"><span class="zcheck__box"></span></span>
-        </label>
+        <!-- D582 · O44：寄送國家，選物流配送時才有 -->
+        <div class="control-group control-group--plain lctl__derived" data-feat="O44" data-cp-ps-body>
+          <div data-cp-ps-countries></div>
+        </div>
         <!-- 現場 QR 領取的核銷場次（D111 串接核銷與領點）：單售商品只屬於一個場次（D339，D471 保留——D470 一度改成可加入多場，已撤回）。
              選既有場次，或下拉最底下「建立場次」開共用彈窗；不必已選場次（可事後加入〔推導〕）。
              說明併在標籤底下、選了場次就在下面列出地點／時間／狀態／入口（2026-09-11 使用者指示的寫法，沿用）。 -->
-        <div class="control-group__body" data-cp-qr-body hidden>
+        <div class="control-group control-group--plain lctl__derived" data-cp-qr-body hidden>
           <div class="field">
             <div class="field__label" data-i18n="cp.delivery.session">Redemption session</div>
             <div class="field__hint" data-i18n="cp.delivery.session.desc">Pick an existing session or create one — this item joins that session's pickup list. Each item gets its own pickup QR in the buyer's ztor account; staff scan items one at a time at the session, and sessions, the scanner and redemption records live in Redemption & points.</div>
@@ -949,21 +954,20 @@
             </div>
           </div>
         <!-- 2026-12-17（D570，5.1.5.2 F4；S156 🟣 release2.4）：現場 QR 領取的「購買時索取粉絲收貨地址」，預設勾。
-             比照活動電子門票的 #ce-ship-addr（D550，那邊預設不勾）。在 data-cp-qr-body 裡，跟著現場 QR 領取的勾選出現。 -->
-        <div class="field mt-16" data-feat="S156">
+             比照活動電子門票的 #ce-ship-addr（D550，那邊預設不勾）。在 data-cp-qr-body 裡，選現場 QR 領取時出現。 -->
+        <div class="field" data-feat="S156">
           <label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="cp-collect-addr" checked><span class="zcheck__box"></span></span><span class="zcheck__label" data-i18n="cp.delivery.addr">Ask for the fan's shipping address at checkout</span></label>
-          <p class="field__hint" data-i18n="cp.delivery.addr.hint">Fans who pick up on site must enter an address, so anything not collected can be shipped instead.</p>
+          <p class="field__hint" data-i18n="cp.delivery.addr.hint">Fans must enter an address, so anything not collected can be shipped instead.</p>
         </div>
         </div>
       </div>
-      <p class="field__error" data-cp-delivery-err hidden data-i18n="cp.delivery.err">Tick at least one.</p>
 
-      <!-- 取貨與退貨說明（2026-09-18 使用者裁決 D291）：物流配送與現場 QR 領取共用同一格，放在勾選之外、區塊底部。
+      <!-- 取貨與退貨說明（2026-09-18 使用者裁決 D291）：物流配送與現場 QR 領取共用同一格，放在選項之外、區塊底部。
            選填、短文字；內容進買家端商品頁的「取貨與退換」段，屬可翻譯文案欄位（進發布前預覽 publish-stage 的 fields）。
            與場次層的取貨說明（D244）是不同東西——那份是現場指示，這份是商品規則。 -->
       <div class="field mt-16">
         <div class="field__label" data-i18n="cp.delivery.returns">Pickup &amp; returns</div>
-        <div class="field__hint" data-i18n="cp.delivery.returns.hint">Shown on the product page for both shipping and on-site pickup. Optional — leave blank to hide the section.</div>
+        <div class="field__hint" data-i18n="cp.delivery.returns.hint">Shown on the product page. Optional — leave blank to hide the section.</div>
         <textarea class="textarea" id="cp-delivery-returns" rows="3" maxlength="200" placeholder="e.g. Ready within 3–5 business days. Exchanges accepted within 7 days of delivery, unworn and with tags attached." data-i18n-placeholder="cp.delivery.returns.ph"></textarea>
       </div>
     </section>
@@ -1161,7 +1165,7 @@
   const T = (k, fb) => (window.i18nT ? window.i18nT(k) : null) || fb;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const assets = {};                              // 模擬已上傳的素材
-  const state = { type: 'physical', varMode: 'single', edition: 'unlimited', unl: false, tag: false, lock: false, sku: false, ship: true, qr: false, limitOn: false };   /* D470：取貨方式改勾選（ship／qr 各自一格，新建預設勾物流配送〔推導〕） */
+  const state = { type: 'physical', varMode: 'single', edition: 'unlimited', unl: false, tag: false, lock: false, sku: false, ship: true, qr: false, limitOn: false };   /* D636：取貨方式二選一（ship／qr 至多一個為真，新建預設勾物流配送〔推導〕） */
   /* 服飾配件的分類與系統屬性（D360 · S70）：與 products-store 的 category／subCategory／audience／attrs 同形，
      值一律是 window.ztorApparel 的 key（不存顯示字）。customSpecs 沿用 #spec-rows 的逐列 DOM。 */
   const apparel = { category: '', sub: '', audience: '', attrs: {} };
@@ -1555,7 +1559,7 @@
         if (state.lock) a.push({ id: 'lock', labelKey: 'cp.qc.lock', step: CP_STEP.stock, k: 'Stock on sale ≤ stock', done: () => lockOk() });
       }
       a.push({ id: 'specs', labelKey: 'cp.qc.specs', step: CP_STEP.specs, k: 'Specifications', done: () => specCount() >= 1 });   /* D466：硬性必填（進第三步時擋），所在的「商品資訊」節在本頁大綱裡跟著算必填 */
-      /* D470（5.1.5.2 §4.6〔推導〕）：取貨方式至少勾一種；勾了物流配送要有重量。兩項都列在第二步、進入第三步時擋 */
+      /* D470（5.1.5.2 §4.6〔推導〕）：取貨方式必選一種（D636）；物流配送要有重量。兩項都列在第二步、進入第三步時擋 */
       a.push({ id: 'delivery', labelKey: 'cp.qc.delivery', step: CP_STEP.delivery, k: 'Delivery method', done: () => state.ship || state.qr });
       if (state.ship && cpShipOn()) {
         a.push({ id: 'countries', labelKey: 'ship.to.title', step: CP_STEP.delivery, k: 'Ships to', done: () => cpShip.okCountries() });
@@ -1736,7 +1740,7 @@
       ...(state.type === 'physical' ? {
         delivery: ['ship', 'qr'].filter(k => state[k]),
         pickupSession: state.qr ? (((document.getElementById('cp-pickup-session') || {}).value) || null) : null,
-        /* D570：只在勾了現場 QR 領取、S156 在版本內時才算數 */
+        /* D570：只在選現場 QR 領取、S156 在版本內時才算數 */
         collectAddr: state.qr && (!window.ztorDevState || !window.ztorDevState.featInVersion || window.ztorDevState.featInVersion('S156')) && !!(document.getElementById('cp-collect-addr') || {}).checked
       } : {}),
       ...(state.type === 'physical' && cpShipOn() ? { shipping: Object.assign(cpShip.get(), cpShip.get().perVariant ? { variantKg: Object.fromEntries(currentCombos().map(k => [k, (varData[k] || {}).weight || ''])) } : {}) } : {}),   /* D582 */
@@ -2159,10 +2163,9 @@
      墓碑：D248 的 .pdp-pv 逐塊綁定（bindText／renderPvCat／renderPvGallery／renderPvVariants／renderPvDelivery／
      renderPvPriceExtras）整段退場；改用「預覽與發布」那一步同一支渲染器與 model，經 partials/fan-phone.js 畫進 [data-cp-phone]。
      全頁畫面開著時右欄是收起的，不畫。 */
-  /* D470：兩種都勾＝「物流配送或現場 QR 領取」（買家下單時自己選）；只勾一種照那一種；都沒勾時照預設的物流配送寫（就緒檢查會擋）。
+  /* D636：照選的那一種寫；都沒選（沒有出貨地址）時照預設的物流配送寫（就緒檢查會擋）。
      粉絲商品頁 model（buildFanProductModel）的交付說明用這支，所以留著。 */
   function pvDeliveryKey() {
-    if (state.ship && state.qr) return { key: 'cp.pv.both', fallback: 'Shipping or on-site QR pickup' };
     if (state.qr) return { key: 'cp.pv.qr', fallback: 'On-site QR pickup' };
     return { key: 'cp.delivery.shipping', fallback: 'Shipping' };
   }
@@ -2346,9 +2349,17 @@
     edSwitch.addEventListener('click', toggleEdition);
     edSwitch.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleEdition(); } });
   }
-  /* D470 取貨方式勾選（5.1.5.2 F4，步驟 2）：勾了現場 QR 領取才出現核銷場次；都沒勾就地紅字「至少勾一種」，
-     就緒檢查同一條（進入步驟 3 時擋）。重量欄的＊與說明跟著物流配送的勾選（重量欄在步驟 1，F15）。 */
+  /* D636 取貨方式二選一（5.1.5.2 F4，步驟 2）：state.ship／state.qr 至多一個為真。選了現場 QR 領取才出現核銷場次；
+     商店沒有完整出貨地址時物流配送不能選、也不預選，兩個都是 false，就緒檢查「請選一種取貨方式」擋進步驟 3。
+     重量欄的＊與說明跟著是不是物流配送（重量欄在步驟 1，F15）。 */
+  function setDelivery(k) { state.ship = k === 'ship'; state.qr = k === 'qr'; }
   function syncDelivery() {
+    syncDeliveryAddr();
+    document.querySelectorAll('[data-cp-dl]').forEach(b => {
+      const on = !!state[b.dataset.cpDl];
+      b.classList.toggle('segmented__btn--active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
     const body = document.querySelector('[data-cp-qr-body]');
     if (body) body.hidden = !state.qr;
     const err = document.querySelector('[data-cp-delivery-err]');
@@ -2356,20 +2367,22 @@
     const req = document.querySelector('[data-cp-weight-req]');
     if (req) req.hidden = !state.ship;
     const hint = document.querySelector('[data-cp-weight-hint]');
-    if (hint) hint.hidden = state.ship;   /* 沒勾物流配送時才說明「物流配送時必填」；勾了就由＊表達 */
+    if (hint) hint.hidden = state.ship;   /* 不是物流配送時才說明「物流配送時必填」；是的話由＊表達 */
     syncCpShip();
   }
-  /* D582（O44）：商店沒有完整的出貨地址就不能勾物流配送；寄送國家只在勾了物流配送時出現；
-     「不同選項重量不同」開著才有重量欄（表格掛 --weight）。 */
+  /* D581（O44）：商店沒有完整的出貨地址就不能選物流配送 */
+  function syncDeliveryAddr() {
+    if (!cpShip) return;
+    const locked = cpShipOn() && !window.ztorShipping.ready(), b = document.querySelector('[data-cp-dl="ship"]');
+    if (b) b.disabled = locked;
+    if (locked && state.ship) setDelivery(null);
+    else if (!locked && !state.ship && !state.qr) setDelivery('ship');   /* 補上地址、還沒改選現場領取：回到物流配送〔推導〕 */
+  }
+  /* D582（O44）：寄送國家只在選物流配送時出現；「不同選項重量不同」開著才有重量欄（表格掛 --weight）。 */
   function syncCpShip() {
     if (!cpShip) return;
-    const on = cpShipOn(), ready = window.ztorShipping.ready(), cb = document.getElementById('cp-dl-ship');
-    if (cb) {
-      cb.disabled = on && !ready;
-      if (on && !ready && cb.checked) { cb.checked = false; state.ship = false; const er = document.querySelector('[data-cp-delivery-err]'); if (er) er.hidden = state.qr; }
-    }
-    document.querySelector('[data-cp-ps-body]').hidden = !(state.ship || !ready);
-    document.querySelector('[data-cp-ps-countries]').hidden = !state.ship;
+    const on = cpShipOn();
+    document.querySelector('[data-cp-ps-body]').hidden = !state.ship;
     const tbl = document.getElementById('cp-var-table');
     if (tbl) tbl.classList.toggle('variant-table--weight', on && !!cpShip.get().perVariant);
     cpShip.paintState();
@@ -2388,13 +2401,8 @@
     },
     onChange: k => { if (k === 'kg' && cpShip && cpShip.get().perVariant) renderVariants(); syncCpShip(); refresh(); }
   });
-  window.addEventListener(window.ztorShipping.EVENT, () => { syncCpShip(); refresh(); });
-  [['cp-dl-ship', 'ship'], ['cp-dl-qr', 'qr']].forEach(([id, k]) => {
-    const cb = document.getElementById(id);
-    if (!cb) return;
-    state[k] = cb.checked;
-    cb.addEventListener('change', () => { state[k] = cb.checked; syncDelivery(); refresh(); });
-  });
+  window.addEventListener(window.ztorShipping.EVENT, () => { syncDelivery(); refresh(); });
+  document.querySelectorAll('[data-cp-dl]').forEach(b => b.addEventListener('click', () => { setDelivery(b.dataset.cpDl); syncDelivery(); refresh(); }));
   /* 折扣設定／上架設定的開關→揭示欄位（spec 5.1.5.2 §4.4 F13 / §4.6 · D144）。
      POPCORN 定價單位切換已隨原價一併移除（D144），原 syncPriceUnit 邏輯退場。 */
   function wireReveal(toggleId, fieldsSel) {
