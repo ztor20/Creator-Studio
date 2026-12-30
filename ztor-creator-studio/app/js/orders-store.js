@@ -264,15 +264,16 @@
         }
       ],
       /* 折抵示範（2026-09-15 D274／D275 建，2026-09-17 D278 改基準）：粉絲分級折扣
-         Super Fans 折 58 × 5% ＝2.90、優惠碼 SUMMER25 折 $10、平台滿額折扣再折 $5——
-         三項在畫面各列一行，但平台費看「所有折扣算完後的品項實付」：40.10 × 15%
+         Super Fans 折 58 × 5% ＝2.90、優惠碼 SUMMER25 折 $15（release2.4 沒有平台滿額折扣，D647）——
+         兩項在畫面各列一行，但平台費看「所有折扣算完後的品項實付」：40.10 × 15%
          ＝6.015 → 6.02（D278 推翻 D275「看定價」；平台跟著少抽 2.68）。買家實付
          （含運費）＝40.10 ＋ 5 ＝45.10，payment ＝45.10 × 2.4% ＝1.0824 → 1.08（D274
          第 2 項，支付費基準是買家實付）；net＝40.10 ＋ 5（運費）− 6.02 − 1.08 ＝38.00。
-         fx.paid ＝45.10 × 31.5 ＝1420.65。另一筆有折抵的是 ZT-10485（滿額折抵追回，D627），其餘訂單沒有 order.discount。
+         fx.paid ＝45.10 × 31.5 ＝1420.65。其餘 11 筆訂單無折扣，order.discount 不存在，
+         畫面不變。
          tierKey（2026-10-02 D348）：等級名跟著介面語系切換（中文介面寫「超級粉絲」），
          tier 只是沒有 i18n 時的後備字。 */
-      discount: { tier: 'Super Fans', tierKey: 'tier-settings.tier.superfan', tierAmount: '−$2.90', code: 'SUMMER25', codeAmount: '−$10.00', thresholdAmount: '−$5.00', thresholdMin: 40 },
+      discount: { tier: 'Super Fans', tierKey: 'tier-settings.tier.superfan', tierAmount: '−$2.90', code: 'SUMMER25', codeAmount: '−$15.00' },
       amounts: { goods: '$58.00', shipping: '$5.00', platform: '−$6.02', payment: '−$1.08', net: '$38.00' },
       total: '$58.00', totalAmt: 58,
       fx: { currency: 'TWD', paid: 'NT$1,420.65', rate: '1 USD = 31.5 TWD' }
@@ -333,13 +334,9 @@
           }
         }
       ],
-      /* 滿額折抵追回的示範（D627）：滿 $100 折 $10，撤掉任一件就跌破門檻。
-         thresholdMin＝成立當下的門檻（已換成創作者幣別，之後改設定不回溯）。
-         平台費＝(106 − 10) × 15% ＝14.40；支付費＝(96 ＋ 8) × 2.4% ＝2.50；net＝96 ＋ 8 − 14.40 − 2.50 ＝87.10；fx.paid＝104 × 31.5。 */
-      discount: { thresholdAmount: '−$10.00', thresholdMin: 100 },
-      amounts: { goods: '$106.00', shipping: '$8.00', platform: '−$14.40', payment: '−$2.50', net: '$87.10' },
+      amounts: { goods: '$106.00', shipping: '$8.00', platform: '−$15.90', payment: '−$2.54', net: '$95.56' },
       total: '$106.00', totalAmt: 106,
-      fx: { currency: 'TWD', paid: 'NT$3,276.00', rate: '1 USD = 31.5 TWD' }
+      fx: { currency: 'TWD', paid: 'NT$3,591.00', rate: '1 USD = 31.5 TWD' }
     },
     {
       /* 純現場 QR 領取：整單都在簽名場次現場領，沒有物流，也沒有寄送地址。
@@ -1668,7 +1665,6 @@
          shipping: 'artist'|'fan'|'ztor'|null,    運費誰負擔（D616：這次撤銷讓某個包裹的品項全部撤銷、那幾包有運費時才有，release2.4 起 O46；預設 Ztor，D622 定案）
          shipParcels: [包裹編號]|['all']|null,    這次撤銷退的是哪幾個包裹的運費（沒有包裹資料時 'all'＝整單運費）
          refundWaived: boolean,                   支付手續費選 Ztor 時免收退款服務費
-         clawC: 分,                                這次扣回的平台滿額折抵（D627；負＝退回先前扣回的，沒有＝0）
          dueRefund: '金額字串', actualRefund: '金額字串' }   應退給粉絲／Admin 照 Stripe 實際退的金額（只給 Admin 看，進 Ztor 內部對帳）
      整單撤銷時每個品項帶同一份（dueRefund／actualRefund 是整張訂單的金額，whole:true）。
      示範資料裡既有的已撤銷品項沒有 voidCost，用預設值（payment 藝人、fx 粉絲、shipping Ztor）。 */
@@ -1773,7 +1769,7 @@
     return out;
   }
   /* 一組撤銷列（rows 是 feeSplit 的列）在某一份負擔選擇下的結果，彈窗即時試算與 deductOf 共用：
-       dueRefundC  應退給粉絲＝品項實付 ＋ 退給粉絲的換匯手續費 ＋ 退給粉絲的運費 − 粉絲負擔的支付手續費（D611 第 3 項）− 扣回的平台滿額折抵（opts.clawC，D627）
+       dueRefundC  應退給粉絲＝品項實付 ＋ 退給粉絲的換匯手續費 ＋ 退給粉絲的運費 − 粉絲負擔的支付手續費（D611 第 3 項）
        artistC     藝人收入的變動（負＝少拿）＝ −品項實付 ＋ 平台費退回 ＋ 準備金退回 ＋ 支付費退回 − 藝人負擔的換匯手續費 − 藝人負擔的運費 − 退款服務費
        其餘欄位是組成項，供畫面逐列寫出。opts.shipC＝這次撤銷要退的運費（分，D616 voidShipOf() 算出的那幾個包裹；不算運費傳 0）。 */
   function voidQuoteRows(order, rows, cost, opts) {
@@ -1795,9 +1791,7 @@
     var refundFeeC = none || waived || !F ? 0 : rd(paidC * F.DEDUCT.refund / 100);
     var dutiesToFanC = none ? 0 : opts.dutiesC || 0;                        /* 預付關稅整包撤銷就全額退粉絲，跟藝人收入無關 */
     var resBackC = opts.released ? 0 : reserveC;                            /* D625：準備金已釋出後才撤銷，不再退第二次 */
-    var dueBaseC = none ? 0 : Math.max(0, paidC + fxToFanC + shipToFanC + dutiesToFanC - fanPaysPaymentC);
-    var clawC = none ? 0 : Math.min(opts.clawC || 0, dueBaseC);              /* D627：最多扣到應退 0；沒扣完的留給下一次撤銷。創作者收入不動（追回歸誰待定，§8.22 第 17 項） */
-    var dueRefundC = dueBaseC - clawC;
+    var dueRefundC = none ? 0 : Math.max(0, paidC + fxToFanC + shipToFanC + dutiesToFanC - fanPaysPaymentC);
     var L = opts.label || null;                                             /* labelEffect() 的結果：出貨單成本退回／另收 */
     var labelBackC = L ? L.backC : 0, labelChargeC = L ? L.chargeC : 0;
     return {
@@ -1805,7 +1799,7 @@
       paymentBackC: paymentBackC, fanPaysPaymentC: fanPaysPaymentC, fxToFanC: fxToFanC, fxChargeC: fxChargeC,
       shipToFanC: shipToFanC, shipChargeC: shipChargeC, refundFeeC: refundFeeC, refundWaived: waived,
       labelBackC: labelBackC, labelChargeC: labelChargeC, dutiesToFanC: dutiesToFanC, reserveBackC: resBackC, reserveReleased: !!opts.released,
-      clawC: clawC, dueRefundC: dueRefundC, noMoney: none,
+      dueRefundC: dueRefundC, noMoney: none,
       artistC: -paidC + platformC + resBackC + paymentBackC - fxChargeC - shipChargeC - refundFeeC + labelBackC - labelChargeC
     };
   }
@@ -1820,28 +1814,6 @@
       return a + toCents(c.actualRefund);
     }, 0);
   }
-  /* ── 部分撤銷追回平台滿額折抵（D275 第 4 項、D309、D627）────────────────
-     撤銷 items 之後，留下品項的小計（分級折扣、優惠碼折後，不含運費）低於門檻時，留下品項原本分到的滿額折抵要從這次退款扣回。
-     撤銷品項自己分到的那一份不再扣：品項實付本來就是折後金額。
-     回傳 { c, restC, minC }：c＝這次要扣的（分）＝ 撤銷後應扣回的總額 − 先前撤銷已扣回的；
-       之後連留下的品項也撤銷時 c 是負的，把先前扣回的退給粉絲〔推導〕，所以全部撤完時退款合計剛好等於粉絲實付。
-     門檻用訂單成立當下記下的 discount.thresholdMin，不讀現在的設定（不回溯）。 */
-  function voidClawOf(order, items) {
-    var d = order.discount || {}, thrC = toCents(d.thresholdAmount), all = order.items || [], out = { c: 0, restC: 0, minC: 0 };
-    if (!thrC || !d.thresholdMin) return out;
-    var rd = roundTo(decOf(order)), gross = all.map(function (it) { return Math.round(Number(it.amt || 0) * 100); });
-    var thr = splitBy(thrC, gross, rd), buyer = splitBy(toCents(d.tierAmount) + toCents(d.codeAmount), gross, rd);
-    var keepC = 0, doneC = 0, whole = false;
-    out.minC = Math.round(d.thresholdMin * 100);
-    all.forEach(function (it, i) {
-      if (voidState(it, order) === 'voided') {
-        var c = it.voidCost;
-        if (c && c.clawC && !(c.whole && whole)) { doneC += c.clawC; if (c.whole) whole = true; }
-      } else if (items.indexOf(it) < 0) { out.restC += gross[i] - buyer[i]; keepC += thr[i]; }
-    });
-    out.c = (out.restC < out.minC ? keepC : 0) - doneC;
-    return out;
-  }
   /* 彈窗用：order 裡某幾個品項（單品撤銷傳一個，整單、批量撤銷傳全部）在 cost 下的試算；fanPaidC＝粉絲實付（創作者幣別），maxRefundC＝還能退多少（粉絲實付 − 先前已登記的實際退款）。
      opts.ship＝這次撤銷算運費（release2.4 起，O46）：金額＝voidShipOf() 那幾個包裹的運費（D616），q.shipParcels 記是哪幾包。 */
   function voidQuote(order, items, cost, opts) {
@@ -1849,10 +1821,9 @@
     var rows = S.rows.filter(function (r) { return items.indexOf(r.item) >= 0; });
     var sv = voidShipOf(order, items), dutiesC = sv.dutiesC;
     if (!(opts && opts.ship)) sv = { c: 0, parcels: [] };
-    var rel = releaseDay(order), claw = voidClawOf(order, items);
-    var q = voidQuoteRows(order, rows, cost, { clawC: claw.c, shipC: sv.c, dutiesC: dutiesC, released: !!rel && nowTw().slice(0, 10) >= rel, label: labelEffect(order, null, { items: items }) });
+    var rel = releaseDay(order);
+    var q = voidQuoteRows(order, rows, cost, { shipC: sv.c, dutiesC: dutiesC, released: !!rel && nowTw().slice(0, 10) >= rel, label: labelEffect(order, null, { items: items }) });
     q.shipParcels = sv.parcels;
-    q.claw = claw;                                            /* 撤銷後小計與門檻，畫面說明用 */
     var fx = order.fx;
     q.fanPaidC = S.totals.paidC + S.totals.swapC + S.shipC + dutiesAllOf(order);   /* 粉絲實付（創作者幣別）＝品項實付＋換匯手續費＋運費＋預付關稅 */
     q.refundedC = refundedOf(order);

@@ -892,7 +892,6 @@
       if (c.refundWaived) bits.push(T('od.amt.void.refundwaived', 'Refund service fee waived'));
       /* 整單撤銷的應退與實際退款是整張訂單的金額：只寫在第一個品項，其他品項不重複 */
       var amtHere = !c.whole || order.items.filter(function (x) { return S.voidState(x, order) === 'voided' && S.voidCostOf(x, order).whole; })[0] === it;
-      if (c.clawC && amtHere) bits.push((c.clawC > 0 ? T('od.void.due.claw', 'Threshold discount taken back') : T('od.void.due.clawback', 'Threshold discount taken back earlier, now refunded')) + ' ' + esc((order.cur || '$') + (Math.abs(c.clawC) / 100).toLocaleString('en-US', { minimumFractionDigits: order.dec != null ? order.dec : 2, maximumFractionDigits: order.dec != null ? order.dec : 2 })));
       if (c.dueRefund && amtHere) bits.push(T('od.void.rec.due', 'Due {amt}').replace('{amt}', esc(c.dueRefund)));
       if (c.actualRefund && amtHere) bits.push(T('od.void.rec.actual', 'Refunded in Stripe {amt}').replace('{amt}', esc(c.actualRefund)));
       if (c.preset) bits.push(T('od.void.rec.preset', 'Defaults (recorded before fee choices existed)'));
@@ -1888,10 +1887,6 @@
       if (quote.shipToFanC) h += kv('od.void.due.ship', 'Shipping', '+' + esc(money(quote.shipToFanC)));
       if (quote.dutiesToFanC) h += kv('od.amt.duties', 'Prepaid duties', '+' + esc(money(quote.dutiesToFanC)));
       if (quote.fanPaysPaymentC) h += kv('od.void.due.payfee', 'Payment fee paid by the fan', esc(money(-quote.fanPaysPaymentC)));
-      /* D627：撤銷後跌破平台滿額門檻，留下品項原本的折抵從這次退款扣回；連留下的也撤銷時退回先前扣的 */
-      if (quote.clawC > 0) h += kv('od.void.due.claw', 'Threshold discount taken back', esc(money(-quote.clawC)), false,
-        T('od.void.due.claw.sub', '{rest} left after voiding, below the {min} threshold').replace('{rest}', money(quote.claw.restC)).replace('{min}', money(quote.claw.minC)));
-      if (quote.clawC < 0) h += kv('od.void.due.clawback', 'Threshold discount taken back earlier, now refunded', '+' + esc(money(-quote.clawC)));
       h += kv('od.void.due.total', 'Refund due', '<strong>' + esc(money(quote.dueRefundC)) + '</strong>', false, payApprox(quote.dueRefundC));
       /* 給 Admin 看這份選擇對創作者的影響（D611 第 2 項固定處理＋第 1 項的選擇）；創作者看不到這個彈窗（撤銷只有 Admin 能做） */
       h += kv('od.void.due.artist', "Change to the creator's earnings", esc((quote.artistC > 0 ? '+' : '') + money(quote.artistC)), false,
@@ -1963,7 +1958,7 @@
       if (order.free) return { payment: 'artist', fx: null, shipping: cost.shipping, shipParcels: shipParcels, refundWaived: false, dueRefund: '', actualRefund: '', whole: !!isWhole };
       const actualC = Math.round(Number(actualEl.value) * 100);
       return { payment: cost.payment, fx: cost.fx, shipping: cost.shipping, shipParcels: shipParcels, refundWaived: cost.payment === 'ztor',
-               dueRefund: money(quote.dueRefundC), actualRefund: money(actualC), dutiesC: quote.dutiesToFanC, clawC: quote.clawC, whole: !!isWhole };
+               dueRefund: money(quote.dueRefundC), actualRefund: money(actualC), dutiesC: quote.dutiesToFanC, whole: !!isWhole };
     }
 
     /* 撤銷原因（D271）：chip 點了把該理由的當前語言文字灌進 textarea 並標 active；
