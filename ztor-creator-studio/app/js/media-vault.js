@@ -169,10 +169,12 @@
     /* 稍早在這一頁新建的庫房：原型的媒體與條件沒有保存，重新載入就不在了，鏡像也跟著拿掉（UIA-382） */
     u.vaults().forEach(function (m) { if (!keep[m.id]) u.removeVault(m.id); });
   }
-  /* 「購買過」的商品對到商城的引用鍵（D630：本庫房的商品獎勵與「購買過」條件互斥）。票券對不上活動資料，回 null（UIA-382）。 */
+  /* 「購買過」的商品對到商城的引用鍵（D630：本庫房的商品獎勵與「購買過」條件互斥）。
+     票券選項以活動為單位（「票券 · 某場活動」），對到那場活動的每一種門票 'et:<活動>:'（UIA-382）。 */
   function boughtKey(o) {
     var P = window.ProductsStore;
-    if (!o || o.ticket || !P || !P.get) return null;
+    if (o && o.ticket) return o.event ? "et:" + o.event + ":" : null;
+    if (!o || !P || !P.get) return null;
     var p = P.get(o.id);
     return p ? "p:" + (p.id || o.id) : null;
   }
@@ -188,6 +190,8 @@
     });
     return set;
   }
+  /* 商品獎勵的引用鍵 key 是不是「購買過」選項 bk 那一件；bk 結尾是冒號＝整場活動的門票 */
+  function sameBought(bk, key) { return !!bk && (bk === key || (bk.slice(-1) === ":" && key.indexOf(bk) === 0)); }
   var REWARD_KIND = { product: "shopping-bag", bundle: "package", ticket: "ticket" };
   /* D569（2026-12-17）：副標題與描述——創作者填過就用填的字（字串），沒填過就用示範資料的雙語值（vault-store.js 的 sub／note）。 */
   function vaultSub(v) { return v.subtitle != null ? v.subtitle : V.t(v.sub || { en: "", zh: "" }); }
@@ -1828,7 +1832,7 @@
     var have = {}, bought = boughtKeysIn(f);
     rewardKeys(f).forEach(function (k) { have[k] = 1; });
     var rows = all.map(function (d) {
-      var why = have[d.key] ? "vault.reward.pick.in" : bought[d.key] ? "vault.reward.pick.bought" : "";
+      var why = have[d.key] ? "vault.reward.pick.in" : Object.keys(bought).some(function (bk) { return sameBought(bk, d.key); }) ? "vault.reward.pick.bought" : "";
       return '<label class="data-list__row' + (why ? " data-list__row--disabled" : "") + '" data-rp-row data-rp-name="' + esc(d.name.toLowerCase()) + '">' +
         '<div class="data-list__row-main">' +
           '<span class="zcheck__control"><input class="zcheck__input" type="checkbox" data-rp-key="' + esc(d.key) + '"' + (why ? " disabled" : "") + '><span class="zcheck__box"></span></span>' +
@@ -2139,12 +2143,11 @@
          已經用到它的舊條件照舊顯示下架提醒（renderGate 的 delisted 提示）。只在這裡排序，不動 CATALOGUE 的陣列順序（示範人數依它指派）。 */
       if (kind === "bought") opts = opts.slice().sort(function (a, b) { return String(b.created || "").localeCompare(String(a.created || "")); });
       /* D630：已放進本庫房商品獎勵的商品不能選（否則沒有粉絲能達成），照已下架的做法標字並停用 */
-      var asReward = {};
-      if (kind === "bought") rewardKeys(vault()).forEach(function (k) { asReward[k] = 1; });
+      var asReward = kind === "bought" ? rewardKeys(vault()) : [];
       out += opts.map(function (o) {
         var n = V.reach([{ t: kind, v: o.id }]);
         var gone = kind === "bought" && o.delisted;
-        var rw = kind === "bought" && !gone && asReward[boughtKey(o)];
+        var rw = kind === "bought" && !gone && asReward.some(function (k) { return sameBought(boughtKey(o), k); });
         return '<button type="button" role="menuitem" class="vault-rulemenu__opt" data-add="' + kind + ":" + o.id + '"' +
           (has(kind, o.id) || gone || rw ? " disabled" : "") + ">" + icon(o.ticket ? "ticket" : grp.icon) +
           esc(V.t(o.label)) + (gone ? ' <span class="badge badge--neutral">' + esc(L("vault.ac.delisted.badge")) + "</span>" : "") +

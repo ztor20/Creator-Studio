@@ -1266,6 +1266,25 @@
     return sym + n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
   ORDERS.forEach(applySwap);
+  /* 平台滿額折抵只在完整版（S166，D648）：交付版的這兩筆示範訂單換成沒有滿額折抵的金額，
+     撤銷扣回、結算報表都看 discount.thresholdAmount，沒有它就整條不觸發。
+     用 getter 是因為 devtools.js 在頁尾才載入，讀的當下才知道是哪一版。
+       ZT-10486：$5 併進優惠碼，實付與淨額不變。
+       ZT-10485：不折 $10，平台費 106 × 15% ＝15.90、支付費 114 × 2.4% ＝2.74、net＝114 − 15.90 − 2.74 ＝95.36、fx.paid＝114 × 31.5。 */
+  function thrOn() { var d = window.ztorDevState; return !d || !d.featInVersion || d.featInVersion('S166'); }
+  function withoutThreshold(id, off) {
+    var o = ORDERS.filter(function (x) { return x.id === id; })[0], keys = Object.keys(off), on = {};
+    keys.forEach(function (k) { on[k] = o[k]; o[k] = off[k]; });
+    if (off.fx) applySwap(o);
+    keys.forEach(function (k) {
+      Object.defineProperty(o, k, { enumerable: true, configurable: true,
+        get: function () { return thrOn() ? on[k] : off[k]; }, set: function (v) { if (thrOn()) on[k] = v; else off[k] = v; } });
+    });
+  }
+  withoutThreshold('ZT-10486', { discount: { tier: 'Super Fans', tierKey: 'tier-settings.tier.superfan', tierAmount: '−$2.90', code: 'SUMMER25', codeAmount: '−$15.00' } });
+  withoutThreshold('ZT-10485', { discount: undefined,
+    amounts: { goods: '$106.00', shipping: '$8.00', platform: '−$15.90', payment: '−$2.74', net: '$95.36' },
+    fx: { currency: 'TWD', paid: 'NT$3,591.00', rate: '1 USD = 31.5 TWD' } });
   /* ── F1 訂單摘要的四張 KPI 卡（5.1.5.3 F1）──────────────────────
      一樣由同一份資料算，不寫死數字——寫死的話補一筆訂單就會跟清單對不上。
        待出貨（To ship）    ＝履約軸有「待出貨」的訂單數。現場 QR 領取品項不列入
@@ -2175,7 +2194,8 @@
       H('cur', 'Currency'), H('subtotal', 'Items subtotal'), H('discount', 'Total discounts'), H('shipping', 'Shipping')
     ].concat(O44 ? [H('duties', 'Prepaid duties')] : [], [
       H('paid', 'Buyer paid'), H('platform', 'Platform fee'), H('payfee', 'Payment fee'),
-      H('voidamt', 'Voided amount'), H('feeback', 'Fees returned'), H('clawback', 'Threshold discount returned'),
+      H('voidamt', 'Voided amount'), H('feeback', 'Fees returned')
+    ], thrOn() ? [H('clawback', 'Threshold discount returned')] : [], [
       H('reserve', 'Chargeback reserve'), H('refundfee', 'Refund service fee'), H('voidcharge', 'Void costs borne by creator')
     ], O44 ? [H('labelcost', 'Label cost')] : [], [H('net', 'Net to creator')]);
     /* D539：付款幣別、換匯手續費、粉絲實付三欄只在 Admin 匯出時出現；創作者匯出只有創作者幣別的金額。 */
@@ -2228,8 +2248,8 @@
       /* D611：「費用退回」＝退回藝人的平台費、準備金、支付費。
          D619：撤銷時藝人負擔的換匯手續費＋運費另列一欄「撤銷時創作者負擔的費用」（退款服務費右邊），沒有就留空 */
       row.push(DX.voidC && !blank ? f(DX.voidC) : '',   /* D621 追加：待付款撤銷後撤銷金額也留空 */
-         DX.voidC && !blank ? f(DX.feeBackC || 0) : '',
-         DX.clawC && !blank ? f(DX.clawC) : '');   /* D633：撤銷時扣回、還給創作者的平台滿額折抵，沒有就留空 */
+         DX.voidC && !blank ? f(DX.feeBackC || 0) : '');
+      if (thrOn()) row.push(DX.clawC && !blank ? f(DX.clawC) : '');   /* D633：撤銷時扣回、還給創作者的平台滿額折抵，沒有就留空；只在完整版（S166，D648） */
       row.push(blank ? '' : f(DX.reserveC), DX.refundC && !blank ? f(DX.refundC) : '', DX.voidChargeC && !blank ? f(DX.voidChargeC) : '');
       /* 出貨單成本欄＝撤銷退回後還向藝人收的免運出貨單成本（labelEffect，跟訂單詳情、結算報表同一支）；
          撤銷時藝人負擔的運費（D616，以包裹為單位）在「撤銷時創作者負擔的費用」欄（voidChargeC，D619） */
