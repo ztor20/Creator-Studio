@@ -31,8 +31,8 @@
      三分頁（總覽／內容與任務／存取權限）。檢視身分仍在頁首，對整頁有效。
      樣式：ds-components/vault-list.css、vault-stage.css、vault-open.css（舊的
      vault-overview.css、vault-access.css 這頁不再連結，元件巡檢時再決定退場）。
-     庫房狀態與排程（2026-10-23，D477）：草稿／上架中／已下架，庫房標頭依狀態給發布、下架、
-     重新上架、取消排程、刪除；發布用中央彈窗（payout-modal＋listing-controls，同建立商品的上架區），
+     庫房狀態（2026-10-23，D477）：草稿／上架中／已下架，庫房標頭依狀態給上架、下架、
+     重新上架、刪除；上架用中央彈窗（payout-modal）。2026-12-30（D638）加上開始與結束時間，時間到了自動上架與下架；2026-12-29（D630）內容區多了商品獎勵（加入、唯讀細節、移出），
      下架與刪除用同一個確認視窗。檢視身分多「指定一位粉絲」（owner-lookup 搜尋），進不了庫時
      分頁最上面是上鎖卡＋進庫方法（不再整片模糊）。總覽與每件內容都有累計解開過／目前看得到。
      ============================================================ -->
@@ -64,7 +64,11 @@
 <link rel="stylesheet" href="ds-components/progress-stepper.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/form-section.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/radio-list.css?v=r2.2">
-<link rel="stylesheet" href="ds-components/sched-restore.css?v=r2.2"><!-- 重新上架時保存的下架時間已過的提示（D488） -->
+<link rel="stylesheet" href="ds-components/radio-card.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/listing-controls.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/data-list.css?v=r2.2"><!-- 商品獎勵的挑選清單與細節（D630，S164） -->
+<link rel="stylesheet" href="ds-components/picker.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/checkbox.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/segmented.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/control-row.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/switch.css?v=r2.2">
@@ -73,8 +77,6 @@
 <link rel="stylesheet" href="ds-components/alert.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/link-field.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/media-preview.css?v=r2.2">
-<link rel="stylesheet" href="ds-components/radio-card.css?v=r2.2">
-<link rel="stylesheet" href="ds-components/listing-controls.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/date-input.css?v=r2.2"><!-- 日期欄佔位＋日期時間拆兩格（.date-input-pair，Q146）；date-input.js 早已載入，少了這支樣式空值會露出「年/月/日」 -->
 <link rel="stylesheet" href="ds-components/payout-modal.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/owner-lookup.css?v=r2.2">
@@ -231,6 +233,8 @@
           <div class="drawer__body" data-item-body></div>
           <div class="drawer__foot">
             <button type="button" class="btn btn--outline btn--sm drawer__foot-start" data-item-sheet-delete><i data-lucide="trash-2" class="ztor-icon"></i><span data-i18n="vault.item.delete">Delete</span></button>
+            <!-- 商品獎勵（D630，S164）用同一個抽屜看唯讀細節，頁尾換成「移出」 -->
+            <button type="button" class="btn btn--outline btn--sm drawer__foot-start" data-reward-remove hidden><i data-lucide="log-out" class="ztor-icon"></i><span data-i18n="vault.reward.remove">Remove</span></button>
           </div>
         </div>
       </aside>
@@ -251,7 +255,9 @@
     </div>
     <div class="explain__body">
       <p class="explain__lead" data-i18n="vault.ac.rules.lead">Every condition inside one way has to be met. Across ways, meeting any one is enough.</p>
-      <p data-i18n="vault.note.tiers">A fan qualifies for a tier condition the moment they reach that tier; drops are checked weekly.</p>
+      <p data-i18n="vault.note.tiers" data-feat-off="S164">A fan qualifies for a tier condition the moment they reach that tier; drops are checked weekly.</p>
+      <!-- D631：進庫後永久保留（掉級不收回），跟商品獎勵同一項 S164 -->
+      <p data-i18n="vault.note.tiers.keep" data-feat="S164">A fan qualifies for a tier condition the moment they reach that tier. Once in, they keep access.</p>
     </div>
   </div>
 </div>
@@ -271,8 +277,7 @@
   </section>
 </div>
 
-<!-- 發布／重新上架（F10，D477）：canonical 對話框殼（Q27）。上架方式沿用建立商品的並排兩張卡＋線框盒
-     （上架日期與時間、分隔線、定時下架開關＋下架日期與時間）；發布前檢查在最上面。 -->
+<!-- 上架／重新上架（F10，D477）：canonical 對話框殼（Q27）。上架前檢查在最上面；D638 起二選一：立刻上架，或設定開始時間；都可選填結束時間。 -->
 <div class="payout-modal" data-vault-pub data-feat="S112" hidden>
   <section class="payout-dialog payout-dialog--narrow" role="dialog" aria-modal="true" aria-labelledby="vault-pub-title">
     <div class="payout-dialog__head">
@@ -281,50 +286,35 @@
     </div>
     <div class="payout-dialog__body">
       <div class="vault-pub__checks" data-pub-checks hidden></div>
-      <!-- D488（修訂 D483）：重新上架且下架時保存的下架時間已過時，由 js/media-vault.js 用 partials/relist-restore.js 的 blockHTML 填入「已過、先改」的提示；沒過就直接帶進下方定時下架欄位、不出現。 -->
-      <div data-pub-restore hidden></div>
-      <!-- 排程（S125，⚪）不在版本內（release2.4）：上架方式整塊收起，發布＝立刻上架，只留這一句。 -->
-      <p class="vault-confirm__p" data-feat-off="S125" data-i18n="vault.pub.now.sub">Fans can see it as soon as you confirm</p>
-      <div class="lctl" data-feat="S125">
+      <!-- 開始與結束時間（S165）不在版本內：發布＝立刻上架，只留這一句。 -->
+      <p class="vault-confirm__p" data-feat-off="S165" data-i18n="vault.pub.now.sub">Fans can see it as soon as you confirm</p>
+      <div class="lctl" data-feat="S165">
         <div class="segmented radio-cards" role="radiogroup" aria-labelledby="vault-pub-title">
           <button class="segmented__btn segmented__btn--active" type="button" role="radio" aria-checked="true" data-pub-mode="now">
             <span class="radio-card__text"><span class="radio-card__title" data-i18n="vault.pub.now">List now</span><span class="radio-card__sub" data-i18n="vault.pub.now.sub">Fans can see it as soon as you confirm</span></span>
           </button>
           <button class="segmented__btn" type="button" role="radio" aria-checked="false" data-pub-mode="schedule">
-            <span class="radio-card__text"><span class="radio-card__title" data-i18n="vault.pub.sched">Schedule</span><span class="radio-card__sub" data-i18n="vault.pub.sched.sub">Lists automatically at the time you set</span></span>
+            <span class="radio-card__text"><span class="radio-card__title" data-i18n="vault.pub.sched">Set a start time</span><span class="radio-card__sub" data-i18n="vault.pub.sched.sub">Lists automatically at that time</span></span>
           </button>
         </div>
-        <div class="control-group control-group--plain lctl__derived">
-          <div class="field" data-pub-listfield hidden>
-            <label class="field__label" for="vault-pub-time"><span data-i18n="vault.pub.time">Listing date and time</span> <span class="field__req">*</span></label>
-            <input class="input" type="datetime-local" id="vault-pub-time" data-pub-listtime>
-            <p class="field__error" data-pub-listerr hidden></p>
-          </div>
-          <div class="lctl__rule lctl__rule--group" data-pub-rule hidden></div>
-          <div class="lctl__row">
-            <div class="lctl__head">
-              <div class="lctl__titles">
-                <span class="lctl__title" id="vault-pub-unlist-t" data-i18n="vault.pub.unlist">Unlist at a set time</span>
-                <p class="lctl__hint" data-i18n="vault.pub.unlist.sub">Unlists automatically at the time you set</p>
-              </div>
-              <div class="switch lctl__control" role="switch" aria-checked="false" tabindex="0" aria-labelledby="vault-pub-unlist-t" data-pub-unlist></div>
-            </div>
-            <div class="lctl__sched" data-pub-unlistfields hidden>
-              <div class="field">
-                <label class="field__label" for="vault-pub-untime"><span data-i18n="vault.pub.unlist.time">Unlisting date and time</span> <span class="field__req">*</span></label>
-                <input class="input" type="datetime-local" id="vault-pub-untime" data-pub-unlisttime>
-                <p class="field__error" data-pub-unlisterr hidden></p>
-              </div>
-            </div>
-          </div>
+        <div class="field" data-pub-startfield hidden>
+          <label class="field__label" for="vault-pub-start"><span data-i18n="vault.times.start">Start time</span> <span class="field__req">*</span></label>
+          <input class="input" type="datetime-local" id="vault-pub-start" data-pub-start>
+          <p class="field__error" data-pub-starterr hidden></p>
         </div>
-        <p class="lctl__note" data-i18n="vault.pub.note">Time zone and exact timing are pending spec.</p>
+        <div class="field">
+          <div class="field__label field__label--split"><label for="vault-pub-end" data-i18n="vault.pub.end">End time (optional)</label><button type="button" class="btn btn--ghost btn--sm field__label-aside" data-pub-endclear data-i18n="vault.times.clear" hidden>Clear</button></div>
+          <input class="input" type="datetime-local" id="vault-pub-end" data-pub-end>
+          <p class="field__error" data-pub-enderr hidden></p>
+          <p class="field__hint" data-i18n="vault.pub.end.hint">Unlists automatically at that time. Times are in UTC+8.</p>
+        </div>
+        <div class="alert alert--row alert--warning" data-pub-endwarn hidden><span class="alert__icon"><i data-lucide="alert-triangle" class="ztor-icon"></i></span><div class="alert__body"><div class="alert__title" data-i18n="vault.times.endwarn">After the end time, even fans who unlocked this vault can’t see it or buy the items in it.</div></div></div>
       </div>
     </div>
     <div class="payout-dialog__foot">
       <span class="payout-dialog__foot-actions">
         <button class="btn btn--outline" type="button" data-pub-close data-i18n="vault.pub.cancel">Cancel</button>
-        <button class="btn btn--primary" type="button" data-pub-ok><i data-lucide="send" class="ztor-icon"></i><span>List now</span></button>
+        <button class="btn btn--primary" type="button" data-pub-ok><i data-lucide="send" class="ztor-icon"></i><span>List</span></button>
       </span>
     </div>
   </section>
@@ -442,7 +432,11 @@
 <script src="js/fans-roster.js?v=r2.2"></script>
 <script src="js/tier-population.js?v=r2.2"></script>
 <script src="js/vault-store.js?v=r2.2"></script>
-<script src="partials/relist-restore.js?v=r2.2"></script><!-- D488：重新上架時檢查保存的下架時間 -->
+<script src="js/listing-state.js?v=r2.2"></script><!-- 以下五支：商品獎勵（D630，S164）讀商城與活動資料、限庫房解鎖購買的共用資料層 -->
+<script src="js/products-store.js?v=r2.2"></script>
+<script src="js/events-store.js?v=r2.2"></script>
+<script src="js/unlock-store.js?v=r2.2"></script>
+<script src="js/unlock-ui.js?v=r2.2"></script>
 <script src="js/media-vault.js?v=r2.2"></script>
 <script src="js/sidebar.js?v=r2.2"></script>
 <script src="js/reveal.js?v=r2.2"></script>

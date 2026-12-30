@@ -184,6 +184,20 @@
 .badge--tier-ranked { --badge-tier-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'/><path d='M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889'/><path d='M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889'/></svg>"); }
 .badge--tier-fan    { --badge-tier-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572'/></svg>"); }
 
+/* --locked · 限庫房解鎖購買的鎖定標示（S163，D630，2026-12-29）：商品、組合包、門票設了「限庫房解鎖購買」時，
+   在清單列、細節頁頁首與門票卡上標一顆。跟分級徽章同一個做法：中性底＋字前一個鎖頭圖示（Tabler lock），
+   用 ::before mask 畫、顏色 currentColor，data-i18n 改寫文字或 JS 動態產生時不必注入 icon。
+   字一律寫「限庫房解鎖購買」，不寫「已鎖定」，避免跟鎖定庫存（§7.14）混淆。寫法：class="badge badge--locked"。 */
+.badge--locked { background: var(--ztu-film); color: var(--foreground-muted); gap: var(--sp-4); }
+.badge--locked::before {
+  content: "";
+  flex: none;
+  width: 1.1em; height: 1.1em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6'/><path d='M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0'/><path d='M8 11v-4a4 4 0 1 1 8 0v4'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6'/><path d='M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0'/><path d='M8 11v-4a4 4 0 1 1 8 0v4'/></svg>") center / contain no-repeat;
+}
+
 /* --inline：接在標題文字後的「安靜限定詞」標籤（如「4 variants」「限量」）。
    字重降回 regular（比狀態 pill 輕，不搶標題）、與同行文字基線對齊、左側小間距。
    用於清單／細節標題後的次要標記。 */

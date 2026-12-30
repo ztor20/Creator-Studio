@@ -15,6 +15,9 @@
  *   ev      選填（D465，2026-10-21）：所屬活動。有給就以 ztorEvents.tierLeftForBundle(ev, t, bundleId) 算剩餘張數，
  *           取代呼叫端的 left(t)——剩餘張數＝張數 − 已售 − 單售鎖定 − 其他組合包已鎖定 − 未鎖定格的保留
  *           （主規格 §7.14「組合包：鎖定套數」；舊算法只扣已售）。bundleId＝本組合包 id（自己的鎖定不算「其他」）
+ *   unlockOn 選填（S163，D630，2026-12-29）：本組合包「限庫房解鎖購買」開著沒。有給 ev 時，設了限庫房解鎖購買的門票
+ *           （UnlockStore 'et:<活動>:<門票>'）在名稱後加 .badge--locked；組合包沒打開時，這種門票還沒勾的列不能勾、
+ *           名稱下寫「打開本組合包的限庫房解鎖購買才能加入」（5.1.5.4 F6、5.1.6.1 F20）。已勾的列照常可取消勾選。
  */
 (function () {
   function html(o) {
@@ -29,11 +32,15 @@
         '<span class="bd-tbl__col bd-tbl__col--num">' + esc(T('cpp.bd.tbl.qty', 'Left')) + '</span></div>' +
       (o.tiers || []).map(function (t) {
         var on = picked.indexOf(t.id) >= 0, left = leftOf(t), short = on && left < q;
+        var U = window.UnlockStore, uLocked = !!(U && o.ev && U.isLocked(U.keyOf.ticket(o.ev.id, t.id)));
+        var uBlock = uLocked && o.unlockOn === false && !on;
         /* 2026-09-22 方案 A：不足一組改用畫面表達——整列灰化（`--short`）＋「不足 n 張」徽章。 */
         return '<label class="bd-tbl__row bd-tbl__row--pick' + (on ? '' : ' bd-tbl__row--off') + (short ? ' bd-tbl__row--short' : '') + '">' +
-          '<span class="zcheck__control"><input class="zcheck__input" type="checkbox" ' + attr + '="' + esc(t.id) + '"' + (on ? ' checked' : '') + (locked ? ' disabled' : '') + '><span class="zcheck__box"></span></span>' +
+          '<span class="zcheck__control"><input class="zcheck__input" type="checkbox" ' + attr + '="' + esc(t.id) + '"' + (on ? ' checked' : '') + ((locked || uBlock) ? ' disabled' : '') + '><span class="zcheck__box"></span></span>' +
           '<span class="bd-tbl__name">' + esc(o.name(t)) +
-            (t && t.standalone ? ' <span class="badge badge--neutral">' + esc(T('cpp.bd.tbl.solo', 'Standalone')) + '</span>' : '') + '</span>' +
+            (t && t.standalone ? ' <span class="badge badge--neutral">' + esc(T('cpp.bd.tbl.solo', 'Standalone')) + '</span>' : '') +
+            (uLocked ? ' <span class="badge badge--locked" data-feat="S163">' + esc(T('unlock.badge', 'Vault unlock')) + '</span>' : '') +
+            (uBlock ? '<span class="bd-tbl__why" data-feat="S163">' + esc(T('unlock.pick.blocked', 'Add Vault unlock only to this bundle first')) + '</span>' : '') + '</span>' +
           '<span class="bd-tbl__num">' + esc(o.money(t)) + '</span>' +
           '<span class="bd-tbl__num">' + (left === 0 ? '<span class="text-error">0</span>' : esc(o.fmtInt(left))) + (short ? '<span class="ztor-badge bd-tbl__short">' + esc(T('cpp.bd.sp.tix.short', 'under {n}').replace('{n}', String(q))) + '</span>' : '') + '</span>' +
         '</label>';

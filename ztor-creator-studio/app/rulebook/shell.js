@@ -32,7 +32,7 @@
       {t:'IP 市場', pages:[{h:'ip-market.html', t:'IP 市場'},{h:'ip-detail.html', t:'IP 詳情'}]}
     ]},
     {n:'5', t:'電子商店', groups:[
-      {t:'電子商店規則', pages:[{h:'eshop-sales.html', t:'電子商店販售流程'},{h:'bundles.html', t:'組合包與票務商品'},{h:'bundles-stock.html', t:'組合包的庫存與成交條件'},{h:'bundles-lifecycle.html', t:'組合包的階段與連動'},{h:'promo-rules.html', t:'優惠規則'},{h:'pickup-rules.html', t:'取貨規則'}]},
+      {t:'電子商店規則', pages:[{h:'eshop-sales.html', t:'電子商店販售流程'},{h:'bundles.html', t:'組合包與票務商品'},{h:'bundles-stock.html', t:'組合包的庫存與成交條件'},{h:'bundles-lifecycle.html', t:'組合包的階段與連動'},{h:'promo-rules.html', t:'優惠規則'},{h:'pickup-rules.html', t:'取貨規則'},{h:'eshop-unlock.html', t:'限庫房解鎖購買'}]},
       {t:'建立商品', pages:[{h:'eshop-create.html', t:'建立商品'},{h:'eshop-create-physical.html', t:'賣實體商品'},{h:'eshop-create-digital.html', t:'賣數位商品'},{h:'eshop-create-bundle.html', t:'建立組合包'},{h:'eshop-create-auction.html', t:'建立拍賣'}]},
       {t:'電子商店', pages:[{h:'eshop-list.html', t:'商品清單'}]},
       {t:'商品詳情', pages:[{h:'eshop-product.html', t:'商品細節頁'},{h:'eshop-product-stock.html', t:'商品庫存'},{h:'eshop-product-settings.html', t:'商品設定'},{h:'eshop-bundle.html', t:'組合包細節頁'},{h:'eshop-auction.html', t:'拍賣細節頁'}]},

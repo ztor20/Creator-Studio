@@ -1197,7 +1197,9 @@
   const PCc = window.ztorPurchaseConds;
   const cpUni = () => !!PCc && PCc.uniOn();
   const cpConds = { conds: {} };
-  const cpCondsAny = () => Object.keys(cpConds.conds).length > 0;
+  /* 限庫房解鎖購買（S163，D634；原「解鎖後購買」開關）：建立流程只收這個值，放進哪座庫房在媒體庫設定 */
+  const cpVault = { on: false };
+  const cpCondsAny = () => Object.keys(cpConds.conds).length > 0 || cpVault.on;
   const cpCondsOk = () => !PCc || PCc.errCount(cpConds) === 0;
   const cpCondBases = () => isMulti()
     ? activeCombos().map(k => numVal((varData[k] || {}).price)).filter(v => v > 0)
@@ -1206,6 +1208,7 @@
   const cpCondsApi = (PCc && cpCondsHost) ? PCc.mount(cpCondsHost, {
     rules: cpConds, scope: 'item',
     ctx: { capUnit: 'item', types: PCc.UNI_TYPES, emptyKey: 'pc.empty.item', pctReadout: c => PCc.pctText(c, cpCondBases()),
+           vault: { on: () => cpVault.on, toggle: (s, on) => { cpVault.on = on; }, body: () => window.UnlockUI ? window.UnlockUI.condBody(null) : '' },
            featOn: id => { const d = window.ztorDevState; return !id || !d || !d.featOn || d.featOn(id); } },
     onChange: () => refresh()
   }) : null;

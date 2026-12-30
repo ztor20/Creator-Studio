@@ -264,7 +264,9 @@
      載入時（devtools 還沒跑）一律當作全開，種子資料照最終版生成。 */
   function featOn(id) { var d = window.ztorDevState; return !d || !d.featOn || !!d.featOn(id); }
   function keysOn() { return featOn("S123"); }
-  function schedOn() { return featOn("S125"); }
+  /* D632（2026-12-29）：開始與結束時間（S165）取代排程（S125 退場）；D631：進庫後永久保留，跟商品獎勵同一項（S164）。 */
+  function timesOn() { return featOn("S165"); }
+  function retainOn() { return featOn("S164"); }
   var MVP_ACTIONS = { follow: 1, join: 1, shareVault: 1 };
   function moreActionsOn() { return featOn("S122"); }
   /* 這一件此刻生效的任務：用到不在版本內的六種行動任務時回 null（＝不設任務）。 */
@@ -288,20 +290,20 @@
      鑰匙一直是疊在條件之上的另一條路，不受組的「且」影響——它是持有者憑證，
      拿到就進得來，不必再符合任何條件。 */
   function reachAll(vault) {
-    var held = keyHolders(vault);
+    var held = keyHolders(vault), ret = retained(vault);
     var n = 0;
     for (var i = 0; i < FANS.length; i++) {
-      if (held[i] || ruleMatches(vault, FANS[i])) n++;
+      if (inVault(vault, i, held, ret)) n++;
     }
     return n;
   }
   /* 拆給門條讀的三個數：條件帶進來的、鑰匙帶進來的、兩者重疊的。
      重疊要單獨報出來，否則 513 ＋ 137 看起來像 650，實際上不是。 */
   function reachSplit(vault) {
-    var held = keyHolders(vault);
+    var held = keyHolders(vault), ret = retained(vault);
     var byRule = 0, byKey = 0, both = 0;
     for (var i = 0; i < FANS.length; i++) {
-      var r = ruleMatches(vault, FANS[i]);
+      var r = ruleMatches(vault, FANS[i]) || !!ret[i];   /* D631：保留下來的人算在條件那一邊 */
       var k = !!held[i];
       if (r) byRule++;
       if (k) byKey++;
@@ -310,11 +312,11 @@
     return { byRule: byRule, byKey: byKey, both: both, total: byRule + byKey - both };
   }
   function reachInTierAll(vault, tierKey) {
-    var held = keyHolders(vault);
+    var held = keyHolders(vault), ret = retained(vault);
     var n = 0;
     for (var i = 0; i < FANS.length; i++) {
       if (FANS[i].tier !== tierKey) continue;
-      if (held[i] || ruleMatches(vault, FANS[i])) n++;
+      if (inVault(vault, i, held, ret)) n++;
     }
     return n;
   }
@@ -500,8 +502,11 @@
     if (task.type === "tier") return TIER_RANK[f.tier] >= TIER_RANK[task.tier];
     return task.kind === "shop" && task.scope === "item" && !!f.bought[task.target];
   }
-  function inVault(vault, i, held) {
-    return !!(held[i] || ruleMatches(vault, FANS[i]));
+  /* D631（2026-12-29）進庫後永久保留：上架中且在開放時間內曾靠進庫方法進來的人記在 vault.entered，
+     之後分級下降、創作者改條件都不收回（鑰匙撤銷照 F4 收回，所以只靠鑰匙進來的不記）。S164 不在版本內時不生效。 */
+  function retained(vault) { return retainOn() ? ((vault && vault.entered) || {}) : {}; }
+  function inVault(vault, i, held, ret) {
+    return !!(held[i] || ruleMatches(vault, FANS[i]) || (ret || retained(vault))[i]);
   }
 
   /* 目前看得到這一件的人（F3「目前看得到」，D477；即 D377 的「每件可看人數」）：
@@ -515,10 +520,12 @@
   function itemNowSet(vault, item) {
     var task = taskOf(item);
     if (!taskJudgeable(task)) return null;
-    var held = keyHolders(vault), kept = (item && item.kept) || {}, set = {};
+    var held = keyHolders(vault), kept = (item && item.kept) || {}, set = {}, ret = retained(vault);
+    /* D631：已解開過的等級任務照樣保留（之後掉級不收回）；行動任務本來就是做過就算 */
+    var hist = retainOn() && task && task.type === "tier" ? ((item && item.history) || {}) : {};
     for (var i = 0; i < FANS.length; i++) {
-      if (!inVault(vault, i, held)) continue;
-      if (kept[i] || meetsTask(task, FANS[i])) set[i] = 1;
+      if (!inVault(vault, i, held, ret)) continue;
+      if (kept[i] || hist[i] || meetsTask(task, FANS[i])) set[i] = 1;
     }
     return set;
   }
@@ -537,6 +544,8 @@
      ⚠ 種子資料裡的既有紀錄是示範資料（ASSUMPTIONS UIA-298）。 */
   function commitUnlocks(vault) {
     if (!vault || vault.status !== "listed") return;
+    if (!vault.entered) vault.entered = {};
+    for (var e = 0; e < FANS.length; e++) if (ruleMatches(vault, FANS[e])) vault.entered[e] = 1;
     (vault.items || []).forEach(function (it) {
       var now = itemNowSet(vault, it);
       if (!now) return;
@@ -672,6 +681,7 @@
     var task = taskOf(item), f = FANS[idx];
     if ((item.kept || {})[idx]) return { st: "unlocked" };
     if (!task) return { st: "unlocked" };
+    if (retainOn() && task.type === "tier" && (item.history || {})[idx]) return { st: "unlocked" };   /* D631：解開過就保留 */
     if (task.type === "tier") return TIER_RANK[f.tier] >= TIER_RANK[task.tier] ? { st: "unlocked" } : { st: "condition", tier: task.tier };
     if (taskJudgeable(task)) return meetsTask(task, f) ? { st: "unlocked" } : { st: "notyet" };
     return { st: "notyet", pending: true };
@@ -686,18 +696,12 @@
      不設任務／行動任務（可判定與待確認各有）／等級任務／大彩蛋；未發行 Demo（第一層另有「買過」
      那種方法，所以四級都能選）示範同一件事在無下限時的樣子；其餘庫房補齊九種行動任務各一。
 
-     2026-10-23（D477，F10）：每座庫房多了狀態與排程——
+     2026-10-23（D477，F10）：每座庫房多了狀態——
        status   ＝ "draft"（草稿）｜"listed"（上架中）｜"unlisted"（已下架）
-       listAt   ＝ 排定的上架日期與時間（datetime-local 字串；有值且不在上架中＝排程中）
-       unlistAt ＝ 定時下架的日期與時間（選填）
-     種子分布：上架中四座（東岸巡迴另設了定時下架）、片場是排程中的草稿（另預先發了一批
-     NFC 鑰匙、還沒有人能領）、簽名會是已下架（保留下架前的解開紀錄）。排程時間以「今天」
-     往後推算，什麼時候打開原型都還沒到期。 */
-  function rel(days, hh, mm) {
-    var d = new Date(); d.setDate(d.getDate() + days); d.setHours(hh, mm, 0, 0);
-    var p = function (x) { return (x < 10 ? "0" : "") + x; };
-    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
-  }
+     種子分布：上架中四座、片場是草稿（另預先發了一批 NFC 鑰匙、還沒有人能領）、簽名會是已下架（保留下架前的解開紀錄）。
+     2026-12-29（D632）：排程（listAt／unlistAt／paused）退場，改成選填的開始與結束時間 startAt／endAt（datetime-local 字串，UTC+8）；
+     2026-12-30（D638）：時間到了自動上架與下架，startAt 只在還沒上架時有值。
+     時間存在 js/unlock-store.js 的庫房鏡像（換頁保留、商品頁也讀得到），media-vault.js 載入時抄進來；示範時間也種在那裡。 */
   var VAULTS = [
     {
       id: "demos", icon: "disc-3", status: "listed",
@@ -724,7 +728,7 @@
       ]
     },
     {
-      id: "backstage", icon: "camera", status: "listed", unlistAt: rel(20, 23, 59),
+      id: "backstage", icon: "camera", status: "listed",
       name: { en: "East-coast tour · backstage", zh: "東岸巡迴 · 幕後" },
       note: { en: "Everything that did not make the documentary.", zh: "沒有進紀錄片的那些。" },
       sub: { en: "Photos and clips from the road", zh: "巡迴路上的照片與短片" },
@@ -756,7 +760,7 @@
       ]
     },
     {
-      id: "onset", icon: "video", status: "draft", listAt: rel(9, 20, 0),
+      id: "onset", icon: "video", status: "draft",
       name: VAULT_PERSONA === "nick"
         ? { en: "On set · Too Handsome to Stay (MV)", zh: "《帥到分手》MV 拍攝現場" }
         : { en: "On set · Moonlight Over Sham Shui Po", zh: "《深水埗的月光》片場" },
@@ -781,9 +785,6 @@
     },
     {
       id: "signing", icon: "pencil", status: "unlisted",
-      /* D488 示範（2026-10-29）：下架前排了定時下架，下架時保存但暫停；那個時間已經過了——按「重新上架」時對話框提示已過、
-         欄位亮錯、確認擋下，要先改成未來的時間或關掉定時下架。對照：東岸巡迴（backstage）設了未來的定時下架，下架再重新上架會直接帶回。 */
-      paused: { listAt: null, unlistAt: rel(-3, 23, 59) },
       name: { en: "Signing session · Taipei", zh: "簽名會現場 · 台北" },
       note: { en: "The photographer's full set — including the frames we never posted.", zh: "攝影師完整檔——包含沒有貼出來的那些。" },
       sub: { en: "The full set from the day", zh: "當天的完整攝影集" },
@@ -877,80 +878,57 @@
         }
         it.history = hist;
       });
+      /* D631：進過庫的人＝此刻符合進庫方法的人，加上解開紀錄裡不是只靠鑰匙進來的人（示範「之前在核心圈、後來掉級」的那 5%） */
+      var entered = {};
+      for (var e = 0; e < FANS.length; e++) if (ruleMatches(v, FANS[e])) entered[e] = 1;
+      var keyHeld = {};
+      (v.keys || []).forEach(function (k) { (k.claimed || []).forEach(function (i) { keyHeld[i] = 1; }); });
+      v.items.forEach(function (it) { Object.keys(it.history || {}).forEach(function (k) { if (!keyHeld[k]) entered[k] = 1; }); });
+      v.entered = entered;
     });
   })();
 
-  /* ── 庫房狀態與排程（F10，D477）──────────────────────────────── */
+  /* ── 庫房狀態與開始／結束時間（F10，D477；D638）──────────────────────── */
   function toMs(s) { var t = s ? new Date(s).getTime() : NaN; return isNaN(t) ? null : t; }
   function isListed(v) { return !!v && v.status === "listed"; }
-  /* 排程中＝不在上架中、但排了上架時間（從沒上架過的算草稿、下架後再排的算已下架）。 */
-  function isScheduled(v) { return !!v && schedOn() && v.status !== "listed" && !!v.listAt; }
+  /* D638：已排定＝還沒上架、設了開始時間；狀態照舊是草稿或已下架。S165 不在版本內時排程不生效。 */
+  function isScheduled(v) { return timesOn() && !!v && v.status !== "listed" && toMs(v.startAt) != null; }
+  /* 時間到了自動上架或下架（D638）。原型沒有後端：載入時與之後每 30 秒看一次。回 true＝有變。 */
+  /* rewards＝商品獎勵件數（由頁面傳入）；到開始時間時一件內容都沒有就不上架、排程失效、狀態不變（D641） */
+  function settleTimes(v, rewards, nowMs) {
+    if (!timesOn() || !v) return false;
+    var now = nowMs || Date.now(), s0 = toMs(v.startAt), e0 = toMs(v.endAt), changed = false;
+    if (v.status !== "listed" && s0 != null && s0 <= now) {
+      v.startAt = null; changed = true;
+      if (!publishCheck(v, rewards).empty) { v.status = "listed"; commitUnlocks(v); }
+    }
+    if (v.status === "listed" && e0 != null && e0 <= now) { unlist(v); changed = true; }
+    return changed;
+  }
+  /* 保留的結束時間已過：要先改成未來的時間或清除才能重新上架（D638） */
+  function endPassed(v, nowMs) { var e0 = timesOn() && v ? toMs(v.endAt) : null; return e0 != null && e0 <= (nowMs || Date.now()); }
   /* 「沒有路進來」（F2 其他狀態）＝設了進庫方法、但沒有任何含條件的方法，也沒有任何未撤銷鑰匙。
      無條件（D497）不算「沒有路」——人人都進得來。只開鑰匙開啟、一把鑰匙都沒有的算「沒有路」（D515）。 */
   function hasWayIn(v) { return noCondition(v) || ruleCount(v) > 0 || keyStats(v).live > 0; }
-  /* 發布前檢查（F10）：沒有內容不能發布；沒有路進來、無條件都只提醒、不擋（D497 推導：無條件提醒「發布後所有粉絲都能解鎖」）。 */
-  function publishCheck(v) { return { empty: !(v.items || []).length, noWay: !hasWayIn(v), open: noCondition(v) }; }
-  /* 發布／重新上架。opt.listAt 有值＝排定上架時間（狀態不變，時間到才上架）；沒有＝立刻上架。 */
+  /* 發布前檢查（F10）：沒有內容不能上架（商品獎勵也算內容，D630，件數由頁面傳入 rewards）；沒有路進來、無條件只提醒、不擋；時間由上架彈窗檢查（D638）。 */
+  function publishCheck(v, rewards) {
+    return { empty: !(v.items || []).length && !rewards, noWay: !hasWayIn(v), open: noCondition(v) };
+  }
+  /* 上架／重新上架（D638）：opt.startAt 有值＝排定開始時間，狀態不變；沒有＝立刻上架。opt.endAt 選填。 */
   function publish(v, opt) {
-    opt = opt || {};
-    clearPaused(v);
-    if (opt.listAt) {
-      v.listAt = opt.listAt;
-      v.unlistAt = opt.unlistAt || null;
-      return;
-    }
+    if (opt) v.endAt = opt.endAt || null;
+    if (opt && opt.startAt) { v.startAt = opt.startAt; return; }
+    v.startAt = null;
     v.status = "listed";
-    v.listAt = null;
-    v.unlistAt = opt.unlistAt || null;
     commitUnlocks(v);
   }
-  /* 上架或排定上架之後，下架時保存的排程（paused，D483）就清掉：D488 起保存的下架時間沒過就直接帶進對話框的定時下架欄位
-     （＝opt.unlistAt，恢復後就是現行排程、沒有另一份舊記錄），已過的要先改掉才能確認。 */
-  function clearPaused(v) { if (v) delete v.paused; }
-  /* 取消排程：回到沒有排程的同一個狀態（草稿或已下架）。 */
-  function cancelSchedule(v) { v.listAt = null; v.unlistAt = null; }
-  /* 下架：先把當下看得到的人記進解開紀錄（重新上架後恢復），再把排程時間移出生效欄位（D477 第二輪第 1 題）。
-     2026-10-27（D483，比照電子商店 D481）：手動或定時下架到期都一樣——排程時間先存進 v.paused、暫停不觸發，
-     重新上架時照 D488 檢查保存的下架時間（relistBlockers）：已過的先改、沒過的直接恢復。排程（S125）不在版本內時照舊直接清掉。 */
+  /* 取消排程：狀態不變（草稿或已下架），結束時間保留（D638） */
+  function cancelSchedule(v) { v.startAt = null; }
+  /* 下架（手動或結束時間到）：先把當下看得到的人記進解開紀錄（重新上架後恢復）；結束時間保留但暫停（D638）。 */
   function unlist(v) {
     commitUnlocks(v);
     v.status = "unlisted";
-    if (schedOn() && (v.listAt || v.unlistAt)) v.paused = { listAt: v.listAt || null, unlistAt: v.unlistAt || null };
-    else delete v.paused;
-    v.listAt = null;
-    v.unlistAt = null;
-  }
-  /* 重新上架時會直接恢復的排程（D488，修訂 D483）：只有還沒到的下架時間；保存的上架時間不查不恢復——按下重新上架就是此刻上架。
-     回 [{ key:"unlistAt", at }]，形狀同 ListingState.restorableTimes。 */
-  function restorableTimes(v, nowMs) {
-    var p = v && v.paused, now = nowMs || Date.now(), out = [];
-    if (!p || !schedOn() || v.status !== "unlisted") return out;
-    var ms = toMs(p.unlistAt);
-    if (ms != null && ms > now) out.push({ key: "unlistAt", at: p.unlistAt });
-    return out;
-  }
-  /* 重新上架前的檢查（D488 決定 5）：保存的下架日期與時間已過＝不讓上架。回 [{ key:"unlistAt", at, passed:true, reason:null }]，
-     形狀同 ListingState.relistBlockers，好直接交給 partials/relist-restore.js 的 blockHTML；空陣列＝沒問題。 */
-  function relistBlockers(v, nowMs) {
-    var p = v && v.paused, now = nowMs || Date.now(), out = [];
-    if (!p || !schedOn() || v.status !== "unlisted") return out;
-    var ms = toMs(p.unlistAt);
-    if (ms != null && ms <= now) out.push({ key: "unlistAt", at: p.unlistAt, end: null, passed: true, reason: null });
-    return out;
-  }
-  /* 時間到了就自動上架／下架。原型沒有後端，由頁面定時呼叫；有變動回 true。 */
-  function applySchedules(nowMs) {
-    var now = nowMs || Date.now(), changed = false;
-    if (!schedOn()) return false;   /* release2.4 沒有排程（S125）：種子裡的排程時間不生效 */
-    VAULTS.forEach(function (v) {
-      if (v.status !== "listed" && v.listAt && toMs(v.listAt) <= now) {
-        var keep = v.unlistAt;
-        publish(v, { unlistAt: keep });
-        changed = true;
-      }
-      if (v.status === "listed" && v.unlistAt && toMs(v.unlistAt) <= now) { unlist(v); changed = true; }
-    });
-    return changed;
+    v.startAt = null;
   }
   /* 刪除的影響（F10，D477 推導 6）：N＝重新上架後看得到本庫房至少一件內容的人數，
      也就是整座庫房「目前看得到」的上架後試算；以及會一併失效的有效鑰匙把數。 */
@@ -1011,7 +989,8 @@
     (vault.rules || []).forEach(function (g, gi) { if (groupMatches(g, f)) methods.push(gi); });
     var keys = (keysOn() ? (vault.keys || []) : []).filter(function (k) { return !k.revoked && (k.claimed || []).indexOf(idx) >= 0; });
     var open = noCondition(vault);
-    return { methods: methods, keys: keys, open: open, inVault: open || methods.length > 0 || keys.length > 0 };
+    var kept = !!retained(vault)[idx] && !open && !methods.length;   /* D631：條件不再符合、但之前進過庫 */
+    return { methods: methods, keys: keys, open: open, kept: kept, inVault: open || methods.length > 0 || keys.length > 0 || kept };
   }
 
   /* 庫房封面＝第一張有圖的內容。沒有圖的庫房（純語音）走圖示，
@@ -1036,6 +1015,7 @@
   function delistedIn(group) {
     return (group && group.items || []).some(ruleDelisted);
   }
+  /* 內容組成（F1，D497）；商品獎勵件數由頁面另加（D630：存在 UnlockStore，不在 vault.items）。 */
   function counts(vault) {
     var c = { image: 0, clip: 0, audio: 0 };
     vault.items.forEach(function (i) { c[i.kind]++; });
@@ -1073,7 +1053,8 @@
     taskOf: taskOf,
     isMvpAction: function (kind) { return !!MVP_ACTIONS[kind]; },
     keysOn: keysOn,
-    schedOn: schedOn,
+    timesOn: timesOn,
+    retainOn: retainOn,
     featOn: featOn,
     taskTargets: TASK_TARGETS,
     actionDef: actionDef,
@@ -1092,15 +1073,11 @@
     retainOnTaskChange: retainOnTaskChange,
     itemStatusForFan: itemStatusForFan,
     isListed: isListed,
-    isScheduled: isScheduled,
+    isScheduled: isScheduled, settleTimes: settleTimes, endPassed: endPassed, cancelSchedule: cancelSchedule,
     hasWayIn: hasWayIn,
     publishCheck: publishCheck,
     publish: publish,
-    cancelSchedule: cancelSchedule,
     unlist: unlist,
-    restorableTimes: restorableTimes,
-    relistBlockers: relistBlockers,
-    applySchedules: applySchedules,
     deleteImpact: deleteImpact,
     removeVault: removeVault,
     toMs: toMs,

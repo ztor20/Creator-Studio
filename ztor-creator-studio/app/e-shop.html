@@ -1211,6 +1211,8 @@
      products-store 在載入當下就抓 window.ListingState 來回答 statusOf/bundleQtyOf。 -->
 <script src="js/listing-state.js?v=r2.2"></script>
 <script src="js/products-store.js?v=r2.2"></script>
+<script src="js/unlock-store.js?v=r2.2"></script><!-- 限庫房解鎖購買（S163，D630）：清單列的鎖定標示 -->
+<script src="js/unlock-ui.js?v=r2.2"></script>
 <script src="js/toast.js?v=r2.2"></script><!-- D525：修改庫存送出提示 -->
 <script src="js/events-store.js?v=r2.2"></script><!-- 活動組合包（各場 bundles[]）併入 Bundles 分頁（2026-09-21 · D292／D294） -->
 <script src="js/currency.js?v=r2.2"></script><!-- 創作者幣別（D316b，2026-09-23）：側欄底部幣別列讀這支的 CREATOR，與 settings.html 同一支 -->
@@ -2398,6 +2400,12 @@
       if (!L || !S || !m || !m.store || !L.canDelete || !L.canDelete(m.entity)) return;
       const name = rowName(row);
       const isBundle = row.dataset.type === 'bundle';
+      /* 還在庫房裡（含草稿與已下架）不能刪除（D639） */
+      if (!m.auction && window.UnlockUI) {
+        const tk = isBundle && (m.entity.members || []).find(x => x.eventId);
+        const keys = isBundle ? ['b:' + m.entity.id].concat(tk ? ['eb:' + tk.eventId + ':' + m.entity.id] : []) : 'p:' + m.entity.id;
+        if (window.UnlockUI.blockDelete(name, keys)) return;
+      }
       const blockers = (!m.auction && !isBundle && S.deleteBlockers) ? S.deleteBlockers(m.entity.id) : [];
       if (blockers.length) {
         askConfirm({
@@ -3031,5 +3039,53 @@
      組合包重新上架（D289）＝有已下架成員時列出「會一起重新上架的成員」＋主鈕「一併重新上架」；有已封存成員時擋下、列出、單一主鈕「知道了」（noCancel）；
      草稿刪除＝主鈕換 .btn--destructive。取消／✕／Esc 都不動資料。下架確認在細節頁（清單沒有下架入口）。 -->
 <script src="js/ztor-dialog.js?v=r2.2"></script>
+<script>
+/* 限庫房解鎖購買的鎖定標示（S163，D630；5.1.5 F4）：商品與組合包設了限庫房解鎖購買時，標示放在「誰買得到」欄（粉絲分級那一欄）的分級下面（D634，2026-12-30）；
+   那一欄不存在或在目前版本收起時（草稿列、活動組合包）退回標題下。
+   列是靜態寫死＋products-store／活動組合包注入再改寫，所以每次重畫（i18n:applied）與鎖定值改變（unlock:changed）後重掃一次：
+   商品列看「編輯」連結的 id（換成 ProductsStore 的正式 id，nick 的別名列才對得上）、組合包列看 data-bundle-id，活動組合包另帶 data-event-bundle。 */
+(function () {
+  /* applyI18n(badge) 會同步派發 i18n:applied；不擋掉自己觸發的那次，下面的監聽會再排一次 paint，整頁無限重畫、點不動（2026-12-30）。 */
+  var painting = false;
+  function paint() {
+    var U = window.UnlockStore, UI = window.UnlockUI;
+    if (!U || !UI || painting) return;
+    painting = true;
+    try { scan(); } finally { painting = false; }
+  }
+  function scan() {
+    var U = window.UnlockStore, UI = window.UnlockUI;
+    document.querySelectorAll('.product-list__row').forEach(function (row) {
+      var body = row.querySelector('.product-list__body');
+      if (!body) return;
+      var old = row.querySelector('[data-unlock-badge]');
+      if (old) old.remove();
+      var key = null, ev = row.getAttribute('data-event-bundle'), bid = row.getAttribute('data-bundle-id');
+      if (bid) key = ev ? U.keyOf.eventBundle(ev, bid) : U.keyOf.bundle(bid);
+      else {
+        var a = row.querySelector('a[href*="product-detail.html?id="]');
+        var m = a && /[?&]id=([^&]+)/.exec(a.getAttribute('href'));
+        if (m) {
+          var p = window.ProductsStore && window.ProductsStore.get(decodeURIComponent(m[1]));
+          key = U.keyOf.product(p && p.id ? p.id : decodeURIComponent(m[1]));
+        }
+      }
+      if (!key || !U.isLocked(key)) return;
+      var title = body.querySelector('.product-list__title');
+      var tmp = document.createElement('div'); tmp.innerHTML = UI.badgeHtml();
+      var badge = tmp.firstChild;
+      var cell = row.querySelector('.product-list__cell.product-list__tier');
+      if (cell && getComputedStyle(cell).display !== 'none') cell.appendChild(badge);
+      else if (title && title.nextSibling) body.insertBefore(badge, title.nextSibling); else body.appendChild(badge);
+      if (window.applyI18n) window.applyI18n(badge);
+    });
+    if (window.ztorDevState && window.ztorDevState.regate) window.ztorDevState.regate();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(paint, 0); });
+  else setTimeout(paint, 0);
+  document.addEventListener('i18n:applied', function () { if (!painting) setTimeout(paint, 0); });
+  document.addEventListener('unlock:changed', paint);
+})();
+</script>
 </body>
 </html>

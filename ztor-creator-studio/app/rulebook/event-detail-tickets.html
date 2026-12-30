@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>票務 — ztor Creator Studio 規則手冊</title>
 <script>try{var t=localStorage.getItem("rb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
-<link rel="stylesheet" href="shell.css?v=20261105a">
-<script src="shell.js?v=20261105a" defer></script>
+<link rel="stylesheet" href="shell.css?v=20261229a">
+<script src="shell.js?v=20261230a" defer></script>
 <style>
 :root{
   --bg:#faf9f7; --surface:#ffffff; --surface-sunken:#f3f1ee;
@@ -180,7 +180,7 @@ table.map td:nth-child(2){width:22%}
     <ul class="plain">
       <li>改門票：
         <ul class="plain">
-          <li>按「編輯活動」，整頁進入編輯模式；活動上架中時只有張數與鎖給單售能直接改，其他要先下架活動，見<a href="#tix-edit-state">編輯狀態</a></li>
+          <li>按「編輯活動」，整頁進入編輯模式；活動上架中時只有張數、鎖給單售與「限庫房解鎖購買」能直接改，其他要先下架活動，見<a href="#tix-edit-state">編輯狀態</a></li>
           <li>新增門票，或點一張門票在彈窗修改，按「套用」暫存，見<a href="#tix-tier-popup">單張門票彈窗</a>與<a href="#tix-add">新增與刪除門票</a></li>
           <li>按整頁「儲存」，通過檢查才寫入；各階段能改什麼，見<a href="#tix-edit-state">編輯狀態</a></li>
         </ul>
@@ -215,6 +215,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>鎖給單售</td><td>鎖給單售的可賣與配額<br>沒設時標示未鎖定、與組合包共用</td></tr>
     <tr><td>保留中</td><td>粉絲已下單、還沒付款而先扣住的張數，各格的保留加總，見<a href="eshop-sales.html#stock-reserve">保留</a></td></tr>
     <tr><td>隱藏標示</td><td>顯示開關關閉的門票標「隱藏」</td></tr>
+    <tr><td>限庫房解鎖標示</td><td>加了購買條件<a href="eshop-unlock.html">限庫房解鎖購買</a>的門票標「限庫房解鎖」</td></tr>
     <tr><td>獨立票</td><td>不掛票種、只屬於一場的門票，加「獨立票」標籤，不另分區<br>入場形式預設實體入場</td></tr>
   </tbody>
 </table></div>
@@ -252,20 +253,21 @@ table.map td:nth-child(2){width:22%}
     <tr><td>有限時購買</td><td>門票加了限時購買條件</td><td>顯示限時購買的期間</td></tr>
     <tr><td>沒有限時購買</td><td>門票沒加</td><td>顯示活動的售票期間</td></tr>
     <tr class="grp"><td colspan="3">單張門票彈窗</td></tr>
-    <tr><td>檢視模式</td><td>沒按「編輯活動」</td><td>彈窗只能看，只有「隱藏／顯示」與「庫存設為 0」能按</td></tr>
-    <tr><td>編輯模式</td><td>已按「編輯活動」</td><td>可以改的欄位轉為可輸入，上架中時只有張數與鎖給單售能直接改</td></tr>
+    <tr><td>檢視模式</td><td>沒按「編輯活動」</td><td>彈窗只能看，只有「隱藏／顯示」「庫存設為 0」能按，購買條件的「限庫房解鎖購買」能加上或移除</td></tr>
+    <tr><td>編輯模式</td><td>已按「編輯活動」</td><td>可以改的欄位轉為可輸入，上架中時只有張數、鎖給單售與「限庫房解鎖購買」能直接改</td></tr>
     <tr><td>已套用</td><td>彈窗按「套用」，還沒整頁儲存</td><td>這張門票的卡片與列表那一列標「已修改」，整頁儲存或捨棄後拿掉</td></tr>
   </tbody>
 </table></div>
 
 <h4 id="tix-tier-popup">單張門票彈窗</h4>
-<p>點一列門票時開啟，單欄不分頁，欄位同建立活動的<a href="event-create-step4.html#fields-ticket">單張門票</a>。沒進編輯模式時彈窗只能看，只有「隱藏／顯示」與「庫存設為 0」按鈕能按。活動上架中時，彈窗裡只有張數與鎖給單售能直接改，其他欄位要先下架活動，見<a href="#tix-state-matrix">票種各欄位在各狀態能不能改</a>。</p>
+<p>點一列門票時開啟，單欄不分頁，欄位同建立活動的<a href="event-create-step4.html#fields-ticket">單張門票</a>。沒進編輯模式時彈窗只能看，只有「隱藏／顯示」與「庫存設為 0」按鈕能按，購買條件的「限庫房解鎖購買」能加上或移除。活動上架中時，彈窗裡只有張數、鎖給單售與「限庫房解鎖購買」能直接改，其他欄位要先下架活動，見<a href="#tix-state-matrix">票種各欄位在各狀態能不能改</a>。</p>
 <div class="tablewrap"><table class="fields">
   <thead><tr><th>功能或欄位</th><th>出現條件與必填</th><th>規則</th></tr></thead>
   <tbody>
     <tr><td>票名</td><td>必填</td><td>已售出的票種也可以改名，改名後已售出的票顯示新名稱</td></tr>
     <tr><td>門票圖片</td><td>選填</td><td>預設沿用活動主視覺，可以換成這張票自己的圖，也可以改回</td></tr>
     <tr><td>隱藏／顯示</td><td>預設顯示</td><td>跟<a href="#tix-tier-list">票種列表</a>每一列的「隱藏／顯示」是同一個按鈕，規則見票種列表</td></tr>
+    <tr><td>限庫房解鎖購買</td><td>購買條件的一種<br>一開始沒有</td><td>在購買條件直接加上或移除，不用進編輯模式，活動上架中也不用先下架，立即生效，見<a href="eshop-unlock.html#event-live">活動上架中加上或移除</a><br>列出所在庫房，不在任何上架中的庫房時提醒「目前對所有粉絲隱藏」<br>還在庫房裡時不能移除，還在上架中或已排定上架的未鎖定組合包裡時不能加上，見<a href="eshop-unlock.html#toggle-limits">加上與移除的限制</a><br>bookyay 匯入的門票加上時會提醒，見<a href="eshop-unlock.html#turn-on-bookyay">bookyay 帶入的門票</a></td></tr>
     <tr><td>庫存設為 0</td><td>活動發布後<br>bookyay 匯入的門票不能設</td><td>跟<a href="#tix-tier-list">票種列表</a>每一列的「庫存設為 0」是同一個按鈕，規則見票種列表</td></tr>
     <tr><td>張數</td><td>必填</td><td>能調到多低，見活動規則的<a href="event-rules.html#ticket-stock-min">張數與鎖定的上下限</a></td></tr>
     <tr><td>鎖給單售</td><td>選填<br>空白或 0＝不鎖定</td><td>欄位同建立活動的<a href="event-create-step4.html#fields-ticket">單張門票</a><br>屬庫存，活動上架中也能直接改<br>能填多少，見活動規則的<a href="event-rules.html#ticket-stock-min">張數與鎖定的上下限</a><br>bookyay 匯入的門票也能設</td></tr>
@@ -365,7 +367,7 @@ table.map td:nth-child(2){width:22%}
   <li>說明寫明轉售目前不提供</li>
   <li>說明一直顯示，不論活動是否屬於系列</li>
 </ul>
-<p class="note">依據：5.1.6.3 §2.6、§2.6.1、§2.9.3、§2.12；5.1.6.2 F9、F15；D292、D296、D309、D342、D363、D380、D381、D384、D387、D388、D389、D390、D391、D392、D397、D401、D402、D415、D422、D423、D424、D425、D429、D436、D437、D438、D447、D455、D465、D481、D514。</p>
+<p class="note">依據：5.1.6.3 §2.6、§2.6.1、§2.9.3、§2.12；5.1.6.2 F9、F15；D292、D296、D309、D342、D363、D380、D381、D384、D387、D388、D389、D390、D391、D392、D397、D401、D402、D415、D422、D423、D424、D425、D429、D436、D437、D438、D447、D455、D465、D481、D514、D630、D634。</p>
 
 <h2 id="tix-bookyay"><span class="n"></span>從 bookyay 帶入時</h2>
 <p>bookyay 匯入的活動，門票只來自 bookyay，所以不能新增、不能刪；鎖定的欄位在 bookyay 端修改後自動同步到 ztor，門票圖片、顯示開關這類 ztor 自己的欄位不被 bookyay 端的修改覆蓋。</p>
@@ -392,8 +394,8 @@ table.map td:nth-child(2){width:22%}
   </tbody>
 </table></div>
 <ul class="plain">
-  <li>門票的購買條件＝帶入的限購＋創作者自加的折扣與限時折扣</li>
-  <li>沒有帶入限購的門票從空的開始，同樣只能加折扣與限時折扣</li>
+  <li>門票的購買條件＝帶入的限購＋創作者自加的折扣、限時折扣與限庫房解鎖購買</li>
+  <li>沒有帶入限購的門票從空的開始，同樣只能加折扣、限時折扣與限庫房解鎖購買</li>
   <li>bookyay 的套票帶入後就是一張一般門票，規則同上表</li>
   <li>一張票算一個人：一張票實際給兩人以上使用時，在 ztor 以外自行處理，ztor 不記錄、不換算</li>
 </ul>
@@ -422,7 +424,7 @@ table.map td:nth-child(2){width:22%}
     <tr><td>門票圖片</td><td colspan="2">可</td><td>先下架才能改</td><td>不可</td></tr>
     <tr><td>優惠碼</td><td colspan="2">可</td><td>先下架才能改</td><td>不可</td></tr>
     <tr><td>隱藏／顯示</td><td colspan="2">可</td><td>隨時可按，不必下架</td><td><span class="tag wait">尚待確認</span></td></tr>
-    <tr><td>購買條件</td><td colspan="2">可；改動只影響之後的購買，已售出的票與訂單不變<br>限購改小時，已買超過新上限的粉絲不追回，只是不能再買</td><td>先下架才能改</td><td>不可</td></tr>
+    <tr><td>購買條件</td><td colspan="2">可；改動只影響之後的購買，已售出的票與訂單不變<br>限購改小時，已買超過新上限的粉絲不追回，只是不能再買</td><td>先下架才能改<br>「限庫房解鎖購買」不必下架，直接加上或移除</td><td>不可</td></tr>
     <tr><td>最後一張顯示中的門票</td><td colspan="2">可以改成隱藏，見<a href="event-create.html#sellable-ok">不擋的情形</a></td><td>隨時可按，不必下架</td><td><span class="tag wait">尚待確認</span></td></tr>
     <tr><td>最後一張還在的門票（隱藏的也算）</td><td colspan="2">不能刪除，除非活動還有仍在販售的組合包，見<a href="event-create.html#sellable-block">發布後擋下的動作</a></td><td>—</td><td>不可</td></tr>
   </tbody>
@@ -432,15 +434,15 @@ table.map td:nth-child(2){width:22%}
 </ul>
 
 <h3 id="tix-state-ops">不必進編輯模式的操作</h3>
-<p>核發招待票、切換卡片與列表檢視、門票與組合包的隱藏／顯示、門票與組合包的庫存設為 0，不必進編輯模式，規則見活動詳情的<a href="event-detail.html#edit-scope">要先進編輯模式的操作</a>。</p>
-<p class="note">依據：5.1.6.3 §2.6、§2.9.3、§3、§4；5.1.6.2 §2、§3「發布後的修改」、F9；主規格 §7.14「活動發布後的修改規則」；D361、D381、D388、D389、D391、D392、D413、D422、D424、D425、D435、D447、D465。</p>
+<p>核發招待票、切換卡片與列表檢視、門票與組合包的隱藏／顯示、門票與組合包的庫存設為 0、門票加上或移除「限庫房解鎖購買」，不必進編輯模式，規則見活動詳情的<a href="event-detail.html#edit-scope">要先進編輯模式的操作</a>。</p>
+<p class="note">依據：5.1.6.3 §2.6、§2.9.3、§3、§4；5.1.6.2 §2、§3「發布後的修改」、F9；主規格 §7.14「活動發布後的修改規則」；D361、D381、D388、D389、D391、D392、D413、D422、D424、D425、D435、D447、D465、D634。</p>
 
 <details class="foot">
   <summary>來源與尚待確認</summary>
   <p class="k">來源</p>
   <ul>
     <li>規格：<code>5.1.6.3-活動詳情.md</code>（v112）§2.6、§2.6.1、§2.9.3、§2.12、§3、§4；<code>5.1.6.2-編輯活動.md</code>（v3.95）§2、§3「發布後的修改」、F9、F15；<code>5.1.6.1-建立活動流程.md</code>（v3.18）F21、F22；<code>0-設計規格書.md</code>（v5.42）§7.14「活動完售與停止販售」「活動不能被刪空或停空可賣的東西」「活動發布後的修改規則」；<code>5.1.5.4-建立組合流程.md</code>（v2.89）§2、F2</li>
-    <li>決策：D190、D292、D296、D306、D329、D330、D331、D342、D361、D363、D380、D381、D384、D385、D386、D387、D388、D389、D390、D391、D392、D397、D401、D402、D410、D413、D415、D416、D417、D419、D422、D423、D424、D425、D427、D429、D430、D435、D436、D437、D438、D439、D440、D442、D447、D453、D455、D457、D458、D460、D462、D465、D481、D486、D510、D513、D514、D517</li>
+    <li>決策：D190、D292、D296、D306、D329、D330、D331、D342、D361、D363、D380、D381、D384、D385、D386、D387、D388、D389、D390、D391、D392、D397、D401、D402、D410、D413、D415、D416、D417、D419、D422、D423、D424、D425、D427、D429、D430、D435、D436、D437、D438、D439、D440、D442、D447、D453、D455、D457、D458、D460、D462、D465、D481、D486、D510、D513、D514、D517、D630、D634、D639</li>
   </ul>
   <p class="k">尚待確認</p>
   <ul>
@@ -454,7 +456,7 @@ table.map td:nth-child(2){width:22%}
     <li>招待票列表沒有招待票時的樣子，規格沒寫</li>
     <li>系列的建立方式與資料模型；系列清單放在哪個分頁，規格只說明原型把票務、轉售收進票務分頁，沒有指定系列清單</li>
   </ul>
-  <p class="k">最近同步：2026-12-14（D555 單張門票加優惠碼選碼欄；對照主規格 v5.61）；2026-11-19（D541 bookyay 帶入欄位持續同步；對照主規格 v5.56）；2026-11-06（D517 換匯手續費併進售價、bookyay 票價是基準價；對照主規格 v5.43）</p>
+  <p class="k">最近同步：2026-12-30（D639 門票加上限庫房解鎖購買的擋下範圍改看組合包上架狀態，bookyay 門票可以加並有提醒；對照 5.1.6.3 v136、5.1.6.2 v3.109）</p>
 </details>
 </div>
 </body>
