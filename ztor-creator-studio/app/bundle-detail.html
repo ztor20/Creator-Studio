@@ -1729,6 +1729,35 @@
         if (err) err.hidden = true;
       });
     });
+    /* 限庫房解鎖購買（S163，D639；5.1.5.4 §4 F2「成員資格：鎖定商品」）：沒設這個條件的組合包含鎖定成員時，不能排定上架時間——
+       與「上架」同一個擋下彈窗（partials/bundle-relist.js），填的值不收、退回原值；清空照常。
+       這次編輯剛加上條件、還沒儲存也算有設，不擋；所以儲存時再查一次（填完時間又把條件移除的情況）。回 true＝擋下。
+       取消編輯的快照還原會重送 input／change，不是使用者在填，不檢查（restoringEdit）。 */
+    let restoringEdit = false;
+    let listAtOnEdit = '';   /* 進入編輯時的上架時間；儲存只查這次改過的，沒碰時間的儲存不受影響 */
+    /* 創作者自己填的上架時間：含票券的組合包只看另設值，跟隨活動帶入的時間不算 */
+    function ownListAt() {
+      const v = bundleModel.members.some(m => m.kind === 'ticket') ? (bundleModel.sched && bundleModel.sched.listAt) : bundleModel.listAt;
+      return local(v) || '';
+    }
+    function listAtBlocked(at) {
+      if (restoringEdit) return false;
+      const ctl = window.bdUnlockCtl, UI = window.UnlockUI;
+      if (!at || !UI || (ctl && ctl.current())) return false;
+      const lm = bdLockedMembers();
+      if (!lm.length) return false;
+      UI.blockBundleList((bundle && bundle.name) || bundleModel.name || '', lm);
+      return true;
+    }
+    if (listAtEl) {
+      /* 原值在 syncTimes 寫入之前記下（日期時間欄拆成兩格後載體不會收到 focus，不能靠 focus 記） */
+      let prev = null;
+      listAtEl.addEventListener('input', () => { if (prev === null) prev = local(bundleModel.listAt); });
+      listAtEl.addEventListener('change', () => {
+        const was = prev || ''; prev = null;
+        if (listAtEl.value !== was && listAtBlocked(listAtEl.value)) { listAtEl.value = was; syncTimes(); }
+      });
+    }
     function syncTimes() {
       bundleModel.listAt = (listAtEl && listAtEl.value) || null;
       bundleModel.unlistAt = (unlistAtEl && unlistAtEl.value) || null;
@@ -2228,7 +2257,9 @@
         if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && (e.target.closest('[data-tb-onsale]') || e.target.closest('[data-tb-rules-follow]'))) { e.preventDefault(); e.target.click(); }
       });
       settingsPanel.addEventListener('focusin', e => { const at = e.target.closest && e.target.closest('[data-tb-at]'); if (at) tbPrev[at.dataset.tbAt] = at.value; });
+      let tbListWas = null;   /* 排定上架被擋時要退回的值：在 TB.onInput 寫入之前記下 */
       settingsPanel.addEventListener('input', e => {
+        if (tbListWas === null && e.target.matches && e.target.matches('[data-tb-at="listAt"]')) tbListWas = tbAt(bundleModel.sched && bundleModel.sched.listAt);
         if (!TB || !TB.onInput(e, bundleModel)) return;
         const c = tbCtx(); if (!c) return;
         TB.syncErrors(settingsPanel, bundleModel, c, T);
@@ -2237,6 +2268,16 @@
       });
       settingsPanel.addEventListener('change', e => {
         const at = e.target.closest && e.target.closest('[data-tb-at]');
+        /* 排定上架（S163，D639）：活動組合包含鎖定門票或商品、自己沒設限庫房解鎖購買 → 擋下、退回原值 */
+        if (at && at.dataset.tbAt === 'listAt') {
+          const was = tbListWas || ''; tbListWas = null;
+          if (at.value !== was && listAtBlocked(at.value)) {
+            at.value = was;
+            bundleModel.sched.listAt = was;
+            const c = tbCtx(); if (c) { TB.syncErrors(settingsPanel, bundleModel, c, T); tbApply(c); }
+          }
+          return;
+        }
         if (!at || (at.dataset.tbAt !== 'unlistAt' && at.dataset.tbAt !== 'saleEnd') || !at.value) return;
         if (!schedBlocked(at.value)) return;
         at.value = tbPrev[at.dataset.tbAt] || '';
@@ -3071,6 +3112,8 @@
         if (e.target.closest('[data-bd-editmode]')) {
           const editing = sp.getAttribute('data-mode') === 'edit';
           if (editing) {
+            /* 限庫房解鎖購買（S163，D639）：已排定上架時間、含鎖定成員、這次儲存後卻沒有這個條件 → 不儲存，停在編輯態。只查這次編輯改過的上架時間 */
+            if (ownListAt() !== listAtOnEdit && listAtBlocked(ownListAt())) return;
             /* 限庫房解鎖購買（S163）：販售中這次要改成鎖定，儲存前先提醒；按取消就停在編輯態（5.1.5.9 §2.9 → 5.1.5.1 §2.22） */
             if (window.bdUnlockCtl && window.bdUnlockCtl.needsConfirm()) {
               const saveBtn = e.target.closest('[data-bd-editmode]');
@@ -3082,13 +3125,14 @@
             if (window.bdUnlockCtl) window.bdUnlockCtl.commit();   /* S163：按儲存才寫進 UnlockStore */
             SNAP = null; setMode(false); renderBdSettingsOverview(); bdStockSync();
           }
-          else { SNAP = snapshot(); setMode(true); bdStockLockApply(); setTimeout(bdStockLockApply, 0); }   /* D438：上架中只開放上架與開賣兩節；renderTB／renderLimits 的延後重畫之後再補鎖一次 */
+          else { SNAP = snapshot(); listAtOnEdit = ownListAt(); setMode(true); bdStockLockApply(); setTimeout(bdStockLockApply, 0); }   /* D438：上架中只開放上架與開賣兩節；renderTB／renderLimits 的延後重畫之後再補鎖一次 */
         }
         if (e.target.closest('[data-bd-edit-cancel]')) {
           /* D433：取消時允許的門票還原成進入編輯時的勾選（勾選框不在 snapshot 的 value 還原範圍內） */
           const tm = bundleModel.members.find(m => m.kind === 'ticket');
           if (tm && tixSnapIds && tixSnapIds.join('+') !== (tm.tierIds || []).join('+')) applyTixPick(tixSnapIds);
-          restore(SNAP); SNAP = null; if (window.bdCodes) window.bdCodes.reset(); if (window.bdUnlockCtl) window.bdUnlockCtl.reset(); setMode(false); renderBdSettingsOverview(); bdStockSync();
+          restoringEdit = true; try { restore(SNAP); } finally { restoringEdit = false; }
+          SNAP = null; if (window.bdCodes) window.bdCodes.reset(); if (window.bdUnlockCtl) window.bdUnlockCtl.reset(); setMode(false); renderBdSettingsOverview(); bdStockSync();
         }
         const go = e.target.closest('[data-bd-setov-go]');
         if (go && window.bdSettingsGo) { e.preventDefault(); window.bdSettingsGo(go.getAttribute('data-bd-setov-go')); }
