@@ -28,14 +28,14 @@ window.ZTOR_PARTIALS = window.ZTOR_PARTIALS || {};
      仍列在下拉裡，但停用並標「已綁定」；編輯本場次時，本場次自己的商品照常可選可移除。
      樣本分配與編輯示範對齊：編輯的是 tpe，所以 zine／tee 屬 tpe；poster 屬 khh，
      讓建立與編輯兩種情境都看得到停用列；lp 留白，建立新場次時仍有一件可選。 */
-  /* 2026-10-22（D470 取貨方式改勾選；D471 修訂 D470）：商品來源＝取貨方式勾了現場 QR 領取的單售商品（`delivery` 含 'qr'，
-     可同時勾物流配送）；只勾物流配送的不列（下面的 pin 就是對照）。單售商品仍只屬於一個場次——上面 D339 的
+  /* 2026-12-30（D636 取貨方式二選一；D471 單一場次）：商品來源＝取貨方式是現場 QR 領取的單售商品（`delivery` 是 ['qr']）；
+     物流配送的不列（下面的 pin 就是對照）。單售商品仍只屬於一個場次——上面 D339 的
      「已綁定」標示與停用照舊（D471 保留）。 */
   var PRODUCTS = [
-    { id: 'zine', kind: 'product', name: 'Pirate Queen zine vol. 02', meta: 'Books · 40 sold', delivery: ['ship', 'qr'], session: 'tpe' },
+    { id: 'zine', kind: 'product', name: 'Pirate Queen zine vol. 02', meta: 'Books · 40 sold', delivery: ['qr'], session: 'tpe' },
     { id: 'tee',  kind: 'product', name: 'Kowloon After Dark tee · M / L', meta: 'Apparel · 22 sold', delivery: ['qr'], session: 'tpe' },
     { id: 'lp',   kind: 'product', name: 'Kowloon After Dark vinyl LP', meta: 'Music · numbered', delivery: ['qr'] },
-    { id: 'poster', kind: 'product', name: 'Kowloon After Dark tour poster', meta: 'Prints · 60 sold', delivery: ['ship', 'qr'], session: 'khh' },
+    { id: 'poster', kind: 'product', name: 'Kowloon After Dark tour poster', meta: 'Prints · 60 sold', delivery: ['qr'], session: 'khh' },
     { id: 'pin',  kind: 'product', name: 'Neon sign enamel pin', meta: 'Accessories · shipping only', delivery: ['ship'] }
   ].filter(function (p) { return p.delivery.indexOf('qr') >= 0; });
   var TICKETS = [

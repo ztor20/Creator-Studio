@@ -53,8 +53,8 @@
 //   deleted    bool            已刪除（2026-09-22 · D307，§7.14「封存與刪除」）：零成交且已下架或已封存的販售管道（單售／組合包／拍賣）
 //              可刪；ProductsStore.remove(entity) 標上、自 store 拿掉、記進工作階段（sessionStorage 同一把 key 的 `__deleted` 清單），
 //              重新整理後 purgeDeleted() 再拿掉一次、e-shop 對應列由 pruneDeletedRows() 移除；cheat code Reset（forgetSession）一併還原
-//   delivery   ['ship'] | ['qr'] | ['ship','qr']   取貨方式勾選集合（D470，2026-10-22；至少一種，僅實體；新建預設 ['ship']）
-//              舊值相容（D470 連帶規則第 12 條〔推導〕）：單值 'qr'→['qr']、'ship'／省略→['ship']；載入時由 normDelivery() 原樣轉入，
+//   delivery   ['ship'] | ['qr']   取貨方式，二選一（D636，2026-12-30；僅實體；新建預設 ['ship']；陣列形狀沿用 D470，裡面只放一個值）
+//              舊值相容：單值 'qr'→['qr']、'ship'／省略→['ship']；兩種都有→['ship']（正式資料怎麼轉〔產品待確認，主規格 §8.12 第 10 項〕）；載入時由 normDelivery() 原樣轉入，
 //              頁面一律經 window.ztorDelivery 讀
 //   pickupSession  'tpe' | 'khh' | null   現場 QR 領取所屬的核銷場次（場次代號同 partials/pickup-session-modal.js 的 KNOWN）。
 //              單售商品同時只屬於一個場次（D339，D471 保留；D470 一度改成多值，已由 D471 撤回）；null＝還沒加入任何場次
@@ -169,7 +169,7 @@
       cat: 'physical', subKey: 'collectible', variant: 'single', edition: 'limited',
       status: 'live', price: '120.00', cost: '38.00', stock: '29', cap: '50', sold: '21', threshold: '5',
       /* 現場 QR 領取示範：簽名場次現場領取的限量收藏品。刻意保留舊的單值寫法 delivery 'qr'，
-         示範 D470 舊資料原樣轉入：載入後＝只勾現場 QR 領取、核銷場次 tpe */
+         示範 D470 舊資料原樣轉入：載入後＝現場 QR 領取、核銷場次 tpe */
       delivery: 'qr', pickupSession: 'tpe',
       catLabel: 'Physical Merchandise', subLabel: 'Collectibles · 收藏品',
       /* 詳細規格／取貨與退貨說明（2026-09-23 · D319 補），同 zine 的形狀與理由；取貨與退貨說明改寫成
@@ -368,8 +368,7 @@
       sub: 'Woven fabric wristband — collect at the signing session. Three sizes.',
       cat: 'physical', subKey: 'collectible', variant: 'multiple', edition: 'unlimited',
       status: 'live', price: '10.00', cost: '2.50', stock: '60', threshold: '5',
-      /* D470 新形狀示範：物流配送與現場 QR 領取兩種都勾（場次仍只有一個，D471） */
-      delivery: ['ship', 'qr'], pickupSession: 'khh',
+      delivery: ['qr'], pickupSession: 'khh',
       catLabel: 'Physical Merchandise', subLabel: 'Collectibles · 收藏品',
       options: [{ name: 'Size / 尺寸', values: ['S', 'M', 'L'] }],
       variants: [
@@ -754,9 +753,9 @@
   var DATASETS = { default: P_DEFAULT, nick: P_NICK /* userB 未列＝沿用 default */ };
   function active() { return DATASETS[persona()] || DATASETS.default; }
 
-  /* ── 取貨方式資料形狀（D470，2026-10-22；D471 修訂）──────────────────
-     delivery 由單值（'ship'｜'qr'）改成勾選集合；pickupSession 維持單值（單售商品只屬於一個場次，D339／D471）。
-     舊值原樣轉入（D470 連帶規則第 12 條〔推導〕）：'qr'→['qr']、'ship'／沒寫→['ship']。
+  /* ── 取貨方式資料形狀（D636，2026-12-30：二選一）──────────────────
+     delivery 是只有一個值的陣列（['ship'] 或 ['qr']）；pickupSession 維持單值（單售商品只屬於一個場次，D339／D471）。
+     舊值轉入：'qr'→['qr']、'ship'／沒寫→['ship']、兩種都有→['ship']〔推導〕。
      只轉實體商品（數位沒有取貨方式）；可重複呼叫（已是新形狀就不動）。別名 id 指到同一個物件，轉一次就好。 */
   var DELIVERY_KEYS = ['ship', 'qr'];
   function normDelivery(p) {
@@ -764,14 +763,14 @@
     var d = p.delivery;
     var list = Array.isArray(d) ? d.filter(function (k) { return DELIVERY_KEYS.indexOf(k) >= 0; })
       : (d === 'qr' ? ['qr'] : ['ship']);
-    p.delivery = DELIVERY_KEYS.filter(function (k) { return list.indexOf(k) >= 0; });   /* 固定順序：物流在前 */
+    p.delivery = DELIVERY_KEYS.filter(function (k) { return list.indexOf(k) >= 0; }).slice(0, 1);   /* 二選一：兩種都有時留物流 */
     if (p.pickupSession === undefined) p.pickupSession = null;
     /* D570：現場 QR 領取的「購買時索取粉絲收貨地址」，新建預設勾；舊資料沒寫就照預設 true */
     if (p.collectAddr === undefined) p.collectAddr = true;
     return p;
   }
   [P_DEFAULT, P_NICK].forEach(function (set) { Object.keys(set).forEach(function (id) { normDelivery(set[id]); }); });
-  /* 頁面讀取口：of(p) → { ship, qr, session }；label(p, T) → 「物流配送」「現場 QR 領取」或兩者並列（給清單與摘要列） */
+  /* 頁面讀取口：of(p) → { ship, qr, session }；label(p, T) → 「物流配送」或「現場 QR 領取」（給清單與摘要列） */
   window.ztorDelivery = {
     normalize: normDelivery,
     of: function (p) {
@@ -781,10 +780,8 @@
     },
     label: function (p, T) {
       T = T || function (k, fb) { return fb; };
-      var o = window.ztorDelivery.of(p), parts = [];
-      if (o.ship) parts.push(T('cp.delivery.shipping', 'Shipping'));
-      if (o.qr) parts.push(T('cp.delivery.qr', 'QR code pickup'));
-      return parts.join(T('cp.delivery.join', ' · '));
+      var o = window.ztorDelivery.of(p);
+      return o.qr ? T('cp.delivery.qr', 'QR code pickup') : o.ship ? T('cp.delivery.shipping', 'Shipping') : '';
     }
   };
 

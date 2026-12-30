@@ -6473,7 +6473,8 @@
     'cp.stock.over-err':    { en: "In stock can't exceed the total quantity.", zh: '庫存量不能超過上限數量' },
     /* §4.1⑥ 取貨方式 Delivery (D064) */
     'cp.delivery.title':    { en: 'Delivery method',                  zh: '取貨方式' },
-    'cp.delivery.sub':      { en: 'Tick at least one. Buyers choose at checkout.', zh: '至少勾一種，買家下單時自己選。' },   /* D470：二選一改勾選（原「寄送給買家，或讓買家憑 QR code 現場領取。」） */
+    'cp.delivery.sub':      { en: 'Pick one. Every buyer receives this item the same way.', zh: '二選一，每位買家都用這種方式拿到商品。' },   /* D636：二選一（D470 的「至少勾一種」退場） */
+    'cp.delivery.ship.sub': { en: 'Sent to the buyer’s address.', zh: '寄到買家的收貨地址。' },
     'cp.delivery.shipping': { en: 'Shipping',                         zh: '物流配送' },
     'cp.delivery.qr':       { en: 'QR code pickup',                   zh: '現場 QR 領取' },
     'cp.delivery.weight':   { en: 'Weight',                           zh: '重量' },
@@ -6490,15 +6491,14 @@
     'cp.delivery.pickup.ph': { en: 'Sender address for the courier',  zh: '提供給物流的寄件地址' },
     'cp.delivery.pickup.hint': { en: 'Defaults to your store shipping address (Store settings F5) if left blank.', zh: '留空時沿用商店設定 F5 的寄件地。' },
     'cp.delivery.subsidy':  { en: 'Closed Beta: the platform subsidizes shipping fees.', zh: 'Closed Beta 期間平台補貼運費。' },
-    /* D470（2026-10-22）：取貨方式移到建立商品步驟 2、改勾選；物流資料（F15）留在步驟 1 */
+    /* D470（2026-10-22）：取貨方式移到建立商品步驟 2；物流資料（F15）留在步驟 1 */
     'cp.ship.title':        { en: 'Shipping details',                 zh: '物流資料' },
-    'cp.ship.weight.hint':  { en: 'Required when shipping is ticked.', zh: '勾物流配送時必填。' },
+    'cp.ship.weight.hint':  { en: 'Required for shipping.',            zh: '選物流配送時必填。' },
     'cp.delivery.qr.sub':   { en: 'Buyers collect on site; staff scan each item’s own QR.', zh: '買家到現場領取，工作人員逐件掃 QR。' },
-    'cp.delivery.err':      { en: 'Tick at least one.',               zh: '至少勾一種。' },
-    'cp.delivery.join':     { en: ' · ',                              zh: ' · ' },
+    'cp.delivery.err':      { en: 'Choose a delivery method.',        zh: '請選一種取貨方式。' },
     /* 2026-09-18 D291：取貨與退貨說明——物流配送／現場 QR 領取共用一格，顯示在買家端商品頁「取貨與退換」段 */
     'cp.delivery.returns':      { en: 'Pickup & returns', zh: '取貨與退貨' },
-    'cp.delivery.returns.hint': { en: 'Shown on the product page for both shipping and on-site pickup. Optional — leave blank to hide the section.', zh: '顯示在商品頁，物流配送與現場 QR 領取都會出現。選填，留空時商品頁不顯示這一段。' },
+    'cp.delivery.returns.hint': { en: 'Shown on the product page. Optional — leave blank to hide the section.', zh: '顯示在商品頁。選填，留空時商品頁不顯示這一段。' },
     'cp.delivery.returns.ph':   { en: 'e.g. Ready within 3–5 business days. Exchanges accepted within 7 days of delivery, unworn and with tags attached.', zh: '例：3–5 個工作天內備妥。到貨 7 天內、未拆標籤可辦理退換。' },
     /* 2026-09-04 D244 退場（墓碑）：'cp.delivery.instr' / 'cp.delivery.instr.ph'——商品層的領取說明欄
        撤除，說明改由場次那一欄持有（5.1.5.12 F1）。要復活請先回上游改規格。 */
@@ -6575,7 +6575,7 @@
     'cp.qc.cap':            { en: 'Total quantity ≥ stock',           zh: '上限數量 ≥ 庫存量' },
     'cp.qc.specs':          { en: 'Specifications',                   zh: '詳細規格' },
     'cp.qc.weight':         { en: 'Shipping weight',                  zh: '重量' },
-    'cp.qc.delivery':       { en: 'Delivery method',                  zh: '取貨方式' },   /* D470：至少勾一種 */
+    'cp.qc.delivery':       { en: 'Delivery method',                  zh: '取貨方式' },   /* D636：二選一 */
     'cp.qc.limit':          { en: 'Purchase limit',                   zh: '限購上限' },   /* D427：原「至少一種限購上限」 */
     'cp.qc.cover':          { en: 'Cover art',                        zh: '封面' },
     'cp.qc.digicap':        { en: 'Total quantity',                   zh: '上限數量' },   /* 2026-10-27 UIA-301 第 5 項：數位限量只收上限 */
@@ -6712,7 +6712,6 @@
     'cp.pv.cat':            { en: 'Category',                          zh: '分類' },
     'cp.pv.add':            { en: 'Add to cart',                       zh: '加入購物車' },
     'cp.pv.qr':             { en: 'On-site QR pickup',                 zh: '現場 QR 領取' },
-    'cp.pv.both':           { en: 'Shipping or on-site QR pickup',     zh: '物流配送或現場 QR 領取' },   /* D470：兩種都勾，買家下單時選 */
     'cp.pv.desc':           { en: 'Missing: description',             zh: '尚缺：描述' },
     'cp.pv.itemname':       { en: 'Item name',                        zh: '物品名稱' },
     'cp.pv.story':          { en: 'Missing: story',                   zh: '尚缺：故事' },
@@ -8620,7 +8619,7 @@
     'ship.from.title': { en: 'Ships from', zh: '出貨地址' },
     'ship.from.hint': { en: 'Up to 5 addresses. Every physical product ships from one of them.', zh: '最多 5 個。每件實體商品都從其中一個地址寄出。' },
     'ship.from.empty.title': { en: 'No ship-from address yet', zh: '還沒有出貨地址' },
-    'ship.from.empty.text': { en: 'Products can’t offer shipping until you add one. On-site pickup still works.', zh: '沒有地址時，商品不能勾物流配送；現場 QR 領取不受影響。' },
+    'ship.from.empty.text': { en: 'Products can’t offer shipping until you add one. On-site pickup still works.', zh: '沒有地址時，商品不能選物流配送；現場 QR 領取不受影響。' },
     'ship.from.add': { en: 'Add address', zh: '新增地址' },
     'ship.from.full': { en: 'You’ve reached 5 addresses. Delete one to add another.', zh: '已經有 5 個地址，刪掉一個才能再新增。' },
     'ship.from.used': { en: 'Used by {n} products', zh: '{n} 件商品使用中' },
@@ -8693,7 +8692,7 @@
     'ps.hs.hint': { en: 'Leave blank if you don’t know it. The courier works it out from the description.', zh: '不知道可以留空，物流商會依品名判斷。' },
     'ps.to.hint': { en: 'Starts with every country in your store settings. Untick any this product shouldn’t go to.', zh: '預設是商店設定裡的所有國家，取消勾選就不寄到那裡。' },
     'ps.to.err': { en: 'Tick at least one country.', zh: '至少勾一個國家。' },
-    'ps.noaddr': { en: 'Add a ship-from address before offering shipping.', zh: '要先有出貨地址，才能勾物流配送。' },
+    'ps.noaddr': { en: 'Add a ship-from address before offering shipping.', zh: '要先有出貨地址，才能選物流配送。' },
     'ps.from.add': { en: 'Add ship-from address', zh: '新增出貨地址' },   /* D597：出貨地址選單最後一列 */
     'ship.from.new-title': { en: 'Add ship-from address', zh: '新增出貨地址' },
     'ps.noaddr.link': { en: 'Open store settings', zh: '前往商店設定' },
@@ -8901,8 +8900,8 @@
     'cp.delivery.session.none': { en: 'Not linked yet',      zh: '尚未關聯' },
     /* D570（2026-12-17）：現場 QR 領取的索取收貨地址勾選框，用詞比照活動電子門票（D550） */
     'cp.delivery.addr':         { en: "Ask for the fan's shipping address at checkout", zh: '購買時索取粉絲收貨地址' },
-    'cp.delivery.addr.hint':    { en: 'Fans who pick up on site must enter an address, so anything not collected can be shipped instead.', zh: '粉絲選現場領取時要填地址，沒到場領的可以改用寄的。' },
-    'pd.delivery.addr.hint':    { en: 'Fans who pick up on site must enter an address, so anything not collected can be shipped instead. Changes apply to new orders only.', zh: '粉絲選現場領取時要填地址，沒到場領的可以改用寄的。改了只影響之後的新訂單。' },
+    'cp.delivery.addr.hint':    { en: 'Fans must enter an address, so anything not collected can be shipped instead.', zh: '粉絲購買時要填地址，沒到場領的可以改用寄的。' },
+    'pd.delivery.addr.hint':    { en: 'Fans must enter an address, so anything not collected can be shipped instead. Changes apply to new orders only.', zh: '粉絲購買時要填地址，沒到場領的可以改用寄的。改了只影響之後的新訂單。' },
     'cp.delivery.session.tpe':  { en: 'Taipei signing — pickup (today)', zh: '台北簽書會取貨（今日）' },
     'cp.delivery.session.khh':  { en: 'Kaohsiung fan-meet — pickup (Jul 12)', zh: '高雄粉絲見面會取貨（7/12）' },
     'cp.delivery.session.new':  { en: 'Create session', zh: '建立場次' },

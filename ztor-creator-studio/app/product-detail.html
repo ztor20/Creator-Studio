@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="ds-components/upload-tile.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/image-crop.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/control-row.css?v=r2.2">
-<link rel="stylesheet" href="ds-components/checkbox.css?v=r2.2"><!-- D470：取貨方式改勾選（.control-row--check） -->
+<link rel="stylesheet" href="ds-components/checkbox.css?v=r2.2"><!-- 寄送國家、購買時索取收貨地址的勾選框 -->
 <link rel="stylesheet" href="ds-components/limit-set.css?v=r2.2"><!-- D398：限購（js/purchase-limits.js）；D427 起只剩每人總限購 -->
 <link rel="stylesheet" href="ds-components/cond-list.css?v=r2.2"><!-- D463（最終版 S105）：購買條件清單（js/purchase-conds.js） -->
 <link rel="stylesheet" href="ds-components/ticket-tier-card.css?v=r2.2"><!-- D463：條件卡內的 .rule-row -->
@@ -1003,30 +1003,28 @@
         </div>
 
         <div data-pd-cat="physical">
-        <!-- D470（2026-10-22，5.1.5.1 §2.11；取代 2026-09-22 的二選一 segmented 切換）：取貨方式改勾選——物流配送、現場 QR 領取或兩者，
-             至少一種（儲存時沒勾就停在編輯態、就地紅字）。取消勾選某種方式後，新的訂單不能再選這種方式〔推導〕；
-             已有選這種方式的未完成訂單怎麼處理〔產品待確認，主規格 §8.12〕——原型不實作、就地不阻擋（ASSUMPTIONS UIA-291）。
-             同建立商品步驟 2 的 .control-row--check；檢視態整列不可點（control-row.css）。核銷場次仍只有一個（D339，D471 撤回 D470 的多場次）。 -->
-        <div class="control-group mb-16" id="pd-delivery">
-          <label class="control-row control-row--check">
-            <span>
-              <span class="control-row__main" data-i18n="cp.delivery.shipping">Shipping</span>
-            </span>
-            <span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="pd-dl-ship" data-pd-dl checked><span class="zcheck__box"></span></span>
-          </label>
-          <!-- D582 · O44：寄送國家跟著物流配送（同建立商品步驟 2） -->
-          <div class="control-group__body" data-feat="O44" data-pd-ps-body>
-            <div data-pd-ps-countries></div>
-            <p class="field__error" data-pd-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#shipping" data-i18n="ps.noaddr.link">Open store settings</a></p>
+        <!-- D636（2026-12-30，5.1.5.1 §2.11）：取貨方式二選一，並排卡同建立商品步驟 2（墓碑：D470 的勾選列 #pd-dl-ship／#pd-dl-qr）。
+             切換後只影響新的訂單，已成立的訂單照下單時的方式履約。檢視態看得到選了哪一種、不能點（shared.css 的 .segmented.radio-cards）。
+             核銷場次仍只有一個（D339、D471）。 -->
+        <div class="lctl mb-16" id="pd-delivery">
+          <div class="lctl__row">
+            <div class="segmented radio-cards" role="radiogroup" data-i18n-aria-label="cp.delivery.title" aria-label="Delivery method">
+              <button class="segmented__btn segmented__btn--active" type="button" role="radio" aria-checked="true" data-pd-dl-opt="ship">
+                <span class="radio-card__text"><span class="radio-card__title" data-i18n="cp.delivery.shipping">Shipping</span><span class="radio-card__sub" data-i18n="cp.delivery.ship.sub">Sent to the buyer’s address.</span></span>
+              </button>
+              <button class="segmented__btn" type="button" role="radio" aria-checked="false" data-pd-dl-opt="qr">
+                <span class="radio-card__text"><span class="radio-card__title" data-i18n="cp.delivery.qr">QR code pickup</span><span class="radio-card__sub" data-i18n="cp.delivery.qr.sub">Buyers collect on site; staff scan each item's own QR.</span></span>
+              </button>
+            </div>
+            <p class="field__hint" data-feat="O44" data-pd-ps-noaddr hidden><span data-i18n="ps.noaddr">Add a ship-from address before offering shipping.</span> <a class="control-row__link" href="store-settings.html#shipping" data-i18n="ps.noaddr.link">Open store settings</a></p>
+            <p class="field__error" data-pd-delivery-err hidden data-i18n="cp.delivery.err">Choose a delivery method.</p>
           </div>
-          <label class="control-row control-row--check">
-            <span>
-              <span class="control-row__main" data-i18n="cp.delivery.qr">QR code pickup</span>
-            </span>
-            <span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="pd-dl-qr" data-pd-dl><span class="zcheck__box"></span></span>
-          </label>
+          <!-- D582 · O44：寄送國家，選物流配送時才有（同建立商品步驟 2） -->
+          <div class="control-group control-group--plain lctl__derived" data-feat="O44" data-pd-ps-body>
+            <div data-pd-ps-countries></div>
+          </div>
           <!-- 現場 QR 領取的核銷場次：單售商品只屬於一個場次（D339，D471 保留）；「建立場次」在下拉的動作列（2026-09-11） -->
-          <div class="control-group__body" data-pd-qr-body hidden>
+          <div class="control-group control-group--plain lctl__derived" data-pd-qr-body hidden>
             <div class="field">
               <div class="field__label" data-i18n="cp.delivery.session">Redemption session</div>
               <div class="field__hint" data-i18n="pd.delivery.session.desc">Redeemed at this session's scanner. Each item has its own pickup QR in the buyer's ztor account, scanned one at a time; the session's URL, password, roster and redemption records live in Redemption & points.</div>
@@ -1046,16 +1044,15 @@
             </div>
             <!-- 2026-12-17（D570，5.1.5.1 §2.11；S156 🟣 release2.4）：購買時索取粉絲收貨地址，預設勾；隨時可改、只影響之後的新訂單。
                  掛 data-pd-dl：不進一般快照，改由 pdDelivery.get／set 帶（checkbox 的快照要記 checked，不是 value）。 -->
-            <div class="field mt-16" data-feat="S156">
+            <div class="field" data-feat="S156">
               <label class="zcheck"><span class="zcheck__control"><input class="zcheck__input" type="checkbox" id="pd-collect-addr" data-pd-dl checked><span class="zcheck__box"></span></span><span class="zcheck__label" data-i18n="cp.delivery.addr">Ask for the fan's shipping address at checkout</span></label>
-              <p class="field__hint" data-i18n="pd.delivery.addr.hint">Fans who pick up on site must enter an address, so anything not collected can be shipped instead. Changes apply to new orders only.</p>
+              <p class="field__hint" data-i18n="pd.delivery.addr.hint">Fans must enter an address, so anything not collected can be shipped instead. Changes apply to new orders only.</p>
             </div>
           </div>
         </div>
-        <p class="field__error" data-pd-delivery-err hidden data-i18n="cp.delivery.err">Tick at least one.</p>
 
-        <!-- 物流資料（對齊建立商品 F15）：D470 起不論勾哪種都在這裡編輯（2026-07-22 使用者裁決：欄位全部展開、不收合）。
-             重量只在勾了物流配送時標＊。 -->
+        <!-- 物流資料（對齊建立商品 F15）：D470 起不論選哪種都在這裡編輯（2026-07-22 使用者裁決：欄位全部展開、不收合）。
+             重量只在選物流配送時標＊。 -->
         <div class="pd-subfields">
           <div class="group-title" data-i18n="cp.ship.title">Shipping details</div>
           <!-- D582 · O44：同建立商品的 F15／F16（partials/product-shipping.js）；不含 O44 的版本維持原本一組 -->
@@ -1098,7 +1095,7 @@
              編輯態由 applyReadonly 一併放開（它掃 settingsPanel 內所有 textarea）。 -->
         <div class="field">
           <div class="field__label" data-i18n="cp.delivery.returns">Pickup &amp; returns</div>
-          <div class="field__hint" data-i18n="cp.delivery.returns.hint">Shown on the product page for both shipping and on-site pickup. Optional — leave blank to hide the section.</div>
+          <div class="field__hint" data-i18n="cp.delivery.returns.hint">Shown on the product page. Optional — leave blank to hide the section.</div>
           <!-- 值由 applyProduct() 依 ?id 從 window.pdProduct.deliveryReturns 帶入（2026-09-23 D319 補，
                取代原本不分商品寫死的同一句示範文案）；沒有值的商品留空，不是頁面壞掉。 -->
           <textarea class="textarea" id="pd-delivery-returns" rows="3" maxlength="200" data-i18n-placeholder="cp.delivery.returns.ph" placeholder="e.g. Ready within 3–5 business days. Exchanges accepted within 7 days of delivery, unworn and with tags attached."></textarea>
@@ -2131,7 +2128,7 @@
         state.edition = 'unlimited';
       }
       if (window.pdStockSw) window.pdStockSw.seed(p);
-      /* D470：取貨方式勾選集合與核銷場次由商品資料決定（舊的單值資料已由 products-store 原樣轉入）；沒有資料＝物流配送 */
+      /* D636：取貨方式（二選一）與核銷場次由商品資料決定；沒有資料＝物流配送 */
       (function () {
         const d = window.ztorDelivery ? window.ztorDelivery.of(p) : { ship: true, qr: false, session: null };
         state.ship = d.ship; state.qr = d.qr; state.addr = d.addr !== false;   /* D570 */
@@ -2219,9 +2216,8 @@
       applyContentFile(p.content);
     }
 
-    /* 取貨方式（2026-09-22 使用者裁決，取代 07-22「細節頁不可更改」；2026-10-22 D470 由二選一 segmented 改勾選，見下方 paintDelivery）：
-       section 標題與頁籤維持泛稱「取貨方式」（2026-09-22 裁決，取代 07-22「標題＝目前方式」）。只有編輯態能改（檢視態 control-row.css 關掉整列的點擊）。
-       已有未完成訂單時取消勾選怎麼處理〔產品待確認〕，原型不擋（ASSUMPTIONS UIA-291，承接 UIA-163）。 */
+    /* 取貨方式（2026-09-22 使用者裁決，取代 07-22「細節頁不可更改」；2026-10-22 D470 一度改勾選，2026-12-30 D636 改回二選一，見下方 paintDelivery）：
+       section 標題與頁籤維持泛稱「取貨方式」（2026-09-22 裁決，取代 07-22「標題＝目前方式」）。只有編輯態能改（檢視態 shared.css 關掉並排卡的點擊）。 */
     function paintDeliveryTitle() {
       /* 2026-09-22 使用者裁決：實體商品的標題改回泛稱「取貨方式」（cp.delivery.title），目前方式由 #pd-delivery 的 segmented 表達，
          標題不再重述；數位商品維持「交付與存取」。 */
@@ -2232,25 +2228,28 @@
         if (el) { el.setAttribute('data-i18n', dkey); el.textContent = dtxt; }
       });
     }
-    /* D470（5.1.5.1 §2.11）：勾選寫回 state 與商品記錄（product.delivery）；勾了現場 QR 領取才出現核銷場次。
-       都沒勾＝就地紅字、儲存時停在編輯態（pdDelivery.valid）。取消勾選時已有選這種方式的未完成訂單怎麼處理
-       〔產品待確認〕——原型不擋、不另提示（ASSUMPTIONS UIA-291）。重量的＊跟著物流配送的勾選。 */
+    /* D636（5.1.5.1 §2.11）：二選一，寫回 state 與商品記錄（product.delivery，陣列裡只有一個值）；選現場 QR 領取才出現核銷場次。
+       切換只影響新的訂單，已成立的照下單時的方式履約。重量的＊跟著是不是物流配送。 */
     function paintDelivery() {
-      [['pd-dl-ship', 'ship'], ['pd-dl-qr', 'qr']].forEach(function (x) { var cb = document.getElementById(x[0]); if (cb) cb.checked = !!state[x[1]]; });
+      document.querySelectorAll('[data-pd-dl-opt]').forEach(function (b) {
+        var on = !!state[b.getAttribute('data-pd-dl-opt')];
+        b.classList.toggle('segmented__btn--active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
       var body = document.querySelector('[data-pd-qr-body]'); if (body) body.hidden = !state.qr;
       var ad = document.getElementById('pd-collect-addr'); if (ad) ad.checked = !!state.addr;   /* D570 */
       var req = document.querySelector('[data-pd-weight-req]'); if (req) req.hidden = !state.ship;
       syncDeliveryErr(false);
       syncPdShip();
     }
-    /* D582（O44）：寄送資料欄位。寄送國家只在勾了物流配送時出現；「不同選項重量不同」開著才有重量欄 */
+    /* D582（O44）：寄送資料欄位。寄送國家只在選物流配送時出現；「不同選項重量不同」開著才有重量欄 */
     function pdShipOn() { return !!window.pdShip && !!window.ztorDevState && !!window.ztorDevState.featInVersion && window.ztorDevState.featInVersion('O44'); }
     function syncPdShip() {
       if (!window.pdShip) return;
       var ready = window.ztorShipping.ready();
-      var cb = document.getElementById('pd-dl-ship'); if (cb) cb.disabled = pdShipOn() && !ready && !cb.checked;
-      document.querySelector('[data-pd-ps-body]').hidden = !(state.ship || !ready);
-      document.querySelector('[data-pd-ps-countries]').hidden = !state.ship;
+      /* D581：沒有完整出貨地址不能改選物流配送；原本就是物流配送的維持原樣 */
+      var sb = document.querySelector('[data-pd-dl-opt="ship"]'); if (sb) sb.disabled = pdShipOn() && !ready && !state.ship;
+      document.querySelector('[data-pd-ps-body]').hidden = !state.ship;
       var t = document.querySelector('[data-pd-edit-table]');
       if (t) t.classList.toggle('variant-table--weight', pdShipOn() && !!window.pdShip.get().perVariant);
       window.pdShip.paintState();
@@ -2271,12 +2270,13 @@
       var ad = document.getElementById('pd-collect-addr'); if (!ad) return;
       ad.addEventListener('change', function () { state.addr = ad.checked; writeDelivery(); });
     })();
-    [['pd-dl-ship', 'ship'], ['pd-dl-qr', 'qr']].forEach(function (x) {
-      var cb = document.getElementById(x[0]); if (!cb) return;
-      cb.addEventListener('change', function () {
-        state[x[1]] = cb.checked;
+    document.querySelectorAll('[data-pd-dl-opt]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var md = b.closest('[data-mode]'); if (md && md.getAttribute('data-mode') === 'view') return;   /* 檢視態：shared.css 只擋滑鼠，這裡連鍵盤一起擋 */
+        var k = b.getAttribute('data-pd-dl-opt');
+        state.ship = k === 'ship'; state.qr = k === 'qr';
         writeDelivery(); paintDelivery(); syncDeliveryErr(true);
-        /* 快照／設定總覽靠 change 事件知道改過（renderSettingsOverview 聽 change） */
+        b.dispatchEvent(new Event('change', { bubbles: true }));   /* 設定總覽靠 change 知道改過（renderSettingsOverview） */
       });
     });
     window.pdDelivery = {
@@ -2290,7 +2290,7 @@
       valid: function () {
         syncDeliveryErr(true);
         if (state.cat === 'digital') return true;
-        if (pdShipOn() && !window.pdShip.valid(true)) return false;   /* D582：勾了物流配送，必填沒齊就停在編輯態 */
+        if (pdShipOn() && !window.pdShip.valid(true)) return false;   /* D582：選物流配送，必填沒齊就停在編輯態 */
         return state.ship || state.qr;
       },
       commitShip: function () { if (product && pdShipOn()) product.shipping = window.pdShip.get(); },
@@ -4122,7 +4122,7 @@
       if (window.pdSizeGuide) snap.push({ el: null, sg: window.pdSizeGuide.get() });
       /* 服飾配件的大類／次分類／適用對象／系統屬性（D360 · S70）：選項會隨大類重畫，不能靠逐個 select 記值，整組記在頁尾腳本的 state */
       if (window.pdApparel) snap.push({ el: null, apparel: window.pdApparel.get() });
-      /* 取貨方式勾選與核銷場次（D470）：整組記在 pdDelivery，取消時一次還原 */
+      /* 取貨方式與核銷場次（D636）：整組記在 pdDelivery，取消時一次還原 */
       if (window.pdDelivery) snap.push({ el: null, delivery: window.pdDelivery.get() });
       if (window.pdShip) snap.push({ el: null, ship: window.pdShip.get() });   /* D582：寄送資料整組記 */
       return snap;
@@ -4174,7 +4174,7 @@
     function saveEdit() {
       if (window.pdApparel && !window.pdApparel.valid()) return;   /* 改了大類卻沒重選次分類：停在編輯態（D360，§2.6） */
       if (window.pdSpecs && !window.pdSpecs.valid()) return;   /* D466〔推導〕：詳細規格刪到一筆都不剩，停在編輯態、提示在欄位底下 */
-      if (window.pdDelivery && !window.pdDelivery.valid()) return;   /* D470：取貨方式至少勾一種，沒勾就停在編輯態、就地紅字 */
+      if (window.pdDelivery && !window.pdDelivery.valid()) return;   /* D636：取貨方式必選一種，沒選就停在編輯態、就地紅字 */
       if (window.pdConds && window.pdConds.on()) { if (!window.pdConds.valid()) return; }   /* D463（最終版）：購買條件有紅字就停在編輯態；限購併在裡面 */
       else if (window.pdLimits && !window.pdLimits.valid()) return;   /* 限購開著卻沒填：停在編輯態（D398，§2.12；D427 起只剩一欄） */
       if (window.pdStockSw && !window.pdStockSw.valid()) return;   /* D496：鎖定庫存量沒填或超過庫存量，停在編輯態 */
@@ -4377,7 +4377,7 @@
       else rows.push({ g: 'pricing', go: 'rules', key: 'product-detail.limit2.title', fb: 'Purchase limits',
         v: window.pdLimits ? window.pdLimits.text() : T('product-detail.setov.off', 'Off') });
       /* 概覽列的值顯示目前方式（標題已改泛稱，2026-09-22） */
-      /* D470：勾了哪幾種就列哪幾種，現場 QR 領取後面括號列出加入的核銷場次 */
+      /* 現場 QR 領取後面括號列出加入的核銷場次 */
       var dmode = (product && product.cat === 'digital') ? T('pd.digital-delivery.title', 'Delivery & access')
         : (window.pdDelivery ? window.pdDelivery.text() : T('cp.delivery.shipping', 'Shipping'));
       rows.push({ g: 'ops', go: 'delivery', key: 'product-detail.delivery.card', fb: 'Delivery & pickup', v: dmode });

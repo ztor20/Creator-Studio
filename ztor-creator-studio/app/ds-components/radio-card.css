@@ -105,6 +105,11 @@
   background: radial-gradient(circle at center, var(--primary) 0 3px, transparent 3.5px);
 }
 
+/* 其中一張暫時不能選（2026-12-30 · D636，首例：商店沒有出貨地址時的「物流配送」）：變淡、不吃 hover，原因寫在卡片下方的 .field__hint。
+   只管還沒選的那張；鎖定整組的情況用 .segmented--locked。 */
+.radio-cards .segmented__btn:disabled:not(.segmented__btn--active) { opacity: .5; cursor: not-allowed; }
+.radio-cards .segmented__btn:disabled:not(.segmented__btn--active):hover { transform: none; background: var(--input-surface); }
+
 /* Optional Icon atom marker. Existing cards continue to use the CSS pseudo marker. */
 .radio-cards--icon .segmented__btn::after { content: none; }
 .radio-card__icon { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 0; color: var(--border); border-radius: 50%; }
@@ -112,7 +117,7 @@
 
 /* 卡內標題＋描述 */
 .radio-card__text { display: flex; flex-direction: column; gap: 3px; text-align: left; min-width: 0; }
-.radio-card__title { font-weight: var(--fw-regular); }
+.radio-card__title { font-weight: var(--fw-regular); white-space: normal; }   /* 窄欄時在卡內換行，不壓到右上的選取圓點（2026-12-30） */
 .radio-card__sub { font-size: var(--fs-12); font-weight: var(--fw-regular); color: var(--foreground-muted); line-height: var(--lh-comfy); white-space: normal; }
 
 /* 3-up 變體（建立專案的專案類型 picker）：預設 radio-cards 為 2 欄，本變體改 3 欄等寬。
