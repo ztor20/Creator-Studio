@@ -10,6 +10,7 @@
      ztorDialog.notice({ title, body, okLabel })                         → Promise<void>      提示告知（只有「知道了」）
    body 傳純文字會自動轉義、換行變 <br>；要放 HTML 時傳 { html: '...' }。
    items: ['名稱', …]＋itemIcon（lucide 名，預設 package）→ 內文下方列出受影響的項目（.payout-dialog__list）。
+     項目也可以寫 { label, href }：名稱變成可點的連結（.payout-dialog__list-link），點了前往該頁（2026-12-29）。
    noCancel: true → 只留主鈕（擋下告知但主鈕要叫別的字時用）；cancel／×／Esc 一律回 false。
    樣式：ds-components/payout-modal.css（頁面要連它）。
    ============================================================ */
@@ -38,7 +39,10 @@
           '</div>' +
           '<div class="payout-dialog__body">' + bodyHtml(o.body) +
             ((o.items && o.items.length) ? '<ul class="payout-dialog__list">' + o.items.map(function (n) {
-              return '<li class="payout-dialog__list-item"><i data-lucide="' + esc(o.itemIcon || 'package') + '" class="ztor-icon"></i><span>' + esc(n) + '</span></li>';
+              /* 項目可以是字串，或 { label, href }＝可點過去的項目（2026-12-29，限庫房解鎖購買「還在庫房裡」列出庫房、點擊前往） */
+              var lbl = (n && typeof n === 'object') ? n.label : n;
+              var txt = (n && typeof n === 'object' && n.href) ? '<a class="payout-dialog__list-link" href="' + esc(n.href) + '">' + esc(lbl) + '</a>' : '<span>' + esc(lbl) + '</span>';
+              return '<li class="payout-dialog__list-item"><i data-lucide="' + esc(o.itemIcon || 'package') + '" class="ztor-icon"></i>' + txt + '</li>';
             }).join('') + '</ul>' : '') +
           '</div>' +
           '<div class="payout-dialog__foot">' +

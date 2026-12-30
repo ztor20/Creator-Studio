@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>限庫房解鎖購買 — ztor Creator Studio 規則手冊</title>
+<script>try{var t=localStorage.getItem("rb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="stylesheet" href="shell.css?v=20261229a">
+<script src="shell.js?v=20261230a" defer></script>
+<style>
+:root{
+  --bg:#faf9f7; --surface:#ffffff; --surface-sunken:#f3f1ee;
+  --border:#e2ded8; --border-strong:#c9c4bc;
+  --text:#1c1b19; --text-2:#5f5e5a; --text-3:#8a8880;
+  --sel-bg:#2c2c2a; --sel-text:#f1efe8;
+  --ok-fill:#e1f5ee; --ok-line:#9fe1cb; --ok-ink:#0f6e56; --ok-key:#1d9e75;
+  --wait-fill:#eeedfe; --wait-line:#cecbf6; --wait-ink:#3c3489; --wait-key:#7f77dd;
+  --warn-fill:#faece7; --warn-line:#f5c4b3; --warn-ink:#712b13; --warn-key:#d85a30;
+  --pink-fill:#fbeaf0; --pink-line:#f4c0d1; --pink-ink:#72243e; --pink-key:#d4537e;
+  --radius:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17161a; --surface:#201f24; --surface-sunken:#1a191d;
+    --border:#33313a; --border-strong:#4a4854;
+    --text:#eceaf2; --text-2:#a5a2b0; --text-3:#78757f;
+    --sel-bg:#f1efe8; --sel-text:#2c2c2a;
+    --ok-fill:#085041; --ok-line:#0f6e56; --ok-ink:#9fe1cb; --ok-key:#5dcaa5;
+    --wait-fill:#3c3489; --wait-line:#534ab7; --wait-ink:#cecbf6; --wait-key:#afa9ec;
+    --warn-fill:#712b13; --warn-line:#993c1d; --warn-ink:#f5c4b3; --warn-key:#f0997b;
+    --pink-fill:#72243e; --pink-line:#993556; --pink-ink:#f4c0d1; --pink-key:#ed93b1;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17161a; --surface:#201f24; --surface-sunken:#1a191d;
+  --border:#33313a; --border-strong:#4a4854;
+  --text:#eceaf2; --text-2:#a5a2b0; --text-3:#78757f;
+  --sel-bg:#f1efe8; --sel-text:#2c2c2a;
+  --ok-fill:#085041; --ok-line:#0f6e56; --ok-ink:#9fe1cb; --ok-key:#5dcaa5;
+  --wait-fill:#3c3489; --wait-line:#534ab7; --wait-ink:#cecbf6; --wait-key:#afa9ec;
+  --warn-fill:#712b13; --warn-line:#993c1d; --warn-ink:#f5c4b3; --warn-key:#f0997b;
+  --pink-fill:#72243e; --pink-line:#993556; --pink-ink:#f4c0d1; --pink-key:#ed93b1;
+}
+*{box-sizing:border-box}
+body{
+  font-family:"PingFang TC","Noto Sans TC","Heiti TC","Hiragino Sans CNS",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg); color:var(--text);
+  margin:0; padding:32px 24px 64px; line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:24px;font-weight:500;margin:0 0 6px;letter-spacing:-0.01em}
+h2{font-size:18px;font-weight:500;margin:40px 0 10px;padding-top:6px;letter-spacing:-0.005em}
+h2 .n{display:inline-block;min-width:26px;color:var(--text-3);font-weight:400;font-variant-numeric:tabular-nums}
+h3{font-size:14px;font-weight:500;margin:20px 0 6px;color:var(--text-2)}
+p{margin:0 0 10px}
+.lede{font-size:14px;color:var(--text-2);margin:0 0 4px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+ul.plain,ol.plain{margin:4px 0 10px;padding-left:22px}
+ul.plain li,ol.plain li{margin-bottom:4px}
+ul.plain ul.plain,ol.plain ul.plain{margin:4px 0 4px}
+.wrap ol.plain li{font-size:15px;line-height:1.75}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--text-2);background:var(--surface-sunken);font-size:12.5px}
+tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid var(--border);color:var(--text-2);white-space:nowrap}
+.tag.ok{background:var(--ok-fill);border-color:var(--ok-line);color:var(--ok-ink)}
+.tag.wait{background:var(--wait-fill);border-color:var(--wait-line);color:var(--wait-ink)}
+.flow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0 12px}
+.flow .arr{color:var(--text-3)}
+.note{font-size:12.5px;color:var(--text-3);margin:6px 0 0}
+.k{font-size:12px;color:var(--text-3)}
+.foot{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);font-size:13px;color:var(--text-3)}
+.foot ul{margin:8px 0 0;padding-left:20px}
+.foot li{margin-bottom:5px}
+.wrap p a,.wrap li a,.wrap td a{color:inherit;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}
+.wrap p a:hover,.wrap li a:hover,.wrap td a:hover{text-decoration-color:var(--text-3);color:var(--text)}
+.tag.warn{background:var(--warn-fill);border-color:var(--warn-line);color:var(--warn-ink)}
+.tag.pink{background:var(--pink-fill);border-color:var(--pink-line);color:var(--pink-ink)}
+.tag.off{background:var(--surface-sunken);color:var(--text-3)}
+.flow__alt{flex-basis:100%;font-size:12.5px;color:var(--text-3);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1 id="unlock-buy">限庫房解鎖購買</h1>
+<p class="lede">創作者替一般商品、組合包或門票加上購買條件「限庫房解鎖購買」，就只賣給已解鎖庫房的粉絲；商品、組合包、活動與媒體庫各頁提到這種條件時會連回這裡。</p>
+<div class="flow"><span class="tag">加上限庫房解鎖購買</span><span class="arr">→</span><span class="tag">放進庫房當商品獎勵</span><span class="arr">→</span><span class="tag">粉絲進得了那座庫房</span><span class="arr">→</span><span class="tag ok">在販售期間內可以購買</span></div>
+<div class="toc"></div>
+
+<h2 id="what"><span class="n"></span>限庫房解鎖購買是什麼</h2>
+<ul class="plain">
+  <li>「限庫房解鎖購買（Vault unlock only）」是購買條件的一種，一般商品、組合包、門票都可以加，新建時沒有</li>
+  <li>沒有這個條件時，販售方式和沒有這個功能時完全相同</li>
+  <li>加上後就是鎖定商品：粉絲照常看得到商品的完整資訊，只有已解鎖的粉絲可以購買</li>
+  <li>已解鎖的粉絲，指進得了「放有這件商品的上架中庫房」的粉絲；放進庫房在媒體庫設定，見媒體庫規則的<a href="fans-vault-rules.html#reward">商品獎勵</a></li>
+  <li>庫房草稿或已下架時不算；庫房什麼時候上架中，見媒體庫規則的<a href="fans-vault-rules.html#status">庫房的狀態與開始、結束時間</a></li>
+  <li>條件卡列出放有這件商品的庫房</li>
+  <li>鎖定商品不在任何上架中的庫房時，對所有粉絲隱藏，有非公開連結也看不到；放在鎖定組合包裡時的例外見<a href="#bundle">組合包與鎖定商品</a>。條件卡與商品頁提醒「目前對所有粉絲隱藏」</li>
+  <li>同時加了「限粉絲分級購買」時，兩個條件都要符合才能買，見<a href="#eligibility">購買資格與販售時間</a></li>
+  <li>鎖定商品和電子商店的「鎖定庫存」是兩回事，鎖定庫存的規則不變</li>
+  <li>價格、限購、庫存、優惠碼、積分與結帳規則都不變</li>
+  <li>有這個條件的商品、組合包與門票，在電子商店清單、細節頁與活動的票種列表上標示「限庫房解鎖（Vault unlock）」；電子商店清單的標示在「粉絲分級」欄的分級下面</li>
+</ul>
+<p class="note">依據：5.1.5.2 §4.4 F14；5.1.5.1 §2.12；5.1.5 F4；D630、D634、D638、D639、D640。</p>
+
+<h2 id="with-show"><span class="n"></span>和顯示於商店的搭配</h2>
+<p>「顯示於商店」決定商品列不列在商店，「限庫房解鎖購買」決定誰可以買，兩者各自獨立，四種搭配都可以設。隱藏的一般商品與組合包，粉絲從商店、活動頁與庫房都點不進去，拿到非公開連結的人才開得了商品頁；門票沒有非公開連結。表裡的「鎖」指有加這個條件。</p>
+<div class="tablewrap"><table>
+  <thead><tr><th style="width:22%">搭配</th><th>一般商品與組合包</th><th style="width:30%">門票</th></tr></thead>
+  <tbody>
+    <tr><td>顯示＋不鎖</td><td>商店列出，所有粉絲可以購買</td><td>活動頁列出，所有粉絲可以購買</td></tr>
+    <tr><td>隱藏＋不鎖</td><td>商店找不到，經<a href="eshop-sales.html#private">非公開連結</a>可以購買</td><td>只跟組合包一起賣，不能單張購買</td></tr>
+    <tr><td>顯示＋鎖</td><td>商店照常列出並標示為鎖定；已解鎖的粉絲可以購買，其他粉絲看得到但不能買</td><td>同左</td></tr>
+    <tr><td>隱藏＋鎖</td><td>商店裡所有人都看不到<br>庫房裡列出圖片、名稱與價格，沒有購買連結<br>已解鎖的粉絲經非公開連結可以購買；未解鎖的人打開連結，看到商品頁標示鎖定，不能買</td><td>已解鎖的粉絲也不能單買，只能經鎖定的組合包購買；庫房裡標示「門票已隱藏，粉絲無法單買」</td></tr>
+  </tbody>
+</table></div>
+<p class="note">依據：5.1.5.2 §4.4 F14；5.1.6.1 F22；5.1.7.3 F5；主規格 §7.14「非公開連結」；D630、D634、D640。</p>
+
+<h2 id="eligibility"><span class="n"></span>購買資格與販售時間</h2>
+<p>解鎖只決定誰有資格買，不改變商品什麼時候能買。</p>
+<ul class="plain">
+  <li>已解鎖的粉絲當下能不能買，仍照商品自己的上架、開賣與停售，以及庫存與每人限購</li>
+  <li>門票照活動的售票期間，或這張門票的限時購買條件，見活動規則的<a href="event-rules.html#timing-buy">什麼時候買得到</a></li>
+  <li>在販售期間內：已解鎖的粉絲可以買，未解鎖的不能買</li>
+  <li>不在販售期間（還沒開賣或已停售）：已解鎖的粉絲也不能買，要等到開賣</li>
+  <li>售罄時所有粉絲看到售罄，補貨後已解鎖的粉絲可以再買</li>
+  <li>商品已下架、已封存或販售結束時，任何人都不能買；這裡的下架指商品本身下架，不是隱藏，也不是庫房下架</li>
+  <li>同時加了「限粉絲分級購買」時，粉絲要解鎖庫房、分級也符合才能買；庫房解鎖永久保留，分級不符時仍不能買</li>
+  <li>解鎖後資格永久保留，粉絲降級或達成條件的消費退款都不收回，見媒體庫規則的<a href="fans-vault-rules.html#keep-access">進庫後永久保留</a></li>
+</ul>
+<div class="stepsum">例：假設一張 VIP 票加了限庫房解鎖購買，活動 3 月 1 日開賣。粉絲 2 月 20 日解鎖庫房，要等到 3 月 1 日才買得到；另一位粉絲 3 月 5 日沒有解鎖，就買不到。</div>
+<p class="note">依據：5.1.5.2 §4.4 F14；5.1.5.1 §2.12；5.1.6.1 F22；5.1.6.3 §2.6；D630、D631、D634。</p>
+
+<h2 id="toggle-limits"><span class="n"></span>加上與移除的限制</h2>
+<p>移除受庫房限制，見<a href="#turn-off">什麼時候不能移除</a>；加上受組合包與項目方案限制，見<a href="#turn-on">什麼時候不能加上</a>；販售中才加上時的影響，見<a href="#turn-on-selling">販售中改成鎖定</a>。</p>
+
+<h3 id="turn-off">什麼時候不能移除</h3>
+<ul class="plain">
+  <li>商品還在任何一座庫房裡時不能移除這個條件，草稿與已下架的庫房都算，已刪除的不算</li>
+  <li>按移除時條件保留，顯示訊息：
+    <ul class="plain">
+      <li>標題：「『{商品}』還在庫房裡」</li>
+      <li>內文：「這個商品已放進以下庫房：{庫房名稱}。請先從每一座庫房移出，才能移除「限庫房解鎖購買」。」列出所有庫房，每一座都可以點過去</li>
+      <li>按鈕：「知道了」</li>
+    </ul>
+  </li>
+  <li>從每一座庫房都移出，或那些庫房被刪除之後，才能移除</li>
+  <li>移除後「限庫房解鎖」標示消失，商品對所有人恢復一般販售規則</li>
+  <li>移除後再加上，不會自動放回之前的庫房，要重新到庫房加入；加入後，已解鎖那座庫房的粉絲立即可以購買</li>
+  <li>組合包另有一條：含鎖定成員時不能移除，見<a href="#bundle">組合包與鎖定商品</a></li>
+</ul>
+
+<h3 id="turn-on">什麼時候不能加上</h3>
+<ul class="plain">
+  <li>商品或門票在正在賣、或已排好要賣的地方仍以未鎖定的方式販售時，不能加上這個條件，並列出是哪些組合包或方案；逐項見下表</li>
+  <li>被組合包擋下時，先把那個組合包下架，或替組合包也加上這個條件；賣出過的組合包也適用</li>
+</ul>
+<div class="tablewrap"><table>
+  <thead><tr><th style="width:22%">商品在哪裡</th><th style="width:39%">擋下</th><th>不擋</th></tr></thead>
+  <tbody>
+    <tr><td>組合包</td><td>未鎖定，而且是上架中<br>未鎖定，而且已排定上架時間；跟隨活動上架時間的組合包，在活動發布後算已排定</td><td>草稿、已下架、已封存的組合包<br>鎖定的組合包</td></tr>
+    <tr><td>預購或共創項目的方案</td><td>項目販售中<br>項目已發布、還沒開賣</td><td>草稿項目<br>已結束販售的項目</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="turn-on-bookyay">bookyay 帶入的門票</h3>
+<ul class="plain">
+  <li>bookyay 帶入的門票也可以加上這個條件</li>
+  <li>加上時提醒「限庫房解鎖購買只適用於 ztor，不影響 bookyay 的販售。」</li>
+</ul>
+
+<h3 id="turn-on-selling">販售中改成鎖定</h3>
+<ul class="plain">
+  <li>儲存即生效</li>
+  <li>既有訂單不受影響：取貨、票券、退款與訂單紀錄照舊</li>
+  <li>未解鎖粉絲購物車裡的這件商品，標示為鎖定且已失效</li>
+  <li>已建立、等待付款的訂單仍可完成付款，不再重新檢查解鎖</li>
+  <li>之前買過的粉絲要再買，也要先解鎖</li>
+</ul>
+<p class="note">依據：5.1.5.1 §2.12；5.1.5.4 F2；5.1.6.1 F22；5.1.2.1 F25；D630、D634、D638、D639。</p>
+
+<h2 id="bundle"><span class="n"></span>組合包與鎖定商品</h2>
+<ul class="plain">
+  <li>鎖定的商品與鎖定的門票不能放進未鎖定的組合包；組合包加上限庫房解鎖購買後才能加入</li>
+  <li>候選清單照常列出鎖定成員並標示「限庫房解鎖」，但不能選</li>
+  <li>未鎖定的商品照常可以放進鎖定的組合包，也照常單賣</li>
+  <li>購買鎖定的組合包只要解鎖組合包，不必逐一解鎖成員；鎖定的成員在自己的商品頁仍照它自己的解鎖狀態</li>
+  <li>組合包含鎖定成員時不能移除限庫房解鎖購買，並指出是哪些成員；要移除條件，先移除這些成員，或把這些成員改成不鎖定；修改成員的時機見<a href="bundles-lifecycle.html#member-edit">組合包修改成員的條件</a></li>
+  <li>組合包還在任何庫房裡時同樣不能移除，見<a href="#turn-off">什麼時候不能移除</a></li>
+  <li>未鎖定的組合包含鎖定成員時，不能上架、重新上架或排定上架時間，並列出是哪些鎖定成員；先替組合包也加上這個條件才能上架</li>
+  <li>擋下組合包上架時，已成立與結帳中的訂單不受影響</li>
+  <li>鎖定成員不在任何上架中的庫房時，鎖定的組合包裡照常顯示它的名稱與圖片，不連到它的商品頁；其他地方仍隱藏</li>
+  <li>成員已在未鎖定的組合包裡、之後要改成鎖定時，見<a href="#turn-on">什麼時候不能加上</a></li>
+</ul>
+<p class="note">依據：5.1.5.4 F2、F6；5.1.5.9 §2.2、§2.9；D630、D634、D639。</p>
+
+<h2 id="event-publish"><span class="n"></span>發布與重新上架活動</h2>
+<ul class="plain">
+  <li>活動裡有未鎖定的組合包含鎖定成員時，不能發布活動，並列出是哪些組合包</li>
+  <li>活動重新上架時，這種組合包不一起上架，並列出來；活動與其他組合包照常上架</li>
+</ul>
+<p class="note">依據：5.1.6.1 F11；5.1.6.3 §2.1；D639。</p>
+
+<h2 id="project-plan"><span class="n"></span>預購與共創的方案</h2>
+<ul class="plain">
+  <li>鎖定商品不能加進預購或共創項目的方案</li>
+  <li>方案裡有鎖定商品時，不能發布項目</li>
+  <li>商品已在方案裡、之後要改成鎖定時，見<a href="#turn-on">什麼時候不能加上</a></li>
+  <li>已成立的支持與訂單不受影響</li>
+</ul>
+<p class="note">依據：5.1.2.1 F12、F25、F29；D639。</p>
+
+<h2 id="delete"><span class="n"></span>刪除商品、組合包與場次</h2>
+<ul class="plain">
+  <li>商品或組合包還在任何庫房裡時不能刪除，並列出是哪些庫房；草稿與已下架的庫房都算</li>
+  <li>活動場次有門票還在庫房裡時，不能移除這個場次，並列出門票與庫房</li>
+  <li>先從那些庫房移出，才能刪除或移除；商品與組合包本來能不能刪除，照<a href="eshop-sales.html#archive-delete">刪除販售管道</a>，場次照<a href="event-rules.html#remove-date">移除場次與門票</a></li>
+  <li>封存不受這個限制；已封存的商品在庫房裡顯示無法購買、沒有連結</li>
+</ul>
+<p class="note">依據：5.1.5.1 §2.2；5.1.5.9 §2.2；5.1.6.1 F7；5.1.7.3 F5；主規格 §7.14「封存與刪除」；D639。</p>
+
+<h2 id="event-live"><span class="n"></span>活動上架中加上或移除</h2>
+<ul class="plain">
+  <li>門票與含門票的組合包，在活動發布後加上或移除限庫房解鎖購買屬營運動作：活動上架中也不用先下架</li>
+  <li>門票在活動詳情的門票彈窗、購買條件裡直接加上或移除，立即生效，不用按儲存</li>
+  <li>含門票的組合包在組合包細節頁按「編輯組合」，在購買條件加上或移除，按「儲存」才生效；按「取消」就還原</li>
+  <li>加上後誰能買，照<a href="#eligibility">購買資格與販售時間</a>：在販售期間內已解鎖可買、未解鎖不能買</li>
+  <li>販售中加上時，既有訂單與票券不受影響，未解鎖粉絲購物車裡的門票失效，等待付款的訂單仍可付款，見<a href="#turn-on-selling">販售中改成鎖定</a></li>
+  <li>發布前的門票在建立活動裡照一般欄位設定，跟著草稿或發布儲存</li>
+  <li>只有這一種購買條件可以這樣改；其他購買條件與資料要先下架才能改，見活動規則的<a href="event-rules.html#edit-limit">發布後的修改</a></li>
+</ul>
+<p class="note">依據：5.1.6.1 F22；5.1.6.3 §2.6；5.1.5.9 §2.9；主規格 §7.14；D630、D634、D635。</p>
+
+<h2 id="where"><span class="n"></span>在哪裡設定</h2>
+<p>都在各頁的購買條件裡加上或移除。</p>
+<div class="tablewrap"><table>
+  <thead><tr><th style="width:26%">對象</th><th style="width:30%">建立時</th><th>建立之後</th></tr></thead>
+  <tbody>
+    <tr><td>一般商品</td><td><a href="eshop-create.html#conditions">建立商品</a>步驟 2</td><td><a href="eshop-product-settings.html#limits">商品設定</a>；列出所在庫房，可以點過去</td></tr>
+    <tr><td>組合包</td><td><a href="eshop-create-bundle.html#cb-rules">建立組合包</a>步驟 3</td><td><a href="eshop-bundle.html">組合包細節頁</a>；列出所在庫房</td></tr>
+    <tr><td>門票</td><td>建立活動<a href="event-create-step4.html#fields-ticket">步驟 4</a>的單張門票</td><td>活動詳情的<a href="event-detail-tickets.html">票務</a>分頁；門票彈窗列出所在庫房</td></tr>
+    <tr><td>票務組合包</td><td>建立活動<a href="event-create-step6.html">步驟 5</a></td><td><a href="eshop-bundle.html">組合包細節頁</a></td></tr>
+    <tr><td>放進庫房</td><td colspan="2">媒體庫的<a href="fans-vault.html#product-reward">商品獎勵</a></td></tr>
+  </tbody>
+</table></div>
+<p class="note">依據：5.1.5.1 §2.12；5.1.5.2 §4.4 F14；5.1.5.4 F2；5.1.5.9 §2.9；5.1.6.1 F20、F22；5.1.6.3 §2.6；D630、D634。</p>
+
+<details class="foot">
+  <summary>來源與尚待確認</summary>
+  <p class="k">來源</p>
+  <ul>
+    <li>規格：<code>5.1.5-電子商店.md</code>、<code>5.1.5.1-商品細節頁.md</code>（v2.04）§2.2、§2.12、<code>5.1.5.2-建立商品流程.md</code>（v6.78）§4.4 F14、<code>5.1.5.4-建立組合流程.md</code>（v3.03）F2、F6、<code>5.1.5.9-組合商品細節頁.md</code>（v2.20）§2.2、§2.9、<code>5.1.6.1-建立活動流程.md</code>（v3.36）F7、F11、F20、F22、<code>5.1.6.3-活動詳情.md</code>（v136）§2.1、§2.6、<code>7.14-庫存池-三開關與鎖定庫存.md</code>「活動發布後的修改規則」「非公開連結」「封存與刪除」、<code>5.1.2.1-建立專案流程.md</code>（v4.19）F12、F25、F29、<code>5.1.7.3-媒體庫.md</code>（2026-12-30 版）F5</li>
+    <li>決策：D630、D631、D634、D635、D638、D639、D640</li>
+  </ul>
+  <p class="k">尚待確認</p>
+  <ul>
+    <li>門票還在庫房裡時，單獨刪除這張門票、刪除整個票種也擋下，比照移除場次（推導）</li>
+    <li>商品細節頁加上或移除這個條件，是進編輯、按儲存才生效（推導）</li>
+    <li>建立流程裡還沒放進庫房或組合包，可以自由加上或移除；不是必填，不列入就緒檢查（推導）</li>
+    <li>販售中的商品改成鎖定時，儲存前提醒「未解鎖的粉絲會立刻不能買，購物車裡的這個商品會失效」；門票加上前提醒「未解鎖的粉絲會立刻不能買」（推導，屬呈現）</li>
+    <li>草稿商品可以先加上這個條件，但要發布後才能放進庫房（推導）</li>
+    <li>活動詳情加上或移除門票的這個條件不算進「儲存 N 項變更」、捨棄也不還原（推導）</li>
+    <li>每張門票各自設，票種建立的每一格與獨立票都可以加（推導）</li>
+    <li>組合包同時在庫房裡又含鎖定成員時，移除的訊息一次列出兩種原因（推導）</li>
+    <li>建立組合包時購買條件在步驟 3、挑成員在步驟 1，要先加上條件再回步驟 1 加鎖定成員（推導）</li>
+  </ul>
+  <p class="k">最近同步：2026-12-30（D639 擋下規則改看組合包上架狀態，補活動發布、項目方案、刪除與 bookyay 提醒；D640 隱藏的商品只從非公開連結購買；D638 庫房只有三種狀態；對照 5.1.5.1 v2.04、5.1.5.2 v6.78、5.1.5.4 v3.03、5.1.5.9 v2.20、5.1.6.1 v3.36、5.1.6.3 v136、5.1.2.1 v4.19）</p>
+</details>
+</div>
+</body>
+</html>

@@ -42,6 +42,13 @@
    限購三欄的輔助說明（D398）借 js/purchase-limits.js 的 hintHTML()——要先於本檔載入（create-event、event-detail）。
 
    ctx（呼叫端提供）：{ esc, featOn(id), srcChip(), pctReadout(c, scope), typeFeat, currency }
+   ctx.vault（D634，2026-12-30）：「限庫房解鎖購買」（S163）。開或關存在 js/unlock-store.js（或頁面草稿），不寫進 conds，
+     所以既有的存檔、檢查與折扣計算都不受影響；沒傳 ctx.vault 就沒有這一種。欄位：
+       on(scope)            目前有沒有這個條件
+       toggle(scope, next)  加上／移除：擋下訊息與提醒由呼叫端跳；可回 Promise，完成後本檔重畫
+       body(scope)          卡片裡說明句以下的內容（所在庫房、隱藏提醒…），HTML 字串
+       live(scope)          選填：能不能加上或移除；缺＝跟著整組是否鎖定。門票回 true＝整組唯讀時仍可直接切（營運動作）
+       tier(scope)          選填：分級條件不在這一份 conds 時，另外告知有沒有「限粉絲分級購買」（決定要不要寫「兩個都要符合」）
    ctx.currency（Q147）：折扣價欄前綴的幣別代碼，字串或函式；缺＝創作者幣別。
    粉絲分級三種（feat S82，⚪ 未排定）掛 data-feat，release2.3 由 devtools 的 regate() 收起（D366 決定五／D367 決定三）。
    ctx.typeFeat（2026-10-20 D461）：呼叫端另外給某幾種條件掛的 feat——門票傳 TIX_FEAT（限時購買、限購＝S104 ⚪），
@@ -51,6 +58,7 @@
   const TYPES = [
     { k: "buyTime",  icon: "clock" },
     { k: "buyTier",  icon: "users",          feat: "S82" },
+    { k: "vault",    icon: "lock",           feat: "S163" },  // D634：限庫房解鎖購買（解鎖後購買）；值不存在 conds，由 ctx.vault 讀寫
     { k: "cap",      icon: "shopping-cart" },
     { k: "disc",     icon: "tag" },
     { k: "discTime", icon: "calendar-clock" },
@@ -76,6 +84,7 @@
   const STRINGS = {
     "d.cond.buyTime":  { en: "Sales window",            zh: "限時購買" },
     "d.cond.buyTier":  { en: "Fan tier only",           zh: "限粉絲分級購買" },
+    "d.cond.vault":    { en: "Vault unlock only",       zh: "限庫房解鎖購買" },
     "d.cond.cap":      { en: "Purchase limits",         zh: "限購" },
     "d.cond.disc":     { en: "Discount",                zh: "折扣" },
     "d.cond.discTime": { en: "Limited-time discount",   zh: "限時折扣" },
@@ -164,7 +173,10 @@
       (window.ztorCurrency ? window.ztorCurrency.CREATOR : "TWD");
     /* ctx.types（D400，2026-10-12）：只開放哪幾種條件；缺＝全部（活動門票）。D524 起商品與組合包傳 UNI_TYPES（沒有 buyTime）；
        release 版組合包只傳 ['buyTier']（S82 收起時整塊不畫，見 usable） */
-    const ALLOW = ctx.types ? TYPES.filter(c => ctx.types.indexOf(c.k) >= 0) : TYPES;
+    const VT = ctx.vault || null;
+    const ALLOW = (ctx.types ? TYPES.filter(c => ctx.types.indexOf(c.k) >= 0) : TYPES).filter(c => c.k !== "vault" || VT);
+    const vtOn = !!(VT && VT.on(scope));
+    const vtLive = !!VT && (VT.live ? !!VT.live(scope) : !locked);
     const dis = l => l ? " disabled" : "";
     const ruleField = (label, control, l) =>
       '<div class="field' + (l ? " is-source-locked" : "") + '"><label class="field__label">' + esc(label) + '</label>' + control + '</div>';
@@ -191,7 +203,14 @@
       const pct = ruleField(t("d.cond.pct"), '<div class="field-readout" data-cond-pct="' + k + '">' + esc(pctReadout(c, scope)) + '</div>');
       return '<div class="rule-row">' + price + pct + '</div>';
     }
+    function vaultBodyHTML() {
+      const both = !!r.conds.buyTier || !!(VT.tier && VT.tier(scope));
+      return '<p class="cond-list__note">' + esc(T("unlock.card.hint", "Only fans who unlock a vault holding it can buy. Others can see it but not buy.")) + '</p>' +
+        (both ? '<p class="cond-list__note" data-feat="S82" data-vault-both>' + esc(T("unlock.card.both", "Fan tier only is on too: fans need to meet both to buy.")) + '</p>' : "") +
+        (VT.body ? VT.body(scope) || "" : "");
+    }
     function bodyHTML(k, c, l) {
+      if (k === "vault") return vaultBodyHTML();
       if (k === "buyTime") return winFieldsHTML(k, c, l);
       if (k === "buyTier") return tierPickHTML(k, c, l);
       /* D398（2026-10-12）：上限附一句輔助說明，句子與商品（件）、組合包（組）同一套，
@@ -223,7 +242,7 @@
           '<div class="cond-list__head">' +
             '<span class="cond-list__title"><i data-lucide="' + m.icon + '" class="ztor-icon"></i>' + esc(name(k)) + '</span>' +
             (chip ? srcChip() : "") +
-            (l ? "" : '<button type="button" class="btn btn--icon btn--sm cond-list__remove" data-cond-remove="' + k + '" aria-label="' +
+            (l ? "" : '<button type="button" class="btn btn--icon btn--sm cond-list__remove"' + (k === "vault" ? " data-view-safe" : "") + ' data-cond-remove="' + k + '" aria-label="' +
               esc(t("d.cond.remove") + " " + name(k)) + '"><i data-lucide="x" class="ztor-icon"></i></button>') +
           '</div>' +
           '<div class="cond-list__body">' + bodyHTML(k, c, l) + '</div>' +
@@ -232,34 +251,34 @@
     /* 「新增條件」選單：只列還沒加、而且在目前版本內的種類；全部加完就整顆不出現。
        addOnly（D417 決定五）：整組鎖定時仍開放的那幾種（bookyay 門票最終版可自加折扣與限時折扣），整顆選單掛 ctx.addFeat */
     function addMenuHTML(r, only) {
-      const avail = (only ? ALLOW.filter(c => only.indexOf(c.k) >= 0) : ALLOW).filter(c => !r.conds[c.k]);
+      const avail = (only ? ALLOW.filter(c => only.indexOf(c.k) >= 0) : ALLOW).filter(c => c.k === "vault" ? (!vtOn && vtLive) : !r.conds[c.k]);
       if (!avail.filter(c => featOn(featFor(c.k, null, ctx))).length) return "";
-      return '<details class="dropdown dropdown--left cond-list__add"' + (only && ctx.addFeat ? ' data-feat="' + ctx.addFeat + '"' : '') + '>' +
-          '<summary class="btn btn--outline btn--sm"><i data-lucide="plus" class="ztor-icon"></i><span>' + esc(t("d.cond.add")) + '</span></summary>' +
+      return '<details class="dropdown dropdown--left cond-list__add"' + (only && ctx.addFeat ? ' data-feat="' + ctx.addFeat + (avail.some(c => c.k === "vault") ? ',S163' : '') + '"' : '') + '>' +
+          '<summary class="btn btn--outline btn--sm"' + (only ? " data-view-safe" : "") + '><i data-lucide="plus" class="ztor-icon"></i><span>' + esc(t("d.cond.add")) + '</span></summary>' +
           '<div class="dropdown__menu" role="menu">' +
-            avail.map(c => '<button type="button" class="dropdown__item" role="menuitem" data-cond-add="' + c.k + '"' +
-              (featFor(c.k, null, ctx) ? ' data-feat="' + featFor(c.k, null, ctx) + '"' : "") + '><i data-lucide="' + c.icon + '" class="ztor-icon"></i>' + esc(name(c.k)) + '</button>').join("") +
+            avail.map(c => '<button type="button" class="dropdown__item" role="menuitem"' + (c.k === "vault" ? " data-view-safe" : "") + ' data-cond-add="' + c.k + '"' +
+              (featFor(c.k, null, ctx) || (only && ctx.addFeat) ? ' data-feat="' + (featFor(c.k, null, ctx) || ctx.addFeat) + '"' : "") + '><i data-lucide="' + c.icon + '" class="ztor-icon"></i>' + esc(name(c.k)) + '</button>').join("") +
           '</div>' +
         '</details>';
     }
     const r = norm(rules);
-    const keys = ALLOW.map(c => c.k).filter(k => r.conds[k]);   // 照種類固定順序排，不照加入先後
+    const keys = ALLOW.map(c => c.k).filter(k => k === "vault" ? vtOn : r.conds[k]);   // 照種類固定順序排，不照加入先後
     /* D417 決定五（2026-10-15，〔推導〕）：ctx.addOnly＝整組鎖定的一份裡仍可由創作者自加的種類（bookyay 門票：折扣、限時折扣）。
        bky 條件照舊鎖；創作者自己加的（沒有 bky 標記、在 addOnly 內）可改可移除；選單只列 addOnly。
        空狀態句（「還沒有條件：任何人都買得到…」）2026-10-28 全站退場，沒有條件時只剩「新增條件」按鈕；ctx.noEmpty／emptyKey 保留為無作用的相容參數 */
     const only = locked && ctx.addOnly ? ctx.addOnly : null;
-    const lockOf = k => only ? (!!r.conds[k].bky || only.indexOf(k) < 0) : (locked || !!r.conds[k].bky);
-    const featOf = k => only && !r.conds[k].bky && only.indexOf(k) >= 0 ? ctx.addFeat : "";
+    const lockOf = k => k === "vault" ? !vtLive : only ? (!!r.conds[k].bky || only.indexOf(k) < 0) : (locked || !!r.conds[k].bky);
+    const featOf = k => k !== "vault" && only && !r.conds[k].bky && only.indexOf(k) >= 0 ? ctx.addFeat : "";
     return '<div class="cond-list">' +
         (keys.length ? keys.map(k => {
                          /* 2026-10-15 目視檢查 C5（照 design-system 條件清單的 anatomy）：bookyay 帶入的條件卡一律在卡頂列掛來源標記——
                             整組鎖定時也掛（取代原本「區塊標題已有一枚、卡上不重複」的做法：區塊標題那一枚同輪拿掉，標記跟著被鎖的那張卡） */
-                         const h = cardHTML(k, r.conds[k], lockOf(k), !!r.conds[k].bky);
+                         const h = k === "vault" ? cardHTML(k, null, lockOf(k), false) : cardHTML(k, r.conds[k], lockOf(k), !!r.conds[k].bky);
                          const f = featOf(k);
                          return f ? h.replace('<div class="cond-list__item', '<div data-feat="' + f + '" class="cond-list__item') : h;   // disc／discTime 本身沒有 feat，可直接掛
                        }).join("")
                      : "") +
-        (locked ? (only ? addMenuHTML(r, only) : "") : addMenuHTML(r)) +
+        (locked ? (only || (vtLive && !vtOn) ? addMenuHTML(r, (only || []).concat(["vault"])) : "") : addMenuHTML(r)) +
       '</div>';
   }
 
@@ -284,8 +303,10 @@
   const capBad = conds => !!capErrKey(conds);
   /* 一行讀數（D463，2026-10-21）：設定總覽、群組底部彙總句用。照種類固定順序、每種一段，以「 · 」串；沒有條件回 pc.none。
      unit＝限購的單位（item／set／tix），讀 pl.<unit>.person.v；價格前面加 $。 */
-  function summary(rules, unit) {
-    const c = norm(rules).conds || {};
+  /* vault（D634）：true 或補充文字＝這件設了限庫房解鎖購買（值不在 rules 裡，由呼叫端告知） */
+  function summary(rules, unit, vault) {
+    const c = Object.assign({}, norm(rules).conds || {});
+    if (vault) c.vault = { note: typeof vault === "string" ? vault : "" };
     const money = v => (v === "" || v == null) ? "" : " $" + v;
     const rng = x => (x && (x.from || x.to)) ? " " + String(x.from || "…").replace("T", " ") + " – " + String(x.to || "…").replace("T", " ") : "";
     const tierOf = x => x && x.tier ? " " + T("ce.rule.tier." + x.tier, x.tier) : "";
@@ -294,6 +315,7 @@
       if (k === "cap") return name(k) + (x.person ? " " + T("pl." + (unit || "tix") + ".person.v", "{n}").replace("{n}", x.person) : "");
       if (k === "buyTime") return name(k) + rng(x);
       if (k === "buyTier") return name(k) + tierOf(x);
+      if (k === "vault") return name(k) + (x.note ? " (" + x.note + ")" : "");
       return name(k) + money(x.price) + ((k === "discTime" || k === "discBoth") ? rng(x) : "") + ((k === "discTier" || k === "discBoth") ? tierOf(x) : "");
     });
     return parts.length ? parts.join(" · ") : T("pc.none", "None");
@@ -403,6 +425,13 @@
       const rm = !add && e.target.closest("[data-cond-remove]");
       if (!add && !rm) return;
       const k = (add || rm).dataset[add ? "condAdd" : "condRemove"];
+      if (k === "vault") {   // D634：值在呼叫端，擋下與提醒也由呼叫端跳；完成後重畫
+        const VT = st.ctx.vault;
+        if (!VT || (VT.live ? !VT.live(st.scope) : opts.locked)) return;
+        const dd = add && add.closest("details"); if (dd) dd.removeAttribute("open");
+        Promise.resolve(VT.toggle(st.scope, !!add)).then(() => { if (!host.isConnected) return; render(); if (opts.onChange) opts.onChange(st.rules); });
+        return;
+      }
       const only = opts.locked ? (st.ctx.addOnly || []) : null;
       if (only && only.indexOf(k) < 0) return;         // 整組鎖定：只有 addOnly 內的種類可加可移除（D417）
       if (add) {

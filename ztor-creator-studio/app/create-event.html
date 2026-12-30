@@ -1410,6 +1410,8 @@
 <script src="js/code-picker.js?v=r2.2"></script>
 <script src="js/row-disclosure.js?v=r2.2"></script>   <!-- 2026-10-21：逐選項分配清單的展開把手 -->
 <script src="js/lock-alloc.js?v=r2.2"></script>   <!-- 2026-10-21：指定鎖定項目清單（與 create-bundle、bundle-detail 共用） -->
+<script src="js/unlock-store.js?v=r2.2"></script><!-- 限庫房解鎖購買（S163，D630）：組合包的鎖定成員擋下 -->
+<script src="js/unlock-ui.js?v=r2.2"></script>
 <script src="js/bundle-editor.js?v=r2.2"></script>
 <script>
 (function () {
@@ -1992,6 +1994,17 @@
       if (tl.length) {
         step = tl[0].step; render(); syncSaleLayer(); syncRuleTl();
         window.ztorDialog.notice({ title: T('dlg.t.blocked', "Can't publish yet"), body: T("tb.publish.blocked") + "\n" + tl.map(x => "・" + x.label).join("\n") });
+        return;
+      }
+    }
+    /* 沒設限庫房解鎖購買的組合包含有設了的門票或商品 → 不能發布，回第 6 步並列出（S163，需求 六.6，D639） */
+    if (!isWP() && bundleEd && bundleEd.lockIssues) {
+      const li = bundleEd.lockIssues();
+      if (li.length) {
+        step = 6; render();
+        window.ztorDialog.notice({ title: T('dlg.t.blocked', "Can't publish yet"),
+          body: T('unlock.publish.bundles', 'These bundles include items set to Vault unlock only. Add the condition to each bundle, or remove those items, before you publish:'),
+          items: li.map(x => (x.name || T('cpp.bd.untitled.ev', 'Untitled bundle')) + ' — ' + x.members.join(T('unlock.sep', ', '))) });
         return;
       }
     }
@@ -2903,6 +2916,7 @@
     /* D328（5.1.6.1 F22 基本區）：顯示開關（預設顯示；關＝隱藏：活動頁票價清單不列、不能單張買，仍可當組合包的票券成員）。
        墓碑 2026-10-05（D353）：門票簡介（t.desc）整欄移除，基本區剩門票名稱、門票圖片與顯示開關。 */
     t.hidden = !!d.hidden;
+    t.unlock = !!d.unlock;   /* S163 限庫房解鎖購買（D630）：存在門票草稿上；建立組合包時 js/bundle-editor.js 讀 t.unlock 擋相容規則 */
     /* D555（2026-12-14）：單張門票的優惠碼選碼欄——同第 5 步組合包，建立流程還沒有活動 id，選取與暫存新碼存在門票上（key＝null）。 */
     t.codes = (d.codes || []).slice(); t.codesNew = (d.codesNew || []).slice();
     /* 墓碑 2026-09-23（D315）：票不再帶 `feeException`（D311 的逐門票例外平台費率）。 */
@@ -3168,6 +3182,10 @@
     '</div>';
   }
 
+  /* 購買條件「限庫房解鎖購買」（S163，D630；D634 併進購買條件）的卡片裡，門票同時隱藏時多一句「粉絲無法單買」 */
+  function syncTierUnlockNote(d) {
+    document.querySelectorAll("[data-tier-unlock-hidden]").forEach(n => { n.hidden = !(d && d.unlock && d.hidden); });
+  }
   function tierFieldHTML(key, labelKey, labelFb, value, opts) {
     const o = opts || {};
     const dis = (o.locked || o.off) ? " disabled" : "";   // off（D396）：不適用而停用，不掛來源標記
@@ -3220,6 +3238,8 @@
         /* 隱藏標示（D328，5.1.6.1 F22 卡片收合顯示）：顯示開關關閉時才出現。 */
         (dv.hidden
           ? '<span class="badge badge--neutral" data-tier-hidden-badge data-feat="S92">' + esc(T("ce.tier.hidden", "Hidden")) + '</span>' : '') +
+        /* 限庫房解鎖購買（S163，D630；5.1.6.1 F22 卡片收合顯示）：打開時標一顆，與隱藏標示並存 */
+        (dv.unlock ? '<span class="badge badge--locked" data-feat="S163">' + esc(T("unlock.badge", "Vault unlock")) + '</span>' : '') +
         /* 卡頭不再掛 bookyay 來源標記（2026-08-09 使用者指示）：下面多了「票務組合名稱」
            那一列，有那一列就代表這張票是 bookyay 帶進來的，標記變成重複的訊息。 */
         /* 動作收進 ⋮（2026-08-09 使用者指示）：整張卡本身就是「編輯」的點擊區，
@@ -3572,10 +3592,13 @@
     /* D419 決定一（2026-10-15，取代 D368 決定三的「鎖在跟隨」）：bookyay 活動裡沒有帶入條件的門票，不畫「跟隨活動預設」開關、
        也不掛來源徽章——它自己的條件是空的：空狀態＋（最終版，S96）只列折扣、限時折扣的「新增條件」。 */
     if (followLocked(t)) {
-      const addHTML = bkyAddOn(t)
-        ? '<div class="tier-card__rules" data-rules-for="' + t.id + '" data-feat="' + BKY_ADD_FEAT + '">' + condsHTML(newRules(), t.id, true, "ne") + '</div>' : "";
+      const add = bkyAddOn(t);
+      /* 限庫房解鎖購買（D634）在 bookyay 門票也能加：沒有 S96 的版本只列這一種 */
+      const vaultOk = featOn("S163");
+      const addHTML = (add || vaultOk)
+        ? '<div class="tier-card__rules" data-rules-for="' + t.id + '" data-feat="' + (add && vaultOk ? BKY_ADD_FEAT + ",S163" : add ? BKY_ADD_FEAT : "S163") + '">' + condsHTML(newRules(), t.id, true, add ? "ne" : 0) + '</div>' : "";
       return tierSecHTML("d.tier.buycond",
-        '<div class="empty-card"><span class="empty-card__icon"><i data-lucide="inbox" class="ztor-icon"></i></span><p class="empty-card__title">' + esc(dT("d.cond.none")) + '</p></div>' + addHTML);
+        ('<div class="empty-card"' + (vaultOk && d.unlock ? " hidden" : "") + '><span class="empty-card__icon"><i data-lucide="inbox" class="ztor-icon"></i></span><p class="empty-card__title">' + esc(dT("d.cond.none")) + '</p></div>') + addHTML);
     }
     return tierSecHTML("d.tier.buycond", '<div class="tier-card__rules" data-rules-for="' + t.id + '">' + condsHTML(rulesOf(t), t.id) + '</div>');
   }
@@ -3603,7 +3626,7 @@
       /* 2026-10-12 使用者指示：顯示開關自成一區「上架與顯示」，不再放在基本區裡。
          區塊整段掛與開關同一個功能標記（2026-10-15）：開關在版本外被收起時，不留一個只有標題的空區塊。 */
       tierSecHTML("d.tm.sec.show", tierShowRowHTML(t, d))
-        .replace("<section ", '<section data-feat="' + (bkyOn ? "S92" : "S55") + '" ');
+        .replace("<section ", '<section data-feat="' + (bkyOn ? "S92" : "S55") + ',S163" ');
   }
   /* 墓碑 2026-10-21（D462）：入場區的 bookyay 鎖定（entryLocked／tierEntryLockedHTML，D385 決定三、D386、D390 決定八）隨門票層提前入場退場。 */
   /* 副標＝這張票屬於哪一場（2026-09-22，D311）：日期・場地。多場次活動只看票名
@@ -3691,6 +3714,7 @@
                      addons: (t.addons || []).slice(),
                      img: (t.img || "").trim(),
                      hidden: !!t.hidden,           // D328 顯示開關（false＝顯示）
+                     unlock: !!t.unlock,           // S163 限庫房解鎖購買（預設關）
                      codes: (t.codes || []).slice(), codesNew: (t.codesNew || []).slice(),   // D555 優惠碼選碼（暫存，同組合包 b.codes／b.codesNew）
                      ntype: "",
                      /* 預設「以票種建立」＝站上主要的模型；要獨立票就在彈窗裡切一下。
@@ -3814,6 +3838,7 @@
         const on = !drafts[t.id].hidden;
         showSw.classList.toggle("switch--on", on);
         showSw.setAttribute("aria-checked", on ? "true" : "false");
+        syncTierUnlockNote(drafts[t.id]);
         scheduleSave();
         return;
       }
@@ -4429,7 +4454,29 @@
   /* D461（2026-10-20）：門票的限時購買與限購掛 S104（⚪ 只在最終版）——typeFeat 只在門票這裡傳，組合包不受影響；bookyay 帶入的限購不掛 */
   const pcCtx = { esc: esc, featOn: featOn, srcChip: () => srcChip(),
                   pctReadout: (c, scope) => pctReadout(c, scope), typeFeat: PC.TIX_FEAT,
-                  currency: CE_BASE_CURRENCY };   // Q147：折扣價前綴＝創作者幣別代碼
+                  currency: CE_BASE_CURRENCY,
+                  /* 限庫房解鎖購買（S163，D634）：值在門票草稿的 unlock；bookyay 帶入、其他條件鎖定的門票也能加（live） */
+                  vault: { on: id => !!condDraft(id).unlock, live: () => true,
+                    toggle: (id, on) => toggleTierVault(id, on),
+                    body: id => { const d = condDraft(id);
+                      const tk = tiers.find(x => x.id === id), bky = bkyImportOn() || !!(tk && tk.bky);
+                      return (bky ? '<p class="cond-list__note" data-unlock-bky>' + esc(T("unlock.ticket.bky", "Vault unlock only applies to ztor. It doesn’t affect sales on bookyay.")) + '</p>' : '') +
+                        '<p class="cond-list__note">' + esc(T("unlock.ticket.sale", "Unlocked fans still wait for the sale period.")) + '</p>' +
+                        '<p class="cond-list__note" data-tier-unlock-hidden' + (d.unlock && d.hidden ? '' : ' hidden') + '>' + esc(T("unlock.ticket.hidden", "Ticket is hidden — fans can’t buy it on its own, even after unlocking.")) + '</p>' +
+                        (window.UnlockUI ? window.UnlockUI.condBody(null) : ""); } } };
+  function condDraft(id) { const t = tiers.find(x => x.id === id); return t ? (drafts[id] || t) : {}; }
+  /* 加上時不擋（D639）：建立流程裡的組合包都還沒上架；含鎖定成員又沒設這個條件的組合包，改在發布前檢查（tryPublish）擋下並列出。票還沒放進任何庫房，移除也不擋。 */
+  async function toggleTierVault(id, on) {
+    const t = tiers.find(x => x.id === id), d = condDraft(id);
+    if (!t) return;
+    d.unlock = on;
+    document.querySelectorAll('[data-rules-for="' + id + '"]').forEach(h => {
+      rerenderRulesFor(h);
+      const e = h.previousElementSibling;   /* bookyay 門票的「未設定條件」空狀態：加上後收起 */
+      if (e && e.classList.contains('empty-card')) e.hidden = on;
+    });
+    afterRuleChange();
+  }   // Q147：折扣價前綴＝創作者幣別代碼
   /* D417 決定五（2026-10-15，〔推導〕）：bookyay 帶入的門票，最終版創作者可自加「折扣」「限時折扣」兩種條件（S96；2026-10-20 D461 起改 🔵 release2.3 也提供）——
      整組鎖定照舊（bookyay 限購不能改不能移除、其他條件不能加），只有這兩種開放：新增選單只列這兩種、整顆掛 data-feat="S96"。
      D419（2026-10-15）定案：bookyay 活動沒有活動預設與「跟隨活動預設」，門票的條件就是它自己的——沒有帶入限購的門票直接在自己的條件裡加
@@ -4526,6 +4573,7 @@
     /* D417 決定五：bookyay 門票整組鎖定時只有折扣、限時折扣可加可移除（最終版） */
     const hostId = (add || rm).closest("[data-rules-for]")?.dataset.rulesFor;
     const tt = hostId ? tiers.find(x => x.id === hostId) : null;
+    if (k === "vault") { add && add.closest("details")?.removeAttribute("open"); if (hostId) toggleTierVault(hostId, !!add); return; }
     const lockedSet = bkyLockedSet(tt);
     if (lockedSet && BKY_ADD_KEYS.indexOf(k) < 0) return;
     const hadOwn = !!(tt && tt.rules);
@@ -4865,6 +4913,7 @@
           group: { id: t.sess || "", name: (multi() && ss) ? sessionLabel(ss, i) : "" },
           kind: ty ? { id: ty.id, name: ty.name || ticketNames(t)[0] } : null,
           /* D342：門票自己的購買條件與限購（D460 起沒有活動層預設）——票務商品預設取最嚴；bookyay 鎖定的早鳥不能被組合包改 */
+          unlock: !!val(t).unlock,   // S163 限庫房解鎖購買：組合包沒打開時不能勾這張票（js/bundle-editor.js kindUnlock）
           rules: rulesOf(t),
           rulesFix: rulesLocked(t)
         };

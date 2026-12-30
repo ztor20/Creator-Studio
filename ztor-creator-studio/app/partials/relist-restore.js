@@ -82,7 +82,7 @@
   }
 
   /**
-   * D489：成員有已下架單品、不能跟活動一起上架的組合包。list：[{ name, members:[名稱] }]；opts：{ T, label? }。
+   * D489：成員有已下架單品、不能跟活動一起上架的組合包。list：[{ name, members:[名稱] }]；opts：{ T, label?, state?, icon? }（標題、每列狀態字、每列圖示可換；D639 限庫房解鎖購買的成員用）。
    * 同一個元件的另一種內容：組合包名稱當分組、已下架的成員單品一列一個。
    */
   function memberBlockHTML(list, opts) {
@@ -93,9 +93,9 @@
     list.forEach(function (g) {
       h += '<p class="sched-restore__group">' + esc(g.name) + '</p>';
       h += '<ul class="sched-restore__list">' + (g.members || []).map(function (n) {
-        return '<li class="sched-restore__item"><i data-lucide="package" class="ztor-icon"></i><span class="sched-restore__text">' +
+        return '<li class="sched-restore__item"><i data-lucide="' + esc(o.icon || 'package') + '" class="ztor-icon"></i><span class="sched-restore__text">' +
           '<span class="sched-restore__when">' + esc(n) + '</span>' +
-          '<span class="sched-restore__what">' + esc(tr(T, 'rr.members.state', 'Unlisted')) + '</span></span></li>';
+          '<span class="sched-restore__what">' + esc(o.state || tr(T, 'rr.members.state', 'Unlisted')) + '</span></span></li>';
       }).join('') + '</ul>';
     });
     h += '</div>';
