@@ -14,9 +14,9 @@
 
 ### 變體 · Overlay（原 Vault wizard）（原 §4.248，2026-11-09 併入）
 
-#### 4.248 Vault wizard（媒體庫三步建立流程）
+#### 4.248 Vault wizard（媒體庫四步建立流程）
 
-**Purpose** — 2026-11-02（UI-CHANGES 四百三十九，`note/媒體庫UX重新規劃.md` 3.9）：新增庫房走三步——取名 → 放內容 → 誰開得了。版型照建立專案、建立活動的全畫面 `.wizard`：頂列＝返回＋標題＋庫房名稱＋分段進度條＋已存草稿，中間 `.wizard__body`，底列放上一步／繼續（第 3 步放存成草稿與發布）；不放粉絲預覽。
+**Purpose** — 2026-11-02（UI-CHANGES 四百三十九，`note/媒體庫UX重新規劃.md` 3.9）：新增庫房走四步——命名 → 放內容 → 誰能解鎖 → 開始與結束（第 4 步 2026-12-31 加，UI-CHANGES 七百一十五，D650；S165 不在版本內時只有前三步）。版型照建立專案、建立活動的全畫面 `.wizard`：頂列＝返回＋標題＋庫房名稱＋分段進度條＋已存草稿，中間 `.wizard__body`，底列放上一步／下一步，第 4 步的主鈕跟著選擇寫「存成草稿」「立即開始」或「定時開始」；不放粉絲預覽。
 
 **`_layer`** · organism ｜ **source tier** · App
 
@@ -25,7 +25,9 @@
 - `html.wizard-overlay-open body` — 開著時鎖住背後頁面捲動
 - 其餘（`__top`、`__progress`、`__step-head`、`__bottom`）全部沿用 `.wizard`；進度條用 Progress stepper 的 `--segmented --anystep`，建立草稿之後每一步都可回頭點
 
-**Behavior** — 第 1 步按「繼續」就建立草稿（`status: draft`）；之後隨時離開，庫房留在草稿並提示「已存成草稿」。第 2 步＝頁面同一份內容容器；第 3 步＝同一份 Vault open，上架走頁面同一個上架彈窗（`.payout-modal` 在 z-index 80，蓋過建立流程）。
+**Behavior** — 第 1 步按「下一步」就建立草稿（`status: draft`）；之後隨時離開，庫房留在草稿並提示「已存成草稿」。第 2 步＝頁面同一份內容容器；第 3 步＝同一份 Vault open；第 4 步＝開始前檢查（Review row，每列附回到那一步的入口）＋與頁面「開始與結束設定」彈窗同一份欄位（規格見 `4.102-media-vault.md`）。S165 不在版本內時，第 3 步按開始走頁面同一個彈窗（`.payout-modal` 在 z-index 80，蓋過建立流程）。
+
+**Responsive** — 900px 以下 `.wizard__sheet` 改成隨內容長高，蓋在頁面上的殼（`.wizard--overlay`）自己捲動，內容才到得了底（2026-12-31）。
 
 **Token usage** — `--surface-page`（由 `.wizard` 提供）；本檔只有定位與 z-index。
 
@@ -41,4 +43,4 @@
 - Status：✓ App
 - CSS：`shared.css`（`.wizard.wizard--overlay`，原 vault-wizard.css 已刪）
 
-媒體庫三步建立流程（2026-11-02）：取名 → 放內容 → 誰開得了，全畫面 .wizard 蓋在頁面上。詳見 §4.248
+媒體庫四步建立流程（2026-11-02，第 4 步 2026-12-31）：命名 → 放內容 → 誰能解鎖 → 開始與結束，全畫面 .wizard 蓋在頁面上。詳見 §4.248
