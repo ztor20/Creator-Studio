@@ -117,7 +117,7 @@ window.ZTOR_PARTIALS = window.ZTOR_PARTIALS || {};
 
   function featuredHtml(id, fb) {
     var d = product(id, fb);
-    return '<article class="fan-store__featured">'
+    return '<article class="fan-store__featured" data-fs-product="' + esc(id) + '">'
       + '<div class="fan-store__featured-media"><img src="' + esc(d.img) + '" alt=""></div>'
       + '<div class="fan-store__featured-info">'
       + '<span class="fan-store__featured-tag" data-i18n="fan.featured.tag">Featured</span>'
@@ -231,11 +231,26 @@ window.ZTOR_PARTIALS = window.ZTOR_PARTIALS || {};
     if (window.ResizeObserver) new ResizeObserver(check).observe(stick);
     check();
   }
+  /* 限庫房解鎖購買（S163，D630；5.1.5 F5「反映粉絲看得到的商品」）：鎖定商品不在任何進行中的庫房時對所有粉絲隱藏，預覽跟著收起。
+     卡片 id 是別名（nick 的 album＝nick-album），先換成 ProductsStore 的正式 id 再問 UnlockStore。
+     用自己的標記、不用 [hidden]：那個由 e-shop 依上架與顯示狀態控制，兩種原因各自收放。
+     devtools.js 排在後面，注入當下還不知道目前版本有沒有 S163，所以等 DOMContentLoaded 與版本切換再算。 */
+  function syncVaultHidden() {
+    var U = window.UnlockStore, S = window.ProductsStore;
+    document.querySelectorAll('[data-fan-store-host] [data-fs-product]').forEach(function (el) {
+      var id = el.getAttribute('data-fs-product'), p = S && S.get ? S.get(id) : null;
+      el.toggleAttribute('data-fs-vault-hidden', !!(U && U.hiddenFromAll(U.keyOf.product((p && p.id) || id))));
+    });
+  }
+  document.addEventListener('unlock:changed', syncVaultHidden);
+  document.addEventListener('ztor:devstate-changed', syncVaultHidden);
+
   function watchHosts() {
+    syncVaultHidden();
     document.querySelectorAll('[data-fan-store-host]').forEach(function (host) {
       if (host.__fsWatch) return; host.__fsWatch = true;
       bindStick(host);
-      if (window.MutationObserver) new MutationObserver(function () { bindStick(host); }).observe(host, { childList: true });
+      if (window.MutationObserver) new MutationObserver(function () { bindStick(host); syncVaultHidden(); }).observe(host, { childList: true });
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHosts); else watchHosts();

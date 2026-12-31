@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="ds-components/data-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/sched-restore.css?v=r2.2"><!-- D488／D489：D448 彈窗裡不會一起上架的組合包提示 -->
 <link rel="stylesheet" href="ds-components/info-banner.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/listing-controls.css?v=r2.2"><!-- S163 限庫房解鎖購買：門票彈窗的所在庫房揭示區（.lctl__body／.lctl__note） -->
 <link rel="stylesheet" href="ds-components/card.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/switch.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/table.css?v=r2.2">
@@ -2205,6 +2206,8 @@
 <script src="js/table-sort.js?v=r2.2"></script>
 <script src="js/platform-fees.js?v=r2.2"></script><!-- D311：平台費率三層解析 -->
 <script src="js/events-store.js?v=r2.2"></script>
+<script src="js/unlock-store.js?v=r2.2"></script><!-- 限庫房解鎖購買（S163，D630） -->
+<script src="js/unlock-ui.js?v=r2.2"></script>
 <script src="js/orders-store.js?v=r2.2"></script><!-- D416：交易明細匯出借用訂單的付款／履約狀態字樣（訂單資料層，不渲染） -->
 <script src="js/csv-export.js?v=r2.2"></script><!-- D416：匯出確認視窗＋CSV 產生 -->
 <script src="js/xlsx-lite.js?v=r2.2"></script><!-- D572：結算報表的 .xlsx 寫入器 -->
@@ -3383,8 +3386,20 @@
            套用時借一個 ListingState 實體算（檢查與恢復規則只寫一份），再寫回這三欄。 */
         const rplan = window.ztorEvents.relistBundlesPlan ? window.ztorEvents.relistBundlesPlan(ev.id)
           : { bundles: window.ztorEvents.relistBundlesOf ? window.ztorEvents.relistBundlesOf(ev.id) : [], memberBlocked: [] };
-        const cand = rplan.bundles, memberBlocked = rplan.memberBlocked || [];
-        if (!cand.length && !memberBlocked.length) { relist(); return; }
+        /* 限庫房解鎖購買（S163，D639）：沒設這個條件、卻含鎖定成員的組合包不跟著上架，另外列出 */
+        /* 自己沒下架過、平常跟著活動一起回來的組合包也要檢查；有問題的在活動上架時留在已下架 */
+        const withEvent = (ev.bundles || []).filter(b => b.listed !== false && !b.archived && !b.deleted);
+        const lockBlocked = rplan.bundles.concat(withEvent).map(b => ({ b, ms: evBundleLockIssues(b) })).filter(x => x.ms.length);
+        const relistEvent = () => {
+          const ids = lockBlocked.map(x => x.b.id);
+          if (ids.length) {
+            (ev.bundles || []).forEach(b => { if (ids.indexOf(b.id) >= 0) b.listed = false; });
+            window.ztorEvents.saveEdits(ev.id, { bundles: ev.bundles });
+          }
+          relist();
+        };
+        const cand = rplan.bundles.filter(b => !lockBlocked.some(x => x.b === b)), memberBlocked = rplan.memberBlocked || [];
+        if (!cand.length && !memberBlocked.length && !lockBlocked.length) { relistEvent(); return; }
         const LSx = window.ListingState, RR = window.ZtorRelistRestore, TBx = window.ZtorTicketBundle;
         const proxyOf = b => ({ id: b.id, name: b.name, listed: false, paused: b.paused ? JSON.parse(JSON.stringify(b.paused)) : null, sched: Object.assign({}, b.sched || {}), onSale: !b.stopped });
         const checkFor = px => (key, at) => {
@@ -3403,14 +3418,16 @@
           (rp.any ? '<p class="text-sub mt-16">' + T('event-detail.relist.bundles.time-note', 'These bundles won’t be listed this time — a saved time has passed or can’t be used. Change it on each bundle’s page, then list it there:') + '</p>' +
             RR.blockHTML(rp, { T, named: true }) : '') +
           (memberBlocked.length && RR ? '<p class="text-sub mt-16">' + T('event-detail.relist.bundles.member-note', 'These bundles can’t be listed with the event because some of their items are unlisted. On each bundle’s page, list those items again or remove them from the bundle first:') + '</p>' +
-            RR.memberBlockHTML(memberBlocked.map(x => ({ name: x.bundle.name, members: x.members })), { T }) : '');
+            RR.memberBlockHTML(memberBlocked.map(x => ({ name: x.bundle.name, members: x.members })), { T }) : '') +
+          (lockBlocked.length && RR ? '<p class="text-sub mt-16">' + T('unlock.relist.note', 'These bundles won’t be listed with the event because they include items set to Vault unlock only. Add the condition to each bundle first:') + '</p>' +
+            RR.memberBlockHTML(lockBlocked.map(x => ({ name: x.b.name, members: x.ms.map(m => m.label) })), { T, icon: 'lock', label: T('unlock.relist.label', 'Items set to Vault unlock only'), state: T('unlock.badge', 'Vault unlock') }) : '');
         if (!back.length) {
           /* 只剩要提示的組合包：不給「同時上架」，提示看完直接上架活動（或關掉＝不上架） */
           openConfirm({
             title: T('event-detail.relist.bundles.hint-title', 'Some bundles can’t be listed with the event'),
             body: hintHtml,
             okLabel: T('event-detail.relist.bundles.hint-ok', 'List the event'),
-            onOk: relist
+            onOk: relistEvent
           });
           return;
         }
@@ -3436,9 +3453,9 @@
               delete b.paused;
             });
             window.ztorEvents.saveEdits(ev.id, { bundles: ev.bundles });
-            relist();
+            relistEvent();
           },
-          onAlt: relist
+          onAlt: relistEvent
         });
       }
       return;
@@ -4713,6 +4730,8 @@
         if (edBaseline) syncDirty();
       };
       const goneSolo = soloOf(s);
+      /* 這一場的門票還在庫房裡：不能移除，列出門票與庫房（D639） */
+      if (window.UnlockUI && window.UnlockUI.blockSession(sessName(s), sessVaultRows(s))) return;
       const left = (edTiers || []).filter(t => goneSolo.indexOf(t) < 0 && edSessDrop.indexOf(t.id) < 0);
       if (edPublished() && !window.ztorEvents.hasOtherSellable(ev, { tiers: left })) {
         openConfirm({ title: T('ed.sess.rm.title', 'Remove {name}?').replace('{name}', sessName(s)),
@@ -4748,9 +4767,10 @@
   /* 這一場的門票：每個票種在這一場各有一張（名稱寫「票種 · 場次」），加上指定這一場的獨立票 */
   function sessTickets(s) {
     const nm = sessName(s);
-    return (edTiers || []).filter(t => !isSoloTier(t)).map(t => ({ name: (t.name || T('ce.tier.untitled', 'Untitled tier')) + ' · ' + nm, solo: false }))
-      .concat(soloOf(s).map(t => ({ name: t.name || T('ce.tier.untitled', 'Untitled tier'), solo: true })));
+    return (edTiers || []).filter(t => !isSoloTier(t)).map(t => ({ name: (t.name || T('ce.tier.untitled', 'Untitled tier')) + ' · ' + nm, solo: false, id: t.id }))
+      .concat(soloOf(s).map(t => ({ name: t.name || T('ce.tier.untitled', 'Untitled tier'), solo: true, id: t.id })));
   }
+  const sessVaultRows = s => window.UnlockStore ? sessTickets(s).map(t => ({ name: t.name, key: window.UnlockStore.keyOf.ticket(ev.id, t.id) })) : [];   /* 限庫房解鎖購買（D639）：這一場的門票在哪些庫房 */
   /* 移除場次時一併刪除、等「儲存」才寫回的獨立票 id（捨棄時清空） */
   let edSessDrop = [];
   document.getElementById('ed-sess-add')?.addEventListener('click', () => {
@@ -5450,6 +5470,8 @@
         /* 2026-10-09（D390 稽核第一節原型第 17 條）：bookyay 活動的門票隱藏徽章掛 S92；創作者自建活動自己切成隱藏的票屬 S55
            （⚪，release2.3 收起開關），徽章跟著收，不然看得到「隱藏」卻找不到開關。墓碑 2026-10-16（D429）：1 人票（hideFix）條件退場。 */
         (t.hidden ? '<span class="badge badge--neutral" data-feat="' + ((ev && ev.source === 'bookyay') ? 'S92' : 'S55') + '">' + tixEsc(T('ce.tier.hidden', 'Hidden')) + '</span>' : '') +
+        /* 限庫房解鎖購買（S163，D630）：與隱藏標示並存 */
+        ((window.UnlockStore && ev && window.UnlockStore.isLocked(window.UnlockStore.keyOf.ticket(ev.id, t.id))) ? '<span class="badge badge--locked" data-feat="S163">' + tixEsc(T('unlock.badge', 'Vault unlock')) + '</span>' : '') +
         bkyNewBadge(t);   // D541：bookyay 同步新增、待上架
       /* 摘要卡（2026-10-27，UI-CHANGES 三百五十九；lab-event-cards.html 第二版）：縮圖直式在上 → 名稱＋徽章 → 事實列 → 底部銷售區；
          動作收進右上「⋯」：編輯門票（開門票彈窗）、隱藏／顯示（D422，toggleTierVisNow）、庫存設為 0（D447）。
@@ -5936,7 +5958,8 @@
   let tmBkyWork = null;
   /* 墓碑 2026-10-16（D429）：原本排除套票轉出的 1 人票（hideFix，折扣類落在自動組合包）——該票退場。 */
   const bkyAddOn = () => evIsBky() && !tmNew && !stageRO() && edEditing() && !edStockOnly() && featOnPC('S96');
-  function syncTmRules(t) {
+  function syncTmRules(t) { syncTmRulesBase(t); if (!tmRulesUI) mountTmVault(); else tmVaultUI = null; syncTmUnlock(); }
+  function syncTmRulesBase(t) {
     const rsec = tmEl('ed-tm-rules-sec');
     const acts = tmEl('ed-tm-rules-actions');
     const box = tmEl('ed-tm-rules');
@@ -5966,7 +5989,7 @@
           onChange: r => { const now = !Object.keys(r.conds).length; if (now !== wasEmpty) { wasEmpty = now; syncTmRules(t); } } });
         if (window.ztorIcons) window.ztorIcons.applyIcons(box);
       } else if (Object.keys(shown).length && cardsOK) {
-        box.innerHTML = '<div class="tier-card__rules">' + PC.html(PC.norm({ conds: JSON.parse(JSON.stringify(shown)) }), t.id, true, pcCtx) + '</div>';
+        box.innerHTML = '<div class="tier-card__rules">' + PC.html(PC.norm({ conds: JSON.parse(JSON.stringify(shown)) }), t.id, true, Object.assign({}, pcCtx, { vault: null })) + '</div>';   /* 限庫房解鎖購買由下面 mountTmVault 另掛一份能操作的，這裡不重複畫 */
         if (window.ztorIcons) window.ztorIcons.applyIcons(box);
       } else {
         const rows = ruleCondRows(shown, t);
@@ -6045,6 +6068,7 @@
        自建活動創作者自己切換仍是 S55（⚪）。徽章同一個判斷。 */
     if (showRow) { const feat = (ev && ev.source === 'bookyay') ? 'S92' : 'S55'; showRow.setAttribute('data-feat', feat); tmEl('ed-tm-show-sec')?.setAttribute('data-feat', feat); if (window.ztorDevState && window.ztorDevState.regate) window.ztorDevState.regate(); }
     syncTmShow();   // D422：狀態文字、按鈕字、停用（已結束已取消唯讀）
+    syncTmUnlock();   // S163 限庫房解鎖購買
     syncTmZero();   // D447：庫存讀數與「庫存設為 0」的停用
     const sold = Number(t.sold) || 0;
     tmEl('ed-tm-qty').min = sold;
@@ -6197,12 +6221,72 @@
   tmEl('ed-tm-show')?.addEventListener('click', () => {
     const b = tmEl('ed-tm-show');
     if (!tmTier || b.disabled) return;   // 已結束、已取消唯讀
-    if (tmNew) { tmShown = !tmShown; syncTmShow(); return; }
+    if (tmNew) { tmShown = !tmShown; syncTmShow(); syncTmUnlock(); return; }
     toggleTierVisNow(tmTier);
     tmShown = !tmTier.hidden;
     syncTmShow();
+    syncTmUnlock();
     refreshTix();
   });
+  /* ── 購買條件「限庫房解鎖購買」（S163，D630；D634 併進購買條件；5.1.6.3 §2.6）：營運動作，加上或移除就寫進 js/unlock-store.js（'et:<活動>:<門票>'）── */
+  function tmUnlockKey() { const U = window.UnlockStore; return (U && ev && tmTier) ? U.keyOf.ticket(ev.id, tmTier.id) : null; }
+  /* 購買條件清單的 ctx.vault（D634）：live＝門票可調整顯示狀態時就能切（檢視模式、上架中都行，立即生效） */
+  const tmVaultCtx = {
+    on: () => { const U = window.UnlockStore, k = tmUnlockKey(); return !!(U && k && U.isLocked(k)); },
+    live: () => !tierVisBlock(tmTier),
+    tier: () => { const r = evIsBky() ? (tmTier && tmTier.rules) : tmRulesOwn; return !!(r && r.conds && r.conds.buyTier); },   // 自建活動看彈窗裡正在改的那一組
+    toggle: () => flipTmUnlock(),
+    body: () => (evIsBky() ? '<p class="cond-list__note" data-unlock-bky>' + tixEsc(T('unlock.ticket.bky', 'Vault unlock only applies to ztor. It doesn’t affect sales on bookyay.')) + '</p>' : '') +
+      '<p class="cond-list__note">' + tixEsc(T('unlock.ticket.hint', 'They still wait for the sale period. Adding or removing this takes effect right away, no need to save.')) + '</p>' +
+      (tmShown ? '' : '<p class="cond-list__note">' + tixEsc(T('unlock.ticket.hidden', 'Ticket is hidden — fans can’t buy it on its own, even after unlocking.')) + '</p>') +
+      (window.UnlockUI ? window.UnlockUI.condBody(tmUnlockKey()) : '')
+  };
+  pcCtx.vault = tmVaultCtx;
+  /* 其他條件唯讀時（檢視模式、上架中、bookyay 門票）另掛一份只有這一種的清單；其他條件可編輯時它就在同一份清單裡 */
+  let tmVaultUI = null;
+  function mountTmVault() {
+    const box = tmEl('ed-tm-rules'); tmVaultUI = null;
+    if (!box || !tmTier || !featOnPC('S163')) return;
+    const h = document.createElement('div'); h.id = 'ed-tm-vault'; h.setAttribute('data-feat', 'S163');
+    box.appendChild(h);
+    tmVaultUI = PC.mount(h, { rules: { conds: {} }, scope: tmTier.id, locked: true, ctx: Object.assign({}, pcCtx, { types: ['vault'], addOnly: null }) });
+  }
+  function syncTmUnlock() {
+    if (!tmTier) return;
+    const empty = document.querySelector('#ed-tm-rules > .empty-card'); if (empty) empty.hidden = tmVaultCtx.on() && featOnPC('S163');
+    if (tmVaultUI) tmVaultUI.render(); else if (tmRulesUI) tmRulesUI.render();
+  }
+  /* 含這張票、沒設限庫房解鎖購買、而且上架中或已排定上架的活動組合包（D639：草稿、已下架、已封存不擋；活動已發布＝跟著活動的組合包算已排定） */
+  function unlockedBundlesWithTier(tid) {
+    const U = window.UnlockStore; if (!U || !ev) return [];
+    if (ev.status === 'draft' || ev.unlisted || ev.archived) return [];
+    return (ev.bundles || []).filter(b => b && b.listed !== false && !b.archived && !b.deleted && b.tickets && (b.tickets.tierIds || []).indexOf(tid) >= 0 && !U.isLocked(U.keyOf.eventBundle(ev.id, b.id)))
+      .map(b => ({ label: b.name || b.id, href: 'bundle-detail.html?id=' + encodeURIComponent(b.id) }));
+  }
+  /* 活動組合包的鎖定成員（D639）：events-store 的組合包把票記在 tickets.tierIds、商品只有名稱——用名稱對回真商品（同 relistBundlesPlan） */
+  function evBundleLockIssues(b) {
+    const UI = window.UnlockUI, PS = window.ProductsStore; if (!UI || !UI.bundleLockIssues || !ev) return [];
+    const all = PS && PS.all ? PS.all() : {};
+    const members = [{ kind: 'ticket', eventId: ev.id, tierIds: (b.tickets && b.tickets.tierIds) || [] }];
+    (b.products || []).forEach(pr => { const k = Object.keys(all).find(x => all[x] && all[x].name === pr.name); if (k) members.push({ productId: k }); });
+    return UI.bundleLockIssues({ id: b.id, members });
+  }
+  async function flipTmUnlock() {
+    const U = window.UnlockStore, UI = window.UnlockUI, key = tmUnlockKey();
+    if (!U || !UI || !key || tierVisBlock(tmTier)) return;
+    const name = tmTier.name || '';
+    if (U.isLocked(key)) {
+      if (U.vaultsOf(key).length) { await UI.blockOff(name, key); return; }
+      U.setLocked(key, false);
+    } else {
+      const bs = unlockedBundlesWithTier(tmTier.id);
+      if (bs.length) { await UI.blockOn(name, bs); return; }
+      if (ev.status === 'on-sale' || ev.status === 'published' || ev.status === 'scheduled' || ev.status === 'live') { if (!(await UI.confirmSelling(true))) return; }
+      U.setLocked(key, true);
+    }
+    syncTmUnlock();
+    refreshTix();
+  }
   /* D447：門票彈窗的「庫存設為 0」——與列表每一列的那顆是同一個動作（setTierStockZeroNow）。按下後張數欄與庫存讀數跟著換。 */
   tmEl('ed-tm-zero')?.addEventListener('click', () => {
     const b = tmEl('ed-tm-zero');
@@ -6270,6 +6354,7 @@
     if (!tmNew && !edPreSale()) return;   // D391 第 12 題：售票中之後不能刪（鈕已停用，這裡再擋一次）
     if (!tmNew && tierBky(tmTier)) return;   // D385 決定二：bookyay 帶入的票不能刪（鈕已停用，這裡再擋一次）
     /* 可賣性防呆（D330）：刪了就沒有可賣的東西 → 這次刪除不成立，理由寫在彈窗頁尾（刪除鈕同一條視線上）。 */
+    if (!tmNew && window.UnlockUI && window.UnlockUI.blockDelete(tmTier.name || '', tmUnlockKey())) return;   /* 還在庫房裡不能刪除（D639 推導） */
     if (deletesLastSellable(tmTier)) { syncTmDelErr(true); return; }
     edTiers = edTiers.filter(x => x !== tmTier);
     /* D392：刪除也只改頁面草稿，按「儲存」才生效、捨棄還原 */

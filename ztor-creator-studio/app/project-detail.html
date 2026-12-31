@@ -1737,6 +1737,8 @@ window.ztorPdLookup = (function () {
 <!-- 商品目錄＝「方案與承諾」分頁的套組編輯器要引用的既有 SKU（與建立流程同一個來源）。
      順序照 create-project：i18n 先，products-store 的列改寫會查翻譯。 -->
 <script src="js/products-store.js?v=r2.2"></script>
+<script src="js/unlock-store.js?v=r2.2"></script><!-- 限庫房解鎖購買（S163，D639）：鎖定商品不能加進方案 -->
+<script src="js/unlock-ui.js?v=r2.2"></script>
 <script src="js/bundle-editor.js?v=r2.2"></script>
 <!-- 表現分頁的資料與繪製器。放在 i18n 之後：繪完會呼叫 applyI18n 把新節點翻好。 -->
 <script src="js/performance-store.js?v=r2.2"></script>
@@ -4998,7 +5000,8 @@ window.ztorPdLookup = (function () {
       ? (parseFloat(String(proj.fund.goal).replace(/[^0-9.]/g, '')) || 0) : 0;
     var SLOT_POOL = goalAmt > 0 ? Math.floor(goalAmt / PER_SLOT) : 100;
 
-    var cat = window.ZtorBundleEditor.catalogue();
+    /* 鎖定商品不能進方案（D639）：種子方案避開示範資料一開始就鎖定的商品；UnlockUI.projectPlansWith 照同一份順序推 */
+    var cat = window.UnlockUI ? window.UnlockUI.planProducts().map(function (id) { return { id: id }; }) : window.ZtorBundleEditor.catalogue();
     var pick = function (i) { return cat[i] ? { id: cat[i].id } : null; };
     var some = function () {
       return [].slice.call(arguments).map(pick).filter(Boolean);
