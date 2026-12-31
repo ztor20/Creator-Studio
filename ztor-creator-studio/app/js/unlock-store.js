@@ -15,9 +15,9 @@
 
    讀：
      isLocked(key)          → boolean（功能 S163 不在目前版本時一律 false）
-     vaultsOf(key)          → [vault…] 放有它的每一座庫房，含草稿與已下架；已刪除的不列（需求 一.4、五.3）
-     liveVaultsOf(key)      → 其中上架中的庫房；時間到了自動上架與下架（D638），讀之前先結算
-     hiddenFromAll(key)     → 鎖定、但不在任何已上架庫房 → 粉絲看不到（需求 三.4）
+     vaultsOf(key)          → [vault…] 放有它的每一座庫房，含草稿與已結束；已刪除的不列（需求 一.4、五.3）
+     liveVaultsOf(key)      → 其中進行中的庫房；時間到了自動開始與結束（D638），讀之前先結算
+     hiddenFromAll(key)     → 鎖定、但不在任何進行中庫房 → 粉絲看不到（需求 三.4）
      vaultName(vault)       → 目前語言的庫房名稱
      vaultHref(vault)       → 'media-vault.html?vault=<id>'
      vaults()               → 庫房目錄（鏡像）
@@ -43,8 +43,8 @@
 
   /* 庫房目錄鏡像：id、名稱、狀態對齊 vault-store.js（onset 的名稱依人格不同）。startAt／endAt 是 D638 的開始與結束時間
      （datetime-local 字串，UTC+8），媒體庫頁改了庫房就呼叫 setVaultMeta 寫回這裡（第 2 批）。
-     示範時間以「今天」推算（rel）：東岸巡迴二十天後自動下架、片場草稿排了九天後自動上架、
-     簽名會（已下架）保留的結束時間三天前就過了（重新上架前要先改或清除，D638）。 */
+     示範時間以「今天」推算（rel）：東岸巡迴二十天後自動結束、片場草稿排了九天後自動開始、
+     簽名會（已結束）保留的結束時間三天前就過了（重新開始前要先改或清除，D638）。 */
   function rel(days, hh, mm) {
     var d = new Date(); d.setDate(d.getDate() + days); d.setHours(hh, mm, 0, 0);
     var p = function (x) { return (x < 10 ? '0' : '') + x; };
@@ -62,10 +62,10 @@
   ];
 
   /* 示範資料（三種情況都看得到）：
-     A 鎖定、在已上架庫房裡（另有一座草稿）→ 列出庫房、不能關閉
-     B 鎖定、只在已下架庫房 → 「目前對所有粉絲隱藏」＋不能關閉
+     A 鎖定、在進行中庫房裡（另有一座草稿）→ 列出庫房、不能關閉
+     B 鎖定、只在已結束庫房 → 「目前對所有粉絲隱藏」＋不能關閉
      C 鎖定、不在任何庫房 → 「目前對所有粉絲隱藏」、可以關閉
-     組合包：鎖定、在已上架庫房、含鎖定成員 C → 關閉時兩個理由一起列出
+     組合包：鎖定、在進行中庫房、含鎖定成員 C → 關閉時兩個理由一起列出
      門票：台北場 Seated 鎖定、在公開花絮；不在任何組合包的允許清單裡 */
   var SEED = {
     'default': {
@@ -117,7 +117,7 @@
     return l.indexOf('zh') === 0 ? 'zh' : 'en';
   }
   function now() { return new Date(); }
-  /* 時間到了自動上架與下架（D638）；開始與結束時間（S165）不在目前版本時不生效。讀庫房前都先過一次。 */
+  /* 時間到了自動開始與結束（D638）；開始與結束時間（S165）不在目前版本時不生效。讀庫房前都先過一次。 */
   function settle() {
     var d = window.ztorDevState;
     if (d && d.featOn && !d.featOn('S165')) return;
@@ -126,7 +126,7 @@
       var v = S.vaults[id];
       if (!v) return;
       if (v.status !== 'listed' && v.startAt && new Date(v.startAt) <= t) {
-        /* 一件內容都沒有就不上架、排程失效、狀態不變（D641）；media＝媒體件數，媒體庫頁寫回，沒寫過（undefined）當作有內容 */
+        /* 一件內容都沒有就不開始、排程失效、狀態不變（D641）；media＝媒體件數，媒體庫頁寫回，沒寫過（undefined）當作有內容 */
         if (v.media !== 0 || (S.rewards[id] || []).length) v.status = 'listed';
         v.startAt = null; changed = true;
       }

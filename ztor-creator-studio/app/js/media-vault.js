@@ -8,7 +8,7 @@
    三個刻意的行為決定：
      · 新增庫房就地做，不開 modal。只有一個必填欄位（名稱），為了問
        一個字把整個畫面蓋掉，是把中斷當成儀式。
-     · 剛建立的庫房一種進庫方法都沒有＝「無條件」，上架後所有粉絲都能解鎖
+     · 剛建立的庫房一種進庫方法都沒有＝「無條件」，開始後所有粉絲都能解鎖
        （D497，2026-11-02 取代原本「沒有條件就沒有人進得來」）。畫面直接寫出
        無條件，發布前再提醒一次「發布後所有粉絲都能解鎖」，只提醒、不擋。
      · 條件選單裡每一項都附上「這條規則本身觸及幾人」。創作者要選的不是
@@ -118,16 +118,23 @@
     var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
     return m ? m[1] + "/" + m[2] + "/" + m[3] + " " + m[4] + ":" + m[5] : String(s);
   }
-  /* 開始與結束時間的白話（D638，S165）；開始時間只在還沒上架、已排定時有：「2026/11/01 20:00 開始 · 2026/11/12 23:59 結束」；兩個都沒填不畫。 */
+  /* 狀態列（D650，S165）：狀態徽章後面那一句。有時間寫時間，沒有時間補一句現況。
+     已排定但現在沒有內容：接著說時間到不會開始（D641）。已結束而保留的結束時間寫成「原定」；已過就說要先修改（D638），草稿同樣。 */
   function timesText(v) {
     if (!V.timesOn()) return "";
-    var bits = [];
-    if (V.isScheduled(v)) bits.push(L("vault.times.start.at", { t: fmtWhen(v.startAt) }));
-    /* 已排定但現在沒有內容：先說時間到不會上架（D641） */
-    if (V.isScheduled(v) && V.publishCheck(v, rewardKeys(v).length).empty) bits.push(L("vault.times.start.empty"));
-    /* 已下架又沒排定＝結束時間保留但暫停；已經過了就說上架前要先改（D638） */
-    if (v.endAt) bits.push(L(v.status !== "unlisted" || V.isScheduled(v) ? "vault.times.end.at" : V.endPassed(v) ? "vault.times.end.passed" : "vault.times.end.paused", { t: fmtWhen(v.endAt) }));
-    return bits.join(" · ");
+    var gone = V.endPassed(v), end = v.endAt ? L(gone ? "vault.times.end.passed" : "vault.times.end.at", { t: fmtWhen(v.endAt) }) : "";
+    if (V.isScheduled(v)) return [L("vault.times.start.at", { t: fmtWhen(v.startAt) }), V.publishCheck(v, rewardKeys(v).length).empty ? L("vault.times.start.empty") : "", end].filter(Boolean).join(" · ");
+    if (v.status === "listed") return end || L("vault.line.live");
+    if (v.status === "draft") return [L("vault.line.draft"), end].filter(Boolean).join(" · ");
+    return [L("vault.line.ended"), !v.endAt ? "" : gone ? end : L("vault.times.end.kept", { t: fmtWhen(v.endAt) })].filter(Boolean).join(" · ");
+  }
+  /* 左側清單用的短時間（D650）：已排定寫開始的月日與時間，有結束時間寫結束的月日（已結束寫成「原定」，已過寫已過）；其餘不寫。 */
+  function timesShort(v) {
+    if (!V.timesOn()) return "";
+    var md = function (s, withTime) { var w = fmtWhen(s).slice(5); return withTime ? w : w.slice(0, 5); };
+    if (V.isScheduled(v)) return L("vault.rail.start", { t: md(v.startAt, true) });
+    if (!v.endAt) return "";
+    return L(V.endPassed(v) ? "vault.rail.passed" : v.status === "unlisted" ? "vault.rail.kept" : "vault.rail.end", { t: md(v.endAt) });
   }
   function tierName(key) {
     var el = document.querySelector('[data-tier-name="' + key + '"]');
@@ -600,7 +607,7 @@
   }
 
   /* 這一件的兩個數字（F3，D477；取代 D377 的單一「每件可看人數」）：目前看得到、累計解開過，
-     分開呈現、不相加。算不出來就明說待確認，不編數字。不在上架中＝上架後的試算，標明尚未開放。 */
+     分開呈現、不相加。算不出來就明說待確認，不編數字。不在進行中＝開始後的試算，標明尚未開放。 */
   function reachHtml(f, it) {
     var n = V.itemViewers(f, it), e = V.itemEver(f, it);
     var total = V.reachAll(f);
@@ -716,6 +723,7 @@
           /* 第二行一條龍：狀態圓點＋狀態字・人數。狀態屬 S112，不在版本內時只剩人數。 */
           '<span class="vault-list__meta"><span class="vault-list__st vault-list__st--' + v.status + '" data-feat="S112"><i class="vault-list__dot"></i>' +
             esc(L("vault.status." + v.status)) + "</span>" +
+          (timesShort(v) ? '<span class="vault-list__sep" data-feat="S165">·</span><span class="vault-list__when" data-feat="S165" title="' + esc(timesText(v)) + '">' + esc(timesShort(v)) + "</span>" : "") +
           (who ? '<span class="vault-list__sep" data-feat="S112">·</span><span>' + who + "</span>" : "") + "</span></span></button>";
     }).join("");
 
@@ -1016,7 +1024,7 @@
   /* ── 標頭（F10，D477）──────────────────────────────────────────
      名稱點一下就地改名（輸入框與名稱同字級、寬度跟著字量，徽章不會換行）；狀態與排程；
      右側：分享（彈窗，F9）、依狀態的主要動作、⋯（只剩刪除）。
-     草稿：發布｜排程中：取消排程｜上架中：下架｜已下架：重新上架。上架中的刪除按下去會說明要先下架。 */
+     草稿：發布｜排程中：取消排程｜進行中：結束｜已結束：重新開始。進行中的刪除按下去會說明要先結束。 */
   function fitRename(inp) {
     var m = document.createElement("span"), cs = getComputedStyle(inp);
     m.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font:" + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
@@ -1034,16 +1042,17 @@
     function btn(cls, act, ic, key, disabled) {
       return '<button type="button" class="btn ' + cls + '" data-feat="S112" data-vault-act="' + act + '"' + (disabled ? ' disabled title="' + esc(L("vault.act.publish.need")) + '"' : "") + ">" + icon(ic) + "<span>" + esc(L(key)) + "</span></button>";
     }
-    /* #642（2026-12-18）使用者「分享和下架放到點點下拉裡」：下架、取消排程、分享收進 ⋯；草稿的「上架」與已下架的「重新上架」仍是頁首主按鈕。 */
+    /* #642（2026-12-18）使用者「分享和下架放到點點下拉裡」：立即結束、分享收進 ⋯。 */
     function mi(act, ic, key, feat) {
       return '<button type="button" class="dropdown__item" role="menuitem"' + (feat ? ' data-feat="' + feat + '"' : "") + ' data-vault-act="' + act + '">' + icon(ic) + esc(L(key)) + "</button>";
     }
-    var primary = "", menuStatus = "";
-    /* 已排定開始時間（D638）：主按鈕收起，⋯ 選單給「取消排程」 */
-    if (V.isScheduled(f)) menuStatus = mi("cancel", "x", "vault.act.cancel", "S165");
-    else if (f.status === "draft") primary = btn("btn--primary", "publish", "send", "vault.act.publish", empty);
-    else if (f.status === "unlisted") primary = btn("btn--primary", "relist", "eye", "vault.act.relist", empty);
-    else menuStatus = mi("unlist", "eye-off", "vault.act.unlist", "S112");
+    /* D650：頁首只有一顆開始與結束的按鈕——還沒開始寫「開始」、已結束寫「重新開始」，其餘（已排定、進行中）寫「開始與結束設定」。
+       三種都開同一個彈窗，時間相關的項目不再放進 ⋯ 選單。S165 不在版本內時沒有時間可設，進行中就沒有這顆。 */
+    var primary = "", menuStatus = V.isListed(f) ? mi("unlist", "eye-off", "vault.act.unlist", "S112") : "";
+    var timed = V.timesOn();
+    if (timed && (V.isListed(f) || V.isScheduled(f))) primary = btn("btn--outline", "publish", "calendar-clock", "vault.act.settings");
+    else if (f.status === "draft") primary = btn("btn--primary", "publish", "send", "vault.act.publish", empty && !timed);
+    else if (f.status === "unlisted") primary = btn("btn--primary", "relist", "eye", "vault.act.relist", empty && !timed);
     /* 2026-12-14（B1）：名稱下一行是副標題（沒填就不畫）；⋯ 選單多一項「編輯副標題與描述」
        D569（2026-12-17）：副標題下面再顯示描述（沒填就不畫，需求第 266 行「標題區有名稱、狀態、說明」）。 */
     var subV = vaultSub(f), descV = vaultDesc(f);
@@ -1058,22 +1067,24 @@
       return '<p class="' + cls + ' vault-bar__editable' + (val ? "" : " vault-bar__editable--empty") + '" role="button" tabindex="0" data-vault-act="edit-' + kind + '" title="' + esc(L(kind === "sub" ? "vault.det.sub" : "vault.det.desc")) + '">' + esc(val || L(addKey)) + "</p>";
     }
     var subT = editable("sub", subV, "vault-bar__sub", "vault.det.sub.add") + editable("desc", descV, "vault-bar__desc", "vault.det.desc.add");
+    var badge = statusBadge(f).replace("<span ", '<span data-feat="S112" ');
     els.head.innerHTML =
-      '<div class="vault-bar__lead"><div class="vault-bar__title">' + name + statusBadge(f).replace("<span ", '<span data-feat="S112" ') + "</div>" +
-        (times ? '<span class="vault-bar__sched" data-feat="S165">' + icon("calendar-clock", "ztor-icon--xs") + '<span class="vault-bar__sched-t" title="' + esc(times) + '">' + esc(times) + "</span></span>" : "") + subT + "</div>" +
+      '<div class="vault-bar__lead"><div class="vault-bar__title">' + name + (timed ? "" : badge) + "</div>" +
+        /* 狀態列（D650）：名稱下方固定一列＝狀態徽章＋時間或現況 */
+        (timed ? '<div class="vault-bar__sched" data-feat="S165">' + badge + '<span class="vault-bar__sched-t" title="' + esc(times) + '">' + esc(times) + "</span></div>" : "") + subT + "</div>" +
       '<div class="vault-bar__actions">' +
         /* #640 使用者箭頭：「預覽封面」放到分享左邊；沒有內容時沒有封面可看，不畫 */
         (f.items.length ? '<button type="button" class="btn btn--outline" data-vault-coverpv>' + icon("eye") + "<span>" + esc(L("vault.cover.preview")) + "</span></button>" : "") +
         primary +
         '<details class="dropdown"><summary class="btn btn--icon btn--outline" aria-label="' + esc(L("vault.act.more")) + '">' + icon("more-horizontal") + "</summary>" +
-          '<div class="dropdown__menu" role="menu">' + mi("share", "share", "vault.act.share", "S106") + mi("times", "calendar-clock", V.isScheduled(f) ? "vault.act.times" : "vault.act.end", "S165") + menuStatus +
+          '<div class="dropdown__menu" role="menu">' + mi("share", "share", "vault.act.share", "S106") + menuStatus +
           '<button type="button" class="dropdown__item dropdown__item--danger" role="menuitem" data-feat="S112" data-vault-act="delete">' + icon("trash-2") + esc(L("vault.act.delete")) + "</button></div></details>" +
       "</div>";
     var ri = els.head.querySelector("[data-vault-rename]");
     if (ri) { fitRename(ri); ri.focus(); ri.select(); }
   }
 
-  /* ── 成效三格（F3）：現在打得開、累計解開過、目前看得到（未上架寫「上架後」）─────────
+  /* ── 成效三格（F3）：現在打得開、累計解開過、目前看得到（未開始寫「開始後」）─────────
      檢視身分開著時第一格換成那個角度的結果。每件內容的兩個數字在各自的卡片與單件設定裡。 */
   function renderBento(f) {
     var lz = lens(), listed = V.isListed(f);
@@ -1221,7 +1232,7 @@
   }
 
   /* ── 分享連結彈窗（F9，D475）：標頭「分享」打開。網址格式是示範（UIA-295）。
-     草稿與已下架不能分享（F9 其他狀態，D477 推導 2）：連結列停用，說明句換成原因。 */
+     草稿與已結束不能分享（F9 其他狀態，D477 推導 2）：連結列停用，說明句換成原因。 */
   function paintSharePop(f) {
     var listed = V.isListed(f);
     if (els.shareLink && window.linkField) window.linkField.setValue(els.shareLink, "https://ztor.com/v/" + f.id);
@@ -1251,13 +1262,15 @@
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
   }
 
-  /* ── 新增庫房：三步建立流程（取名 → 放內容 → 誰開得了）────────────────────
+  /* ── 新增庫房：四步建立流程（命名 → 放內容 → 誰能解鎖 → 開始與結束，F1／F10，D650）────────
      版型照站上的建立專案、建立活動（全畫面 .wizard）：頂列＝返回＋標題＋分段進度條＋已存草稿，
-     中間內容，底列放上一步／下一步（第 3 步放上一步與發布；草稿自動存，不另放按鈕）；不放粉絲預覽。
-     第 1 步按「下一步」就建立草稿，之後隨時可以離開，庫房留在草稿。第 2、3 步畫的跟頁面是同一份。 */
-  var WIZ_STEPS = ["name", "items", "open"];
+     中間內容，底列放上一步／下一步（草稿自動存，不另放按鈕）；不放粉絲預覽。
+     第 1 步按「下一步」就建立草稿，之後隨時可以離開，庫房留在草稿。第 2、3 步畫的跟頁面是同一份，
+     第 4 步的欄位跟頁首「開始與結束設定」彈窗是同一份（timingHtml）。
+     開始與結束時間（S165）不在版本內（release2.4）時只有前三步，第 3 步按「開始…」開彈窗。 */
+  function wizSteps() { return V.timesOn() ? 4 : 3; }
   function openWizard() {
-    state.wiz = { step: 1, vid: null };
+    state.wiz = { step: 1, vid: null, tm: null };
     els.wiz.hidden = false;
     document.documentElement.classList.add("wizard-overlay-open");
     renderWizard();
@@ -1272,7 +1285,10 @@
   }
   function renderWizard(soft) {
     var w = state.wiz;
-    if (!w || (soft && w.step === 1)) return;   /* 第 1 步的輸入框不重畫，打到一半的字才不會不見 */
+    if (!w) return;
+    var total = wizSteps();
+    if (w.step > total) w.step = total;   /* 切到沒有開始與結束時間的版本時，第 4 步退回第 3 步 */
+    else if (soft && (w.step === 1 || w.step === 4)) return;   /* 有輸入框的步驟不重畫，打到一半的字才不會不見 */
     var f = w.vid ? vault() : null;
     var cur = w.step - 1;
     var wiz = els.wiz;
@@ -1281,9 +1297,9 @@
     q("[data-wiz-sub]").textContent = f ? vaultName(f) : L("vault.wiz.sub.new");
     q("[data-wiz-saved]").hidden = !f;
     q("[data-wiz-progress]").innerHTML =
-      '<div class="progress-stepper progress-stepper--segmented progress-stepper--anystep" style="--steps:3;--at:' + w.step + ";--progress:" + (cur / 3 * 100) + '%">' +
+      '<div class="progress-stepper progress-stepper--segmented progress-stepper--anystep" style="--steps:' + total + ";--at:" + w.step + ";--progress:" + (cur / total * 100) + '%">' +
       '<div class="progress-stepper__track"><div class="progress-stepper__fill"></div></div><div class="progress-stepper__labels">' +
-      WIZ_STEPS.map(function (k, i) {
+      ["1", "2", "3", "4"].slice(0, total).map(function (k, i) {
         var cls = i < cur ? " progress-stepper__label--done" : i === cur ? " progress-stepper__label--current" : "";
         var st = i < cur ? icon("check") + esc(L("vault.wiz.step.done")) : esc(L(i === cur ? "vault.wiz.step.cur" : "vault.wiz.step.todo"));
         return '<span class="progress-stepper__label' + cls + '"' + (f ? ' role="button" tabindex="0" data-wiz-go="' + (i + 1) + '"' : "") + (i === cur ? ' aria-current="step"' : "") + ">" +
@@ -1296,7 +1312,7 @@
     if (!V.featOn("S86") && (sub === "vault.wiz.sub2" || sub === "vault.wiz.sub3.nk")) sub += ".nt";
     var head = '<div class="wizard__step-head"><div class="wizard__step-head-titles"><h1 class="wizard__step-title">' + esc(L("vault.wiz.h" + n)) +
       '</h1><p class="wizard__step-sub">' + esc(L(sub)) + "</p></div></div>";
-    var body;
+    var body, np = f ? rewardKeys(f).length : 0;   /* 商品獎勵也算內容（D630） */
     if (n === 1) {
       body = head + '<section class="form-section form-section--outlined"><div class="field"><label class="field__label" for="vault-wiz-name">' + esc(L("vault.wiz.name")) +
         ' <span class="field__req">*</span></label><input class="input" id="vault-wiz-name" data-wiz-name value="' + esc(w.draftName != null ? w.draftName : (f ? vaultName(f) : "")) + '" placeholder="' + esc(L("vault.wiz.name.ph")) + '"></div>' +
@@ -1304,18 +1320,24 @@
         '<div class="field mt-16"><label class="field__label" for="vault-wiz-subtitle">' + esc(L("vault.det.sub")) + '</label><input class="input" id="vault-wiz-subtitle" data-wiz-subtitle value="' + esc(f ? vaultSub(f) : "") + '" placeholder="' + esc(L("vault.det.sub.ph")) + '"></div>' +
         '<div class="field mt-16"><label class="field__label" for="vault-wiz-desc">' + esc(L("vault.det.desc")) + '</label><textarea class="textarea" rows="3" id="vault-wiz-desc" data-wiz-desc placeholder="' + esc(L("vault.det.desc.ph")) + '">' + esc(f ? vaultDesc(f) : "") + "</textarea></div></section>";
     } else if (n === 2) {
-      body = head + '<section class="vault-pool' + (f.items.length ? "" : " vault-pool--empty") + '"><div class="vault-pool__grid' + (state.view === "list" && f.items.length ? " vault-pool__grid--list" : "") + '" data-wiz-grid>' + poolHtml(f) + "</div></section>";
-    } else {
+      body = head + '<section class="vault-pool' + (f.items.length || np ? "" : " vault-pool--empty") + '"><div class="vault-pool__grid' + (state.view === "list" && f.items.length ? " vault-pool__grid--list" : "") + '" data-wiz-grid>' + poolHtml(f) + "</div></section>";
+    } else if (n === 3) {
       body = head + '<section class="vault-open" data-wiz-open>' + openHtml(f) + "</section>";
+    } else {
+      w.tm = syncTiming(f, w.tm || newTiming(f));
+      body = head + '<section class="form-section form-section--outlined"><div class="form-section__head"><h3 class="form-section__title">' + esc(L("vault.start.check")) + "</h3></div>" + startCheckHtml(f) + "</section>" +
+        '<section class="form-section form-section--outlined"><div class="form-section__head"><h3 class="form-section__title">' + esc(L("vault.start.when")) + "</h3></div>" + timingHtml(f, w.tm, true) + "</section>";
     }
     q("[data-wiz-body-wrap]").innerHTML = body;
 
     var hint = "", btns;
     function b(cls, attr, key, extra) { return '<button type="button" class="btn ' + cls + '" ' + attr + (extra || "") + ">" + esc(L(key)) + "</button>"; }
     if (n === 1) btns = b("btn--primary", 'data-wiz="next"', "wiz.next");
-    else if (n === 2) btns = b("btn--outline", 'data-wiz-go="1"', "vault.wiz.prev") + (f.items.length ? b("btn--primary", 'data-wiz="next"', "wiz.next") : b("btn--outline", 'data-wiz="next"', "vault.wiz.skip"));
+    else if (n === 2) btns = b("btn--outline", 'data-wiz-go="1"', "vault.wiz.prev") + (f.items.length || np ? b("btn--primary", 'data-wiz="next"', "wiz.next") : b("btn--outline", 'data-wiz="next"', "vault.wiz.skip"));
+    else if (n === 4) btns = b("btn--outline", 'data-wiz-go="3"', "vault.wiz.prev") + b("btn--primary", 'data-wiz="finish"', timingOk(f, w.tm, true));
+    else if (total === 4) btns = b("btn--outline", 'data-wiz-go="2"', "vault.wiz.prev") + b("btn--primary", 'data-wiz="next"', "wiz.next");
     else {
-      var chk = V.publishCheck(f);
+      var chk = V.publishCheck(f, np);
       if (chk.empty) hint = L("vault.wiz.hint.empty");
       else if (chk.noWay) hint = L(V.keysOn() ? "vault.wiz.hint.noway" : "vault.wiz.hint.noway.nk");
       else if (chk.open) hint = L("vault.wiz.hint.open");
@@ -1324,6 +1346,7 @@
     }
     q("[data-wiz-foot]").innerHTML = '<p class="wizard__bottom-hint' + (hint ? "" : " hidden") + '">' + esc(hint) + "</p>" + btns;
 
+    if (n === 4) mountTiming(q("[data-tm]"), w.tm);
     if (window.ztorIcons && window.ztorIcons.render) window.ztorIcons.render(wiz);
     if (window.ztorDevState && window.ztorDevState.regate) window.ztorDevState.regate();
     var nm = q("[data-wiz-name]");
@@ -1361,7 +1384,7 @@
       if (w.vid) vault().custom = name;
       else {
         var id = "f" + Date.now();
-        /* 新庫房不帶任何進庫方法＝無條件，上架後全員可解（D497）；草稿，粉絲看不到（F1／F10，D477）。 */
+        /* 新庫房不帶任何進庫方法＝無條件，開始後全員可解（D497）；草稿，粉絲看不到（F1／F10，D477）。 */
         V.vaults.unshift({ id: id, icon: "package", status: "draft", custom: name, name: { en: name, zh: name }, note: { en: "", zh: "" }, rules: [], items: [] });
         state.vaultId = id; w.vid = id;
       }
@@ -1369,10 +1392,10 @@
       lastReach = null;
       renderRail(); renderMain();
     }
-    wizGo(Math.min(3, w.step + 1));
+    wizGo(Math.min(wizSteps(), w.step + 1));
   }
 
-  /* 標頭的動作（F10，D477）：改名、分享、發布／重新上架、下架、取消排程、刪除。 */
+  /* 標頭的動作（F10，D477）：改名、分享、發布／重新開始、結束、取消排程、刪除。 */
   function headAct(b) {
     var act = b.getAttribute("data-vault-act"), f = vault();
     var dd = b.closest("details");
@@ -1393,8 +1416,6 @@
     else if (act === "share") openSharePop();
     else if (act === "publish" || act === "relist") openPublish();
     else if (act === "unlist") askUnlist();
-    else if (act === "times") openTimes();
-    else if (act === "cancel") { V.cancelSchedule(vault()); lastReach = null; render(); if (window.ztorToast) window.ztorToast.show(L("vault.toast.cancelled"), { tone: "neutral" }); }
     else if (act === "delete") askDeleteVault();
     else if (act === "details") openDetails();
   }
@@ -1433,7 +1454,7 @@
   function closeCoverPreview() { if (!els.cpv) return; els.cpv.hidden = true; document.body.classList.remove("is-modal-open"); }
 
   /* ── 上鎖狀態（F2 可見性，D477）─────────────────────────────────
-     上架中的庫房對所有粉絲可見；進不了庫的粉絲看到「上鎖」，以及要符合哪一種進庫方法
+     進行中的庫房對所有粉絲可見；進不了庫的粉絲看到「上鎖」，以及要符合哪一種進庫方法
      才進得來。2026-10-23 起不再把整個分頁打模糊蓋上遮罩：上鎖卡排在分頁內容最上面，
      下面的內容照常看得到（每件小標寫「上鎖」），創作者一眼看得到「粉絲那一側缺了什麼」。
 
@@ -1501,7 +1522,7 @@
   /* 檢視身分那一列（F6，D477）：分頁內容最上面一條 Info banner（Q159，原 Alert row）。
        分級：這一級裡有幾人打得開（原本在總覽讀數卡底下的那一行，搬上來對三個分頁都有效）
        一位粉絲且進得了：他靠哪種方法或哪把鑰匙進來（可能不只一種）
-       草稿／已下架：多一句「粉絲看不到；以下是上架後的樣子」
+       草稿／已結束：多一句「粉絲看不到；以下是開始後的樣子」
      上鎖時這一列讓位給上鎖卡（上鎖卡自己講）。 */
   function renderViewAs(f, lz, locked) {
     if (!els.viewAs) return;
@@ -1591,23 +1612,165 @@
     renderMain(); renderGate();
   }
 
-  /* ── 上架／重新上架（F10，D477；D638）──────────────────────────────────
-     中央彈窗（Q27：編輯與新增用 .payout-modal）。二選一：立刻上架，或設定開始時間、到時自動上架；都可以選填結束時間、到時自動下架（D638）。
-     上架前檢查放在最上面：沒有內容＝擋（確認鈕停用，商品獎勵也算內容）；沒有路進來、無條件＝提醒、可上架。
-     下架時保留的結束時間直接帶進欄位；已經過了就一打開亮錯，改好或清除才能上架。 */
-  var pub = { mode: "now" };
+  /* ── 開始與結束（F10，D638、D650）─────────────────────────────
+     新增庫房第 4 步與頁首的「開始與結束設定」彈窗用同一份欄位（timingHtml），資料放在 tm：
+       mode  none 先不開始（已結束時＝維持已結束）｜now 立即開始｜schedule 定時開始｜live 進行中，只能改結束時間
+       start／end  datetime-local 字串；endOn 定時結束開關；auto＝因為沒有內容才自動選成 none
+     沒有內容（商品獎勵也算內容）時只能先不開始。沒有路進來、無條件只提醒、不擋。
+     保留的結束時間已過：一打開就亮錯，改好或關掉才能開始；選維持已結束時不擋。
+     S165 不在版本內（release2.4）時彈窗只有一句話，確認就立即開始。 */
+  var pub = { tm: null };
+  function newTiming(f) {
+    var sched = V.isScheduled(f);
+    return { mode: V.isListed(f) ? "live" : sched ? "schedule" : "now", start: sched ? f.startAt : "", end: f.endAt || "", endOn: !!f.endAt, auto: false };
+  }
+  function syncTiming(f, tm) {
+    var empty = V.publishCheck(f, rewardKeys(f).length).empty;
+    if (tm.mode === "live") return tm;
+    /* 已排定之後內容被刪光：照樣停在定時開始，讓創作者看得到原本的時間，由提醒說明（D641） */
+    if (empty && tm.mode !== "none" && !V.isScheduled(f)) { tm.mode = "none"; tm.auto = true; }
+    else if (!empty && tm.auto) { tm.mode = "now"; tm.auto = false; }
+    return tm;
+  }
+  function timingHtml(f, tm, wiz) {
+    var empty = V.publishCheck(f, rewardKeys(f).length).empty, ended = f.status === "unlisted", pre = wiz ? "vault-wiz" : "vault-pub";
+    function opt(mode, title, sub) {
+      var off = empty && mode !== "none" && tm.mode !== mode;
+      return '<button class="segmented__btn" type="button" role="radio" data-tm-mode="' + mode + '"' + (off ? " disabled" : "") + '><span class="radio-card__text"><span class="radio-card__title">' + esc(L(title)) +
+        '</span><span class="radio-card__sub">' + esc(L(off ? "vault.start.need" : sub)) + "</span></span></button>";
+    }
+    function field(kind) {
+      var id = pre + "-" + kind;
+      return '<div class="field" data-tm-field="' + kind + '"><label class="field__label" for="' + id + '">' + esc(L("vault.times." + kind)) + ' <span class="field__req">*</span></label>' +
+        '<input class="input" type="datetime-local" id="' + id + '" data-tm-in="' + kind + '" value="' + esc(tm[kind] || "") + '">' +
+        '<p class="field__error" data-tm-err="' + kind + '" hidden></p><p class="field__hint">' + esc(L("vault.times.tz")) + "</p></div>";
+    }
+    return '<div class="lctl" data-tm>' +
+      (tm.mode === "live" ? "" :
+        '<div class="segmented radio-cards radio-cards--3" role="radiogroup" aria-label="' + esc(L("vault.start.when")) + '">' +
+          (ended ? opt("none", "vault.start.stay", "vault.start.stay.sub") : opt("none", "vault.start.none", "vault.start.none.sub")) +
+          opt("now", "vault.pub.now", "vault.pub.now.sub") + opt("schedule", "vault.pub.sched", "vault.pub.sched.sub") + "</div>") +
+      '<div class="control-group control-group--plain lctl__derived">' +
+        (tm.mode === "live"
+          ? '<div class="lctl__row"><div class="lctl__titles"><span class="lctl__title">' + esc(L("vault.times.start")) + '</span><p class="lctl__hint">' + esc(L("vault.start.locked")) + "</p></div></div>"
+          : field("start")) +
+        '<div class="lctl__rule lctl__rule--group" data-tm-rule></div>' +
+        '<div class="lctl__row"><div class="lctl__head"><div class="lctl__titles"><span class="lctl__title" id="' + pre + '-endt">' + esc(L("vault.end.sched")) + '</span><p class="lctl__hint">' + esc(L("vault.end.sched.sub")) + "</p></div>" +
+          '<div class="switch lctl__control" role="switch" tabindex="0" aria-labelledby="' + pre + '-endt" data-tm-endsw></div></div>' +
+          '<div class="lctl__sched" data-tm-endwrap>' + field("end") + alertRow("warning", "alert-triangle", L("vault.times.endwarn"), "") + "</div></div>" +
+      "</div></div>";
+  }
+  function mountTiming(root, tm, show) {
+    if (window.ZtorDateInput && window.ZtorDateInput.mount) window.ZtorDateInput.mount(root);
+    paintTiming(root, tm, !!show);
+  }
+  /* 錯誤：開始要填且晚於現在；開了定時結束就要填，且晚於開始（立即開始＝晚於現在）。
+     先不開始時，沒動過的舊結束時間不擋——庫房還沒要開始，改不改都不影響粉絲。 */
+  function timingErrors(f, tm) {
+    var er = timeErrors(tm.start, tm.endOn ? tm.end : "", tm.mode === "schedule");
+    if (tm.endOn && !tm.end) er.end = "vault.times.err.end.req";
+    else if (tm.mode === "none" && tm.end === f.endAt) er.end = null;
+    return er;
+  }
+  function paintTiming(root, tm, show) {
+    var q = function (s) { return root.querySelector(s); };
+    root.querySelectorAll("[data-tm-mode]").forEach(function (b) {
+      var on = b.getAttribute("data-tm-mode") === tm.mode;
+      b.classList.toggle("segmented__btn--active", on);
+      b.setAttribute("aria-checked", String(on));
+    });
+    var sf = q('[data-tm-field="start"]'), sw = q("[data-tm-endsw]"), er = timingErrors(vault(), tm);
+    if (sf) sf.hidden = tm.mode !== "schedule";
+    q("[data-tm-rule]").hidden = !!sf && sf.hidden;
+    sw.classList.toggle("switch--on", tm.endOn);
+    sw.setAttribute("aria-checked", String(tm.endOn));
+    q("[data-tm-endwrap]").hidden = !tm.endOn;
+    if (sf) paintErr(q('[data-tm-err="start"]'), q('[data-tm-in="start"]'), er.start, show);
+    paintErr(q('[data-tm-err="end"]'), q('[data-tm-in="end"]'), er.end, show);
+    return !er.start && !er.end;
+  }
+  /* 確認鈕的字跟著選擇走（D650） */
+  function timingOk(f, tm, wiz) {
+    if (tm.mode === "live") return "vault.times.save";
+    if (tm.mode === "none") return wiz ? "vault.start.savedraft" : "vault.times.save";
+    if (tm.mode === "schedule") return V.isScheduled(f) ? "vault.times.save" : "vault.pub.sched";
+    return "vault.pub.now";
+  }
+  function timingCtx(root) { return root.closest("[data-vault-pub]") ? { tm: pub.tm, ok: els.pubOk.querySelector("span"), wiz: false } : { tm: state.wiz && state.wiz.tm, ok: els.wiz.querySelector('[data-wiz="finish"]'), wiz: true }; }
+  function changeTiming(root, fn) {
+    var c = timingCtx(root);
+    if (!c.tm) return;
+    fn(c.tm);
+    paintTiming(root, c.tm, false);
+    if (c.ok) c.ok.textContent = L(timingOk(vault(), c.tm, c.wiz));
+    if (!c.wiz) paintPubChecks();
+  }
+  function confirmTiming(wiz) {
+    var f = vault(), tm = wiz ? state.wiz.tm : pub.tm, root = (wiz ? els.wiz : els.pub).querySelector("[data-tm]");
+    if (!paintTiming(root, tm, true)) {
+      var bad = Array.prototype.filter.call(root.querySelectorAll("[data-tm-err]"), function (e) { return !e.hidden; })[0];
+      var inp = bad && bad.parentNode.querySelector(".date-input input, input");
+      if (inp) { inp.focus({ preventScroll: true }); bad.parentNode.scrollIntoView({ block: "center" }); }   /* 底列會蓋住貼底的欄位 */
+      return;
+    }
+    var end = tm.endOn ? tm.end : null, was = V.isScheduled(f), msg;
+    /* 沒有內容不能開始；已排定的只改時間不擋，到時沒有內容就不開始（D641） */
+    if (V.publishCheck(f, rewardKeys(f).length).empty && (tm.mode === "now" || (tm.mode === "schedule" && !was))) return;
+    if (tm.mode === "live") { f.endAt = end; msg = L("vault.times.saved"); }
+    else if (tm.mode === "none") { V.cancelSchedule(f); f.endAt = end; msg = L(wiz ? "vault.wiz.toast.draft" : was ? "vault.toast.cancelled" : "vault.times.saved"); }
+    else {
+      V.publish(f, { startAt: tm.mode === "schedule" ? tm.start : null, endAt: end });
+      msg = tm.mode === "schedule" ? L("vault.toast.scheduled", { t: fmtWhen(tm.start) }) : L("vault.toast.listed", { n: vaultName(f) });
+    }
+    if (wiz) closeWizard(true); else closePublish();
+    lastReach = null;
+    render();
+    if (window.ztorToast) window.ztorToast.show(msg, { tone: "success" });
+  }
+  /* 第 4 步最上面的開始前檢查：內容幾件、誰能解鎖，各附回到那一步的入口；提醒接在下面。 */
+  function startCheckHtml(f) {
+    var np = rewardKeys(f).length, mix = V.counts(f), chk = V.publishCheck(f, np), nRules = V.ruleCount(f);
+    var who = chk.open ? L("vault.start.who.all", { n: num(V.totalFans) }) : chk.noWay ? L("vault.start.who.none") : L(nRules ? "vault.start.who.n" : "vault.start.who.key", { n: num(V.reachAll(f)) });
+    function row(name, val, step, act) {
+      return '<div class="review-row__item"><div class="review-row__head"><span class="review-row__name">' + esc(name) + '</span><a class="review-row__action" href="#" data-wiz-go="' + step + '">' + esc(L(act)) + "</a></div>" +
+        '<div class="review-row__value">' + esc(val) + "</div></div>";
+    }
+    return '<div class="review-row">' +
+      row(L("vault.wiz.s2"), chk.empty ? L("vault.mix.none") : L(np ? "vault.mix.p" : "vault.mix", { i: mix.image, c: mix.clip, a: mix.audio, p: np }), 2, chk.empty ? "vault.start.goitems" : "vault.start.edit") +
+      row(L("vault.wiz.s3"), who, 3, "vault.start.edit") + "</div>" + checkAlerts({ noWay: chk.noWay, open: chk.open });   /* 沒有內容由第一列與三選一的說明講，不再重複提醒 */
+  }
+  function checkAlerts(chk) {
+    return (chk.empty ? alertRow("warning", "alert-triangle", L("vault.pub.check.empty.t"), L("vault.pub.check.empty.d")) : "") +
+      (chk.noWay ? alertRow("warning", "alert-triangle", L("vault.pub.check.noway.t"), L(V.keysOn() ? "vault.pub.check.noway.d" : "vault.pub.check.noway.d.nk")) : "") +
+      /* 無條件（D497 推導）：提醒「開始後所有粉絲都能解鎖」，只提醒、不擋。 */
+      (chk.open ? alertRow("warning", "users", L("vault.pub.check.open.t"), L("vault.pub.check.open.d")) : "");
+  }
   function openPublish() {
     if (!els.pub) return;
-    var f = vault();
-    els.pubTitle.textContent = L(f.status === "unlisted" ? "vault.pub.title.relist" : "vault.pub.title", { n: vaultName(f) });
-    pub.mode = "now";
-    setTime(els.pubStart, ""); setTime(els.pubEnd, V.timesOn() ? f.endAt || "" : "");
-    paintPublish();
-    if (V.endPassed(f)) checkPublish(true);
+    var f = vault(), timed = V.timesOn();
+    els.pubTitle.textContent = L(timed ? "vault.act.settings" : f.status === "unlisted" ? "vault.pub.title.relist" : "vault.pub.title", { n: vaultName(f) });
+    els.pub.querySelector(".payout-dialog").classList.toggle("payout-dialog--narrow", !timed);   /* 填寫送出用預設寬，只剩一句確認時用窄版（Q142） */
+    pub.tm = timed ? syncTiming(f, newTiming(f)) : null;
+    els.pubTiming.innerHTML = timed ? timingHtml(f, pub.tm, false) : "";
+    paintPubChecks();
+    els.pubOk.querySelector("span").textContent = L(timed ? timingOk(f, pub.tm, false) : f.status === "unlisted" ? "vault.act.relist" : "vault.act.publish");
+    if (timed) mountTiming(els.pubTiming.firstChild, pub.tm, V.endPassed(f));
+    if (window.ztorIcons && window.ztorIcons.render) window.ztorIcons.render(els.pub);
+    if (window.ztorDevState && window.ztorDevState.regate) window.ztorDevState.regate();
     els.pub.hidden = false;
     document.body.classList.add("is-modal-open");
     lastFocus = document.activeElement;
     if (els.pubOk) els.pubOk.focus();
+  }
+  /* 彈窗裡的提醒：進行中只改結束時間、或選了先不開始時，除了沒有內容以外不提醒 */
+  function paintPubChecks() {
+    var f = vault(), tm = pub.tm, chk = V.publishCheck(f, rewardKeys(f).length);
+    if (tm && tm.mode === "live") chk = {};
+    else if (tm && tm.mode === "none") chk = { empty: chk.empty };
+    els.pubChecks.innerHTML = checkAlerts(chk);
+    els.pubChecks.hidden = !els.pubChecks.innerHTML;
+    els.pubOk.disabled = !tm && !!chk.empty;
+    if (window.ztorIcons && window.ztorIcons.render) window.ztorIcons.render(els.pubChecks);
   }
   function closePublish() {
     if (!els.pub || els.pub.hidden) return;
@@ -1621,35 +1784,13 @@
       '<div class="alert__body"><div class="alert__title">' + esc(title) + "</div>" +
         (desc ? '<div class="alert__desc">' + esc(desc) + "</div>" : "") + "</div></div>";
   }
-  function paintPublish() {
-    var f = vault();
-    var chk = V.publishCheck(f, rewardKeys(f).length);
-    els.pubChecks.innerHTML =
-      (chk.empty ? alertRow("error", "alert-triangle", L("vault.pub.check.empty.t"), L("vault.pub.check.empty.d")) : "") +
-      (chk.noWay ? alertRow("warning", "alert-triangle", L("vault.pub.check.noway.t"), L(V.keysOn() ? "vault.pub.check.noway.d" : "vault.pub.check.noway.d.nk")) : "") +
-      /* 無條件（D497 推導）：提醒「發布後所有粉絲都能解鎖」，只提醒、不擋。 */
-      (chk.open ? alertRow("warning", "users", L("vault.pub.check.open.t"), L("vault.pub.check.open.d")) : "");
-    els.pubChecks.hidden = !(chk.empty || chk.noWay || chk.open);
-    els.pubOk.disabled = chk.empty;
-    els.pub.querySelectorAll("[data-pub-mode]").forEach(function (b) {
-      var on = b.getAttribute("data-pub-mode") === pub.mode;
-      b.classList.toggle("segmented__btn--active", on);
-      b.setAttribute("aria-checked", String(on));
-    });
-    els.pubStartField.hidden = pub.mode !== "schedule";
-    els.pubOk.querySelector("span").textContent = L(pub.mode === "schedule" ? "vault.pub.ok.sched" : f.status === "unlisted" ? "vault.act.relist" : "vault.act.publish");
-    checkPublish(false);
-    if (window.ztorIcons && window.ztorIcons.render) window.ztorIcons.render(els.pub);
-  }
-  /* 時間欄由 date-input 的兩格代管，程式改值後補一個 change 讓那兩格跟著更新 */
-  function setTime(el, val) { if (el.value === val) return; el.value = val; el.dispatchEvent(new Event("change", { bubbles: true })); }
   function paintErr(err, input, key, show) {
     var on = !!key && (show || !err.hidden);
     err.hidden = !on;
     if (on) err.textContent = L(key);
     input.setAttribute("aria-invalid", on ? "true" : "false");
   }
-  /* 開始要晚於現在，結束要晚於開始（立刻上架＝晚於現在）。needStart＝開始時間必填。回 { start, end } 錯誤鍵 */
+  /* 開始要晚於現在，結束要晚於開始（立即開始＝晚於現在）。needStart＝開始時間必填。回 { start, end } 錯誤鍵 */
   function timeErrors(startVal, endVal, needStart) {
     var now = Date.now(), s = V.toMs(startVal), z = V.toMs(endVal);
     return {
@@ -1657,31 +1798,21 @@
       end: z == null ? null : needStart && s != null && z <= s ? "vault.times.err.order" : z <= now ? "vault.times.err.past" : null
     };
   }
-  function checkPublish(show) {
-    if (!V.timesOn()) return true;
-    var er = timeErrors(els.pubStart.value, els.pubEnd.value, pub.mode === "schedule");
-    paintErr(els.pubStartErr, els.pubStart, er.start, show);
-    paintErr(els.pubEndErr, els.pubEnd, er.end, show);
-    els.pubEndClear.hidden = !els.pubEnd.value;
-    els.pubEndWarn.hidden = !els.pubEnd.value;
-    return !er.start && !er.end;
-  }
   function confirmPublish() {
+    if (V.timesOn()) { confirmTiming(false); return; }
     var f = vault();
     if (V.publishCheck(f, rewardKeys(f).length).empty) return;
-    if (!checkPublish(true)) return;
-    var opt = V.timesOn() ? { startAt: pub.mode === "schedule" ? els.pubStart.value : null, endAt: els.pubEnd.value || null } : null;
-    V.publish(f, opt);
+    V.publish(f, null);
     closePublish();
     if (state.wiz) closeWizard(true);
     lastReach = null;
     render();
-    if (window.ztorToast) window.ztorToast.show(opt && opt.startAt ? L("vault.toast.scheduled", { t: fmtWhen(opt.startAt) }) : L("vault.toast.listed", { n: vaultName(f) }), { tone: "success" });
+    if (window.ztorToast) window.ztorToast.show(L("vault.toast.listed", { n: vaultName(f) }), { tone: "success" });
   }
 
-  /* ── 確認視窗：下架、刪除、上架中要先下架（canonical 對話框殼，Pattern 5.1.11）──────
+  /* ── 確認視窗：結束、刪除、進行中要先結束（canonical 對話框殼，Pattern 5.1.11）──────
      刪除照破壞性確認的四段：動到哪一座 → 會發生什麼（幾位粉絲失去內容、鑰匙一併失效）→ 不可復原。
-     下架可以再上架，但粉絲會看不到，所以照電子商店下架一樣先問一次；結束時間保留但暫停（D638）。
+     結束後可以重新開始，但粉絲會看不到，所以先問一次；結束時間保留但暫停（D638）。
      第 2 批（2026-12-29）同一個殼也裝「開始與結束時間」（填寫送出）與「加入商品獎勵」（挑選）：
        o.validate()＝按確認時先問，回 false 就不關（欄位錯誤留在彈窗裡）；o.onOpen(body)＝畫完之後掛欄位行為；o.okDisabled＝確認鈕先停用。 */
   var confirmOk = null, confirmCheck = null;
@@ -1720,7 +1851,7 @@
     var f = vault();
     openConfirm({
       title: L("vault.unlist.title", { n: vaultName(f) }),
-      /* 設了結束時間時說明會保留並暫停（D638）；庫房裡有商品獎勵時另列一條（F10 下架前確認，D630）。 */
+      /* 設了結束時間時說明會保留並暫停（D638）；庫房裡有商品獎勵時另列一條（F10 結束前確認，D630）。 */
       body: listHtml([esc(L("vault.unlist.li1"))].concat(rewardKeys(f).length ? [esc(L("vault.unlist.li.reward"))] : []).concat(V.timesOn() && f.endAt ? [esc(L("vault.unlist.li2"))] : []).concat([esc(L("vault.unlist.li3"))])),
       ok: L("vault.act.unlist"),
       onOk: function () {
@@ -1740,8 +1871,8 @@
     var imp = V.deleteImpact(f);
     openConfirm({
       title: L("vault.del.title", { n: vaultName(f) }),
-      /* 從沒上架過的草稿沒有人解開過，刪除不會讓任何人失去內容（N＝0）：不寫「N 位粉絲失去」那一條，
-         只留鑰匙一併失效與不可復原。已下架照原口徑（重新上架後看得到至少一件的人數）。 */
+      /* 從沒開始過的草稿沒有人解開過，刪除不會讓任何人失去內容（N＝0）：不寫「N 位粉絲失去」那一條，
+         只留鑰匙一併失效與不可復原。已結束照原口徑（重新開始後看得到至少一件的人數）。 */
       body: listHtml((f.status === "draft" ? [] : [
           L(imp.fans === 1 ? "vault.del.fans.one" : "vault.del.fans", { n: num(imp.fans) }) +
             '<span class="vault-confirm__sub">' + esc(L("vault.del.fans.note")) +
@@ -1763,54 +1894,6 @@
       }
     });
   }
-  /* ── 開始與結束時間（F10，D638，S165）：填寫送出類彈窗（5.1.8 第 1 類，預設寬）──────────────
-     已排定、時間還沒到：兩個都能改（開始時間必填，不要排程用 ⋯ 的「取消排程」）。
-     其餘狀態只改結束時間：上架中不能改開始時間，要延後就先下架再重新設定；沒排定的在上架彈窗設開始時間。 */
-  function timeField(kind, val) {
-    var id = "vault-times-" + kind;
-    return '<div class="field">' +
-      '<div class="field__label field__label--split"><label for="' + id + '">' + esc(L("vault.times." + kind)) + (kind === "start" ? ' <span class="field__req">*</span>' : "") + "</label>" +
-        (kind === "end" ? '<button type="button" class="btn btn--ghost btn--sm field__label-aside" data-vt-clear' + (val ? "" : " hidden") + ">" + esc(L("vault.times.clear")) + "</button>" : "") + "</div>" +
-      '<input class="input" type="datetime-local" id="' + id + '" data-vt="' + kind + '" value="' + esc(val || "") + '">' +
-      '<p class="field__error" data-vt-err="' + kind + '" hidden></p></div>';
-  }
-  function openTimes() {
-    var f = vault(), both = V.isScheduled(f), listed = V.isListed(f);
-    openConfirm({
-      title: L(both ? "vault.act.times" : "vault.act.end"),
-      wide: true,
-      body: '<p class="vault-confirm__p">' + esc(L(both ? "vault.times.desc.sched" : listed ? "vault.times.desc.listed" : "vault.times.desc.off")) + "</p>" +
-        (both ? timeField("start", f.startAt) : "") + timeField("end", f.endAt) +
-        '<p class="field__hint">' + esc(L("vault.times.tz")) + "</p>" +
-        '<div data-vt-warn hidden>' + alertRow("warning", "alert-triangle", L("vault.times.endwarn"), "") + "</div>",
-      ok: L("vault.times.save"),
-      focus: "[data-vt]",
-      onOpen: function (body) {
-        if (window.ZtorDateInput && window.ZtorDateInput.mount) window.ZtorDateInput.mount(body);
-        paintTimes(body, false);
-      },
-      validate: function () { return paintTimes(els.cfBody, true); },
-      onOk: function () {
-        var b = els.cfBody, st = b.querySelector("[data-vt=start]");
-        if (st) f.startAt = st.value;
-        f.endAt = b.querySelector("[data-vt=end]").value || null;
-        lastReach = null; render();
-        if (window.ztorToast) window.ztorToast.show(L("vault.times.saved"), { tone: "success" });
-      }
-    });
-  }
-  /* show＝按下儲存才亮錯誤；打字當下只收起已修好的錯。回 true＝可以儲存。 */
-  function paintTimes(body, show) {
-    var st = body.querySelector("[data-vt=start]"), en = body.querySelector("[data-vt=end]");
-    if (!en) return true;
-    var er = timeErrors(st ? st.value : "", en.value, !!st);
-    if (st) paintErr(body.querySelector('[data-vt-err="start"]'), st, er.start, show);
-    paintErr(body.querySelector('[data-vt-err="end"]'), en, er.end, show);
-    body.querySelector("[data-vt-warn]").hidden = !en.value;
-    body.querySelector("[data-vt-clear]").hidden = !en.value;
-    return !er.start && !er.end;
-  }
-
   /* ── 商品獎勵：加入（5.1.8 第 5 類挑選；清單只有一欄勾選，用預設寬）──────────────────────
      清單只列這位創作者的鎖定商品（一般商品、組合包、門票；草稿、已封存、已刪除不列，UnlockUI.lockedCatalog）。
      已在本庫房的、已用在本庫房「購買過」條件的照樣列出但不能選，寫原因（D630；需求 二.6）。
@@ -1913,7 +1996,7 @@
     var rm = els.itemSheet.querySelector("[data-reward-remove]");
     if (rm) rm.focus();
   }
-  /* 移出前確認（需求 八.2–八.3）：n＝F3 總觸及；草稿從沒上架過，不寫人數那一句。 */
+  /* 移出前確認（需求 八.2–八.3）：n＝F3 總觸及；草稿從沒開始過，不寫人數那一句。 */
   function askRemoveReward(key) {
     var f = vault(), d = window.UnlockUI.describe(key);
     if (!d) return;
@@ -2009,7 +2092,7 @@
 
     /* #632（2026-12-18）：抽屜裡的「已發出的鑰匙」清單拿掉——跟存取權限分頁的鑰匙清單重複（代碼、用途、已領／可用、狀態、複製、撤銷都在頁面上），抽屜只留發鑰匙。 */
 
-    /* — 上架前不能領鑰匙（F4，D477）：草稿或已下架時，抽屜裡也講一次 — */
+    /* — 開始前不能領鑰匙（F4，D477）：草稿或已結束時，抽屜裡也講一次 — */
     if (f.status && !V.isListed(f)) {
       out += '<div class="info-banner" data-feat="S123">' + icon("clock", "info-banner__icon") + "<span>" + esc(L("vault.ac.keys.off")) + "</span></div>";
     }
@@ -2158,8 +2241,8 @@
     return out;
   }
 
-  /* 開關：條件關掉＝拿掉全部進庫方法（D500：上架中先確認），方法先收著，再打開時放回去。
-     鑰匙開關改的是庫房設定（D515）：沒有進庫方法時，開＝只靠鑰匙、關＝無條件，都會改變全部粉絲進不進得來，上架中先確認。 */
+  /* 開關：條件關掉＝拿掉全部進庫方法（D500：進行中先確認），方法先收著，再打開時放回去。
+     鑰匙開關改的是庫房設定（D515）：沒有進庫方法時，開＝只靠鑰匙、關＝無條件，都會改變全部粉絲進不進得來，進行中先確認。 */
   function focusWay(id) {
     var sw = (state.wiz && state.wiz.step === 3 ? els.wiz : els.main).querySelector('.vault-open [data-vault-way="' + id + '"]');
     if (sw) sw.focus();
@@ -2330,7 +2413,7 @@
           var g = f.rules[gi];
           if (!g) return;
           var doRemove = function () {
-            /* 移除條件會讓人看不到：上架中先把當下看得到的人記進解開紀錄（F8，D477）。 */
+            /* 移除條件會讓人看不到：進行中先把當下看得到的人記進解開紀錄（F8，D477）。 */
             V.commitUnlocks(f);
             g.items.splice(ri, 1);
             /* 刪到空的方法自動消失（D497）：最後一種也拿掉，庫房回到「無條件」，畫面直接寫出全員可解並留一顆加條件的按鈕。 */
@@ -2338,8 +2421,8 @@
             if (!f.rules.length) state.wayOpen[f.id + ":cond"] = true;   /* 開關留在開，下面還有「加條件」 */
             renderRail(); renderGate(); renderMain();
           };
-          /* D500：這一刪會讓庫房變成無條件（一種方法都不剩、鑰匙開啟也關著）時，上架中先確認——確認後所有粉絲都能解鎖；
-             取消就什麼都不動。草稿與已下架直接刪，畫面照「無條件」寫明全員可解，發布前提醒照舊。 */
+          /* D500：這一刪會讓庫房變成無條件（一種方法都不剩、鑰匙開啟也關著）時，進行中先確認——確認後所有粉絲都能解鎖；
+             取消就什麼都不動。草稿與已結束直接刪，畫面照「無條件」寫明全員可解，發布前提醒照舊。 */
           if (V.isListed(f) && f.rules.length === 1 && g.items.length === 1) {
             /* 鑰匙開著時這一刪是變成只靠鑰匙（D515），同樣先確認，跟關條件開關一致。 */
             var toKey = V.keyWay(f);
@@ -2354,7 +2437,7 @@
           doRemove();
           return;
         }
-        /* #628：整個拿掉一種方法。上架中先記下當下看得到的人（D477）；拿掉後一種方法都不剩又有條件時，跟刪最後一條條件同一個確認（D500、D515）。 */
+        /* #628：整個拿掉一種方法。進行中先記下當下看得到的人（D477）；拿掉後一種方法都不剩又有條件時，跟刪最後一條條件同一個確認（D500、D515）。 */
         var grm = e.target.closest("[data-group-remove]");
         if (grm) {
           var ggi = parseInt(grm.getAttribute("data-group-remove"), 10), gg = f.rules[ggi];
@@ -2410,12 +2493,13 @@
       /* 建立流程 */
       if (e.target.closest("[data-wiz-exit]")) { closeWizard(); return; }
       t = e.target.closest("[data-wiz-go]");
-      if (t && state.wiz) { wizGo(parseInt(t.getAttribute("data-wiz-go"), 10)); return; }
+      if (t && state.wiz) { e.preventDefault(); wizGo(parseInt(t.getAttribute("data-wiz-go"), 10)); return; }
       t = e.target.closest("[data-wiz]");
       if (t && state.wiz) {
         var a = t.getAttribute("data-wiz");
         if (a === "next") wizNext();
         else if (a === "publish") openPublish();
+        else if (a === "finish") confirmTiming(true);
         return;
       }
 
@@ -2469,9 +2553,24 @@
       }
       if (t.matches && t.matches("[data-wiz-name]") && e.key === "Enter") { e.preventDefault(); wizNext(); return; }
       /* role="button" 的卡片與進度標籤要像按鈕：Enter／空白鍵觸發。 */
-      var btn = t.closest && t.closest('.vault-card[role="button"], .vault-row[role="button"], .vault-drop[role="button"], [data-wiz-go][role="button"]');
+      var btn = t.closest && t.closest('.vault-card[role="button"], .vault-row[role="button"], .vault-drop[role="button"], [data-wiz-go][role="button"], [data-tm-endsw]');
       if (btn && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); btn.click(); return; }
       if (e.key === "Escape" && els.sp && !els.sp.hidden) closeSharePop();
+    });
+
+    /* 開始與結束的欄位（第 4 步與彈窗共用） */
+    document.addEventListener("click", function (e) {
+      var root = e.target.closest && e.target.closest("[data-tm]");
+      if (!root) return;
+      var m = e.target.closest("[data-tm-mode]");
+      if (m) { if (!m.disabled) changeTiming(root, function (tm) { tm.mode = m.getAttribute("data-tm-mode"); tm.auto = false; }); }
+      else if (e.target.closest("[data-tm-endsw]")) changeTiming(root, function (tm) { tm.endOn = !tm.endOn; });
+    });
+    ["input", "change"].forEach(function (n) {
+      document.addEventListener(n, function (e) {
+        var root = e.target.closest && e.target.closest("[data-tm]");
+        if (root) changeTiming(root, function (tm) { root.querySelectorAll("[data-tm-in]").forEach(function (i) { tm[i.getAttribute("data-tm-in")] = i.value; }); });
+      });
     });
 
     /* 關閉：叉叉、點背景、Esc。三條路都要有——彈窗是「蓋在上面」的東西，
@@ -2563,7 +2662,7 @@
         var delId = state.itemId;
         if (!it) return;
         window.ztorDialog.confirm({
-          /* 2026-12-15（D560）：確認文字看庫房狀態——上架中粉絲會立刻失去；草稿與已下架粉絲本來就看不到，只講無法復原 */
+          /* 2026-12-15（D560）：確認文字看庫房狀態——進行中粉絲會立刻失去；草稿與已結束粉絲本來就看不到，只講無法復原 */
           title: L("vault.item.del.title", { n: V.t(it.name) }),
           body: L(V.isListed(vault()) ? "vault.item.del.listed" : "vault.item.del.off"),
           okLabel: tx("Delete", "刪除"), danger: true
@@ -2839,9 +2938,6 @@
     if (els.pub) {
       els.pub.addEventListener("click", function (e) {
         if (e.target.closest("[data-pub-close]") || e.target === els.pub) { closePublish(); return; }
-        var m = e.target.closest("[data-pub-mode]");
-        if (m) { pub.mode = m.getAttribute("data-pub-mode"); paintPublish(); return; }
-        if (e.target.closest("[data-pub-endclear]")) { setTime(els.pubEnd, ""); checkPublish(false); return; }
         if (e.target.closest("[data-pub-ok]")) confirmPublish();
       });
     }
@@ -2852,16 +2948,12 @@
         var fn = confirmOk; closeConfirm(); if (fn) fn();
         return;
       }
-      /* 開始與結束時間：清除 */
-      var clr = e.target.closest("[data-vt-clear]");
-      if (clr) { var inp = els.cfBody.querySelector('[data-vt="end"]'); if (inp) { inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.focus(); } return; }
       /* 加入商品：清除搜尋 */
       if (e.target.closest("[data-rp-clear]")) { var sr = els.cfBody.querySelector("[data-rp-search]"); sr.value = ""; paintPicker(); sr.focus(); }
     });
     if (els.cf) ["input", "change"].forEach(function (type) {
       els.cfBody.addEventListener(type, function (e) {
-        if (e.target.closest("[data-vt]")) paintTimes(els.cfBody, false);
-        else if (e.target.closest("[data-rp-search]") || e.target.closest("[data-rp-key]")) paintPicker();
+        if (e.target.closest("[data-rp-search]") || e.target.closest("[data-rp-key]")) paintPicker();
       });
     });
     document.addEventListener("keydown", function (e) {
@@ -2871,7 +2963,7 @@
       if (els.cf && !els.cf.hidden) closeConfirm();
       else if (els.pub && !els.pub.hidden) closePublish();
     });
-    /* 時間到了自動上架與下架（D638）：原型沒有後端，每 30 秒看一次，有變才重畫 */
+    /* 時間到了自動開始與結束（D638）：原型沒有後端，每 30 秒看一次，有變才重畫 */
     setInterval(function () {
       if (V.vaults.map(function (v) { return V.settleTimes(v, rewardKeys(v).length); }).some(Boolean)) { lastReach = null; render(); }
     }, 30000);
@@ -2884,8 +2976,12 @@
       els.viewer.focus();
     });
 
+    var wizLang = document.documentElement.lang;
     document.addEventListener("i18n:applied", function () {
-      lastReach = null; render(); if (state.wiz && state.wiz.step === 1) renderWizard();
+      /* 第 4 步的時間欄掛載時自己也會觸發 i18n:applied：只有真的換語言才重畫，否則會無限重畫 */
+      var langChanged = wizLang !== document.documentElement.lang;
+      wizLang = document.documentElement.lang;
+      lastReach = null; render(); if (state.wiz && (state.wiz.step === 1 || (state.wiz.step === 4 && langChanged))) renderWizard();
       if (state.rewardKey && els.itemSheet.classList.contains("is-open")) openReward(state.rewardKey);
     });
     /* 2026-10-23 release2.4 範圍切分（UIA-300）：切版本時 JS 畫的內容（任務選單、鑰匙與排程字句、
@@ -2947,14 +3043,7 @@
       els.pubTitle = els.pub.querySelector("[data-pub-title]");
       els.pubChecks = els.pub.querySelector("[data-pub-checks]");
       els.pubOk = els.pub.querySelector("[data-pub-ok]");
-      els.pubStartField = els.pub.querySelector("[data-pub-startfield]");
-      els.pubStart = els.pub.querySelector("[data-pub-start]");
-      els.pubStartErr = els.pub.querySelector("[data-pub-starterr]");
-      els.pubEnd = els.pub.querySelector("[data-pub-end]");
-      els.pubEndErr = els.pub.querySelector("[data-pub-enderr]");
-      els.pubEndClear = els.pub.querySelector("[data-pub-endclear]");
-      els.pubEndWarn = els.pub.querySelector("[data-pub-endwarn]");
-      ["input", "change"].forEach(function (n) { els.pub.addEventListener(n, function () { checkPublish(false); }); });
+      els.pubTiming = els.pub.querySelector("[data-pub-timing]");
     }
     els.cf        = document.querySelector("[data-vault-confirm]");
     if (els.cf) {
