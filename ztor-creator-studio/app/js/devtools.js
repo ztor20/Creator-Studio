@@ -180,6 +180,8 @@
     O44: 'release2.5',    // 2026-12-21 D583（訂單詳情逐包裹建立出貨單）；2026-12-23 排進 release2.5
     O45: 'release2.5',    // 2026-12-23 D607（訂單批量處理），與寄送一起進 release2.5
     S160: 'release2.4',   // 2026-12-21 D593（平台費率設定的進位規則）
+    S163: 'release2.41',          // 2026-12-29 D630（限庫房解鎖購買：商品、組合包、門票的開關；S164／S165 保留給第 2 批的媒體庫商品獎勵與開始結束時間）
+    S164: 'release2.41', S165: 'release2.41',   // 2026-12-29 D630–D632（媒體庫商品獎勵＋進庫後永久保留／庫房開始與結束時間，取代 S125 排程）
     S159: 'release2.4',   // 2026-12-18 UI-CHANGES 647（媒體庫內容的列表檢視）
     S158: 'release2.4',   // 2026-12-18 D578（粉絲詳情點數明細的時間篩選）
     S155: 'tbd',          // 2026-12-17 使用者裁決（UIA-355）：計分設定裡之後階段的購買品項與品味推手上限，release2.4 只露 P0 兩種
@@ -198,7 +200,7 @@
     'S47.1': 'release2.3', 'S51.1': 'release2.3', 'S81.1': 'release2.3',   // 2026-10-16 D433／D432／D435（改允許的門票、優惠碼可選獨立票、活動發布後只能改庫存）
     S96: 'release2.3',   // 2026-10-15 D417 決定五（bookyay 活動自設折扣與早鳥）；2026-10-20 D461 改 release2.3（release2.3 的 bookyay 門票也能自加折扣與限時折扣）
     S104: 'tbd',         // 2026-10-20 D461（門票的限時購買與限購，只在最終版；js/purchase-conds.js TIX_FEAT，組合包不掛）
-    S105: 'tbd',         // 2026-10-21 D463（一般商品與組合包共用購買條件；D524 起六種、沒有限時購買、組合包不沿用成員、建立時可設；只在最終版，js/purchase-conds.js UNI_FEAT）
+    S105: 'release2.41',         // 2026-10-21 D463（一般商品與組合包共用購買條件；D524 起六種、沒有限時購買、組合包不沿用成員、建立時可設；2026-12-31 D649 排進 release2.41，js/purchase-conds.js UNI_FEAT）
     'S34.1': 'tbd',      // 2026-10-22 D471（組合包可改用自己的核銷場次；預設沿用各成員的場次。只在最終版，partials/pickup-session-modal.js mountBundlePickup）
     S95: 'tbd',          // 2026-10-13 D410 決定四（非 bookyay 的示範活動，release2.3 隱藏；後備表先登記，避免載入表格前 release2.3 閃現）
     S94: 'release2.3',   // 2026-10-12 D398（組合包的購買條件與限購：D456 起限購不繼承成員、自己設；純商品組合包的購買條件）
@@ -207,7 +209,7 @@
     S107: 'tbd', S108: 'tbd', S109: 'tbd', S110: 'release2.4' /* 2026-10-23 改 🟣（需求站 P0 手動調整點數） */, S111: 'tbd',   // 2026-10-23 D476（忠誠點數 B 類：崗位歸屬欄位／各職務分到的點數／賽季範圍倍率與我的賽季加倍／Admin 手動調整點數／歷史訂單回填）
     S112: 'release2.4', S113: 'release2.4', S114: 'release2.4' /* 2026-10-23 使用者裁決 release2.4 媒體庫範圍＝需求網址 MVP */,   // 2026-10-23 D477（媒體庫：庫房狀態／指定一位粉絲與上鎖卡／解開紀錄兩個數字；排程拆到 S125）
     S120: 'release2.4',   // 2026-10-23 媒體庫頁本身（頁級 data-page-feat、兩份 FULL_ROUTES 依功能放行）
-    S121: 'tbd', S122: 'tbd', S123: 'tbd', S124: 'tbd', S125: 'tbd',   // 2026-10-23 release2.4 不放的媒體庫功能：大彩蛋／其餘六種行動任務／鑰匙／待補規格的數字／排程（只在最終版）
+    S121: 'tbd', S122: 'tbd', S123: 'tbd', S124: 'tbd', S125: 'retired',   // 2026-10-23 release2.4 不放的媒體庫功能：大彩蛋／其餘六種行動任務／鑰匙／待補規格的數字；排程 S125 於 2026-12-29 D632 退場（改 S165）
     S115: 'release2.4', S116: 'release2.4', S117: 'release2.4',   // 2026-10-23 release2.4 粉絲管理 P0（粉絲名冊／分級設定唯讀／粉絲詳情）
     S131: 'tbd',   // 2026-10-30 使用者裁示不進 release2.4：流失風險卡的小字（分級 · 沉默 N/M 天）與 hover 完整清單，只在最終版
     S130: 'release2.4',   // 2026-10-30 使用者裁示加進：粉絲系統說明頁（fans-guide.html）
@@ -1067,6 +1069,7 @@
       state = Object.assign({}, DEFAULTS); state.pageOpts = {}; seedPageOpts(); setInspect(false);
       /* 2026-09-18 D288：電子商店的下架／封存／連動結果記在 sessionStorage（products-store 的工作階段覆蓋），Reset 一併清掉回到 seed */
       if (window.ProductsStore && window.ProductsStore.forgetSession) window.ProductsStore.forgetSession();
+      if (window.UnlockStore && window.UnlockStore.forget) window.UnlockStore.forget();   /* D630 限庫房解鎖購買的工作階段覆蓋 */
       return update();
     }
     if (act === 'reonboard') { try { localStorage.removeItem(ONBOARD_LS); } catch (e) {} showOnboarding(); return; }

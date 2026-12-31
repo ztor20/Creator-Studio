@@ -29,6 +29,7 @@
        活動狀態為已排程／售票中／進行中且未下架 → 可上架；草稿、已結束、已取消、活動已下架、活動查不到 → 擋；
        （D437 決定一，2026-10-16：已結束移出可上架，與 D352「活動結束自動下架」一致；已結束／已取消擋下時改用 ticket-ended-body 那一句）
        允許的門票全部已隨場次刪除（D391 第 13 題 goneAllOf）→ 擋。擋下時用另一組文案（不是「先解除封存」）。
+   限庫房解鎖購買（D639）：最先檢查——沒設這個條件的組合包含有設了的成員時擋下（js/unlock-ui.js bundleLockIssues；頁面沒載就跳過）。
    已封存的組合包不從這裡走（要先按「解除封存」回到已下架，D298）——傳進來一律直接 return。
    consumer：bundle-detail.html、e-shop.html（排程有問題的提示另依賴 partials/relist-restore.js，兩頁都要載入）。 */
 (function () {
@@ -72,6 +73,13 @@
     var T = o.T || function (k, fb) { return (window.i18nT ? window.i18nT(k) : null) || fb; };
     var getP = o.getProduct || function () { return null; };
     var name = o.name || bundle.name || '';
+
+    /* 限庫房解鎖購買（S163，D639）：組合包沒設這個條件、卻有設了的成員 → 擋下並列出，什麼都不改 */
+    var lockIssues = window.UnlockUI && window.UnlockUI.bundleLockIssues ? window.UnlockUI.bundleLockIssues(bundle) : [];
+    if (lockIssues.length) {
+      window.UnlockUI.blockBundleList(name, lockIssues).then(function () { if (typeof o.onCancel === 'function') o.onCancel(); });
+      return;
+    }
 
     var plan = LS.bundleRelistPlan(bundle, getP);
     var tixBlocked = typeof o.ticketBlocked === 'function' ? o.ticketBlocked : defaultTicketBlocked;

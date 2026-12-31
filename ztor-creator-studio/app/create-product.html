@@ -770,7 +770,7 @@
     <!-- 2026-10-21 三步驟（第二步「上架設定」）：折扣設定（單一／多選項）與優惠碼從第一步的定價旁搬到上架與開賣之後，順序＝上架設定→開賣設定→折扣設定→優惠碼 -->
     <!-- §4.4 F13 折扣設定（單一規格；spec 5.1.5.2 §4.4 F13 · D144＋2026-07-17 產品微調）：開啟折扣 → 折扣價 ↔ 折扣%（雙向連動，以定價為基準、最後編輯為準）＋（可選）限時折扣起訖日。多規格版在逐規格表下方（只用折扣%，見該區）。取代已移除的「原價」機制；限時折扣關＝常態折扣、開＝只在檔期內套用。 -->
     <!-- D463（2026-10-21，5.1.5.2 F14）：購買條件——與單張門票、組合包同一份七種條件（js/purchase-conds.js），限購（F9）與折扣（F13 排程特價）併進來。
-         只在最終版（S105 ⚪）；release2.3 照舊用第一步的限購與下面兩節折扣設定（data-feat-off="S105"）。新建時是空的＝任何人都買得到、照定價賣。
+         排進 release2.41（S105，D649）；release2.3 照舊用第一步的限購與下面兩節折扣設定（data-feat-off="S105"）。新建時是空的＝任何人都買得到、照定價賣。
          折扣類條件填固定價（同門票 D367）；商品原本「折扣價／折扣 % 二擇一、多選項只收 %」怎麼併〔產品待確認，F14〕，原型先用固定價、讀數回推 %。 -->
     <section class="form-section form-section--outlined" data-form-step="2" data-cp-show="physical digital" data-feat="S105" data-cp-conds-sec>
       <div class="form-section__head">
@@ -1193,7 +1193,9 @@
   const PCc = window.ztorPurchaseConds;
   const cpUni = () => !!PCc && PCc.uniOn();
   const cpConds = { conds: {} };
-  const cpCondsAny = () => Object.keys(cpConds.conds).length > 0;
+  /* 限庫房解鎖購買（S163，D634；原「解鎖後購買」開關）：建立流程只收這個值，放進哪座庫房在媒體庫設定 */
+  const cpVault = { on: false };
+  const cpCondsAny = () => Object.keys(cpConds.conds).length > 0 || cpVault.on;
   const cpCondsOk = () => !PCc || PCc.errCount(cpConds) === 0;
   const cpCondBases = () => isMulti()
     ? activeCombos().map(k => numVal((varData[k] || {}).price)).filter(v => v > 0)
@@ -1202,6 +1204,7 @@
   const cpCondsApi = (PCc && cpCondsHost) ? PCc.mount(cpCondsHost, {
     rules: cpConds, scope: 'item',
     ctx: { capUnit: 'item', types: PCc.UNI_TYPES, emptyKey: 'pc.empty.item', pctReadout: c => PCc.pctText(c, cpCondBases()),
+           vault: { on: () => cpVault.on, toggle: (s, on) => { cpVault.on = on; }, body: () => window.UnlockUI ? window.UnlockUI.condBody(null) : '' },
            featOn: id => { const d = window.ztorDevState; return !id || !d || !d.featOn || d.featOn(id); } },
     onChange: () => refresh()
   }) : null;

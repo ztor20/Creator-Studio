@@ -16,13 +16,13 @@
          .vault-row         — 一列庫房（封面 / 名稱 / 鑰匙數）
            --active         — 目前開著的庫房
            .is-locked       — 檢視器模式下：該分級打不開（變暗＋鎖頭）
-           .vault-row__status — 狀態一列：狀態徽章（草稿／上架中／已下架）＋ __sched 已排程（D477）
-           .vault-row__keys--trial ＋ .vault-row__trial — 草稿與已下架的人數是上架後試算（D477）
+           .vault-row__status — 狀態一列：狀態徽章（草稿／進行中／已結束）＋ __sched 已排程（D477）
+           .vault-row__keys--trial ＋ .vault-row__trial — 草稿與已結束的人數是開始後試算（D477）
          .vault-rail__new   — 新增庫房（就地輸入，不開 modal）
        .vault-main          — 主欄
          .vault-head        — 庫房標題／說明／動作
            .vault-head__status — 狀態徽章＋排程（__sched）＋一句白話（__statusnote）（D477）
-           .vault-head__actions — 依狀態的主要動作（發布／取消排程／下架／重新上架＋刪除）（D477）
+           .vault-head__actions — 依狀態的主要動作（發布／取消排程／結束／重新開始＋刪除）（D477）
          .vault-door        — 門條：條件 chips ＋ 觸及讀數 ＋ 分級覆蓋條
          .vault-grid        — 內容格（含第一格上傳投放區）
            .vault-tile      — 一件內容（image / clip / audio 混放）
@@ -178,8 +178,8 @@
 .vault-row__cover .ztor-icon { width: 17px; height: 17px; }
 
 .vault-row__text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-/* 狀態一列（F1，D477）：狀態要跟名稱一起看到，所以緊接在名稱下面；排了上架時間的
-   草稿／已下架多一段「日期 上架」，看得出已排程。徽章沿用 Badge（同電子商店清單的狀態徽章）。 */
+/* 狀態一列（F1，D477）：狀態要跟名稱一起看到，所以緊接在名稱下面；排了開始時間的
+   草稿／已結束多一段「日期 開始」，看得出已排程。徽章沿用 Badge（同電子商店清單的狀態徽章）。 */
 .vault-row__status {
   display: flex;
   align-items: center;
@@ -224,8 +224,8 @@
 .vault-row__keys .ztor-icon { width: 12px; height: 12px; color: var(--muted-foreground); }
 .vault-row--active .vault-row__keys,
 .vault-row--active .vault-row__keys .ztor-icon { color: var(--selected-ink); }
-/* 草稿與已下架（D477）：人數照常試算，但那是「上架後」的數字——數字降一階墨色，
-   底下補一行小字「上架後」，滑過寫完整的一句。 */
+/* 草稿與已結束（D477）：人數照常試算，但那是「開始後」的數字——數字降一階墨色，
+   底下補一行小字「開始後」，滑過寫完整的一句。 */
 .vault-row__keys--trial { flex-direction: column; align-items: flex-end; gap: 0; color: var(--muted-foreground); }
 .vault-row__keys--trial .ztor-icon { display: none; }
 .vault-row__trial { font-size: var(--fs-11); color: var(--muted-foreground); letter-spacing: 0; }
@@ -300,8 +300,8 @@
   max-width: 62ch;
 }
 .vault-head__actions { display: flex; align-items: center; gap: var(--sp-8); flex: none; }
-/* 庫房狀態（F10，D477）：名稱下面一列——狀態徽章、排程（上架／定時下架的日期與時間）、
-   一句白話（草稿粉絲看不到、已下架設定都保留）。動作在右邊的 __actions。 */
+/* 庫房狀態（F10，D477）：名稱下面一列——狀態徽章、排程（開始／定時結束的日期與時間）、
+   一句白話（草稿粉絲看不到、已結束設定都保留）。動作在右邊的 __actions。 */
 .vault-head__status {
   margin: 0;
   display: flex;
@@ -1066,7 +1066,7 @@
    與要符合哪一種進庫方法才進得來（一種方法一行，「方法 N」＋條件用「＋」串起，
    行與行之間「或是」）。
 
-   為什麼不再打模糊蓋遮罩：D477 定案上架中的庫房對所有粉絲可見，進不了的粉絲看到的
+   為什麼不再打模糊蓋遮罩：D477 定案進行中的庫房對所有粉絲可見，進不了的粉絲看到的
    是「上鎖＋進庫方法」，不是一片看不清的東西；創作者檢視時要看得到門上寫什麼，下面
    的內容也照常看得到（每件小標寫「上鎖」）。墓碑：`.vault-body.is-gated > :not(.vault-gate)`
    的 blur(7px)／opacity／pointer-events，與 `.vault-gate` 的 absolute inset:0 疊層與暗底，
@@ -1100,7 +1100,7 @@
   box-shadow: var(--shadow-card), var(--shadow-edge-top);
 }
 .vault-gate__head { display: flex; align-items: center; gap: var(--sp-12); }
-/* 「上架後打得開的人數」標題旁的「尚未對粉絲開放」徽章（D477）：窄欄時換到下一行，不擠標題。 */
+/* 「開始後打得開的人數」標題旁的「尚未對粉絲開放」徽章（D477）：窄欄時換到下一行，不擠標題。 */
 .vault-reach .vault-door__label { flex-wrap: wrap; }
 .vault-gate__titles { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
 .vault-gate__icon {
@@ -1208,7 +1208,7 @@
 .vault-item__online .ztor-icon { width: 14px; height: 14px; flex: none; }
 
 /* ── 發布與確認視窗的內容（F10，D477）─────────────────────────
-   殼是 payout-modal；發布的上架區是 listing-controls＋radio-card。這裡只排：
+   殼是 payout-modal；發布的開始區是 listing-controls＋radio-card。這裡只排：
    最上面的發布前檢查、確認視窗的後果清單。 */
 .vault-pub__checks { margin-bottom: var(--sp-16); }
 .vault-pub__checks[hidden] { display: none; }
