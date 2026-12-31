@@ -31,9 +31,9 @@
      三分頁（總覽／內容與任務／存取權限）。檢視身分仍在頁首，對整頁有效。
      樣式：ds-components/vault-list.css、vault-stage.css、vault-open.css（舊的
      vault-overview.css、vault-access.css 這頁不再連結，元件巡檢時再決定退場）。
-     庫房狀態（2026-10-23，D477）：草稿／上架中／已下架，庫房標頭依狀態給上架、下架、
-     重新上架、刪除；上架用中央彈窗（payout-modal）。2026-12-30（D638）加上開始與結束時間，時間到了自動上架與下架；2026-12-29（D630）內容區多了商品獎勵（加入、唯讀細節、移出），
-     下架與刪除用同一個確認視窗。檢視身分多「指定一位粉絲」（owner-lookup 搜尋），進不了庫時
+     庫房狀態（2026-10-23，D477）：草稿／進行中／已結束，庫房標頭依狀態給開始、結束、
+     重新開始、刪除；開始用中央彈窗（payout-modal）。2026-12-30（D638）加上開始與結束時間，時間到了自動開始與結束；2026-12-29（D630）內容區多了商品獎勵（加入、唯讀細節、移出），
+     結束與刪除用同一個確認視窗。檢視身分多「指定一位粉絲」（owner-lookup 搜尋），進不了庫時
      分頁最上面是上鎖卡＋進庫方法（不再整片模糊）。總覽與每件內容都有累計解開過／目前看得到。
      ============================================================ -->
 <script src="js/theme.js?v=r2.2"></script>
@@ -65,6 +65,7 @@
 <link rel="stylesheet" href="ds-components/form-section.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/radio-list.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/radio-card.css?v=r2.2">
+<link rel="stylesheet" href="ds-components/review-row.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/listing-controls.css?v=r2.2">
 <link rel="stylesheet" href="ds-components/data-list.css?v=r2.2"><!-- 商品獎勵的挑選清單與細節（D630，S164） -->
 <link rel="stylesheet" href="ds-components/picker.css?v=r2.2">
@@ -180,7 +181,7 @@
         <!-- ── 選中庫房 ── -->
         <div class="vault-stage" data-vault-main>
 
-          <!-- 標頭（D477 F10）：名稱可改、狀態、排程；動作依狀態換（分享／發布或下架或重新上架或取消排程／⋯刪除）。內容由 JS 畫。 -->
+          <!-- 標頭（D477 F10）：名稱可改、狀態、排程；動作依狀態換（分享／發布或結束或重新開始或取消排程／⋯刪除）。內容由 JS 畫。 -->
           <div class="vault-bar" data-vault-head></div>
 
           <!-- 成效三格（F3）：現在打得開（S93，滑過看分級、點開看查看／播放）、累計解開過與目前看得到（S114）。內容由 JS 畫。 -->
@@ -190,7 +191,7 @@
 
           <div data-vault-body>
             <!-- 檢視身分那一列（F6，D477）：以分級＝這一級幾人打得開；指定一位粉絲＝他靠什麼進來；
-                 草稿或已下架時多一句「以下是上架後的樣子」。進不了庫時讓位給下面的上鎖卡。 -->
+                 草稿或已結束時多一句「以下是開始後的樣子」。進不了庫時讓位給下面的上鎖卡。 -->
             <!-- Q159：說明（誰打得開、靠什麼進來）一律 info-banner，原 .alert--row.alert--info -->
             <div class="info-banner vault-viewas" data-vault-viewas hidden>
               <i data-lucide="eye" class="ztor-icon info-banner__icon"></i>
@@ -277,7 +278,7 @@
   </section>
 </div>
 
-<!-- 上架／重新上架（F10，D477）：canonical 對話框殼（Q27）。上架前檢查在最上面；D638 起二選一：立刻上架，或設定開始時間；都可選填結束時間。 -->
+<!-- 開始與結束設定（F10，D638、D650）：canonical 對話框殼（Q27）。欄位由 js/media-vault.js 的 timingHtml 畫，與新增庫房第 4 步同一份。 -->
 <div class="payout-modal" data-vault-pub data-feat="S112" hidden>
   <section class="payout-dialog payout-dialog--narrow" role="dialog" aria-modal="true" aria-labelledby="vault-pub-title">
     <div class="payout-dialog__head">
@@ -286,41 +287,20 @@
     </div>
     <div class="payout-dialog__body">
       <div class="vault-pub__checks" data-pub-checks hidden></div>
-      <!-- 開始與結束時間（S165）不在版本內：發布＝立刻上架，只留這一句。 -->
+      <!-- 開始與結束時間（S165）不在版本內：確認就立即開始，只留這一句。 -->
       <p class="vault-confirm__p" data-feat-off="S165" data-i18n="vault.pub.now.sub">Fans can see it as soon as you confirm</p>
-      <div class="lctl" data-feat="S165">
-        <div class="segmented radio-cards" role="radiogroup" aria-labelledby="vault-pub-title">
-          <button class="segmented__btn segmented__btn--active" type="button" role="radio" aria-checked="true" data-pub-mode="now">
-            <span class="radio-card__text"><span class="radio-card__title" data-i18n="vault.pub.now">List now</span><span class="radio-card__sub" data-i18n="vault.pub.now.sub">Fans can see it as soon as you confirm</span></span>
-          </button>
-          <button class="segmented__btn" type="button" role="radio" aria-checked="false" data-pub-mode="schedule">
-            <span class="radio-card__text"><span class="radio-card__title" data-i18n="vault.pub.sched">Set a start time</span><span class="radio-card__sub" data-i18n="vault.pub.sched.sub">Lists automatically at that time</span></span>
-          </button>
-        </div>
-        <div class="field" data-pub-startfield hidden>
-          <label class="field__label" for="vault-pub-start"><span data-i18n="vault.times.start">Start time</span> <span class="field__req">*</span></label>
-          <input class="input" type="datetime-local" id="vault-pub-start" data-pub-start>
-          <p class="field__error" data-pub-starterr hidden></p>
-        </div>
-        <div class="field">
-          <div class="field__label field__label--split"><label for="vault-pub-end" data-i18n="vault.pub.end">End time (optional)</label><button type="button" class="btn btn--ghost btn--sm field__label-aside" data-pub-endclear data-i18n="vault.times.clear" hidden>Clear</button></div>
-          <input class="input" type="datetime-local" id="vault-pub-end" data-pub-end>
-          <p class="field__error" data-pub-enderr hidden></p>
-          <p class="field__hint" data-i18n="vault.pub.end.hint">Unlists automatically at that time. Times are in UTC+8.</p>
-        </div>
-        <div class="alert alert--row alert--warning" data-pub-endwarn hidden><span class="alert__icon"><i data-lucide="alert-triangle" class="ztor-icon"></i></span><div class="alert__body"><div class="alert__title" data-i18n="vault.times.endwarn">After the end time, even fans who unlocked this vault can’t see it or buy the items in it.</div></div></div>
-      </div>
+      <div data-pub-timing data-feat="S165"></div>
     </div>
     <div class="payout-dialog__foot">
       <span class="payout-dialog__foot-actions">
         <button class="btn btn--outline" type="button" data-pub-close data-i18n="vault.pub.cancel">Cancel</button>
-        <button class="btn btn--primary" type="button" data-pub-ok><i data-lucide="send" class="ztor-icon"></i><span>List</span></button>
+        <button class="btn btn--primary" type="button" data-pub-ok><span>Start</span></button>
       </span>
     </div>
   </section>
 </div>
 
-<!-- 下架與刪除的確認（Pattern 5.1.11 破壞性確認：動到哪一座 → 會發生什麼 → 不可復原）。 -->
+<!-- 結束與刪除的確認（Pattern 5.1.11 破壞性確認：動到哪一座 → 會發生什麼 → 不可復原）。 -->
 <div class="payout-modal" data-vault-confirm data-feat="S112" hidden>
   <section class="payout-dialog payout-dialog--narrow" role="dialog" aria-modal="true" aria-labelledby="vault-cf-title">
     <div class="payout-dialog__head">
@@ -338,7 +318,7 @@
 </div>
 
 <!-- 分享連結（F9，D475）：標頭「分享」按鈕打開的彈窗，canonical 對話框殼（Q27）。連結列沿用 Link field
-     （js/link-field.js 管複製與「已複製」回饋）；草稿與已下架時連結列停用、說明句換成原因（F9 其他狀態，D477）。 -->
+     （js/link-field.js 管複製與「已複製」回饋）；草稿與已結束時連結列停用、說明句換成原因（F9 其他狀態，D477）。 -->
 <div class="payout-modal" data-vault-sharepop data-feat="S106" hidden>
   <section class="payout-dialog payout-dialog--narrow" role="dialog" aria-modal="true" aria-labelledby="vault-sp-title">
     <div class="payout-dialog__head">

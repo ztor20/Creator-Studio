@@ -91,7 +91,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
   - **整頁＋右側預覽**：右欄放粉絲端預覽，見 5.1.9 Split preview（建立商品、建立活動、建立組合包）。
   - **蓋在頁面上**：精靈外框以全畫面覆蓋開在原頁上，關掉回原頁（新增庫房）。
   - **單頁分步**：同一張表單分成幾步顯示、不拆成幾頁；其他步驟的區段收起，欄位值、即時預覽與就緒檢查都讀同一張表單（建立商品、建立組合包的「設定 → 上架設定 → 預覽與發布」；元件 [Form steps](./4-component.md) §4.241）。
-- **實例**：建立專案 `create-project.html`（4 步：About → Showcase → Monetization → Review，送出前揭露 IP 租用）· 建立活動 `create-event.html`（規格 5.1.6.1 的 7 步：入口閘門（活動類型與 bookyay 帶入）→ 基本資料 → 場次 → 票種與票務 → 票務商品（選用）→ 發布設定 → 預覽與發布）· 建立商品 `create-product.html`（4 步，主要／次要分類分開記）· 建立組合包 `create-bundle.html` · 新增庫房（`media-vault.html` 內開啟，3 步：取名 → 放內容 → 誰開得了）。
+- **實例**：建立專案 `create-project.html`（4 步：About → Showcase → Monetization → Review，送出前揭露 IP 租用）· 建立活動 `create-event.html`（規格 5.1.6.1 的 7 步：入口閘門（活動類型與 bookyay 帶入）→ 基本資料 → 場次 → 票種與票務 → 票務商品（選用）→ 發布設定 → 預覽與發布）· 建立商品 `create-product.html`（4 步，主要／次要分類分開記）· 建立組合包 `create-bundle.html` · 新增庫房（`media-vault.html` 內開啟，4 步：命名 → 放內容 → 誰能解鎖 → 開始與結束）。
 
 #### 5.1.6 Form assembly (Workflow) · `#pattern-form-assembly`
 
@@ -127,7 +127,7 @@ Best-practice assembly recipes — how components combine to meet a creator's go
 
 | 類型 | 使用者在做什麼 | 外殼與寬度 | 內容順序 | 按鈕 | 實例 |
 |---|---|---|---|---|---|
-| 1 填寫送出 | 填一張小表單後送出 | 預設 620px（欄位多、要並排時用 `--wide` 880px） | 標題 → 欄位（Field system）→ 必要的費用或影響摘要 | 取消＋主動作（動詞，例「申請撥款」） | 申請撥款、補貨、補登收入、建立優惠碼、群發訊息、建立商品後發文、上傳資料檔、費率例外、費率變更確認（admin-platform-fees.html，列出原值與新值、選生效時間，D594）、匯率告警設定（admin-platform-fees.html，D543）、裁切圖片（Image crop，上傳格選圖後開，可疊在規格圖片彈窗上，D554）、建立出貨單（order-detail.html，三步驟，標題列放步驟條，D583）、新增／編輯出貨地址（store-settings.html，D581；新增也從 create-product.html、product-detail.html 的出貨地址選單開，D597） |
+| 1 填寫送出 | 填一張小表單後送出 | 預設 620px（欄位多、要並排時用 `--wide` 880px） | 標題 → 欄位（Field system）→ 必要的費用或影響摘要 | 取消＋主動作（動詞，例「申請撥款」） | 申請撥款、補貨、補登收入、建立優惠碼、群發訊息、建立商品後發文、上傳資料檔、費率例外、費率變更確認（admin-platform-fees.html，列出原值與新值、選生效時間，D594）、匯率告警設定（admin-platform-fees.html，D543）、裁切圖片（Image crop，上傳格選圖後開，可疊在規格圖片彈窗上，D554）、建立出貨單（order-detail.html，三步驟，標題列放步驟條，D583）、新增／編輯出貨地址（store-settings.html，D581；新增也從 create-product.html、product-detail.html 的出貨地址選單開，D597）、媒體庫開始與結束設定（media-vault.html，與新增庫房第 4 步同一份欄位，D650） |
 | 2 確認後執行 | 確認一個可以復原的動作 | `--narrow` 460px | 做什麼 → 會發生什麼（可列出受影響項目） | 取消＋一般主鈕 `.btn--primary`；不用紅色（Q144） | 下架、封存、重新上架、登入語言確認、批量重寄訂單信與寄出貨單（D607） |
 | 3 破壞性確認 | 確認一個收不回來的動作 | `--narrow` 460px | 見 5.1.11 四段 | 取消＋紅色確認鈕（與入口同級） | 見 5.1.11 |
 | 4 匯出 | 確認筆數後下載檔案 | 預設 620px | 見 5.1.12 | 取消＋「匯出 N 筆」 | 見 5.1.12 |

@@ -22,7 +22,7 @@
      periodWins(rules) / periodErrs(rules, et, T) / syncPeriod(host, rules, et, T)
                                               期間檢查（D342／D363；D389 起活動詳情同用）：有時間窗的條件須落在活動上架區間內、
                                               限時購買的結束不晚於活動停售；回傳 / 寫入 [data-rule-tl-err] 紅字。建立流程與活動詳情共用
-     UNI_FEAT / uniOn()                       D463（2026-10-21）：商品與組合包共用的條件只在最終版（S105 ⚪）；uniOn()＝目前版本有沒有 S105
+     UNI_FEAT / uniOn()                       D463（2026-10-21）：商品與組合包共用的條件排進 release2.41（S105，D649）；uniOn()＝目前版本有沒有 S105
      UNI_TYPES / usable(ctx)                  D524（2026-11-09）：商品與組合包的條件拿掉限時購買，只剩六種（UNI_TYPES，呼叫端放進 ctx.types）；
                                               usable(ctx)＝依 ctx.types 與 ctx.featOn，目前版本有沒有任何一種可加（沒有就整個購買條件區塊不畫）
      legacyConds({ rules, def, limits, sale })
@@ -129,7 +129,7 @@
   /* D461（2026-10-20）：門票的限時購買與限購只在最終版（S104 ⚪）；只由門票的呼叫端經 ctx.typeFeat 掛上，組合包不受影響 */
   const TIX_FEAT = { buyTime: "S104", cap: "S104" };
   /* D463（2026-10-21）：一般商品與組合包（純商品、含票券）用同一份七種條件，組合包不沿用成員、新建預設沒有條件。
-     只在最終版（S105 ⚪）：商品頁與組合包頁的「購買條件」新區塊掛 data-feat="S105"，舊的限購／折扣設定／跟隨所含門票掛 data-feat-off="S105"。
+     排進 release2.41（S105 🟡，D649）：商品頁與組合包頁的「購買條件」新區塊掛 data-feat="S105"，舊的限購／折扣設定／跟隨所含門票掛 data-feat-off="S105"。
      uniOn()＝目前版本有沒有 S105（呼叫端據以決定畫新區塊或舊畫法）。 */
   const UNI_FEAT = "S105";
   const uniOn = () => { const d = window.ztorDevState; return !d || !d.featOn || !!d.featOn(UNI_FEAT); };
